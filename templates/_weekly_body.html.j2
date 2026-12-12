@@ -55,7 +55,7 @@
 
   <div class="post-content weekly-body">
     {{ content_html | safe }}
-  </div>
+  </div>{% include "_support_line.html.j2" %}
 
   <div class="brief-footnav weekly-nav">
     {% if prev_post %}

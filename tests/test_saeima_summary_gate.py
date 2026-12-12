@@ -81,3 +81,50 @@ def test_prompts_do_not_hand_roll_the_summary_gate():
     petition_users = [p.name for p in prompts
                       if "petition_votes_polarity" in p.read_text(encoding="utf-8")]
     assert {"saeima-tracker.md", "saeima-ingest.md"} <= set(petition_users)
+
+
+# Īsts 10.12.2026. teksts (balsojums 8766): sākas ar procedūru, 59 vārdi vienā teikumā.
+_OLD = (
+    "14. Saeimas valdības likumprojekts (1506/Lp14), ko 15. Saeimā turpina izskatīt pēc Valsts pārvaldes un "
+    "pašvaldības komisijas ierosinājuma, ļauj iestādes vadītājam atstādināt ierēdni no amata jau tad, kad viņš "
+    "kriminālprocesā atzīts par aizdomās turēto, un nosaka, ka lēmumu par atstādināšanu pārskata vismaz reizi "
+    "divos gados, bet attaisnotam ierēdnim izmaksā aizturēto darba samaksu."
+)
+_NEW = (
+    "Iestādes vadītājs varētu atstādināt ierēdni un apturēt viņa algu jau tad, kad viņš kriminālprocesā atzīts "
+    "par aizdomās turēto; tagad to drīkst tikai pēc kriminālvajāšanas sākuma. Lēmums būtu jāpārskata vismaz "
+    "reizi divos gados. Valdība to iesniedza 14. Saeimas laikā (1506/Lp14)."
+)
+
+
+@pytest.mark.parametrize("text, reasons", [
+    (_OLD, ["long_sentence", "procedure_start"]),
+    (_NEW, []),
+    # «15. Saeimā» nav teikuma beigas: sadalīts tas paslēptu 32 vārdu teikumu.
+    ("Nirējiem " + "vārds " * 15 + "ko 15. Saeimā " + "vārds " * 14 + "beidz.", ["long_sentence"]),
+    ("Desmit deputātu (pirmais parakstītājs Andris Šuvajevs) likumprojekts aizliegtu tranzītu.",
+     ["procedure_start"]),
+    # Balsojamais objekts pirmajā vietā ir pareizi (T21, priekšlikumi).
+    ("Komisijas priekšlikums noraidīt kolektīvo iesniegumu «Par X».", []),
+    ("Deputāta Jāņa Ozola priekšlikums Nr. 7 likumprojektam atceltu nodevu.", []),
+    ("Īss teikums te ir. " * 23, ["too_long"]),
+    ("Kopsavilkums nav pieejams — dokuments nav atvērams", []),
+])
+def test_readability_reasons(text, reasons):
+    """Kopsavilkums, ko lasītājs nesaprot: garš teikums, procedūra sākumā, par garu."""
+    from src.saeima.summaries import summary_readability_problems
+    assert [p.split(":")[0] for p in summary_readability_problems(text)] == reasons
+
+
+def test_readability_gate_counts_summaries_without_registrations(db):
+    from src.saeima.summaries import votes_summary_readability
+    for vid, motif, summary in [
+        (10, "Grozījumi A (54/Lp15)", _OLD), (11, "Grozījumi B (54/Lp15)", _NEW),
+        (12, "Deputātu klātbūtnes reģistrācija", "Deputātu klātbūtnes reģistrācija — nav balsojums."),
+        (13, "Bez kopsavilkuma (55/Lp15)", None),
+    ]:
+        db.execute("INSERT INTO saeima_votes (id, motif, vote_date, vote_time, url, summary)"
+                   " VALUES (?,?,'2026-12-10',?,?,?)", (vid, motif, f"10:{vid}:00", f"r{vid}", summary))
+    checked, problems = votes_summary_readability(db, "2026-12-10")
+    assert checked == 2
+    assert [p[0] for p in problems] == [10]

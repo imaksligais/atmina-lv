@@ -35,6 +35,7 @@ Likums regulē Saeimas vēlēšanu organizēšanu un norisi — deputātu kandid
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [56/Lp15](/likumprojekti/56-lp15.html) | Grozījumi Saeimas vēlēšanu likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 10.12.2026 |
 | [1546/Lp14](/likumprojekti/1546-lp14.html) | Grozījums Saeimas vēlēšanu likumā | 1. lasījums (noraidīts) | 24.09.2026 |
 | [1505/Lp14](/likumprojekti/1505-lp14.html) | Grozījumi Saeimas vēlēšanu likumā | 1. lasījums (noraidīts) | 24.09.2026 |
 | [1456/Lp14](/likumprojekti/1456-lp14.html) | Grozījumi Saeimas vēlēšanu likumā | 2. lasījums (pieņemts) | 23.07.2026 |

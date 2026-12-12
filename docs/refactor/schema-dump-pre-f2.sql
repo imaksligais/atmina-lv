@@ -200,12 +200,6 @@ CREATE TABLE document_politicians (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, extracted_at TIMESTAMP, suspect_at TIMESTAMP,
     PRIMARY KEY (document_id, politician_id, role)
 );
-CREATE VIRTUAL TABLE document_vectors
-        USING vec0(chunk_id INTEGER PRIMARY KEY, embedding float[384]);
-CREATE TABLE "document_vectors_chunks"(chunk_id INTEGER PRIMARY KEY AUTOINCREMENT,size INTEGER NOT NULL,validity BLOB NOT NULL,rowids BLOB NOT NULL);
-CREATE TABLE "document_vectors_info" (key text primary key, value any);
-CREATE TABLE "document_vectors_rowids"(rowid INTEGER PRIMARY KEY AUTOINCREMENT,id,chunk_id INTEGER,chunk_offset INTEGER);
-CREATE TABLE "document_vectors_vector_chunks00"(rowid PRIMARY KEY,vectors BLOB NOT NULL);
 CREATE TABLE documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     content TEXT NOT NULL,

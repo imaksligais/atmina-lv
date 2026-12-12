@@ -183,7 +183,7 @@ Uzskaita tracked politiķus bez kanāla, caur ko pozīcijas/pretrunas varētu pa
 
 ```bash
 .venv/Scripts/python.exe scripts/ingest_vestnesis.py [--limit N] [--dry-run] [--max-age-days D]
-.venv/Scripts/python.exe scripts/ingest_vad_declarations.py [--politician X] [--limit N] [--dry-run]
+.venv/Scripts/python.exe scripts/ingest_vad_declarations.py [--politician X] [--limit N] [--pids 1,2] [--dry-run]   # --pids ņem arī inactive
 .venv/Scripts/python.exe -m scripts.ingest_saeima_activity --what profiles|debates|questions|all [--convocation N] [--dry-run]
 ```
 
@@ -250,16 +250,6 @@ Vēsture un 2025. gada rezultāti: [CHANGELOG](../CHANGELOG.md), atlikušais dar
 ```
 
 Melnraksti nāk no `data/saeima_summaries_drafts_2026-09-02/summaries_*.json`; skripts ir to vienīgais rakstītājs. Vārti pirms rakstīšanas: `summary` tiešām NULL, teksts neatkārto `motif`, nesatur cita balsojuma iznākuma frāzi, iziet diakritiku validāciju. Raksta tikai `saeima_votes.summary` un `claims.stance` — `bill_id` / `current_stage` netiek aiztikti (inv #12), un **pārembedošanas nav**, jo `saeima_vote` claims kopš 2026-08-21 verdikta vektoru nenes. `--rollback-out` jābūt unikālam katram palaidienam: ja fails jau eksistē, skripts apstājas, nevis pārraksta drošības tīklu. Rollback arhīvus drīkst turēt saspiestus — `data/rollback_*.sql.gz` kopš 2026-09-02 ir izņemti no `.gitignore`.
-
-## Datu higiēnas migrācijas
-
-```bash
-.venv/Scripts/python.exe scripts/fix_purge_registration_claims_2026-07-25.py
-.venv/Scripts/python.exe scripts/fix_purge_registration_claims_2026-07-25.py --apply \
-    --backup data/atmina.db.pre-registration-claims-purge-20260725.db
-```
-
-Dzēš claims, kas ģenerēti no klātbūtnes procedūrām (`Deputātu klātbūtnes reģistrācija`, `Kvoruma pārbaude`) — tās nav balsojumi. Vienreizējs (2026-07-25, 30 476 rindas); uz priekšu to novērš vārti `generate_claims_from_votes()`. `--apply` prasa jau eksistējošu DB kopiju un apstājas, ja atlasē trāpās kaut viena `claim_type='position'` rinda.
 
 ## Diagnostika
 

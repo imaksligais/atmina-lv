@@ -40,6 +40,7 @@ Likums nosaka bērna tiesību un interešu aizsardzības principus, vecāku pien
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [66/Lp15](/likumprojekti/66-lp15.html) | Grozījumi Bērnu tiesību aizsardzības likumā | procesā | 10.12.2026 |
 | [1175/Lp14](/likumprojekti/1175-lp14.html) | Grozījumi Bērnu tiesību aizsardzības likumā | 3. lasījums (pieņemts) | 01.10.2026 |
 | [1189/Lp14](/likumprojekti/1189-lp14.html) | Grozījumi Bērnu tiesību aizsardzības likumā | 3. lasījums (pieņemts) | 04.07.2026 |
 | [1257/Lp14](/likumprojekti/1257-lp14.html) | Grozījums Bērnu tiesību aizsardzības likumā | 2. lasījums (procesā) | 04.06.2026 |

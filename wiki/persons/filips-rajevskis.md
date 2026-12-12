@@ -3,21 +3,21 @@ name: Filips Rajevskis
 party: ''
 role: Politiskais analītiķis
 relationship_type: neutral
-positions: 117
+positions: 131
 votes: 0
 contradictions: 0
-mentioned_in: 1525
-last_active: 2026-11-26
+mentioned_in: 1672
+last_active: 2026-12-10
 top_topics:
+- Sabiedriskie mediji
 - Koalīcija un partijas
 - Ukraina un Krievija
-- Sabiedriskie mediji
-- Budžets un finanses
 - Valsts pārvalde
+- Budžets un finanses
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (11%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (10%)
-- **30d:** 31 claims, 2.1× bāzes līnija
+- **Top tēmas:** [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (16%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (14%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (11%)
+- **30d:** 35 claims, 1.9× bāzes līnija
 - **Spriedzes:** [[persons/baiba-braze|Baiba Braže]] (2 spriedzes), [[persons/andris-suvajevs|Andris Šuvajevs]] (1 spriedze), [[persons/rihards-kols|Rihards Kols]] (1 spriedze)
 <!-- /SYNC-AUTO -->

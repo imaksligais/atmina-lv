@@ -42,8 +42,10 @@ def test_flat_discovery_rows_and_single_evidence_surface(theme, width):
         })''')
         assert len(rows) == 9
         for i, row in enumerate(rows):
-            # .tema-card (4.) bez sānu svītras — krāsu nes ikona (2026-11-25).
-            assert row["start"] == ("0px" if i == 3 else "3px"), row
+            # Bez sānu svītras: .tema-card (4.) — krāsu nes ikona (2026-11-25);
+            # pretrunu kartītes .prv2-related-card, .prv2-row (8., 9.) — veidu pasaka
+            # birka (operators 2026-11-28, golden-rules §2.4).
+            assert row["start"] == ("0px" if i in (3, 7, 8) else "3px"), row
             assert row["end"] == "1px", row
             assert row["top"] == "0px", row
             assert row["radius"] == "0px", row

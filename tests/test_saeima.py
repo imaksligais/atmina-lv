@@ -8,6 +8,8 @@ focuses on the writer call path.
 
 import os
 import tempfile
+from collections import Counter
+
 import pytest
 
 from src.db import get_db, init_db
@@ -282,6 +284,10 @@ class TestGenerateClaimsAcronymGuard:
     ("Pieņemts likums par aizsardzību", "pieņemts likums"),
     ("Priekšlikums nodot komisijai", "priekšlikums nodot"),
     ("LPV deputātu priekšlikums", "LPV deputātu"),
+    # 15. Saeimas komisiju nosaukumi (backlog/saeima.md (j), 2026-11-20).
+    ("Pagaidu Mandātu ētikas un iesniegumu komisijas lēmums", "Pagaidu Mandātu"),
+    ("Ilgtspējīgas attīstības un demogrāfijas jautājumu komisijas priekšlikums",
+     "Ilgtspējīgas attīstības"),
 ])
 def test_stance_summary_case(summary, expected_start):
     from src.saeima.votes import stance_summary_case
@@ -627,6 +633,36 @@ class TestFactionLabelNormalization:
         result = parse_vote_snapshot(self._snapshot_with_deputy("ST"))
         assert len(result.individual_votes) == 1
         assert result.individual_votes[0].faction == "ST"
+
+
+class TestParseVoteSnapshotLiveSitting2026_11_20:
+    """Īsti 20.11.2026. Playwright momentuzņēmumi (backlog/saeima.md (f), 17.11. (2)).
+
+    (f) Frakcijas šūna, kuras nav baltajā sarakstā («SV/AJ»), tika nolasīta kā
+    deputāta vārds: 15 īstie deputāti pazuda, 15 «deputāti SV/AJ» radās.
+    (2) Klātbūtnes reģistrācijas biļetens (Reģistrējies/Nereģistrējies) deva
+    0 deputātu rindu. Abos gadījumos ielāde gāja caur urllib apvedceļu."""
+
+    @staticmethod
+    def _fx(name):
+        from pathlib import Path
+        p = Path(__file__).parent / "fixtures" / "saeima_snapshots" / name
+        return parse_vote_snapshot(p.read_text(encoding="utf-8"))
+
+    def test_unlisted_faction_cell_keeps_the_deputy(self):
+        vote = self._fx("vote_2026-11-20_sv_aj.yml")
+        names = {iv.deputy_name for iv in vote.individual_votes}
+        sv_aj = [iv for iv in vote.individual_votes if iv.faction == "SV/AJ"]
+        assert len(vote.individual_votes) == 93, len(vote.individual_votes)
+        assert "SV/AJ" not in names
+        assert len(sv_aj) == 15, len(sv_aj)
+        assert "Natālija Ābola" in {iv.deputy_name for iv in sv_aj}
+
+    def test_registration_ballot_keeps_all_deputies(self):
+        vote = self._fx("vote_2026-11-20_registration.yml")
+        counts = Counter(iv.vote for iv in vote.individual_votes)
+        assert counts == {"Reģistrējies": 96, "Nereģistrējies": 4}, dict(counts)
+        assert vote.result is None
 
 
 class TestParseVoteSnapshotResult:

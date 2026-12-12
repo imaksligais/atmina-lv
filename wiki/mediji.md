@@ -1,6 +1,6 @@
 # Mediji
 
-_Konfigurācijas spogulis no `sources.yaml` (`outlets:`); atjaunots: 2026-11-26 23:18:47_
+_Konfigurācijas spogulis no `sources.yaml` (`outlets:`); atjaunots: 2026-12-12 16:36:14_
 
 Caurskatāmības fakti un pārklājums dzīvo publiskajā vietnē (`mediji.html`, `mediji/<slug>.html`); šī lapa ir operatora reģistrs.
 

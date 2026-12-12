@@ -29,9 +29,11 @@ _AGENDA_BILL_RE = re.compile(
 # Individual submitter pattern — institutional submitter is matched inline
 # in `_parse_institutional_submitter` (two distinct regex shapes for synthetic
 # vs accessibility-tree formats), not via a shared module constant.
+# Etiķete ir «Deputāti» ar LIELO burtu, kam seko vārds ar lielo burtu. Bez šī
+# nosacījuma (agrāk IGNORECASE) ķēra nosaukuma tekstu «… ievēlētie deputāti
+# pilda …» un 500 zīmju logs to nogrieza līdz «pi», «pilda M» (20.11.2026.).
 _INDIVIDUAL_SUBMITTER_RE = re.compile(
-    r"Deputāti?\s+([^\n]+)",
-    re.IGNORECASE,
+    r"(?<!\w)Deputāti?\s+([A-ZĀČĒĢĪĶĻŅŠŪŽ][^\n]*)",
 )
 
 
@@ -149,9 +151,15 @@ _ADD_VOTES_LINK_RE = re.compile(r'addVotesLink\("([A-F0-9]{32})","([A-F0-9]{32})
 
 _DKP_ITEM_ID_ARG = 5
 _DKP_RESULT_ARG = 8
+# Dzīvās (34 arg.) formas konstantes — tās pašas kā
+# scripts/p3_backfill_year_urllib.py `_DRAW_DKP_VOTETYPE_ARG` / `_DKP_VOTE_GUID_RE`.
+_DKP_VOTETYPE_ARG = 28
+_DKP_LEGACY_GUID_ARG = 20  # 21 arg. dzīvā forma (2026-09-10)
+_DKP_VOTE_GUID_RE = re.compile(r"^[A-Fa-f0-9-]{36}$")
 
 
-def extract_agenda_result_labels(agenda_html: str) -> dict[str, str]:
+def extract_agenda_result_labels(agenda_html: str,
+                                 base: Optional[str] = None) -> dict[str, str]:
     """Map vote URL → VERBATIM agenda outcome label.
 
     Feed the result to `store_vote(agenda_result=...)` /
@@ -161,30 +169,47 @@ def extract_agenda_result_labels(agenda_html: str) -> dict[str, str]:
     dictionary is wider than Pieņemts/Noraidīts and must not be mapped onto a
     two-value scale (operator verdict 2026-08-18).
 
-    Only URLs built from `addVotesLink` (patterns 1–2 of Step 2.B) can be keyed;
-    a vote whose item carries no label is absent from the map.
+    Keys are the same URLs Step 2.B discovery builds: `addVotesLink` (pattern 2)
+    and the live-page `drawDKP_*` GUID (pattern 4, 21- and 34-arg forms); a vote
+    whose item carries no label is absent from the map. `base` = the sitting's
+    convocation base (`base_url(N)`), as passed to discovery; default — the
+    current convocation.
     """
+    base = base or SAEIMA_BASE_URL
     vote_hex_by_item = {
         m.group(1): m.group(2) for m in _ADD_VOTES_LINK_RE.finditer(agenda_html)
     }
-    if not vote_hex_by_item:
-        return {}
 
     labels: dict[str, str] = {}
     for call in _DRAW_DKP_RE.finditer(agenda_html):
         args = _JS_STRING_ARG_RE.findall(call.group(1))
         if len(args) <= _DKP_RESULT_ARG:
             continue
-        item_id = args[_DKP_ITEM_ID_ARG]
+        item_id = args[_DKP_ITEM_ID_ARG].strip()
         vote_hex = vote_hex_by_item.get(item_id)
-        if not vote_hex:
-            continue
+        if vote_hex:
+            url = f"{base}/0/{vote_hex}?OpenDocument"
+        else:
+            # Dzīvā lapa (bez addVotesLink): balsojuma GUID tieši kā
+            # `p3_backfill_year_urllib._page_vote_urls` 4. paraugā — 34 arg.
+            # formā [5] `unid` ar voteType [28] vārtiem, 21 arg. formā [20].
+            if len(args) > _DKP_VOTETYPE_ARG:
+                if not args[_DKP_VOTETYPE_ARG].strip():
+                    continue
+                guid = item_id
+            elif len(args) > _DKP_LEGACY_GUID_ARG:
+                guid = args[_DKP_LEGACY_GUID_ARG].strip()
+            else:
+                continue
+            if not _DKP_VOTE_GUID_RE.match(guid):
+                continue
+            url = f"{base}/Voting?ReadForm&parentID={guid}"
         label_match = _DKP_LABEL_RE.search(args[_DKP_RESULT_ARG])
         if not label_match:
             continue
         label = _html.unescape(label_match.group(1)).replace("\xa0", " ").strip()
         if not label:
             continue
-        labels[f"{SAEIMA_BASE_URL}/0/{vote_hex}?OpenDocument"] = label
+        labels[url] = label
 
     return labels

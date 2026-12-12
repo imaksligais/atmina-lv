@@ -67,6 +67,10 @@ renderī šai atslēgai lasītāja nav (tests/test_dashboard_candidates.py).
             <span>{{ c.kind_lv }}</span>
             <span aria-hidden="true">·</span>
             <span>{{ c.severity_guess }}</span>
+            {% if c.verdict %}
+              <span aria-hidden="true">·</span>
+              <span class="font-semibold">{{ c.verdict }}</span>
+            {% endif %}
             {% if c.fp_class and c.fp_class != '—' %}
               <span aria-hidden="true">·</span>
               <span class="data-mono">{{ c.fp_class }}</span>

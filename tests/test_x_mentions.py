@@ -34,6 +34,7 @@ def _fake_tweet(tid, screen_name, name, text):
     tweet.id = tid
     tweet.full_text = text
     tweet.text = text
+    tweet.retweeted_tweet = None  # else MagicMock invents a retweet (_tweet_text)
     tweet.created_at_datetime = None
     tweet.user = MagicMock()
     tweet.user.screen_name = screen_name
@@ -65,6 +66,18 @@ def test_normalize_mention_extracts_targets_from_text():
     assert out["mention_target_ids"] == [2]
     assert out["source_url"] == "https://x.com/krisjaniskarins/status/100"
     assert out["platform"] == "x_mention"
+
+
+def test_normalize_mention_matches_whole_handles_in_any_case():
+    """2026-12-10: «@ivars_abolinsh» piesaistīja Āboliņu (@ivars_abolins), un
+    autors @MaratQasem palika nepiesaistīts, jo DB rokturis ir mazajiem burtiem."""
+    tweet = _fake_tweet("103", "MaratQasem", "Marats",
+                        "@ivars_abolinsh un @EvikaSilina, ko domājat?")
+    out = x_mentions._normalize_mention(
+        tweet, {"ivars_abolins": 1, "evikasilina": 2, "maratqasem": 3}
+    )
+    assert out["mention_target_ids"] == [2]
+    assert out["opponent_id"] == 3
 
 
 def test_normalize_mention_excludes_self_reference():

@@ -3,8 +3,7 @@ import json
 
 import src.db as _db_mod
 from src import x_scraper as _x_scraper
-from src.db import insert_document, insert_chunks, log_action
-from src.embeddings import embed_document
+from src.db import insert_document, log_action
 from src.x_scraper import fetch_user_tweets, fetch_user_replies, fetch_all_x_accounts, reset_replies_flag
 from src.x_pool import reset_pool
 from src import x_mentions
@@ -28,6 +27,18 @@ def _update_cursor(account_id: int, last_post_id: str | None = None) -> None:
     )
     db.commit()
     db.close()
+
+
+def _next_cursor(posts: list[dict], current: str | None) -> str | None:
+    """Jaunais `last_post_id`: lielākais no esošā un laika joslas ID.
+
+    Atbildes neskaita: ja laika josla neielādējās (bloķēts slots), kursors
+    atbildes ID dēļ pārlēktu pāri tvītiem, ko neviens nav redzējis (2026-12-09).
+    """
+    ids = [int(t["id"]) for t in posts if not t.get("from_replies")]
+    if current:
+        ids.append(int(current))
+    return str(max(ids)) if ids else None
 
 
 def _link_first_party_mentions(
@@ -241,8 +252,6 @@ def _store_tweets(tweets: list[dict], opponent_id: int) -> list[dict]:
             context_json=json.dumps(context, ensure_ascii=False) if context else None,
         )
         if doc_id:
-            chunks = embed_document(text)
-            insert_chunks(doc_id, chunks)
             # First-party documents leave here already carrying a junction, so
             # link_politicians_to_documents' unlinked-only selection will never
             # offer them to the text scan. Run it here instead, mentions only.
@@ -287,10 +296,8 @@ def fetch_twitter(account_id: int) -> list[dict]:
     all_posts = tweets + replies
     stored = _store_tweets(all_posts, account["opponent_id"])
 
-    # Update cursor with newest tweet ID
-    if tweets:
-        newest_id = tweets[0]["id"]
-        _update_cursor(account_id, newest_id)
+    if all_posts:
+        _update_cursor(account_id, _next_cursor(all_posts, since_id))
 
     log_action(
         "social_fetch",
@@ -360,9 +367,12 @@ def fetch_all_twitter() -> dict[int, list[dict]]:
         # Find the account(s) for this opponent and update cursor
         for acc in account_dicts:
             if acc["opponent_id"] == opponent_id:
-                handle_tweets = [t for t in tweets if f"/{acc['handle']}/" in t.get("source_url", "")]
+                # X adresē rokturis ir ar konta lielajiem burtiem (MaratQasem),
+                # DB tas var būt ar mazajiem (maratqasem).
+                own_path = f"/{acc['handle']}/".lower()
+                handle_tweets = [t for t in tweets if own_path in t.get("source_url", "").lower()]
                 if handle_tweets:
-                    _update_cursor(acc["id"], handle_tweets[0]["id"])
+                    _update_cursor(acc["id"], _next_cursor(handle_tweets, acc["last_post_id"]))
 
     all_fetched = [t for tweets in results.values() for t in tweets]
     log_action(
@@ -481,8 +491,6 @@ def fetch_all_mentions() -> list[dict]:
                 favorite_count=mention.get("favorite_count"),
             )
             if doc_id:
-                chunks = embed_document(text)
-                insert_chunks(doc_id, chunks)
                 stored.append({**mention, "doc_id": doc_id})
 
     # „Atnesu daudz, saglabāju nulli" NAV panākums — tā ir klusa nomešana, un
@@ -524,15 +532,6 @@ def fetch_all_mentions() -> list[dict]:
         details={"fetched": fetched_n, "stored": stored_n, "errors": query_errors,
                  "strategy": strategy},
     )
-
-    # Auto-classify new mentions
-    if stored:
-        try:
-            from src.reply_strategy import classify_all_pending
-            classify_result = classify_all_pending(days=1)
-            print(f"Auto-classified {classify_result['classified']} mentions: {classify_result['by_category']}")
-        except ImportError:
-            pass
 
     # `status` bija iekodēts cieti kā "success", tāpēc wiki ingest žurnāls rādīja
     # zaļu X/Mentions rindu arī dienās, kad saglabāti 0 dokumenti — operatora

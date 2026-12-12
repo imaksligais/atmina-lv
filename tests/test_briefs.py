@@ -1024,6 +1024,26 @@ class TestSkeletonEmitsItsDenominators:
         assert "Reāls spriedzes apraksts" in out
         assert "SPRIEDZES: 0" not in out
 
+    def test_one_post_naming_two_politicians_is_one_row(self, briefs_db):
+        """Lasītājs 2026-12-11: viens teikums «Spriedzēs» divreiz (#832/#833)."""
+        stamp = _utc_stamp_for_lv_day(briefs_db, "2026-04-07")
+        db = sqlite3.connect(briefs_db)
+        db.execute("INSERT INTO tracked_politicians (id, name, party, relationship_type) "
+                   "VALUES (90, 'Pirmais Mērķis', 'LPV', 'tracked'), (91, 'Otrais Mērķis', NULL, 'tracked')")
+        db.executemany(
+            "INSERT INTO political_tensions (source_pid, target_pid, tension_type, "
+            "topic, description, source_url, created_at) VALUES (1, ?, 'spriedze', 'NATO', ?, ?, ?)",
+            [(90, "Iebilst abiem.", "https://ex.lv/t", stamp),
+             (91, "Iebilst abiem.", "https://ex.lv/t", stamp),
+             (91, "Iebilst abiem.", "https://ex.lv/cits", stamp)],
+        )
+        db.commit()
+        db.close()
+        rows = [line for line in generate_daily_brief(db_path=briefs_db, date="2026-04-07").split("\n")
+                if "Iebilst abiem." in line]
+        assert len(rows) == 2, "viens ieraksts = viena rinda; cits avots paliek atsevišķi"
+        assert "| Pirmais Mērķis (LPV), Otrais Mērķis |" in rows[0]
+
 
 def _utc_stamp_for_lv_day(db_path, lv_day):
     """A UTC `created_at` whose 'localtime' date is `lv_day`, asked of SQLite itself.

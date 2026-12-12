@@ -2664,7 +2664,7 @@ KNAB).
 - 8 commits + plan + curator scripts + CHANGELOG (šis ieraksts) + render baselines REGEN.
 
 **Skat.:** spec § 15.2 F13/F14/F15, plan `docs/superpowers/plans/archive/2026-05-02-vad-phase-1.5.md`,
-handoff `docs/superpowers/handoff-vad-phase-1.5.md`.
+handoff `docs/arhivs/superpowers/handoff-vad-phase-1.5.md`.
 
 ---
 

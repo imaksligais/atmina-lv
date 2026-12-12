@@ -261,7 +261,10 @@ def parse_vote_snapshot(snapshot_text: str) -> VoteResult:
 
     # Filter out header cells and section markers
     skip_values = {'Vārds', 'Frakcija', 'Balss', ''}
-    vote_values = {'Par', 'Pret', 'Atturas', 'Nebalsoja'}
+    # Reģistrējies/Nereģistrējies = klātbūtnes reģistrācijas biļetens (#4b: claim
+    # tiem netiek veidots); bez tiem reģistrācija iegāja ar 0 deputātu rindu
+    # (17.11.2026., backlog/saeima.md).
+    vote_values = {'Par', 'Pret', 'Atturas', 'Nebalsoja', 'Reģistrējies', 'Nereģistrējies'}
     faction_values = FACTION_CELL_VALUES
 
     i = 0
@@ -292,7 +295,14 @@ def parse_vote_snapshot(snapshot_text: str) -> VoteResult:
 
         if i + 1 < len(cells):
             next_cell = cells[i + 1]
-            if next_cell in faction_values:
+            # Rindas forma ir [nr, vārds, frakcija, balss]: šūna starp vārdu un
+            # balsi IR frakcija arī tad, ja tās nav baltajā sarakstā — citādi
+            # «SV/AJ» kļuva par deputāta vārdu un 15 deputāti pazuda (20.11.2026.).
+            # Nezināmā etiķete iet cauri `normalize_faction` nemainīta; vārti —
+            # tests/test_faction_label_canonical.py.
+            if (next_cell in faction_values
+                    or (next_cell not in vote_values
+                        and i + 2 < len(cells) and cells[i + 2] in vote_values)):
                 faction = normalize_faction(next_cell)
                 if i + 2 < len(cells) and cells[i + 2] in vote_values:
                     deputy_vote = cells[i + 2]
@@ -733,6 +743,8 @@ _PROPER_NOUN_STARTS = (
     "Cilvēktiesību un sabiedrisko lietu", "Mandātu, ētikas", "Ārlietu komisij",
     "Eiropas lietu", "Publisko izdevumu un revīzijas", "Pilsonības, migrācijas",
     "Ilgtspējīgas attīstības komisij", "Nacionālās drošības",
+    # 15. Saeimas nosaukumi (20.11.2026.).
+    "Pagaidu Mandātu", "Mandātu ētikas", "Ilgtspējīgas attīstības un demogrāfijas",
     "Centrālā vēlēšanu komisij", "Centrālās vēlēšanu komisij",
     "Korupcijas novēršanas un apkarošanas biroj", "Tiesībsarg",
     "Augstākā tiesa", "Augstākās tiesas",

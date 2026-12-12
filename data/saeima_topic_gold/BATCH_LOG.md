@@ -168,3 +168,10 @@ Katrai partijai: datums, skaitļi ar saucējiem, rollback faili. Deploy — tika
 ## kor1111b — 2026-11-11 (operatora lēmums: «piekrītu advisor»)
 
 - 863/Lp14 (Nodokļu un muitas policijas kompetence) un 74/P14 (pieprasījums par NMP darbu) → «Budžets un finanses»; rubrikas piemērs 863/Lp14 izņemts, precedenti — RUBRIKA.md § Operatora lēmumi 2026-11-11. freeze/apply: 2 atslēgas, 4 balsojumi, 329 pozīcijas, visas mainītas; `collisions=0`, `parity_mismatch=0` (`data/rollback_vote_topics_kor1111b.sql`). bills-sync 0. `status`: pending 0.
+
+## kor1203 — 2026-12-04 (apply 23:40 LV pēc 04.12. pārskata apstiprināšanas)
+
+- apply: 16 balsojumi, 1 448 `saeima_vote` pozīcijas (pārbaudīts pēc apply: 0 nesakrīt ar balsojuma tēmu), `collisions=0`, `parity_mismatch=0`, `parity_mismatch_global=0`; `bills-sync s1203` → 10/10 mainītas (rollback `data/rollback_bill_topics_s1203.sql`), `bills-apply` 10; pilns renders + deploy dc566d25.
+
+- 03.12. sēdes 10 dokumenti ar operatora apstiprinātu tēmu (lēmumi #3537–3546; `data/saeima_topic_gold/keys_kor1203.txt`): 5/Lp15 → «Vide», 7/Lp15 → «Digitālā politika», 12/Lp15 → «Ukraina un Krievija», 21/Lp15 → «Pašvaldības», 26/Lp15 → «Tieslietas», 29, 37, 42, 43/Lp15 → «Budžets un finanses», 46/Lp15 → «Kultūra».
+- freeze: 16 balsojumi, 1 448 pozīcijas, mainīsies visas; gala stāvoklī `collisions=0`; `data/rollback_vote_topics_kor1203.sql` (commit fd8a37fc0). `apply` izpildīts pēc 04.12. pārskata (sk. iepriekšējo punktu).

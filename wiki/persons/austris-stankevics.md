@@ -3,14 +3,15 @@ name: Austris Stankevics
 party: Nacionālā apvienība
 role: NA jauniešu organizācijas valdes loceklis, kandidēja 15. Saeimas vēlēšanās
 relationship_type: tracked
-positions: 3
+positions: 4
 votes: 0
 contradictions: 0
-mentioned_in: 281
-last_active: 2026-11-07
+mentioned_in: 283
+last_active: 2026-12-11
 top_topics:
 - Aizsardzība un drošība
 - Imigrācija
+- Ukraina un Krievija
 - Valodu politika
 ---
 

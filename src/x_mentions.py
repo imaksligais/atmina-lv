@@ -53,7 +53,9 @@ from datetime import datetime
 
 from twikit.errors import TooManyRequests, TwitterException
 
+from src.matcher import _handle_in
 from src.x_pool import TRANSACTION_KEY_ATTEMPTS, get_pool, reset_transaction_key
+from src.x_scraper import _tweet_text
 
 logger = logging.getLogger(__name__)
 
@@ -93,16 +95,19 @@ def _normalize_mention(tweet, handle_to_pid: dict[str, int]) -> dict:
     handle = tweet.user.screen_name if tweet.user else "unknown"
     display_name = tweet.user.name if tweet.user else "unknown"
     created = tweet.created_at_datetime
-    text = tweet.full_text or tweet.text or ""
+    # The timeline path's text, byte for byte: a retweet's own `full_text` is
+    # cut at 140 chars, so a different text missed the content_hash dedup and
+    # re-stored the politician's already reviewed retweet (2026-12-09: 76 rows).
+    text = _tweet_text(tweet)
 
     mention_target_ids: list[int] = []
     text_lower = text.lower()
+    opponent_id = author_pid = None
     for h, pid in handle_to_pid.items():
-        if f"@{h.lower()}" in text_lower or f"@{h}" in text:
+        if _handle_in(text_lower, h.lower()):  # vesels rokturis, ne sākums
             mention_target_ids.append(pid)
-
-    author_pid = handle_to_pid.get(handle)
-    opponent_id = author_pid
+        if h.lower() == handle.lower():
+            opponent_id = author_pid = pid
 
     if author_pid and author_pid in mention_target_ids:
         mention_target_ids.remove(author_pid)

@@ -1,14 +1,14 @@
 ---
 topic: Lauksaimniecība
-positions: 118
+positions: 127
 votes: 8511
-politicians: 31
+politicians: 32
 contradictions: 0
-last_activity: '2026-11-26 00:00:00'
+last_activity: '2026-12-09 00:00:00'
 top_politicians:
 - '[[persons/uldis-augulis|Uldis Augulis]]'
-- '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/edgars-putra|Edgars Putra]]'
+- '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/armands-krauze|Armands Krauze]]'
 - '[[persons/juris-lazdins|Juris Lazdiņš]]'
 ---

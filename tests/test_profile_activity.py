@@ -15,6 +15,7 @@ Renderēšanas fikstūra — tests/test_render_saeima_activity.py::_env.
 import re
 
 from src.db import get_db, init_db, now_lv_dt
+from tests._profile_counts import shown_count
 from src.render.politicians import render_politicians
 from src.saeima.schema import init_saeima_bills, init_saeima_tables
 from tests.test_render_saeima_activity import _env
@@ -144,6 +145,31 @@ def test_monthly_chart_counts_positions_speeches_questions_never_votes(tmp_path)
     assert "alsojum" not in chart
 
 
+def test_positions_count_shown_once_when_documents_tile_also_links_to_positions(tmp_path):
+    """Politiķim «Dokumenti» flīze rezervē ved uz «Pozīcijas» cilni. 2026-11-28 tā
+    pārrakstīja «Pozīcijas» flīzes vērtību cilnes pārbaudē, un «1 053» stāvēja divreiz."""
+    db = _db(tmp_path)
+    day = now_lv_dt().date().isoformat()
+    for i in (1, 2, 3):
+        db.execute(
+            "INSERT INTO documents (id,content,content_hash,platform,source_domain,"
+            "source_url,scraped_at,published_at) VALUES (?,?,?,'web','delfi.lv',?,?,?)",
+            (i, f"T{i}", f"h{i}", f"https://delfi.lv/{i}", day, day))
+        db.execute("INSERT INTO document_politicians (document_id, politician_id, role)"
+                   " VALUES (?, 1, 'subject')", (i,))
+    for i in (1, 2):
+        db.execute(
+            "INSERT INTO claims (id,opponent_id,document_id,topic,stance,confidence,"
+            "source_url,stated_at,claim_type) VALUES (?,1,?,'Ekonomika',?,0.9,?,?,'position')",
+            (i, i, f"Pozīcija {i}", f"https://delfi.lv/{i}", day))
+    db.commit()
+    html = _render(db, tmp_path)
+    assert re.search(r'data-tab-link="pozicijas" data-stat="dokumenti">\s*<span class="pp-stat-value">3</span>',
+                     html), \
+        "priekšnoteikums: dokumentu flīze (3) ved uz Pozīcijām"
+    assert shown_count(html, "pozicijas", "pozicijas") == 2
+
+
 def test_publications_tab_count_is_real_total_not_list_cap(tmp_path):
     # Nosauktā kļūme (2026-10-07): žurnālistam skaitļu josla «X ieraksti 498»,
     # bet cilne «Publikācijas 51» — cilne skaitīja LIMIT 50 sarakstu garumu.
@@ -167,8 +193,7 @@ def test_publications_tab_count_is_real_total_not_list_cap(tmp_path):
     }], pid_to_syntheses={})
     html = (out / "politiki" / "anna-ozola.html").read_text(encoding="utf-8")
 
-    assert re.search(r'id="tab-btn-publikacijas"[^>]*>.*?<span class="pp-tab-count">60</span>',
-                     html, re.S)
+    assert shown_count(html, "publikacijas") == 60
     assert "X ieraksti (50 jaunākie no 60)" in html
 
 

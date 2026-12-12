@@ -3,20 +3,20 @@ name: Māris Ozoliņš
 party: Apvienotais saraksts
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 15
-votes: 47
+positions: 18
+votes: 138
 contradictions: 0
-mentioned_in: 129
-last_active: 2026-11-21
+mentioned_in: 151
+last_active: 2026-12-09
 top_topics:
 - Transports
 - Koalīcija un partijas
 - Budžets un finanses
 - Valsts pārvalde
-- Aizsardzība un drošība
+- airBaltic
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/transports|Transports]] (27%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (20%), [[topics/budzets-un-finanses|Budžets un finanses]] (13%)
-- **30d:** 9 claims, 3.0× bāzes līnija
+- **Top tēmas:** [[topics/transports|Transports]] (22%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (17%), [[topics/budzets-un-finanses|Budžets un finanses]] (11%)
+- **30d:** 10 claims, 2.5× bāzes līnija
 <!-- /SYNC-AUTO -->

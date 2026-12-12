@@ -51,6 +51,7 @@ from src.briefs import (  # noqa: E402
     brief_publish_key,
     brief_subject_date,
     current_routine_day,
+    format_context_note,
     routine_day_window,
 )
 from src.db import get_db  # noqa: E402
@@ -151,6 +152,22 @@ def collect(db, note_id: int) -> dict:
             "last_deploy": last_deploy, "approved": approved}
 
 
+def brief_coverage(brief: str, notes: list[tuple[int, str]], tensions: list[tuple[int, str]]) -> str:
+    """«piezīmes 4/4, spriedzes 9/9»: cik dienas piezīmju un spriedžu pārskatā stāv burtiski.
+
+    Skelets tās pārnes verbatim (piezīmi caur `format_context_note`, spriedzi
+    tabulas šūnā), tāpēc labojums, kas trāpa tikai vienā kopijā, te kļūst
+    redzams. 09.12.2026. r2 nomainīja piezīmes #928 virsrakstu, pārskatā (ar
+    lielo burtu) palika vecais — to atklāja tikai QR 2. kārta."""
+    miss_n = [i for i, text in notes if format_context_note(text) not in brief]
+    miss_t = [i for i, text in tensions if (text or "").strip() not in brief]
+    line = (f"piezīmes {len(notes) - len(miss_n)}/{len(notes)}, "
+            f"spriedzes {len(tensions) - len(miss_t)}/{len(tensions)}")
+    if miss_n or miss_t:
+        line += f" — UZMANĪBU, pārskatā nav burtiski: piezīmes {miss_n}, spriedzes {miss_t}"
+    return line
+
+
 def plan(state: dict, pairs: list[tuple[str, str]], skip_published_notes: bool) -> dict:
     """Aprēķina jaunos tekstus un pārbauda visus atteikuma iemeslus. Neko neraksta."""
     surfaces = [("brief", state["note"]["id"], state["note"]["content"])]
@@ -191,7 +208,13 @@ def plan(state: dict, pairs: list[tuple[str, str]], skip_published_notes: bool) 
             problems.append(f"{label}: spriedzes apraksts vairs nav viena rinda")
         if not new_text.strip():
             problems.append(f"{label}: pēc labojuma teksts ir tukšs")
-    return {"hits": hits, "changed": changed, "problems": problems,
+    coverage = None
+    if state["note"]["note_type"] == "daily_brief":  # nedēļas pārskats piezīmes nepārnes
+        kept = [n for n in state["notes"] if not (skip_published_notes and n["id"] in published)]
+        coverage = brief_coverage(texts[("brief", state["note"]["id"])],
+                                  [(n["id"], texts[("note", n["id"])]) for n in kept],
+                                  [(t["id"], texts[("tension", t["id"])]) for t in state["tensions"]])
+    return {"hits": hits, "changed": changed, "problems": problems, "coverage": coverage,
             "examined": {"brief": 1, "note": len(state["notes"]), "tension": len(state["tensions"])},
             "skipped_published": sorted(published) if skip_published_notes else []}
 
@@ -205,11 +228,12 @@ def state_hash(state: dict, pairs: list[tuple[str, str]], changed: list) -> str:
 def rollback_sql(state: dict, changed: list, digest: str, tag: str, fixes_path: str) -> str:
     note = state["note"]
     lines = [
-        f"-- Rollback: pārskata labojumi ({tag}), piezīme {note['id']} «{note['topic']}» "
+        f"-- Rollback: pārskata labojumi ({tag}), pārskats {note['id']} «{note['topic']}» "
         "(scripts/apply_brief_fixes.py).",
         f"-- Forward: scripts/apply_brief_fixes.py --note {note['id']} --fixes {fixes_path} "
         f"--tag {tag} --apply; apply date: {current_routine_day()}.",
-        f"-- Atjauno {len(changed)} vietu veco tekstu un pārskata created_at.",
+        f"-- Atjauno veco tekstu: {', '.join(f'{kind} {sid}' for kind, sid, _, _ in changed)}"
+        + ("; pārskatam arī created_at." if any(c[0] == "brief" for c in changed) else "."),
         f"-- state-sha256: {digest}",
         "BEGIN;",
     ]
@@ -260,6 +284,18 @@ def _report(state: dict, p: dict) -> None:
     for i, h in enumerate(p["hits"], 1):
         where = ", ".join(f"{kind} {sid} ×{n}" for (kind, sid), n in h["per"].items()) or "NAV ATRASTS"
         print(f"{i}. {h['old'][:70]!r}\n   → {h['new'][:70]!r}\n   vietas: {where}")
+    if p["coverage"]:
+        print(f"Pēc labojuma pārskatā burtiski: {p['coverage']}")
+    # Pilna rindkopa PĒC labojuma: 70 zīmju fragmentā nav redzams, kas pazuda blakus
+    # (04.12.2026. 1. kārtā no teikuma izkrita «1. lasījumā», 2. kārtā — atribūcija).
+    if p["changed"]:
+        print("\nRindkopas PĒC labojuma — izlasi katru līdz galam (atribūcija, lasījums, skaitļi, datums):")
+    for kind, sid, old_text, new_text in p["changed"]:
+        before = set(old_text.split("\n"))
+        after = [line for line in new_text.split("\n") if line.strip() and line not in before]
+        print(f"[{kind} {sid}]")
+        for line in after or ["(rindkopa izņemta pilnībā)"]:
+            print(f"  {line}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -347,6 +383,11 @@ def main(argv: list[str] | None = None) -> int:
     left = sum(1 for kind, sid, _, new_text in p["changed"] if stored.get((kind, sid)) != new_text)
     print(f"piemēroti {len(pairs)} pāri; vietas, kur glabātais teksts ir plānotais: "
           f"{len(p['changed']) - left} no {len(p['changed'])}. Rollback: {rb}")
+    if p["coverage"]:
+        print("Pārskatā burtiski: " + brief_coverage(
+            now["note"]["content"],
+            [(n["id"], n["content"]) for n in now["notes"] if n["id"] not in p["skipped_published"]],
+            [(t["id"], t["description"]) for t in now["tensions"]]))
     if state["approved"]:
         print(f"UZMANĪBU: «{slug}» ir apstiprināts publicēšanai — saturs mainīts, pirms deploy vajag "
               f"scripts/approve_publish.py {slug} vēlreiz (T15).")

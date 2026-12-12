@@ -3,11 +3,11 @@ name: Jānis Hermanis
 party: MMN
 role: Finanšu eksperts
 relationship_type: tracked
-positions: 116
+positions: 117
 votes: 0
 contradictions: 0
-mentioned_in: 1331
-last_active: 2026-11-25
+mentioned_in: 1344
+last_active: 2026-11-27
 top_topics:
 - Budžets un finanses
 - Sociālā politika
@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (38%), [[topics/sociala-politika|Sociālā politika]] (16%), [[topics/veselibas-aprupe|Veselības aprūpe]] (14%)
-- **30d:** 7 claims, 0.3× bāzes līnija
+- **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (38%), [[topics/sociala-politika|Sociālā politika]] (15%), [[topics/veselibas-aprupe|Veselības aprūpe]] (14%)
+- **30d:** 6 claims, 0.6× bāzes līnija
 <!-- /SYNC-AUTO -->

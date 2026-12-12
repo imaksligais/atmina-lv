@@ -3,12 +3,12 @@ name: Roberts Ķipurs
 party: Nacionālā apvienība
 role: Saeimas deputāts (14. Saeima)
 relationship_type: tracked
-positions: 4
+positions: 5
 votes: 837
 contradictions: 0
-mentioned_in: 32
-last_active: 2025-03-15
+mentioned_in: 34
+last_active: 2026-10-29
 top_topics:
-- Aizsardzība un drošība
 - Izglītība
+- Aizsardzība un drošība
 ---

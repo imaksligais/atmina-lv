@@ -1,12 +1,12 @@
 ---
 party: Apvienotais saraksts
 members: 55
-claims: 2515
+claims: 2780
 program_promises: 23
-contradictions: 12
-votes_par: 69549
-votes_pret: 13687
-votes_atturas: 6008
+contradictions: 13
+votes_par: 70129
+votes_pret: 13337
+votes_atturas: 5983
 top_politicians:
 - Andris Kulbergs
 - Guntars Vītols

@@ -66,7 +66,7 @@ def _keep_digging_for_contradiction(
                     {
                         "label": r["politician_name"],
                         "href": f"{r['id']}.html",
-                        "sub": r.get("category_label") or r.get("severity_lv"),
+                        "sub": r.get("badge_label") or r.get("severity_lv"),
                     }
                     for r in same_topic
                 ],

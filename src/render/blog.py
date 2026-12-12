@@ -781,6 +781,27 @@ def _fetch_blog_posts(db: sqlite3.Connection) -> list[dict[str, Any]]:
     return deduped
 
 
+_H2_RE = re.compile(r"<h2[^>]*>(.*?)</h2>", re.DOTALL)
+
+
+def _place_support_line(content_html: str, line_html: str, opening_line_html: str) -> tuple[str, bool]:
+    """Ieliek atbalsta rindu pārskatā aiz ievada; ``False`` = vietas nav, rinda paliek beigās.
+
+    Dienas pārskats un vecie nedēļas formāti sākas ar ievada sadaļu («Galvenais»,
+    «Nedēļas stāsts») — rinda stāv aiz tās. «Nedēļas stāstos» ievada nav: tur aiz
+    stāstiem, pirms «Īsumā».
+    """
+    headings = list(_H2_RE.finditer(content_html))
+    titles = [h.group(1).strip() for h in headings]
+    if len(titles) > 1 and titles[0] in ("Galvenais", "Nedēļas stāsts"):
+        at, line = headings[1].start(), opening_line_html
+    elif "Īsumā" in titles[1:]:
+        at, line = headings[titles.index("Īsumā")].start(), line_html
+    else:
+        return content_html, False
+    return f"{content_html[:at]}{line.strip()}\n{content_html[at:]}", True
+
+
 def render_blog(
     env: Environment,
     atmina_dir: Path,
@@ -815,6 +836,8 @@ def render_blog(
     # listed / resolved / linked + pārskati, kuros kāds vārds tekstā nav atrasts
     # (locījumā, ne pamatformā — T1: uzvārdu un locījumus nemeklējam).
     pol_link_pages = pol_listed = pol_resolved = pol_linked = pol_with_missing = 0
+    support_tpl = env.get_template("_support_line.html.j2")
+    support_at_end: list[str] = []
 
     # Individual blog posts (with prev/next navigation)
     for i, post in enumerate(blog_posts):
@@ -833,6 +856,12 @@ def render_blog(
             pol_resolved += report["resolved"]
             pol_linked += len(report["linked"])
             pol_with_missing += bool(report["missing"])
+        line, opening_line = (
+            support_tpl.render(support_noun="pārskats", assets_prefix="../", support_early=early)
+            for early in (False, True))
+        content_html, support_placed = _place_support_line(content_html, line, opening_line)
+        if not support_placed:
+            support_at_end.append(post["slug"])
         prev_post = blog_posts[i + 1] if i + 1 < len(blog_posts) else None
         next_post = blog_posts[i - 1] if i > 0 else None
         template_name = "_weekly_body.html.j2" if is_weekly else "blog-post.html.j2"
@@ -847,11 +876,17 @@ def render_blog(
             "prev_post": prev_post,
             "next_post": next_post,
             "back_href": "../analizes.html",
+            "support_noun": None if support_placed else "pārskats",
             "latest_analysis": latest_analysis,
             # Lodziņš + polpop.js tikai lapās, kurās ir politiķu saites.
             "pol_asof": pol_summaries["as_of"] if has_pol_links else None,
             "BASE_URL": BASE_URL,
         })
+    print(
+        f"[blog] atbalsta rinda aiz ievada: {len(blog_posts) - len(support_at_end)} no "
+        f"{len(blog_posts)}; lapas beigās: {', '.join(support_at_end) or '0'}",
+        file=sys.stderr,
+    )
     if day_politician_ids is not None:
         print(
             f"[blog] politiķu saites dienas pārskatos ({pol_link_pages}): "

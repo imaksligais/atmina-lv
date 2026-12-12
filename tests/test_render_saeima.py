@@ -249,7 +249,7 @@ def test_saeima_page_end_to_end(tmp_path, monkeypatch, fixture_db):
     for name in mand["suspended"]:
         assert f'aria-label="{name},' not in html, f"{name} nolicis mandātu, bet sēdvieta vēl ir"
     for s in mand["substitutes"]:
-        assert "ministra vietā" in _row(html, _slugify(s["name"])), f"{s['name']}: rindā nav «ministra vietā»"
+        assert "Ministra vietā" in _row(html, _slugify(s["name"])), f"{s['name']}: rindā nav «ministra vietā»"
         assert f'data-list="{s["list_nr"]}"' in _seat(html, s["name"]), f"{s['name']} nav sava saraksta sēdvietā"
     kom = re.findall(r'<details class="slv-kom-item" id="kom-[^"]+">.*?</details>', html, re.S)
     assert len(kom) == 16, f"komisiju blokā {len(kom)} komisijas, jābūt 16"

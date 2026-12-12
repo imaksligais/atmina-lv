@@ -1,14 +1,14 @@
 ---
 topic: Koalīcija un partijas
-positions: 1254
+positions: 1387
 votes: 4750
-politicians: 133
+politicians: 147
 contradictions: 10
-last_activity: '2026-11-26 00:00:00'
+last_activity: '2026-12-11 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/andris-suvajevs|Andris Šuvajevs]]'
 - '[[persons/ainars-slesers|Ainārs Šlesers]]'
+- '[[persons/edmunds-jurevics|Edmunds Jurēvics]]'
 - '[[persons/evika-silina|Evika Siliņa]]'
-- '[[persons/ilze-indriksone|Ilze Indriksone]]'
 ---

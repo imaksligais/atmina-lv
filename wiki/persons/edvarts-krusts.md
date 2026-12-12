@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 58
 votes: 0
 contradictions: 0
-mentioned_in: 313
+mentioned_in: 316
 last_active: 2026-11-09
 top_topics:
 - Imigrācija
@@ -18,6 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/imigracija|Imigrācija]] (22%), [[topics/sociala-politika|Sociālā politika]] (19%), [[topics/izglitiba|Izglītība]] (9%)
-- **30d:** 1 claims, 0.1× bāzes līnija
 - **Spriedzes:** [[persons/ainars-slesers|Ainārs Šlesers]] (1 uzbrukums), [[persons/andris-kulbergs|Andris Kulbergs]] (1 uzbrukums), [[persons/andris-spruds|Andris Sprūds]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

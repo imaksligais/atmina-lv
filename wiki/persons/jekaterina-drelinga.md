@@ -4,7 +4,7 @@ party: Latvija Pirmajā Vietā
 role: Saeimas deputāte (14. Saeima)
 relationship_type: tracked
 positions: 3
-votes: 6593
+votes: 8074
 contradictions: 0
 mentioned_in: 35
 last_active: 2026-09-24

@@ -47,7 +47,7 @@ Write the answer in your review report. If "jā" — flag those pairs for second
 
 ## When to Run
 
-Run after `@claim-extractor` has processed new documents. Review:
+`/dienas-rutina` 3. solis (pārbaudi, tad glabā) un `/deep-check` tevi sauc katram mednieka kandidātam PIRMS glabāšanas; glabā tikai tavus izdzīvojušos (`reviewed=True`, `confirmed=0`). Pēc glabāšanas tevi sauc tikai rindām, ko `print_routine` rāda kā nepārskatītas (glabātas bez `reviewed=True`, piem., ar roku; `/dienas-rutina` 4. solis). Review:
 1. New claims (especially high-salience ones)
 2. New contradictions (ALL of them — these go on the front page)
 3. High-confidence claims from ambiguous sources
@@ -81,8 +81,8 @@ After review, assign a robustness score:
 |---|---|---|
 | **Strong** | Both positions clearly stated, clearly contradictory, well-sourced | Keep — front-page worthy |
 | **Medium** | Plausible contradiction but context could explain it | Keep with lower salience |
-| **Weak** | Over-interpretation, missing context, or legitimate evolution | Downgrade severity or remove |
-| **False** | Not actually contradictory when context is considered | Delete via DB |
+| **Weak** | Over-interpretation, missing context, or legitimate evolution | Downgrade severity or reject (§ 5) |
+| **False** | Not actually contradictory when context is considered | Reject, never delete the row (§ 5) |
 
 ### 5. Action
 
@@ -124,8 +124,7 @@ else:
 db.commit()
 ```
 
-**Tabulas „False → Delete via DB" rinda ir novecojusi formulējums** — nedzēs rindu.
-Nepublicētam kandidātam pazemini `salience` un atzīmē `reviewed=1, confirmed=0`; rinda
+**Rindu nekad nedzēs.** Nepublicētam kandidātam pazemini `salience` un atzīmē `reviewed=1, confirmed=0`; rinda
 paliek kā audita pēda, un tā tik un tā nav publiski redzama. Publicētu — tikai
 `withdraw_contradiction()` (`confirmed=-1`, lapa paliek ar atsaukuma piezīmi).
 

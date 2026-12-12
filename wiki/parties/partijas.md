@@ -1,27 +1,29 @@
 # Partijas — Indekss
 
-_Atjaunots: 2026-11-26 23:18:40_
+_Atjaunots: 2026-12-12 16:36:09_
 
 **18** partijas
 
+_Visi skaitļi attiecas uz pašreizējiem aktīvajiem biedriem. «Par», «Pret» un «Atturas» ir viņu individuālās balsis visā periodā, nevis frakcijas nostāja balsojuma dienā; «Pretrunas» — tikai publicētās._
+
 | Partija | Biedri | Pozīcijas | Pretrunas | Par | Pret | Atturas |
 |---|---|---|---|---|---|---|
-| [[parties/apvienotais-saraksts\|Apvienotais saraksts]] | 55 | 2515 | 14 | 69549 | 13687 | 6008 |
-| [[parties/jauna-vienotiba\|Jaunā Vienotība]] | 35 | 1790 | 14 | 108705 | 38295 | 24688 |
-| [[parties/nacionala-apvieniba\|Nacionālā apvienība]] | 23 | 1774 | 5 | 59862 | 11231 | 2865 |
-| [[parties/progresivie\|Progresīvie]] | 18 | 961 | 7 | 41411 | 12015 | 7239 |
-| [[parties/latvija-pirmaja-vieta\|Latvija Pirmajā Vietā]] | 24 | 848 | 7 | 52260 | 12304 | 204 |
-| [[parties/zalo-un-zemnieku-savieniba\|Zaļo un Zemnieku savienība]] | 21 | 809 | 3 | 78871 | 17756 | 18361 |
-| [[parties/bezpartejisks\|Bezpartejisks]] | 10 | 779 | 1 | 4928 | 1698 | 1205 |
-| [[parties/mmn\|MMN]] | 9 | 604 | 1 | 4310 | 845 | 283 |
-| [[parties/austosa-saule-latvijai\|Austošā Saule Latvijai]] | 4 | 491 | 0 | 0 | 0 | 0 |
-| [[parties/latvijas-attistibai\|Latvijas attīstībai]] | 2 | 163 | 0 | 0 | 0 | 0 |
-| [[parties/suverena-varajaunlatviesi\|Suverēnā vara/Jaunlatvieši]] | 15 | 97 | 1 | 323 | 193 | 0 |
-| [[parties/jkp\|JKP]] | 2 | 80 | 0 | 0 | 0 | 0 |
-| [[parties/gods-kalpot-rigai\|Gods kalpot Rīgai]] | 1 | 61 | 0 | 3876 | 1203 | 770 |
-| [[parties/sarauj-latgale\|SARAUJ, LATGALE!]] | 1 | 54 | 1 | 0 | 0 | 0 |
-| [[parties/stabilitatei\|Stabilitātei!]] | 8 | 36 | 0 | 39401 | 16300 | 2 |
-| [[parties/kopa-latvijai\|Kopā Latvijai]] | 2 | 29 | 0 | 23 | 7 | 0 |
+| [[parties/apvienotais-saraksts\|Apvienotais saraksts]] | 55 | 2780 | 13 | 70129 | 13337 | 5983 |
+| [[parties/jauna-vienotiba\|Jaunā Vienotība]] | 35 | 2001 | 10 | 103844 | 35631 | 23797 |
+| [[parties/nacionala-apvieniba\|Nacionālā apvienība]] | 23 | 1960 | 3 | 57491 | 10264 | 2657 |
+| [[parties/progresivie\|Progresīvie]] | 18 | 1095 | 6 | 38457 | 11093 | 6674 |
+| [[parties/latvija-pirmaja-vieta\|Latvija Pirmajā Vietā]] | 24 | 959 | 3 | 52462 | 12524 | 192 |
+| [[parties/bezpartejisks\|Bezpartejisks]] | 10 | 957 | 1 | 4928 | 1698 | 1205 |
+| [[parties/zalo-un-zemnieku-savieniba\|Zaļo un Zemnieku savienība]] | 21 | 816 | 1 | 75481 | 17094 | 17603 |
+| [[parties/mmn\|MMN]] | 9 | 661 | 1 | 4310 | 845 | 283 |
+| [[parties/austosa-saule-latvijai\|Austošā Saule Latvijai]] | 4 | 592 | 0 | 0 | 0 | 0 |
+| [[parties/suverena-varajaunlatviesi\|Suverēnā vara/Jaunlatvieši]] | 15 | 197 | 0 | 1154 | 558 | 0 |
+| [[parties/latvijas-attistibai\|Latvijas attīstībai]] | 2 | 192 | 0 | 0 | 0 | 0 |
+| [[parties/jkp\|JKP]] | 2 | 99 | 0 | 0 | 0 | 0 |
+| [[parties/gods-kalpot-rigai\|Gods kalpot Rīgai]] | 1 | 63 | 0 | 3876 | 1203 | 770 |
+| [[parties/sarauj-latgale\|SARAUJ, LATGALE!]] | 1 | 58 | 1 | 0 | 0 | 0 |
+| [[parties/stabilitatei\|Stabilitātei!]] | 8 | 37 | 0 | 31062 | 13556 | 2 |
+| [[parties/kopa-latvijai\|Kopā Latvijai]] | 2 | 32 | 0 | 80 | 20 | 0 |
 | [[parties/saskanas-centrs\|Saskaņas Centrs]] | 1 | 7 | 0 | 0 | 0 | 0 |
 | [[parties/gobzema-saraksts\|Gobzema saraksts]] | 2 | 7 | 0 | 0 | 0 | 0 |
 

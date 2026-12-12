@@ -356,7 +356,7 @@ def _build_topic_frontmatter(
     """Build frontmatter dict for a topic page.
 
     `positions` = retoriskās pozīcijas šajā tēmā (claim_type='position').
-    `votes` = Saeimas balsojumi šajā tēmā (claim_type='saeima_vote').
+    `votes` = deputātu balsu ieraksti šajā tēmā (claim_type='saeima_vote').
     `politicians` un `top_politicians` skaita TIKAI position aktivitāti, lai
     tēmas leaderboard atspoguļo, kuri politiķi par tēmu RUNĀ, ne kuri tikai
     procedūriski par to balsojuši.

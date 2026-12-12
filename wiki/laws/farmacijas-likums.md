@@ -31,6 +31,7 @@ Likums regulē fizisko un juridisko personu darbību farmācijas jomā. Tā mēr
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [69/Lp15](/likumprojekti/69-lp15.html) | Grozījumi Farmācijas likumā | procesā | 10.12.2026 |
 | [1344/Lp14](/likumprojekti/1344-lp14.html) | Grozījumi Farmācijas likumā | 3. lasījums (pieņemts) | 22.10.2026 |
 | [1185/Lp14](/likumprojekti/1185-lp14.html) | Grozījumi Farmācijas likumā | 3. lasījums (pieņemts) | 27.05.2026 |
 <!-- /BILLS-SYNC-AUTO -->

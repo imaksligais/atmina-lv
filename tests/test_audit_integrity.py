@@ -566,7 +566,7 @@ def _vector_db(tmp_path, embedded_as: str) -> tuple[str, Path]:
     data = tmp_path / "data"
     data.mkdir()
     (data / "fix_x.sql").write_text("UPDATE claims SET stance = 'jauns' WHERE id = 1;", encoding="utf-8")
-    (data / "reembed_elektr_vectors_2026-08-03.ids").write_text("2\n", encoding="utf-8")
+    (data / "vector_control_positions.ids").write_text("2\n", encoding="utf-8")
     path = _mkdb(tmp_path, params=[
         ("INSERT INTO claims (id, topic, stance) VALUES (1, 'T', 'jauns'), (2, 'T', 'ctrl')", ()),
         ("INSERT INTO claim_vectors VALUES (1, ?)", (_float_list_to_bytes(_fake_embed(embedded_as)),)),

@@ -1,0 +1,9 @@
+{#- Vienīgā vieta vietnē, kur stāv izmaksu un saņemtā summas (lieto atbalsta lapa un
+    «Par mums»). Saņemtajam vienmēr nosauc mēnesi; summa ir pēc Patreon maksām
+    (Patreon → Balance history → Finalized earnings). Izmaksas eiro (operators 2026-12-11).
+    patreon_join ved uz 3 € līmeni: Patreon sākumlapā lielā poga ir «Join for free»,
+    un cena tur nav redzama (pārbaudīts 2026-12-10). -#}
+{% set cost_month = "ap 200&nbsp;€"|safe %}
+{% set received_year = "2026" %}
+{% set received = [("oktobrī", "10,10&nbsp;€"|safe), ("novembrī", "10,45&nbsp;€"|safe)] %}
+{% set patreon_join = "https://atbalsts.atmina.lv/membership" %}

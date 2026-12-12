@@ -67,13 +67,10 @@
 {% block content %}
 <section class="pagehead-section slv" data-lens="saraksts" id="slv">
 {% set slv_lead %}
-      <p class="slv-lead">Visi {{ total }} ievēlētie deputāti vienā skatā. Pieskaries sēdvietai, lai redzētu pozīcijas, pretrunas un balsojumus.</p>
+      <p class="slv-lead">Visi ievēlētie deputāti vienā skatā. Pieskaries sēdvietai, lai redzētu pozīcijas, pretrunas un balsojumus.</p>
       <p class="slv-status">{% if provisional %}<span class="badge badge-yellow">Provizoriski — CVK aprēķins{% if updated_short %}, {{ updated_short }}{% endif %}</span>{% else %}<span>Oficiālie CVK rezultāti{% if updated_short %}, {{ updated_short }}{% endif %}</span>{% endif %} <a href="{{ source_url|safe_url }}" target="_blank" rel="noopener">CVK avots ↗</a></p>{% endset %}
-  {% call pagehead("Saeimas sastāvs · 2026–2030", "15. Saeima", header_class="slv-head", lead=slv_lead) %}
-      {{ metric("Deputāti", total) }}
-      {{ metric("Saraksti", lists|length) }}
-      {{ metric("Ar profilu", tracked_n) }}
-  {%- endcall %}
+  {#- Skaitļu josla izņemta (§1.5, 2026-11-28): deputātu skaits ir pusloka centrā, saraksti — leģendā, «Dati par N no N» — leģendas piezīmē. #}
+  {% call pagehead("Saeimas sastāvs · 2026–2030", "15. Saeima", header_class="slv-head", lead=slv_lead, metrics=false) %}{%- endcall %}
 
   <div class="slv-lenses seg-ctl{% if gov %} has-gov{% endif %}" role="group" aria-label="Ko rāda krāsas" hidden>
     <button type="button" class="seg-ctl-btn slv-lens" data-lens="saraksts" aria-pressed="true">Saraksts</button>
@@ -101,7 +98,7 @@
       </div>
 
       <p class="slv-summary">
-        <span data-lens-for="saraksts">{{ total }} deputāti no {{ lists|length }} sarakstiem</span>
+        <span data-lens-for="saraksts">Ievēlēti no {{ lists|length }} {{ lists|length|lv_plural("saraksta", "sarakstiem") }}</span>
         {%- if gov %}
         <span data-lens-for="koalicija">{{ gov.counts.koalicija }} no {{ total }} deputātiem ir valdības koalīcijā</span>
         <span data-lens-for="uzticiba">Uzticības balsojumā {{ gov.date_short }}: {{ gov.uzt_counts.par }} par, {{ gov.uzt_counts.pret }} pret{% if gov.uzt_counts.atturas %}, {{ gov.uzt_counts.atturas }} atturas{% endif %}</span>
@@ -256,7 +253,7 @@
   <section class="slv-lists" aria-labelledby="slv-lists-title">
     <div class="section-head">
       <div>
-        <div class="section-head-kicker">Visi {{ total }}</div>
+        <div class="section-head-kicker">Visi deputāti</div>
         <h2 class="section-head-title" id="slv-lists-title">Deputāti pa sarakstiem</h2>
       </div>
     </div>

@@ -97,9 +97,9 @@
                 {% elif sec_key == 'loans_given' %}
                   {{ d.payload.amount|lv_money(d.payload.currency) }}{% if d.payload.amount_in_words %} <span style="color:var(--text-muted);">({{ d.payload.amount_in_words|word_trunc(90) }})</span>{% endif %}
                 {% endif %}
-                {% if d.delta == 'new' %}<span class="vad-delta-marker vad-delta-marker-new">jauns</span>
-                {% elif d.delta == 'modified' %}<span class="vad-delta-marker vad-delta-marker-modified">mainījies</span>
-                {% elif d.delta == 'removed' %}<span class="vad-delta-marker vad-delta-marker-removed">vairs nav</span>
+                {% if d.delta == 'new' %}<span class="vad-delta-marker vad-delta-marker-new">Jauns</span>
+                {% elif d.delta == 'modified' %}<span class="vad-delta-marker vad-delta-marker-modified">Mainījies</span>
+                {% elif d.delta == 'removed' %}<span class="vad-delta-marker vad-delta-marker-removed">Vairs nav</span>
                 {% endif %}
                 {% if d.diff_text %}<div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">{{ d.diff_text }}</div>{% endif %}
               </td>

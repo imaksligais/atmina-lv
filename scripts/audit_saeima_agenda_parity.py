@@ -287,14 +287,18 @@ def _db_url_moments() -> dict[str, tuple[str, str]]:
         db.close()
 
 
-_DKID_RE = re.compile(r'actualXML_DkId\s*=\s*"([0-9A-Fa-f]{32})"')
+# Abas formas: bez domuzīmēm (līdz 2026-11) un ar tām (no 2026-11-17).
+_DKID_RE = re.compile(
+    r'actualXML_DkId\s*=\s*"([0-9A-Fa-f]{32}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}'
+    r'-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})"')
 _DRAW_DKP_DT_ARG = 14  # 34-arg forma: punkta datums «DD.MM.YYYY» (`nr=` lapā)
 
 
 def _dashed(hex32: str) -> str:
-    """`actualXML_DkId` nāk bez domuzīmēm; `nr=` bez tām atdod TUKŠU darba kārtību
-    (mērīts 2026-11-10: 0 `drawDKP_*` izsaukumu), tāpēc GUID jāsaliek atpakaļ."""
-    h = hex32.lower()
+    """`actualXML_DkId` nāca bez domuzīmēm (no 2026-11-17 — ar tām); `nr=` bez tām
+    atdod TUKŠU darba kārtību (mērīts 2026-11-10: 0 `drawDKP_*` izsaukumu), tāpēc
+    GUID vienmēr saliek formā ar domuzīmēm."""
+    h = hex32.replace("-", "").lower()
     return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
 
 

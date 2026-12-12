@@ -1,10 +1,10 @@
 ---
 topic: Sociālā politika
-positions: 502
-votes: 32412
-politicians: 113
-contradictions: 8
-last_activity: '2026-11-26 00:00:00'
+positions: 599
+votes: 32782
+politicians: 124
+contradictions: 11
+last_activity: '2026-12-10 00:00:00'
 top_politicians:
 - '[[persons/elina-treija|Elīna Treija]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'

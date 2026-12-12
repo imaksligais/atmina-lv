@@ -32,6 +32,7 @@ sys.path.insert(0, str(REPO))
 from src.briefs import current_routine_day  # noqa: E402
 from src.db import get_db  # noqa: E402
 from src.quality import restore_text_from_source  # noqa: E402
+from src.support import STANCE_MAX_WORDS, stance_too_long  # noqa: E402
 
 DATA_DIR = REPO / "data"
 _ID_LINE = re.compile(r"WHERE id = (\d+);")
@@ -77,6 +78,9 @@ def load_fixes(path: str) -> list[dict]:
             raise ValueError(f"id {f['id']}: tukšs quote")
         if f.get("stance") is not None and not str(f["stance"]).strip():
             raise ValueError(f"id {f['id']}: tukša stance")
+        n_words = stance_too_long(f.get("stance"))
+        if n_words:  # tā pati robeža, ko save_analysis liek jaunām pozīcijām
+            raise ValueError(f"id {f['id']}: stance {n_words} vārdi (max {STANCE_MAX_WORDS})")
         if f.get("stated_at") is not None and not _DATE.match(f["stated_at"]):
             raise ValueError(f"id {f['id']}: stated_at nav YYYY-MM-DD")
     return fixes

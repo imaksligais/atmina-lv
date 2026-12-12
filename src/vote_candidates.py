@@ -55,6 +55,30 @@ def _is_session_procedure(motif: str | None) -> bool:
     return bool(motif and _SESSION_MOTIF_RE.search(motif))
 
 
+# Likumprojekts, kas sēdē nonācis TIKAI kā procedūras jautājums (operators 2026-12-04):
+# dienas sarakstā to rāda atsevišķi un ar atzīmi, jo deputāts par to mēdz būt izteicies
+# (03.12.2026. Jurēvicam pazuda paša 14/Lp15). Atzīme nosauc balsojuma VEIDU, ne iznākumu —
+# nodošanu komisijām Saeima var arī noraidīt. Steidzamība un kaili priekšlikumi paliek ārā.
+_REFERRAL_KINDS = (
+    (re.compile(r"nodošan\w*\s+.*komisij", re.IGNORECASE | re.DOTALL), "tikai nodošana komisijām (procedurāls)"),
+    (re.compile(r"iekļaušan\w*\s+.*darba\s+kārtīb", re.IGNORECASE | re.DOTALL), "tikai iekļaušana darba kārtībā (procedurāls)"),
+)
+
+
+def _referral_kind(motif: str | None) -> str | None:
+    return next((label for rx, label in _REFERRAL_KINDS if motif and rx.search(motif)), None)
+
+
+# Likumprojekta numurs tekstā («17/Lp15», «315/Lm14»). Ekstraktors to parasti ieraksta `reasoning`,
+# ne `stance` — 04.12.2026. tāpēc divas pozīcijas ar nosauktu likumprojektu palika ārpus saraksta.
+_BILL_NR_RE = re.compile(r"(?<![\w/])(\d{1,4}/L[pm]\d{1,2})(?!\w)")
+
+
+def named_bill_numbers(*texts: str | None) -> list[str]:
+    """Tekstos nosauktie likumprojektu numuri, pirmā minējuma secībā, bez atkārtojumiem."""
+    return list(dict.fromkeys(m for t in texts for m in _BILL_NR_RE.findall(t or "")))
+
+
 def load_bills(db: sqlite3.Connection) -> dict[str, dict[str, Any]]:
     """Visi likumprojekti: atslēga `document_nr` vai `vote:<id>` balsojumam bez numura."""
     bills: dict[str, dict[str, Any]] = {}
@@ -118,7 +142,8 @@ def deputy_ballots(db: sqlite3.Connection, pid: int) -> dict[str, list[dict[str,
     """Likumprojekts → šī deputāta NODOTĀS balsis (`Nebalsoja` nav nostāja)."""
     out: dict[str, list[dict[str, Any]]] = {}
     for r in db.execute(
-        """SELECT sv.id, sv.document_nr, sv.vote_date, sv.motif, sv.url, siv.vote
+        """SELECT sv.id, sv.document_nr, sv.vote_date, sv.motif, sv.url, sv.result, sv.result_source,
+                  sv.total_par, sv.total_pret, sv.total_atturas, siv.vote
            FROM saeima_individual_votes siv JOIN saeima_votes sv ON sv.id = siv.vote_id
            WHERE siv.politician_id = ? AND siv.vote IN (?, ?, ?)
            ORDER BY sv.vote_date, sv.vote_time""",
@@ -150,18 +175,26 @@ def shortlist(
 ) -> dict[str, Any]:
     """Katrai pozīcijai `top` tuvākie likumprojekti, par kuriem deputāts ir balsojis.
 
+    Likumprojekts, ko pozīcija nosauc ar numuru (`stance`, `quote` vai `reasoning`), iet
+    VIRS ranga saraksta ar `named=True` — bet tikai tad, ja deputātam tur ir paša nodota
+    balss. Ja visa ķēde ir procedūra, `procedural_only=True` (T14: tā nav balss pēc būtības);
+    nenosauktas procedūras ķēdes sarakstā joprojām nenonāk. Nosauktie bez paša balss ir
+    `named_without_ballot`.
+
     Atgriež `{"positions": [...], "stats": {...}}`; `stats` ir saucēji — cik likumprojektu
     bija izvēlē un cik pozīciju izlaistas bez vektora vai datuma.
     """
     ensure_vec(db)
     bills = bills if bills is not None else load_bills(db)
     vectors = vectors if vectors is not None else bill_vectors(bills)
-    ballots = {k: v for k, v in deputy_ballots(db, pid).items() if k in bills and bills[k]["substantive"]}
-    stats = {"bills_voted": len(ballots), "positions_in": len(position_ids), "no_vector": 0, "top": top}
+    cast = {k: v for k, v in deputy_ballots(db, pid).items() if k in bills}
+    ballots = {k: v for k, v in cast.items() if bills[k]["substantive"]}
+    stats = {"bills_voted": len(ballots), "positions_in": len(position_ids), "no_vector": 0, "top": top, "named": 0}
     out = []
     for cid in position_ids:
         pos = db.execute(
-            "SELECT id, topic, stance, quote, stated_at FROM claims WHERE id = ? AND opponent_id = ? AND claim_type = 'position'",
+            "SELECT id, topic, stance, quote, reasoning, stated_at FROM claims "
+            "WHERE id = ? AND opponent_id = ? AND claim_type = 'position'",
             (cid, pid),
         ).fetchone()
         vec = _claim_vector(db, cid) if pos else None
@@ -169,18 +202,25 @@ def shortlist(
             stats["no_vector"] += 1
             continue
         text = f"{pos['stance'] or ''} {pos['quote'] or ''}"
-        ranked = []
-        for key, own in ballots.items():
-            b = bills[key]
-            days = min((d for d in (_days_apart(pos["stated_at"], v["vote_date"]) for v in own) if d is not None), default=None)
-            s = score(float(np.dot(vec, vectors[key])), lexical_overlap(text, b["text"]), b["topic"] == pos["topic"], days)
-            ranked.append((s, key))
-        ranked.sort(reverse=True)
+
+        mentioned = named_bill_numbers(pos["stance"], pos["quote"], pos["reasoning"])
+        named = [k for k in mentioned if k in cast]
+        stats["named"] += len(named)
+        scores = {}
+        for key, own in cast.items():
+            if key in ballots or key in named:
+                b = bills[key]
+                days = min((d for d in (_days_apart(pos["stated_at"], v["vote_date"]) for v in own) if d is not None), default=None)
+                scores[key] = score(float(np.dot(vec, vectors[key])), lexical_overlap(text, b["text"]), b["topic"] == pos["topic"], days)
+        ranked = sorted(((s, key) for key, s in scores.items() if key not in named), reverse=True)[:top]
         out.append({
             "claim_id": cid, "topic": pos["topic"], "stated_at": pos["stated_at"], "stance": pos["stance"],
             "quote": pos["quote"],
-            "bills": [{"key": key, "score": round(s, 3), "topic": bills[key]["topic"], "text": bills[key]["text"],
-                       "ballots": ballots[key]} for s, key in ranked[:top]],
+            "named_without_ballot": [k for k in mentioned if k not in cast],
+            "bills": [{"key": key, "score": round(scores[key], 3), "topic": bills[key]["topic"], "text": bills[key]["text"],
+                       "ballots": cast[key], **mark}
+                      for key, mark in [(k, {"named": True, "procedural_only": not bills[k]["substantive"]}) for k in named]
+                      + [(key, {}) for _, key in ranked]],
         })
     return {"positions": out, "stats": stats}
 
@@ -200,22 +240,33 @@ def positions_for_votes(
     balsojums 08.10.), un `shortlist()` ar dienas pozīcijām to neredz.
     Katram likumprojektam, par kuru deputāts `vote_day` nodevis saturisku balsi,
     atgriež `top` tuvākās viņa pozīcijas. `only_keys` — tikai zelta testam.
+
+    `procedural_bills` ir ATSEVIŠĶS saraksts: likumprojekti, kuru visa ķēde ir procedūra
+    un par kuriem deputāts tajā dienā balsoja tikai nodošanā komisijām vai iekļaušanā
+    darba kārtībā. Katram ir `procedural` (balsojuma veids) un `outcome` (ierakstītais
+    iznākums); tā nav balss pēc būtības (T14), un `bills` lasītāji tos neredz.
     """
     from src.contradiction_candidates import load_position_vectors
 
     bills = bills if bills is not None else load_bills(db)
     vectors = vectors if vectors is not None else bill_vectors(bills)
-    ballots = {k: v for k, v in deputy_ballots(db, pid).items() if k in bills and bills[k]["substantive"]}
+    cast = {k: v for k, v in deputy_ballots(db, pid).items() if k in bills}
+    ballots = {k: v for k, v in cast.items() if bills[k]["substantive"]}
     todays = {k: v for k, v in ballots.items() if any(b["vote_date"] == vote_day for b in v)}
+    referred = {}
+    for k, v in cast.items():
+        day_votes = [b for b in v if b["vote_date"] == vote_day and _referral_kind(b["motif"])]
+        if day_votes and not bills[k]["substantive"]:
+            referred[k] = (v, day_votes[-1])
     if only_keys is not None:
-        todays = {k: v for k, v in ballots.items() if k in only_keys}
+        todays, referred = {k: v for k, v in ballots.items() if k in only_keys}, {}
     ids, matrix = load_position_vectors(db, pid)
     meta = {}
     if ids:
         q = f"SELECT id, topic, stance, quote, stated_at FROM claims WHERE id IN ({','.join('?' * len(ids))})"
         meta = {r["id"]: r for r in db.execute(q, ids)}
-    out = []
-    for key, own in todays.items():
+
+    def entry(key: str, own: list[dict[str, Any]]) -> dict[str, Any]:
         b = bills[key]
         cos = matrix @ vectors[key] if ids else np.zeros(0)
         ranked = []
@@ -225,10 +276,18 @@ def positions_for_votes(
             text = f"{m['stance'] or ''} {m['quote'] or ''}"
             ranked.append((score(float(c), lexical_overlap(text, b["text"]), b["topic"] == m["topic"], days), cid))
         ranked.sort(reverse=True)
-        out.append({"key": key, "topic": b["topic"], "text": b["text"], "ballots": own,
-                    "positions": [{"claim_id": cid, "score": round(s, 3), "stated_at": meta[cid]["stated_at"],
-                                   "topic": meta[cid]["topic"], "stance": meta[cid]["stance"]} for s, cid in ranked[:top]]})
-    return {"bills": out, "stats": {"bills_today": len(todays), "positions": len(ids), "top": top}}
+        return {"key": key, "topic": b["topic"], "text": b["text"], "ballots": own,
+                "positions": [{"claim_id": cid, "score": round(s, 3), "stated_at": meta[cid]["stated_at"],
+                               "topic": meta[cid]["topic"], "stance": meta[cid]["stance"]} for s, cid in ranked[:top]]}
+
+    out = [entry(key, own) for key, own in todays.items()]
+    procedural = []
+    for key, (own, day_vote) in referred.items():
+        computed = " (aprēķināts, nav darba kārtības vārds)" if day_vote["result"] and day_vote["result_source"] != "agenda_label" else ""
+        procedural.append({**entry(key, own), "procedural": _referral_kind(day_vote["motif"]),
+                           "outcome": (day_vote["result"] or "nav ierakstīts") + computed})
+    return {"bills": out, "procedural_bills": procedural,
+            "stats": {"bills_today": len(todays), "procedural_today": len(procedural), "positions": len(ids), "top": top}}
 
 
 # --- Jev priekššķirotājs pārim (pozīcija, likumprojekts ar paša balsi) ---------------------

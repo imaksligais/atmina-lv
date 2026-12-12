@@ -77,8 +77,6 @@ def _run_source(monkeypatch, items, platform="web"):
     monkeypatch.setattr(ing, "_passes_keyword_filter", lambda t: True)
     monkeypatch.setattr(ing, "_detect_language", lambda t: ("lv", 1.0))
     monkeypatch.setattr(ing, "insert_document", fake_insert_document)
-    monkeypatch.setattr(ing, "embed_document", lambda t: [])
-    monkeypatch.setattr(ing, "insert_chunks", lambda d, c: None)
     monkeypatch.setattr(ing, "_reset_failures", lambda sid: None)
     monkeypatch.setattr(
         ing, "log_action",

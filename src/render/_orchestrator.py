@@ -36,6 +36,7 @@ from src.outlets import load_outlets
 from src.render._common.dates import _initials_from_name, iso_datetime_lv, lv_date_accusative
 from src.scope import NOT_ATTENDANCE_SQL
 from src.render._common import (
+    lv_after_gap,
     lv_date,
     lv_date_short,
     lv_dates_in_text,
@@ -168,9 +169,8 @@ def _copy_host_config(atmina_dir: Path) -> list[str]:
         if src.exists():
             # newline LF: Windows write_text citādi dod CRLF; Cloudflare
             # `_headers` parseris gaida LF.
-            (atmina_dir / dest_name).write_text(
-                src.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
-            )
+            text = src.read_text(encoding="utf-8")
+            (atmina_dir / dest_name).write_text(text, encoding="utf-8", newline="\n")
             copied.append(dest_name)
     return copied
 
@@ -235,6 +235,7 @@ def _make_env() -> Environment:
     env.filters["lv_money"] = _lv_money
     env.filters["lv_number"] = _lv_number
     env.filters["salience_label"] = _salience_label
+    env.filters["lv_after_gap"] = lv_after_gap
     # Griež pie vārda robežas, viens «…», bez «,…» (Jinja `truncate` ar
     # killwords vai «...» noklusējumu to nedara).
     env.filters["word_trunc"] = lambda s, n: word_truncate(str(s or ""), int(n))
@@ -677,6 +678,18 @@ def _generate_public_site(
             "canonical_url": f"{BASE_URL}/kontakti.html",
         })
 
+        # 12c. Atbalsta lapa ar savu OG kartīti (summu kartītē nav).
+        _render_page(env, "atbalsts.html.j2", atmina_dir / "atbalsts.html", {})
+        card = og_render.section_card(
+            "Atbalsts", "Bez maksas un bez reklāmām",
+            "Palīdzi uzturēt politiķu izteikumu un balsojumu arhīvu.",
+            [og_render.og_stat(stats["claims"], "pozīcija ar avotu", "pozīcijas ar avotu"),
+             og_render.og_stat(stats["votes"], "Saeimas balsojums", "Saeimas balsojumi")],
+            "atmina.lv/atbalsts")
+        og_render.render_og_images(
+            [(atmina_dir / "assets" / "og" / "atbalsts.png",
+              env.get_template("og-section.html.j2").render(card=card))], atmina_dir)
+
         # 13. 404 page (served by host for any unknown URL)
         _render_page(env, "404.html.j2", atmina_dir / "404.html", {
             "canonical_url": f"{BASE_URL}/404.html",
@@ -779,7 +792,7 @@ def _generate_sitemap(
         "saites.html", "finanses.html", "analizes.html", "temas.html",
         "spriedzes.html", "about.html", "kontakti.html", "blog.html", "likumi.html",
         "likumprojekti.html",
-        "statistika.html", "saeima.html",
+        "statistika.html", "saeima.html", "atbalsts.html",
     ]
     if VALDIBA_PUBLISHED:
         root_pages.append("valdiba.html")

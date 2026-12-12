@@ -107,9 +107,9 @@ votes = db.execute('''
 
 **Note:** `claims.source_url` = `saeima_votes.url` precīzi; savienojums strādā jebkuram sasaukumam (`LIVS14`, `LIVS15`; 2026-09-27: 669 825/669 825). `claim_type` ir `'saeima_vote'`, ne `'vote'` (2026-06-11).
 
-**Structural SQL is mandatory for rhetoric↔vote (T9, T10).** Never replace this pass with an embedding lookup; an empty kNN result proves nothing. Similarity clusters by topic, so "atbalstu reformu" and "balsoja PRET reformu" are neighbours, not opposites. Historical vote claims do carry vectors (2026-08-02: 572 265/572 811; the 546 without one are a failed batch from 2026-04-05), but new `saeima_vote` claims are not auto-embedded — `store_claim()` skips them (`src/db.py::store_claim`), explicit `embedding_bytes` is honored (2026-08-21). A recent vote claim without a vector is expected.
+**Structural SQL is mandatory for rhetoric↔vote (T9, T10).** Never replace this pass with an embedding lookup; an empty kNN result proves nothing. Similarity clusters by topic, so "atbalstu reformu" and "balsoja PRET reformu" are neighbours, not opposites. `saeima_vote` claims have no vectors at all (not embedded since 2026-08-21, old ones removed 2026-12-10), so kNN cannot return a vote.
 
-**Balsojumu īsais saraksts pirmais (kopš 2026-11-13).** Deputātam ir mediāna 3 192 balsojumi 1 156 likumprojektos — visus pret katru pozīciju neizlasīsi, un pašizdomāta SQL atlase nav atkārtojama. Orķestrators tev iedod `scripts/vote_candidates.py` izdruku katram deputātam (pats to nepalaid paralēlā skrējienā — pirmais skrējiens embedē likumprojektus; ja izdrukas nav, pasaki to atskaitē un strādā ar SQL). Divi virzieni: dienas pozīcijām 10 tuvākie likumprojekti ar paša balsīm visā ķēdē; sēdes dienā (`--votes-day`) katram dienas likumprojektam 10 tuvākās deputāta pozīcijas. Tā ir LASĪŠANAS SECĪBA ar izmērītu pilnīgumu — no 13 publicētajām balsojumu pretrunām pozīcija → likumprojekts top-10 ir 10, balsojums → pozīcija top-10 ir 12 (`docs/audits/2026-11-13-pretrunu-faktu-parbaude/eval_vote_candidates.py`; mērīts paraugā) — ne verdikts, un tukšs saraksts neko nepierāda. Izlasi visus 10; ja pozīcija nosauc likumu vai lēmumu, kura sarakstā nav, atrodi to ar SQL kā līdz šim. Saraksts sākas no ŠODIENAS pozīcijas vai balsojuma: pretrunu starp divām vecām pusēm (#65, #66, #68) tas pats neatrod — šodienas izteikums tur ir tikai pavediens, pa kuru tu ej tālāk. Pēdas `denominators` laukā raksti `shortlist_pairs_read`, un katram kandidātam (arī noraidītam) `in_shortlist: true/false` — tā saraksta pilnīgumu mēra uz jauniem gadījumiem.
+**Balsojumu īsais saraksts pirmais (kopš 2026-11-13).** Deputātam ir mediāna 3 192 balsojumi 1 156 likumprojektos — visus pret katru pozīciju neizlasīsi, un pašizdomāta SQL atlase nav atkārtojama. Orķestrators tev iedod `scripts/vote_candidates.py` izdruku katram deputātam (pats to nepalaid paralēlā skrējienā — pirmais skrējiens embedē likumprojektus; ja izdrukas nav, pasaki to atskaitē un strādā ar SQL). Divi virzieni: dienas pozīcijām 10 tuvākie likumprojekti ar paša balsīm visā ķēdē; sēdes dienā (`--votes-day`) katram dienas likumprojektam 10 tuvākās deputāta pozīcijas. Kopš 2026-12-04 `--votes-day` izdrukas beigās ir bloks «TIKAI PROCEDŪRA (T14)»: likumprojekti, par kuriem deputāts tajā dienā balsoja tikai nodošanā komisijām vai iekļaušanā darba kārtībā, ar atzīmi un ierakstīto iznākumu (nodošanu var arī noraidīt). Tā nav balss pēc būtības un viena pati nav pretrunas pamats (T14; FP4 un «Critical Rules» 5. punkts); izlasi, ko deputāts par likumprojektu teicis, un raksti to kā procedurālu soli, nekad kā «balsoja par/pret likumu». Tā ir LASĪŠANAS SECĪBA ar izmērītu pilnīgumu — no 13 publicētajām balsojumu pretrunām pozīcija → likumprojekts top-10 ir 10, balsojums → pozīcija top-10 ir 12 (`docs/audits/2026-11-13-pretrunu-faktu-parbaude/eval_vote_candidates.py`; mērīts paraugā) — ne verdikts, un tukšs saraksts neko nepierāda. Izlasi visus 10; ja pozīcija nosauc likumu vai lēmumu, kura sarakstā nav, atrodi to ar SQL kā līdz šim. Kopš 2026-12-05 likumprojekts, ko pozīcija nosauc ar numuru (`stance`, `quote` vai `reasoning`), stāv virs saraksta ar zīmi «NOSAUKTS POZĪCIJĀ», ja deputātam tur ir paša balss; ar zīmi «TIKAI PROCEDŪRA (T14)» tā nav balss pēc būtības. Rinda «Pozīcijā nosaukts, bet paša nodotas balss nav» nozīmē, ka salīdzināt nav ar ko. Nosaukumu bez numura izdruka neredz — to joprojām meklē pats. `--votes-day` izdrukas tev iedod arī agrākām sēžu dienām (stenogrammas pozīcijas, balsojumi kopš tavas pēdējās pārbaudes). Saraksts sākas no ŠODIENAS pozīcijas vai balsojuma: pretrunu starp divām vecām pusēm (#65, #66, #68) tas pats neatrod — šodienas izteikums tur ir tikai pavediens, pa kuru tu ej tālāk. Pēdas `denominators` laukā raksti `shortlist_pairs_read`, un katram kandidātam (arī noraidītam) `in_shortlist: true/false` — tā saraksta pilnīgumu mēra uz jauniem gadījumiem.
 
 For each vote, compare against each position claim:
 
@@ -129,17 +129,7 @@ faction_pattern = db.execute('''
 ''', (row['vote_id'], row['faction'])).fetchall()
 ```
 
-   **15. Saeimas pagaidu izņēmums (operatora lēmums 2026-11-09).** Kamēr avots frakcijas nav reģistrējis, `faction` ir NULL VISĀM balsojuma rindām (8643: 96/96, 8644: 98/98), un `faction IS NULL` atgriež visu Saeimu, nevis frakciju — tas nav frakcijas sadalījums un disciplīnas slieksni ar to nemēra. Vispirms pārbaudi: `SELECT COUNT(*), SUM(faction IS NULL) FROM saeima_individual_votes WHERE vote_id = ?`. Ja abi skaitļi sakrīt, grupē pēc partijas un kontekstā raksti «frakcijas vēl nav reģistrētas; salīdzināts ar partijas biedru balsīm»:
-```python
-party_pattern = db.execute('''
-    SELECT siv.vote, COUNT(*) AS cnt
-    FROM saeima_individual_votes siv
-    JOIN tracked_politicians tp ON tp.id = siv.politician_id
-    WHERE siv.vote_id = ? AND tp.party = ?
-    GROUP BY siv.vote
-''', (row['vote_id'], politician_party)).fetchall()
-```
-   `tracked_politicians.party` var būt novecojis (T6) — ja politiķis nesen mainījis partiju vai `party` ir NULL, disciplīnu nenosaki un pasaki to atskaitē. Izņēmums beidzas, tiklīdz balsojumā ir kaut viena ne-NULL frakcija; jaukta balsojuma atsevišķs NULL joprojām ir ārpusfrakcijas deputāts (T6 korolārs).
+   **Ja `faction` ir NULL VISĀM balsojuma rindām** (pārbaudi: `SELECT COUNT(*), SUM(faction IS NULL) FROM saeima_individual_votes WHERE vote_id = ?`), `faction IS NULL` atgriež visu Saeimu, nevis frakciju: tad frakcijas vietā grupē pēc `tracked_politicians.party` (ja tas nesen mainījies vai ir NULL — T6 —, disciplīnu nenosaki) un kontekstā raksti «frakcijas vēl nav reģistrētas; salīdzināts ar partijas biedru balsīm» (operatora lēmums 2026-11-09). Līdz šim tāda ir tikai 03.11.2026. sēde (balsojumi 8641–8645, 494/494 rindas); kopš 17.11. frakcijas ir aizpildītas. Jaukta balsojuma atsevišķs NULL ir ārpusfrakcijas deputāts (T6 korolārs).
 
 3. **Competing bill check:** `saeima_votes` has no submitter column (src/saeima/schema.py). Check the competing bill or announced alternative through the agenda item's submitter and the bill's politician context.
 
@@ -318,7 +308,8 @@ log_action("contradiction_hunt", details={
             "topic": "Aizsardzība un drošība",
             "kind": "position_over_time",   # vai "rhetoric_vs_vote"
             "severity_guess": "minor_shift",
-            "fp_class": "FP5",              # taksonomijas klase, kas to nogalināja
+            "verdict": "FALSE",             # VĀJŠ | FALSE | NESKAIDRS — spriedums; failā obligāts
+            "fp_class": "FP5",              # tikai taksonomijas klase FP1–FP8 vai ""; spriedumu te neraksti
             "why": "Fiziska apsardze nav tas pats, kas rīcības plānu segums; viņš to pasniedz kā pārmantotu."
         },
     ],
@@ -326,6 +317,8 @@ log_action("contradiction_hunt", details={
 ```
 
 **Lauku līgums.** `claim_new` un `why` ir obligāti; ja to trūkst, panelis rindu atmet un ieskaita `malformed`. Pārējie lauki ir papildinājumi. Atslēgu nosaukumus nemaini (`tests/test_dashboard_candidates.py::test_panel_reads_the_key_the_hunter_actually_writes`).
+
+**Rutīnā noraidītos raksti failā pats (kopš 2026-12-05).** Orķestrators dispatch promptā nosauc tavu grupu (piem., `G3`) un mapi `.scratch/hunt-<rutīnas diena>/`. Pirms atskaites ieraksti tur `rejected-<grupa>.json` — JSON saraksts ar augstāk aprakstītajiem ierakstiem (UTF-8). Ja neko nenoraidīji, raksti tukšu `[]`: faila trūkums nozīmē «mednieks nepabeidza», un orķestratora `log_hunt_trace(rejected_dir=…, groups=[…])` pēdu nepieņem. Katram ierakstam obligāti `claim_new`, `why`, `politician_id` un `verdict`: `VĀJŠ`, `FALSE` vai `NESKAIDRS` (izšķirt var tikai avots, kura vēl nav, — nosauc to `why`; šos pārus pārskata rakstītājs blakus neliek). `fp_class` ir tikai `FP1`–`FP8` vai tukšs — «nav pretrunas», «nav balss», «NESKAIDRS» tur neraksti (04.12. lauks jauca klasi ar spriedumu). Savus palīgskriptus un starpfailus sauc ar grupas prefiksu (`G3_…`): paralēli mednieki raksta tajā pašā mapē. Citus failus mapē neaiztiec.
 
 **Ko šeit likt.** Katru kandidātu, ko tiešām izvērtēji — ne katru pāri, ko
 embedding izmeta. Ja detalizēti apskatīji sešus un noraidīji sešus, sarakstā ir
@@ -406,7 +399,7 @@ coalition = get_coalition_map(db)   # {party name or short_name: 'coalition'|'op
 
 1. **Faction check is MANDATORY for every vote-vs-rhetoric candidate.** No exceptions.
 2. **Specific issue match is MANDATORY.** Same broad topic is NOT enough.
-3. **Context annotation is MANDATORY for VIDĒJS candidates.** The summary field must include [Konteksts: ...] explaining the nuance. The summary's FIRST sentence says what the vote or event was about, in plain words from the source (what the bill or decision did) — a bill number or title alone is not enough ([`quality-bars.md`](../../wiki/operations/quality-bars.md) § Pretruna, paraugs #68). One `[Konteksts: …]` block at the end; no other square brackets.
+3. **Context annotation is MANDATORY for VIDĒJS candidates.** The summary field must include [Konteksts: ...] explaining the nuance. The summary's FIRST sentence says what the vote or event was about, in plain words from the source (what the bill or decision did) — a bill number or title alone is not enough ([`quality-bars.md`](../../wiki/operations/quality-bars.md) § Pretruna, paraugs #68). One `[Konteksts: …]` block at the end; no other square brackets. **Length (operator, 2026-12-10): summary ≤70 words, context ≤45**; everything else goes into your report, not the text ([`quality-bars.md`](../../wiki/operations/quality-bars.md) § Pretruna).
 4. **Glabā ar `confirmed=0`; nekad neuzstādi `confirmed=1`.** Glabāšana nav publicēšana — publiskās virsmas filtrē `confirmed`.
 5. **Pirms citē balsojumu kā nostāju, izlasi visu `document_nr` ķēdi (T14);** jauktu ķēdi citē pilnībā vai necitē nemaz. Koalīcijas procedūru nepiedēvē vienai partijai — salīdzini pārējās frakcijas (2025-04-10: PRO atturējās darba kārtības balsojumā — 24:12, 45 atturas — un minūti vēlāk balsoja PAR nodošanu komisijai — 67:11).
 6. **Saeimā `Atturas` skaitās klātesošo vairākuma saucējā:** pieņemts, ja par > (par + pret + atturas) / 2 (`src/saeima/votes.py::parse_vote_snapshot`), tāpēc atturēšanās vairākumu liedz tāpat kā `Pret`; iznākumu nolasi no `saeima_votes.result`. Nekad nepārdēvē `Atturas` par «balsoja pret» (2026-07-25). Viena procedūras atturēšanās nav politikas nostāja — sk. 5. punktu. ES Padomes vienbalsībai šo nepiemēro: tur atturēšanās lēmumu nebloķē (pretruna #53).

@@ -76,6 +76,7 @@ Patch 4 try/except wrapper paliek kā safety-net — ja regex atkal driftē, fal
 2. Slots joprojām BROKEN pēc 4 pārbūvēm → tikai TAGAD skaties uz sīkfailiem. **ct0 maina PĀRĪ ar `auth_token` no tās pašas pārlūka sesijas** — tikai ct0 dod `403 code 353 "This request requires a matching csrf cookie"` (2026-07-25 mācība).
 3. VISI sloti krīt → TID ģeneratora drifts, `.venv/Scripts/python.exe scripts/patch_twikit.py --refresh` + § 2026-04-29/05-08.
 4. Pārejošs pēc `fetch_all_twitter` slodzes → rate-limit izsmelšana, nogaidi 15 min logu (guardrail `fetch_mentions` iekšā tāpat atkritīs uz timeline).
+5. **Krīt TIKAI `search_tweet` vienam slotam vairākos atsevišķos procesos, `user_replies` (arī strict) iet** → atver `x.com/search?q=Latvija&f=live` pārlūkā ar šo kontu. «Something went wrong» = X ierobežojis meklēšanu kontam; sīkfaili to nelabo (2026-11-28: slots 1, jauns `ct0` nepalīdzēja). Nekas nav jādara — `fetch_mentions` katru partiju pārceļ uz nākamo slotu (~6 lieki pieprasījumi skrējienā).
 
 **Saistītie:** `wiki/CHANGELOG.md § 2026-07-25 — twikit STRICT-404 cēlonis`, commit `2ee98668`.
 

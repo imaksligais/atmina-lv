@@ -102,9 +102,7 @@
     }
     .context-box .context-label {
       font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--accent);
       margin-bottom: 0.5rem;
     }
@@ -149,7 +147,7 @@
     <br>
     <strong>Atjaunots:</strong> {{ post.footer.updated }} (Latvijas laiks)
   </p>
-  {% endif %}
+  {% endif %}{% include "_support_line.html.j2" %}
 
   {% if latest_analysis %}
   <a href="../{{ latest_analysis.url }}" class="post-related-analysis">

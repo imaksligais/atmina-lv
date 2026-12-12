@@ -3,21 +3,21 @@ name: Andris Velps
 party: Austošā Saule Latvijai
 role: Valdes loceklis
 relationship_type: tracked
-positions: 287
+positions: 343
 votes: 0
 contradictions: 0
-mentioned_in: 2462
-last_active: 2026-11-26
+mentioned_in: 2607
+last_active: 2026-12-11
 top_topics:
 - Imigrācija
-- Ukraina un Krievija
 - Koalīcija un partijas
+- Ukraina un Krievija
 - Vēlēšanas
-- Sociālā politika
+- Aizsardzība un drošība
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/imigracija|Imigrācija]] (28%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (11%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (10%)
-- **30d:** 97 claims, 2.3× bāzes līnija
-- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (29 politikas nostāju konflikts), [[persons/evika-silina|Evika Siliņa]] (1 uzbrukums), [[persons/ainars-slesers|Ainārs Šlesers]] (1 uzbrukums)
+- **Top tēmas:** [[topics/imigracija|Imigrācija]] (29%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (12%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (11%)
+- **30d:** 117 claims, 2.3× bāzes līnija
+- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (37 politikas nostāju konflikts), [[persons/janis-dombrava|Jānis Dombrava]] (3 uzbrukumi), [[persons/edgars-rinkevics|Edgars Rinkēvičs]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

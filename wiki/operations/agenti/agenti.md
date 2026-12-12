@@ -14,7 +14,7 @@ Specializēti Claude Code subagenti atmina platformai. Katrs aģents pilda vienu
 |---|---|---|
 | [@claim-extractor](claim-extractor.md) | Pozīciju ekstrakcija no dokumentiem | Dienas rutīnas solī pēc dokumentu ielādes |
 | @stance-checker (`.claude/agents/stance-checker.md`) | Neatkarīga dienas pozīciju pārbaude pret avotu (tikai lasa, iesaka labojumus) | Dienas rutīnā pēc ekstrakcijas, pirms pretrunām (`/dienas-rutina` solis 2d; pastāvīgs kopš 2026-11-09) |
-| [@contradiction-hunter](contradiction-hunter.md) | Retorika↔balsojums un pozīciju maiņas detektēšana | Nedēļas rutīnā vai pēc Saeimas sesijas (max 5 politiķi sesijā) |
+| [@contradiction-hunter](contradiction-hunter.md) | Retorika↔balsojums un pozīciju maiņas detektēšana | Katru dienu (`/dienas-rutina` 3. solis), `/deep-check`, pēc Saeimas sesijas |
 | [@devils-advocate](devils-advocate.md) | Adversariālā pretrunu un claim verifikācija | Dienas rutīnā pēc claim extraction (obligāts pirms publikācijas) |
 | [@quality-reviewer](quality-reviewer.md) | Galīgā kvalitātes pārbaude pirms publikācijas | Pirms jebkuras publikācijas (dienas, nedēļas, analīzes) |
 | [@brief-writer](brief-writer.md) | Neitrāli dienas pārskati | Pēc analīzes un pretrunu pārbaudes |
@@ -46,7 +46,7 @@ ingest → @mentions-monitor → @claim-extractor → @stance-checker → @contr
 ## Vispārīgie noteikumi
 
 - **Anti-sycophancy** — visi aģenti pretojas spiedienam radīt vairāk rezultātu nekā dati pamato. "Es nevaru noteikt" ir derīga atbilde.
-- **Circuit breaker** — katram aģentam ir savi limiti (claim-extractor: 12 docs/politiķis/sesijā (samazināts no 33 uz 2026-04-22 pēc batch-drift diagnostikas); contradiction-hunter: 5 politiķi sesijā). Nepārkāpt. Par >5 docs vienam politiķim — dispečē paralēlus sub-aģentus **pa politiķiem** (viens politiķis = viens aģents; viena politiķa dokumentus starp aģentiem nedala — dublikātu risks, sk. `backlog/agenti-pipeline.md` 2026-08-25).
+- **Circuit breaker** — katram aģentam ir savi limiti (claim-extractor: ne vairāk par 12 dokiem vienā pasē, `rt` paketei 20 — `.claude/agents/claim-extractor.md` § 5; contradiction-hunter: 5 politiķi sesijā). Nepārkāpt. Paketes sastāda `scripts/plan_extraction.py --days 2` (`/dienas-rutina` 2. solis) — ar roku nepako. Viena politiķa dokumenti nekad nenonāk divos vienlaicīgos aģentos (garāku rindu kods sadala secīgās kārtās — dublikātu risks; `src/extraction_plan.py`).
 - **Source URL obligāts** — claims bez `source_url` tiek silenti izlaisti. Skat. CLAUDE.md Data Contracts.
 - **Deduplication enforced at DB layer** — `store_claim()` ir idempotents uz `(opponent_id, source_url, topic)`. Atkārtoti izsaukumi neradīs duplicates, bet aģentiem joprojām jāizvairās no liekiem zvaniem.
 

@@ -3,10 +3,10 @@ name: Ināra Mūrniece
 party: Nacionālā apvienība
 role: Saeimas priekšsēdētāja biedre
 relationship_type: tracked
-positions: 34
-votes: 5271
+positions: 37
+votes: 5363
 contradictions: 0
-mentioned_in: 426
+mentioned_in: 489
 last_active: 2026-11-11
 top_topics:
 - Ukraina un Krievija
@@ -17,6 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (32%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (26%), [[topics/droni|Droni]] (12%)
-- **30d:** 2 claims, 0.4× bāzes līnija
+- **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (32%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (24%), [[topics/droni|Droni]] (11%)
 <!-- /SYNC-AUTO -->

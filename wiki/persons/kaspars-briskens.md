@@ -3,20 +3,19 @@ name: Kaspars Briškens
 party: Progresīvie
 role: Saeimas deputāts (14. Saeima)
 relationship_type: tracked
-positions: 20
+positions: 21
 votes: 5053
 contradictions: 0
-mentioned_in: 632
+mentioned_in: 643
 last_active: 2026-10-29
 top_topics:
 - Koalīcija un partijas
 - Rail Baltica
 - Transports
+- Degviela un enerģētika
 - airBaltic
-- Budžets un finanses
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/rail-baltica|Rail Baltica]] (15%), [[topics/transports|Transports]] (15%)
-- **30d:** 2 claims
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (14%), [[topics/rail-baltica|Rail Baltica]] (14%), [[topics/transports|Transports]] (14%)
 <!-- /SYNC-AUTO -->

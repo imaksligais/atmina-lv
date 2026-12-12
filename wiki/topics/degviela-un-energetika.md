@@ -1,10 +1,10 @@
 ---
 topic: Degviela un enerģētika
-positions: 351
-votes: 27001
-politicians: 83
+positions: 397
+votes: 27283
+politicians: 88
 contradictions: 1
-last_activity: '2026-11-25 00:00:00'
+last_activity: '2026-12-11 00:00:00'
 top_politicians:
 - '[[persons/viktors-valainis|Viktors Valainis]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'

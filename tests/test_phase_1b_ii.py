@@ -313,7 +313,7 @@ def test_likums_template_renders(tmp_path, db_with_bills_for_backfill):
     assert "likumi.lv" in html
     assert 'href="https://likumi.lv/ta/id/68522"' in html
     assert "Likuma apraksts" in html
-    assert 'class="pagehead-section"' in html
+    assert 'class="pagehead-section' in html  # + `detail-head` kopš d92e2dff6
 
 
 def test_generate_law_pages_emits_files(tmp_path, db_with_bills_for_backfill):

@@ -128,9 +128,12 @@ async def main() -> None:
         print(f"  user_replies  : {res['user_replies']}")
         print(f"  search_tweet  : {res['search_tweet']}")
         if res.get("key_rebuilds"):
-            note = ("recovered after" if failed == 0 else "attempted")
-            print(f"  transaction key: {note} {res['key_rebuilds']} rebuild(s) "
-                  f"— a bootstrap problem, NOT the cookies")
+            if failed == 0:
+                print(f"  transaction key: recovered after {res['key_rebuilds']} "
+                      f"rebuild(s) — a bootstrap problem, NOT the cookies")
+            else:
+                print(f"  transaction key: {res['key_rebuilds']} rebuild(s) did not help "
+                      f"— cause unknown: check the account in a browser (twikit-notes.md)")
         if res["error"]:
             print(f"  error         : {res['error']}")
         print()

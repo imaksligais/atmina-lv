@@ -88,8 +88,7 @@ EXPECTED_TABLES = {
     "dp_suppression_mode",
     # Valdība balsojuma brīdī (src/db_migrations.py, 2026-10-16)
     "coalition_periods",
-    # vec0 virtual tables
-    "document_vectors",
+    # vec0 virtual table
     "claim_vectors",
 }
 
@@ -103,10 +102,10 @@ def test_init_db_on_empty_creates_all_tables(fresh_db):
     con.close()
     found = {r[0] for r in rows}
     missing = EXPECTED_TABLES - found
-    # vec0 internals (claim_vectors_chunks, document_vectors_rowids etc) are
-    # implementation tables; ignore them in the diff.
+    # vec0 internals (claim_vectors_chunks etc) are implementation tables;
+    # ignore them in the diff.
     extra = found - EXPECTED_TABLES
-    extra = {n for n in extra if not (n.startswith("claim_vectors_") or n.startswith("document_vectors_"))}
+    extra = {n for n in extra if not n.startswith("claim_vectors_")}
     assert not missing, f"missing tables: {sorted(missing)}"
     assert not extra, f"unexpected new tables (add to EXPECTED_TABLES?): {sorted(extra)}"
 

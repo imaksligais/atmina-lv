@@ -56,27 +56,15 @@
   {% if t.other_slug %}<a href="../politiki/{{ t.other_slug }}.html" class="saites-card-profile-btn">Skatīt profilu →</a>{% endif %}
 </div>
 {%- endmacro %}
-{% macro tab_button(id, label, count, default_tab) -%}
+{% macro tab_button(id, label, count, default_tab, tiled=[]) -%}
 <button class="pp-tab{% if default_tab == id %} active{% endif %}" data-tab="{{ id }}" id="tab-btn-{{ id }}" role="tab" aria-controls="tab-{{ id }}" aria-selected="{% if default_tab == id %}true{% else %}false{% endif %}" tabindex="{% if default_tab == id %}0{% else %}-1{% endif %}">
-  <span class="pp-tab-label">{{ label }}</span>{% if count is not none %}<span class="pp-tab-count">{{ count|lv_number if count is number else count }}</span>{% endif %}
+  <span class="pp-tab-label">{{ label }}</span>{% if count is not none and id not in tiled %}<span class="pp-tab-count">{{ count|lv_number if count is number else count }}</span>{% endif %}
 </button>
 {%- endmacro %}
 
-{% macro tl_icon(kind) -%}
-<svg class="pp-tl-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-{%- if kind == 'claim' %}<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>
-{%- elif kind == 'speech' %}<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>
-{%- elif kind == 'question' %}<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10.5 11.5a2 2 0 1 1 2.6 1.9c-.6.2-1.1.7-1.1 1.3v.3M12 18h.01"/>
-{%- else %}<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>
-{%- endif %}
-</svg>
-{%- endmacro %}
-
 {% macro tl_item(e, cut=320) -%}
-<li class="pp-tl-item pp-tl-{{ e.event_type }}" data-type="{{ e.event_type }}"{% if e.extra %} data-extra hidden{% endif %}>
+<li class="pp-tl-item" data-type="{{ e.event_type }}"{% if e.extra %} data-extra hidden{% endif %}>
   <time class="pp-tl-date" datetime="{{ e.date[:10] }}">{{ e.date_label }}</time>
-  <span class="pp-tl-dot" aria-hidden="true"></span>
-  {{ tl_icon(e.event_type) }}
   <div class="pp-tl-body">
     <h3 class="pp-tl-title">{{ e.title }}{% if e.meta %}<span class="pp-tl-meta"> · {{ e.meta }}</span>{% endif %}</h3>
     {% if e.event_type == 'claim' and e.topic %}<span class="pp-tl-topic">{{ e.topic }}</span>{% endif %}
@@ -210,21 +198,24 @@
      secībā ir TIKAI aktīvā cilne (`tabindex="0"`), pārējās `-1` — starp
      cilnēm pārvieto bultas un Home/End (`assets/ppv1.js`). Pārskata cilnei
      skaitļa nav: parskats_data|length ir signālu BLOKU skaits, ne apjoms. #}
+  {#- Skaitlis, kas jau stāv skaitļu joslā, cilnē netiek atkārtots (§1.5, operators 2026-11-28). #}
+  {%- set same_metric = {"pozicijas": "pozicijas", "balsojumi": "saeima", "pretrunas": "pretrunas"} %}
+  {%- set tiled = [] %}{% for st in stat_tiles or [] if st.tab and same_metric.get(st.key) == st.tab %}{% set _ = tiled.append(st.tab) %}{% endfor %}
   <div class="pp-tabs" role="tablist" aria-label="Profila sadaļas">
     {% if 'parskats' in tab_set %}{{ tab_button('parskats', 'Pārskats', none, default_tab) }}{% endif %}
-    {% if 'timeline' in tab_set %}{{ tab_button('timeline', 'Laika līnija', timeline_total if timeline_total is defined else timeline|length, default_tab) }}{% endif %}
-    {% if 'pozicijas' in tab_set %}{{ tab_button('pozicijas', 'Pozīcijas', positions|length, default_tab) }}{% endif %}
-    {% if 'saeima' in tab_set %}{{ tab_button('saeima', 'Saeimā', votes_total, default_tab) }}{% endif %}
-    {% if 'komentari-by' in tab_set and commentary_by %}{{ tab_button('komentari-by', 'Komentāri', commentary_by|length, default_tab) }}{% endif %}
-    {% if 'publikacijas' in tab_set and (x_posts or news or own_pubs) %}{{ tab_button('publikacijas', 'Publikācijas', pub_totals.x + pub_totals.news + pub_totals.own, default_tab) }}{% endif %}
-    {% if 'pretrunas' in tab_set and contradictions %}{{ tab_button('pretrunas', 'Pretrunas', contradictions|length, default_tab) }}{% endif %}
+    {% if 'timeline' in tab_set %}{{ tab_button('timeline', 'Laika līnija', timeline_total if timeline_total is defined else timeline|length, default_tab, tiled) }}{% endif %}
+    {% if 'pozicijas' in tab_set %}{{ tab_button('pozicijas', 'Pozīcijas', positions|length, default_tab, tiled) }}{% endif %}
+    {% if 'saeima' in tab_set %}{{ tab_button('saeima', 'Saeimā', votes_total, default_tab, tiled) }}{% endif %}
+    {% if 'komentari-by' in tab_set and commentary_by %}{{ tab_button('komentari-by', 'Komentāri', commentary_by|length, default_tab, tiled) }}{% endif %}
+    {% if 'publikacijas' in tab_set and (x_posts or news or own_pubs) %}{{ tab_button('publikacijas', 'Publikācijas', pub_totals.x + pub_totals.news + pub_totals.own, default_tab, tiled) }}{% endif %}
+    {% if 'pretrunas' in tab_set and contradictions %}{{ tab_button('pretrunas', 'Pretrunas', contradictions|length, default_tab, tiled) }}{% endif %}
     {% if 'saites' in tab_set and (saites_data.uzbrukumi or saites_data.spriedzes or saites_data.atbalsts or saites_data.commentary_about or saites_data.vote_alignment_top or saites_data.crossings) %}
     {# Saites skaits = VISI cilnes saturi: uzbrukumi/spriedzes/atbalsts (REĀLAIS
        kopskaits, ne griestotais saraksts) + komentāri par šo politiķi +
        balsojumu sakritības kaimiņi — saites_count nāk no _fetch_politician_detail. #}
-    {{ tab_button('saites', 'Saites', saites_count, default_tab) }}
+    {{ tab_button('saites', 'Saites', saites_count, default_tab, tiled) }}
     {% endif %}
-    {% if 'deklaracijas' in tab_set %}{{ tab_button('deklaracijas', 'Deklarācijas', vad_data|length, default_tab) }}{% endif %}
+    {% if 'deklaracijas' in tab_set %}{{ tab_button('deklaracijas', 'Deklarācijas', vad_data|length, default_tab, tiled) }}{% endif %}
   </div>
 
   {# Skaitļu josla (plāns B.3): līdz 4 flīzēm pēc profile_kind, nulles nav.
@@ -232,7 +223,7 @@
   {% if stat_tiles %}
   <div class="pp-stats pp-stats-{{ stat_tiles|length }}">
     {% for t in stat_tiles %}
-    {% if t.tab %}<a class="pp-stat" href="#{{ t.tab }}" data-tab-link="{{ t.tab }}">{% else %}<div class="pp-stat">{% endif %}
+    {% if t.tab %}<a class="pp-stat" href="#{{ t.tab }}" data-tab-link="{{ t.tab }}" data-stat="{{ t.key }}">{% else %}<div class="pp-stat" data-stat="{{ t.key }}">{% endif %}
       <span class="pp-stat-value">{{ t.value }}</span>
       <span class="pp-stat-text"><span class="pp-stat-label">{{ t.label }}</span><span class="pp-stat-sub">{{ t.sub }}</span></span>
     {% if t.tab %}</a>{% else %}</div>{% endif %}
@@ -336,9 +327,9 @@
 
         {% if parskats_data.top_contradiction %}
         <div class="parskats-block parskats-block-contradiction">
-          <div class="parskats-kicker">Ievērojamākā pretruna{% if parskats_data.top_contradiction.delta_days is not none %} · ΔT {{ parskats_data.top_contradiction.delta_days|lv_number }}d{% endif %}</div>
-          {% if parskats_data.top_contradiction.topic %}
-          <h3 class="parskats-headline">{{ parskats_data.top_contradiction.topic }}</h3>
+          <div class="parskats-kicker">Ievērojamākā pretruna{% if parskats_data.top_contradiction.delta_days is number %} · {{ parskats_data.top_contradiction.delta_days|lv_after_gap }}{% endif %}</div>
+          {% if parskats_data.top_contradiction.headline or parskats_data.top_contradiction.topic %}
+          <h3 class="parskats-headline">{{ parskats_data.top_contradiction.headline or parskats_data.top_contradiction.topic }}</h3>
           {% endif %}
           <p class="parskats-body">{{ parskats_data.top_contradiction.summary }}{% if parskats_data.top_contradiction.summary|length >= 240 %}…{% endif %}</p>
           <a href="../pretrunas.html#pretruna-{{ parskats_data.top_contradiction.id }}">Pilna pretruna →</a>
@@ -503,7 +494,7 @@
   <div class="profile-tab" id="tab-pretrunas" role="tabpanel" aria-labelledby="tab-btn-pretrunas"{% if default_tab != 'pretrunas' %} style="display:none;"{% endif %}>
     <div class="grid-2">
       {% for c in contradictions %}
-      {{ prv2_card(c, prefix=assets_prefix, name_link=false, register=false, img_attrs=' loading="lazy" decoding="async"') }}
+      {{ prv2_card(c, prefix=assets_prefix, name_link=false, register=false, img_attrs=' loading="lazy" decoding="async"', heading="h3") }}
       {% endfor %}
     </div>
   </div>

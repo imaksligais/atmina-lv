@@ -3,21 +3,20 @@ name: Jānis Eglīts
 party: Nacionālā apvienība
 role: Saeimas deputāts (14. Saeima)
 relationship_type: tracked
-positions: 29
+positions: 35
 votes: 1098
 contradictions: 0
 mentioned_in: 96
 last_active: 2026-11-03
 top_topics:
 - Sabiedriskie mediji
+- Mežsaimniecība
 - Aizsardzība un drošība
 - Imigrācija
-- Mežsaimniecība
 - Valodu politika
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (14%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (10%), [[topics/imigracija|Imigrācija]] (10%)
-- **30d:** 1 claims, 0.1× bāzes līnija
+- **Top tēmas:** [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (14%), [[topics/mezsaimnieciba|Mežsaimniecība]] (11%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (9%)
 - **Spriedzes:** [[persons/zanda-kalnina-lukasevica|Zanda Kalniņa-Lukaševica]] (1 spriedze), [[persons/linda-liepina|Linda Liepiņa]] (1 spriedze)
 <!-- /SYNC-AUTO -->

@@ -61,6 +61,16 @@ def _rows(path):
     return rows
 
 
+def test_refuses_stance_over_the_word_limit(env):
+    """Labojums nedrīkst apiet save_analysis 45 vārdu robežu (3 rindas tā nonāca DB 2026-11/12)."""
+    before = _rows(env["path"])
+    Path(env["fixes"]).write_text(json.dumps([
+        {"id": 101, "stance": " ".join(["vārds"] * 46), "stated_at": None},
+    ]), encoding="utf-8")
+    assert asf.main(["--fixes", env["fixes"], "--write-rollback"]) == 2
+    assert _rows(env["path"]) == before
+
+
 def test_apply_refuses_without_committed_rollback(env, monkeypatch):
     before = _rows(env["path"])
     monkeypatch.setattr(asf, "is_git_tracked", lambda p: True)  # isolate the missing-file guard

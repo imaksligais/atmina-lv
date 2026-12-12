@@ -637,13 +637,16 @@ def _load_politician_forms(db_path: str | None = None) -> list[tuple[int, list[s
         # explicitly per institutional voice instead. Added 2026-05-14 after
         # tightening-attempt failed because auto-derive sabotaged the tighten.
         #
-        # This guard is also load-bearing for a REAL politician: Kārlis Seržants
-        # (id=192) is kept relationship_type='journalist' on purpose because his
-        # surname is the common noun "seržants" — auto-inflecting it (Seržanta /
-        # Seržantam / ...) would match every "sergeant" in any text. Promoting
-        # him to a full 'tracked' politician therefore needs a matcher CODE
-        # change (a per-politician no-auto-inflect flag), NOT just a
-        # relationship_type UPDATE. Do not "fix" his row.
+        # Kārlis Seržants (id=192) is NOT covered by this guard any more: he has
+        # been relationship_type='tracked' since
+        # data/fix_serzants_tracked_2026-07-28.sql (operator decision — journalist
+        # and politician), with explicit name_forms (Seržants / Seržanta /
+        # Seržantam + ASCII), and the generator adds Seržantu. His surname is the
+        # common noun "seržants", so the common-noun risk remains: matching is
+        # case-sensitive, but a sentence-initial "Seržants Bogdanovs stāstīja…"
+        # still links him (doc 38568, LSM report on an army sergeant). A real fix
+        # needs a per-politician no-auto-inflect / person-context flag — a CODE
+        # change, not a relationship_type UPDATE.
         is_institutional = (r["relationship_type"] in ("journalist", "organization"))
         if r["name"] in _FULL_NAME_ONLY:
             forms = [f for f in (forms or [r["name"]]) if len(f.split()) >= 2]

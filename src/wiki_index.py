@@ -54,7 +54,7 @@ def _build_persons_index(db: sqlite3.Connection) -> str:
         ) cl ON cl.opponent_id = tp.id
         LEFT JOIN (
             SELECT opponent_id, COUNT(*) AS contradictions
-            FROM contradictions GROUP BY opponent_id
+            FROM contradictions WHERE confirmed = 1 GROUP BY opponent_id
         ) ct ON ct.opponent_id = tp.id
         LEFT JOIN (
             SELECT politician_id, COUNT(*) AS votes
@@ -108,24 +108,36 @@ def _build_topics_index(db: sqlite3.Connection) -> str:
     """Build topics/temas.md — all topics in a single table.
 
     Pozīcijas un Balsojumi ir DIVAS atsevišķas kolonnas, lai nesajauktu
-    retorisko aktivitāti ar parlamenta balss procedūru. Politiķu un
+    retorisko aktivitāti ar parlamenta balss procedūru. «Balsojumi» šeit ir
+    claim_type='saeima_vote' rindas — deputātu individuālās balsis, ne
+    saeima_votes balsojumu skaits. Politiķu un
     aktivitātes laukus aprēķina no position claims (kuri par tēmu runā,
     ne kuri par to procedūriski balsoja).
     """
     now = now_lv()
 
+    # Katra puse saskaitīta atsevišķi un savienota 1:1 pa tēmu (kā
+    # _build_persons_index). Agrākais `claims LEFT JOIN contradictions ON topic`
+    # pirms SUM pavairoja katru claims rindu ar tēmas pretrunu skaitu: «Koalīcija
+    # un partijas» rādīja 16 644 pozīcijas īsto 1 387 vietā (2026-12-12 audits).
+    # Pretrunas — tikai publicētās (confirmed=1), kā tēmas lapas metadatos.
     rows = db.execute("""
-        SELECT c.topic,
-               SUM(CASE WHEN c.claim_type='position' THEN 1 ELSE 0 END) AS positions,
-               SUM(CASE WHEN c.claim_type='saeima_vote' THEN 1 ELSE 0 END) AS votes,
-               COUNT(DISTINCT CASE WHEN c.claim_type='position' THEN c.opponent_id END) AS politicians,
-               COUNT(DISTINCT ct.id) AS contradictions,
-               MAX(CASE WHEN c.claim_type='position' THEN c.stated_at END) AS last_activity
-        FROM claims c
-        LEFT JOIN contradictions ct ON ct.topic = c.topic
-        WHERE c.topic IS NOT NULL
-        GROUP BY c.topic
-        ORDER BY positions DESC, votes DESC
+        SELECT cl.topic, cl.positions, cl.votes, cl.politicians,
+               COALESCE(ct.contradictions, 0) AS contradictions,
+               cl.last_activity
+        FROM (
+            SELECT topic,
+                   SUM(CASE WHEN claim_type='position' THEN 1 ELSE 0 END) AS positions,
+                   SUM(CASE WHEN claim_type='saeima_vote' THEN 1 ELSE 0 END) AS votes,
+                   COUNT(DISTINCT CASE WHEN claim_type='position' THEN opponent_id END) AS politicians,
+                   MAX(CASE WHEN claim_type='position' THEN stated_at END) AS last_activity
+            FROM claims WHERE topic IS NOT NULL GROUP BY topic
+        ) cl
+        LEFT JOIN (
+            SELECT topic, COUNT(*) AS contradictions
+            FROM contradictions WHERE confirmed = 1 GROUP BY topic
+        ) ct ON ct.topic = cl.topic
+        ORDER BY cl.positions DESC, cl.votes DESC
     """).fetchall()
 
     lines = [
@@ -134,6 +146,9 @@ def _build_topics_index(db: sqlite3.Connection) -> str:
         f"_Atjaunots: {now}_",
         "",
         f"**{len(rows)}** tēmas",
+        "",
+        "_«Balsojumi» skaita deputātu balsu ierakstus (viens par katra deputāta "
+        "balsi vienā balsojumā), nevis Saeimas balsojumus; «Pretrunas» — tikai publicētās._",
         "",
         "| Tēma | Pozīcijas | Balsojumi | Politiķi | Pretrunas | Pēdējā poz. aktivitāte |",
         "|---|---|---|---|---|---|",
@@ -157,20 +172,29 @@ def _build_parties_index(db: sqlite3.Connection) -> str:
     """
     now = now_lv()
 
+    # Katra tabula saskaitīta atsevišķi pa politiķi un savienota 1:1 (kā
+    # _build_persons_index); visi skaitļi — tikai aktīvajiem profiliem, tāpat kā
+    # partijas lapā (operatora lēmums 2026-12-12).
     rows = db.execute("""
         SELECT tp.party,
-               COUNT(DISTINCT tp.id) AS members,
-               COUNT(DISTINCT CASE WHEN c.claim_type='position' THEN c.id END) AS positions,
-               COUNT(DISTINCT ct.id) AS contradictions
+               COUNT(*) AS members,
+               COALESCE(SUM(cl.positions), 0) AS positions,
+               COALESCE(SUM(ct.contradictions), 0) AS contradictions
         FROM tracked_politicians tp
-        LEFT JOIN claims c ON c.opponent_id = tp.id
-        LEFT JOIN contradictions ct ON ct.opponent_id = tp.id
+        LEFT JOIN (
+            SELECT opponent_id, COUNT(*) AS positions
+            FROM claims WHERE claim_type = 'position' GROUP BY opponent_id
+        ) cl ON cl.opponent_id = tp.id
+        LEFT JOIN (
+            SELECT opponent_id, COUNT(*) AS contradictions
+            FROM contradictions WHERE confirmed = 1 GROUP BY opponent_id
+        ) ct ON ct.opponent_id = tp.id
         WHERE tp.relationship_type != 'inactive' AND tp.party IS NOT NULL
         GROUP BY tp.party
         ORDER BY positions DESC
     """).fetchall()
 
-    # Vote stats per party
+    # Vote stats per party — pašreizējo aktīvo biedru individuālās balsis.
     vote_stats = {}
     for pr in rows:
         vs = db.execute("""
@@ -179,7 +203,7 @@ def _build_parties_index(db: sqlite3.Connection) -> str:
                    SUM(CASE WHEN siv.vote='Atturas' THEN 1 ELSE 0 END) AS atturas
             FROM saeima_individual_votes siv
             JOIN tracked_politicians p ON siv.politician_id = p.id
-            WHERE p.party = ?
+            WHERE p.party = ? AND p.relationship_type != 'inactive'
         """, (pr["party"],)).fetchone()
         vote_stats[pr["party"]] = vs
 
@@ -189,6 +213,10 @@ def _build_parties_index(db: sqlite3.Connection) -> str:
         f"_Atjaunots: {now}_",
         "",
         f"**{len(rows)}** partijas",
+        "",
+        "_Visi skaitļi attiecas uz pašreizējiem aktīvajiem biedriem. «Par», «Pret» un "
+        "«Atturas» ir viņu individuālās balsis visā periodā, nevis frakcijas nostāja "
+        "balsojuma dienā; «Pretrunas» — tikai publicētās._",
         "",
         "| Partija | Biedri | Pozīcijas | Pretrunas | Par | Pret | Atturas |",
         "|---|---|---|---|---|---|---|",
@@ -304,7 +332,11 @@ def _build_index(
     # documents.platform join) was removed here in Phase D2 — it ran for
     # one phase without firing, confirming the invariant holds.
 
-    total_contradictions = db.execute("SELECT COUNT(*) FROM contradictions").fetchone()[0]
+    # Tikai publicētās (confirmed=1): wiki ir publiskajā spogulī, kandidāti (0)
+    # un atsauktās (-1) skaitā nedrīkst parādīties (lēmums 2026-11-14 (2)).
+    total_contradictions = db.execute(
+        "SELECT COUNT(*) FROM contradictions WHERE confirmed = 1"
+    ).fetchone()[0]
     total_docs = db.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
     total_topics = db.execute(
         "SELECT COUNT(DISTINCT topic) FROM claims WHERE topic IS NOT NULL"
@@ -444,7 +476,7 @@ def _build_index(
         "",
         "## Stāvoklis",
         "",
-        f"- **{total_politicians}** politiķi, **{media_claims}** pozīcijas + **{saeima_claims}** Saeimas balsojumi, **{total_contradictions}** pretrunas, **{total_docs}** dokumenti",
+        f"- **{total_politicians}** politiķi, **{media_claims}** pozīcijas + **{saeima_claims}** deputātu balsis Saeimas balsojumos, **{total_contradictions}** pretrunas, **{total_docs}** dokumenti",
         f"- Saucējs: «politiķi» = tikai `relationship_type='tracked'` ieraksti; "
         f"mediju, žurnālistu un iestāžu sloti nav ieskaitīti",
         f"- **{total_topics}** tēmas, **{laws_count}** likumi",
@@ -545,7 +577,15 @@ def _build_index(
         "atbilst [[persons/personas]] virsrakstam. «Struktūra» pozīcijas = "
         "`SELECT COUNT(*) FROM claims c JOIN tracked_politicians tp ON tp.id=c.opponent_id "
         "WHERE c.claim_type='position' AND tp.relationship_type!='inactive'`; "
-        "«Stāvoklis» pozīcijas skaita arī neaktīvo politiķu rindas, tāpēc ir lielākas."
+        "«Stāvoklis» pozīcijas skaita arī neaktīvo politiķu rindas, tāpēc ir lielākas. "
+        "«Stāvoklis» deputātu balsis = "
+        "`SELECT COUNT(*) FROM claims WHERE claim_type='saeima_vote'` — viens ieraksts "
+        "par katra deputāta balsi vienā balsojumā (Par, Pret, Atturas vai Nebalsoja), "
+        "nevis par Saeimas balsojumu; pašu Saeimas balsojumu skaits ir "
+        "`SELECT COUNT(*) FROM saeima_votes`, bet sleja «Balsojumi» "
+        "[[persons/personas]] tabulās skaita `saeima_individual_votes` rindas, tostarp "
+        "klātbūtnes reģistrācijas ierakstus. «Stāvoklis» pretrunas = "
+        "`SELECT COUNT(*) FROM contradictions WHERE confirmed=1` (tikai publicētās)."
     )
     lines.append("")
 

@@ -1,7 +1,7 @@
 ---
 party: Bezpartejisks
 members: 10
-claims: 800
+claims: 957
 program_promises: 0
 contradictions: 1
 votes_par: 4928
@@ -10,8 +10,8 @@ votes_atturas: 1205
 top_politicians:
 - Edgars Rinkēvičs
 - Matīss Žuravļevs
-- Hosams Abu Meri
 - Raivis Melnis
+- Hosams Abu Meri
 - Igors Rajevs
 top_topics:
 - Aizsardzība un drošība

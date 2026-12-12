@@ -172,10 +172,6 @@
       chip.className = "chip chip--removable active pzv1-chip";
       chip.dataset.axis = a.axis;
       chip.dataset.value = a.value;
-      if (a.color) {
-        chip.style.setProperty("--filter-color", a.color);
-        chip.innerHTML = '<span class="chip-dot" aria-hidden="true"></span>';
-      }
       const label = document.createElement("span");
       label.className = "pzv1-chip-label";
       label.textContent = `${AXIS_LABELS[a.axis]}: ${a.label}`;
@@ -293,12 +289,6 @@
 
     const topicColor = topicColorFor(c[IDX_TOPIC]);
     const topicColorStyle = topicColor ? ` style="--topic-color:${esc(topicColor)}"` : "";
-    const dots = [0, 1, 2].map(i => {
-      const on = (c[IDX_CONF_TIER] === "augsta" && i < 3)
-             || (c[IDX_CONF_TIER] === "laba"   && i < 2)
-             || (c[IDX_CONF_TIER] === "merena" && i < 1);
-      return `<span class="pzv1-conf-dot${on ? " is-on" : ""}"></span>`;
-    }).join("");
     const tierLabel = { augsta: "Augsta", laba: "Laba", merena: "Mērena" }[c[IDX_CONF_TIER]] || "";
     const sourceUrl = safeHttpUrl(c[IDX_SOURCE_URL]);
 
@@ -314,7 +304,6 @@
        <div class="pzv1-row-date">${esc(lvDate(c[IDX_DATE]))}</div>
        <div class="pzv1-row-confidence">
          <span class="pzv1-conf-line" title="Ticamība ${Number(c[IDX_CONF]).toFixed(2).replace(".", ",")}">
-           <span class="pzv1-conf-dots">${dots}</span>
            <span class="pzv1-conf-label">${esc(tierLabel)}</span>
          </span>
          ${sourceUrl

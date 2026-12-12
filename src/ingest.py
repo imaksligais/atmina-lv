@@ -13,7 +13,6 @@ import yaml
 from src.db import (
     get_db,
     init_db,
-    insert_chunks,
     insert_document,
     log_action,
     now_lv,
@@ -22,7 +21,6 @@ from src.db import (
     _compute_simhash,
     _hamming_distance,
 )
-from src.embeddings import embed_document
 from src.ingest_log import append_ingest_batch_summary
 from src.soft_404 import looks_like_soft_404
 
@@ -77,6 +75,10 @@ ERROR_PAGE_PATTERNS = [
     r"lapa\s*nav\s*atrasta",
 ]
 
+# Zīmogi uz dokumenta, ne vārdi rakstā: meklē TIKAI ar lielajiem burtiem un
+# teksta sākumā. Līdz 2026-12-10 reģistru ignorēja, un «sarunas notika
+# konfidenciāli» izmeta visu rakstu.
+NON_PUBLIC_HEAD_CHARS = 500
 NON_PUBLIC_PATTERNS = [
     r"\bCONFIDENTIAL\b",
     r"\bEMBARGOED UNTIL\b",
@@ -92,7 +94,7 @@ def validate_content(text: str, source_url: str) -> tuple[bool, str]:  # noqa: A
     if len(text) < 100:
         return False, "Length: content too short (< 100 chars)"
     for pattern in NON_PUBLIC_PATTERNS:
-        if re.search(pattern, text.upper(), re.IGNORECASE):
+        if re.search(pattern, text[:NON_PUBLIC_HEAD_CHARS]):
             return False, f"Non-public: matched '{pattern}'"
     # Error page detection — only short docs (real articles have "captcha" in page chrome)
     if len(text) < 5000:
@@ -816,6 +818,9 @@ async def _ingest_source(
 
             stored = 0
             filtered_out = 0
+            # Atmetumi pēc iemesla; dublikāti ir parasti, pārējiem glabā adresi.
+            rejected: dict[str, int] = {}
+            rejected_urls: list[str] = []
             truncated = 0
             lede_prepended = 0
             # Nogrieztais ievads (verdikts 40, 2026-09-06): karogojam, neatmetam.
@@ -833,6 +838,10 @@ async def _ingest_source(
 
                 ok, reason = validate_content(item_text, article_url)
                 if not ok:
+                    kind = reason.split(":", 1)[0]
+                    rejected[kind] = rejected.get(kind, 0) + 1
+                    if kind not in ("Exact dedup", "Near-dupe", "Length"):
+                        rejected_urls.append(f"{kind}: {article_url}")
                     continue
 
                 # Match politicians early so keyword filter can reuse it
@@ -884,10 +893,9 @@ async def _ingest_source(
                     published_at=(item.get("published_at")
                                   or leta_published_at(article_url, item_text, now_lv())),
                     title=item.get("title"),
+                    lede_only=bool(item.get("truncated")),
                 )
                 if doc_id:
-                    chunks = embed_document(item_text)
-                    insert_chunks(doc_id, chunks)
                     stored += 1
                     if item.get("truncated"):
                         truncated += 1
@@ -900,6 +908,7 @@ async def _ingest_source(
 
             result["status"] = "success"
             result["documents"] = stored
+            result["rejected"] = rejected
             result["truncated"] = truncated
             result["lede_prepended"] = lede_prepended
             result["cut_lede"] = len(cut_lede_ids)
@@ -917,6 +926,7 @@ async def _ingest_source(
                     # a schema migration; the logs row is durable, queryable by
                     # day, and already carries this run's details.
                     details={"documents_stored": stored, "filtered_out": filtered_out,
+                             "rejected": rejected, "rejected_urls": rejected_urls[:20],
                              "truncated_lede_fallback": truncated,
                              "lede_prepended": lede_prepended, "source_name": name,
                              "cut_lede": len(cut_lede_ids),
@@ -1066,6 +1076,7 @@ def ingest_all(dry_run: bool = False) -> list[dict]:
     source_ids = {s["url"]: _get_or_create_source(s) for s in active_sources} if not dry_run else {}
 
     # Check which sources are still active in DB
+    deactivated = []
     if not dry_run:
         db = get_db()
         for s in active_sources[:]:
@@ -1073,13 +1084,19 @@ def ingest_all(dry_run: bool = False) -> list[dict]:
             if sid:
                 row = db.execute("SELECT active FROM sources WHERE id = ?", (sid,)).fetchone()
                 if row and not row["active"]:
-                    print(f"  Skipping deactivated source: {s.get('name', s['url'])}")
                     active_sources.remove(s)
+                    # Trīs neveiksmes izslēdz avotu, un pats tas neatgriežas:
+                    # rāda kā neveiksmi katrā ielādē, kamēr operators ieslēdz.
+                    deactivated.append({
+                        "source": s.get("name", s["url"]), "url": s["url"],
+                        "status": "failure", "documents": 0,
+                        "error": f"avots izslēgts pēc 3 neveiksmēm (sources.id={sid}, active=0)"})
         db.close()
 
     # Run async ingestion
     semaphores = {}
     results = asyncio.run(_ingest_all_async(active_sources, source_ids, dry_run, semaphores))
+    results += deactivated
 
     # Print summary
     total_docs = sum(r["documents"] for r in results)
@@ -1096,6 +1113,13 @@ def ingest_all(dry_run: bool = False) -> list[dict]:
     if web_docs:
         cut_lede = sum(r.get("cut_lede", 0) for r in results)
         print(f"Nogriezts ievads: {cut_lede} no {web_docs} web dokiem")
+    rejected_total: dict[str, int] = {}
+    for r in results:
+        for kind, n in (r.get("rejected") or {}).items():
+            rejected_total[kind] = rejected_total.get(kind, 0) + n
+    if rejected_total:
+        print("Atmesti pirms glabāšanas: " + ", ".join(
+            f"{kind} {n}" for kind, n in sorted(rejected_total.items(), key=lambda kv: -kv[1])))
     for r in results:
         icon = "+" if r["status"] == "success" else "x" if r["status"] == "failure" else "-"
         err = f" ({r['error']})" if r.get("error") else ""

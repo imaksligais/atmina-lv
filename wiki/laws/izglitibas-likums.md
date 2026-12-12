@@ -35,6 +35,7 @@ Likums nosaka Latvijas izglītības sistēmas struktūru, organizāciju un pārv
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [11/P15](/likumprojekti/11-p15.html) | izglītības un zinātnes ministram Česlavam Batņam "Par plānotajām izmaiņām zinātnes finansēšanas kārtībā, akadēmiskās brīvības ierobežošanas riskiem un Latvijas Zinātnes padomes direktora konkursa rezultātu noraidīšanu" | procesā | 10.12.2026 |
 | [145/P14](/likumprojekti/145-p14.html) | izglītības un zinātnes ministrei Ilzei Indriksonei "Par ģimenes veselības mācības ieviešanas nepilnībām un satura neatbilstību vispārējās izglītības programmā" | balsojums par pieprasījumu (noraidīts) | 29.10.2026 |
 | [1570/Lp14](/likumprojekti/1570-lp14.html) | Grozījumi Izglītības likumā | iesniegts (noraidīts) | 08.10.2026 |
 | [1179/Lp14](/likumprojekti/1179-lp14.html) | Grozījums Izglītības likumā | 3. lasījums (pieņemts) | 01.10.2026 |

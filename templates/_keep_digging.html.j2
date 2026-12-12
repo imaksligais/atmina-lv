@@ -25,7 +25,7 @@
                 {%- endif %}
                 <span class="kd-meta">
                   <span class="kd-name">{{ l.label }}</span>
-                  {% if l.sub %}<span class="kd-party"><span class="kd-dot kd-dot--{{ l.coalition | default('other') }}" aria-hidden="true"></span>{{ l.sub }}</span>{% endif %}
+                  {% if l.sub %}<span class="kd-party">{{ l.sub }}</span>{% endif %}
                 </span>
                 <span class="kd-arrow" aria-hidden="true">&rarr;</span>
               </a>

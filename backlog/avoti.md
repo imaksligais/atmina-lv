@@ -13,18 +13,17 @@ Dienas rutīna šos dokus nekad nesasniedz; tie prasa mērķētu sweep pa politi
 - **Nepārskatīti pa politiķim** (`COUNT(DISTINCT d.id)` pār `documents d JOIN document_politicians dp ON dp.document_id=d.id WHERE dp.politician_id=? AND d.reviewed_at IS NULL`): Šnore 124 → **170**, Staķis 139 → **157**, Ozols 64 → **179**, Pūpols 829 → **1 196**, Lindberga 194 → **267**. Rinda lielākoties ir pieminējumu josla; izskatīšanas vērta ir `mentioned` (+ `vestnesis`) apakškopa.
 - **Nepārskatīti `subject` doki aktīvajiem** (`… JOIN document_politicians dp ON dp.document_id=d.id AND dp.role='subject' JOIN tracked_politicians tp ON tp.id=dp.politician_id WHERE d.reviewed_at IS NULL AND tp.relationship_type!='inactive'`, bez `data/backfill_batch3_updated_ids_2026-09-24.txt` dokiem): **1 363** (vestnesis 801, twitter 355, web 189, x_mention 18); Kulbergs 136 → **284**, Lapsa 106 → **99**. 3. backfill partijas 400 doki nav šeit — tie ir truncated ieraksta darbs.
 - **Vecā `subject`-aste** (1. sweep izpildīts 2026-08-06): Lapsa, Velps (51433, 47607, 47608 + 3 vecāki), Stendzenieks, Kulbergs (vecāki `web subject`), Judins doc 26496 (pārlāde, ne ekstrakcija), doc 64398 (atvēršana = operatora lēmums). Noteikums **retvīts par sevi** pieņemts 2026-11-09 (`claim-extractor.md` § 5).
-- **15. Saeimas 30 jaunie deputāti bez neviena `subject` doka** (2026-10-05) — vajag vēsturisko meklēšanu (`/historic-backfill`, operatora laiks).
+- **15. Saeimas deputāti bez neviena `subject` doka** — vajag vēsturisko meklēšanu (`/historic-backfill`, operatora laiks). 2026-10-05: 30 jaunie deputāti. **Pārmērīts 2026-12-08:** no 109 politiķiem, kas balsojuši 15. Saeimā (kopš 2026-11-03), 14 bez neviena `subject` doka, 15 bez nevienas pozīcijas. `src.routine.stale_extraction_pairs(db, '2026-12-07')` → main 0, Vēstnesis 109 pāri. 171 neizvērtēts `subject` tvīts kopš 2026-11-01 — visi žurnālistu, rindā apzināti neiet (`src/scope.py::queue_politician_sql`).
 - **Pozīcijas pēc izvēles (no handoffiem 10-04…10-12):** Kulberga 2022. gada citāts doc 118396 un doc 85876 («Iekārtas iepirkām…»); Valaiņa «ZZS vērsies Satversmes tiesā» doc 120027; Rinkēviča JEF detaļa #725099; Zeltīta #725159 avots ir Velpa RT; Šlesera LSM citāts doc 123761 (#729876 to nesatur). Pirmavoti nav DB: LSM a665578 (Melnis, ASV karavīri, 10-01), Diena 2026-03-20 Smiltēna intervija.
-- **Doc 128309 (Vīksna) saturs bojāts** — `<Field name='title'>` + saite (2026-10-08); pārlādēt vai atzīmēt.
 
 *Īpašnieks:* operators (sesijas laiks). Quote-tweet/atbilžu satura robeža → `wiki/operations/content-pipeline.md` § Zināmās ievākšanas robežas.
 
-### [OPEN] lsm/diena/tvnet truncated backfill — novecojuši chunki, ievads «pilnajiem» dokiem
+### [OPEN] lsm/diena/tvnet truncated backfill — ievads «pilnajiem» dokiem
 
 Sargs (`src/soft_404.py`) un skripts (`scripts/backfill_truncated_docs.py`) darbojas; izmēģinājums un 1.–2. partija izpildīti (`docs/audits/2026-09-23-backfill-batch1/`, `docs/audits/2026-09-23-backfill-batch2/`). Paliek:
 
 - **(a) 3. partijas ekstrakcija — IZPILDĪTA 2026-10-05** kā daļa no vēsturiskā sweep (`docs/audits/2026-10-05-backlog-sweep/`): 10-05 pirms sweep pārmērīts 400/400 `reviewed_at IS NULL`, 416 pāri / 62 politiķi; pēc sweep `SELECT COUNT(*) FROM documents WHERE id IN (<data/backfill_batch3_updated_ids_2026-09-24.txt>) AND reviewed_at IS NULL` → 0. Ko tas izpildīja: `main` + `main_left` kārtu `claim-extractor` aģenti (žurnāli `main_journal.jsonl`, `main_left_journal.jsonl`).
-- **(b) Chunki novecojuši — NEPĀRCHUNKOT** (operators 2026-11-09, § Ne-darīt): 398 no 399 pārlādēto doku chunki sedz <50 % pašreizējā teksta, bet dokumentu vektorus neviens nelasa.
+- **(b) Chunki novecojuši — SLĒGTS** 2026-12-10: `document_chunks` iesaldēts, dokumentu vektoru vairs nav (§ Ne-darīt).
 - **(c) Ievads trūkst arī «pilnajiem» dokiem** (augusts–septembris, `word_count≥90`, lsm/diena; 7/8 izlasē): ingests salabots 2026-09-23 (CHANGELOG 2026-09-23 (3)), vēsturiskie nav — ievadu var atgūt no lapas `description`/RSS. **2026-10-15:** `backfill_truncated_docs.py` to NElabo — sausais skrējiens uz 4 diena.lv dokiem (71014, 81946, 99493, 105284) → `not_longer` 4/4 (pārlāde dod tikpat vārdu, bez ievada; doc 81946 ievads ar runātāja vārdu ir lapas `og:description`). Apakšējā robeža: 63/1 270 diena.lv web doku kopš 07-15 sākas ar atsauces vārdu («Viņš», «Vienlaikus», «Līdztekus», «Tāpat», «Savukārt», «Tos,»). Labojums: backfill ceļā pievienot `description` kā ievadu (`docs/audits/2026-10-15-d4-atgusana/needs-review-ieteikumi.md`).
 
 *Īpašnieks:* operators ((a) laiks, (b) un (c) — atsevišķi lēmumi). Pierādījumi: `docs/audits/2026-09-25-backlog-triaza/triage_avoti-saeima-ui.md`.
@@ -39,8 +38,10 @@ Doc 87866 ir laika prognozes raksts; Rinkēviča vārds tajā ir tikai navigāci
 - **Šobrīd:** `platform='vestnesis'` doki ienāk ar `morning_ingest` 4. soli, bet dienas ekstrakcijas plānā nav (rutīnas solis 2b rāda «Vēstnesis: N — tikai informācijai»; 2026-10-30: 65 pāri; atgūšanā doc 147027 = 22.10. sēde, 6 runātāji, t. sk. Inese/Irma Kalniņa — vārdabrāļu risks). 2026-10-05 sweep to darīja vienreiz (78 aģenti).
 - **Mērījums 2026-10-30:** solis 2b «Vēstnesis: 65» = 35 doki, no tiem stenogramma tikai 1 (doc 141308, 15.10. sēde, 31 pāris, ~20 700 vārdu); pārējie 34 = MK rīkojumi/akti/protokoli ar parakstītāju (pozīciju nav — tos aģentiem nedod, tikai zīmogo). 
 - **Ieteiktā forma (operators piekrita 2026-10-30):** kods sadala stenogrammu pa runātājiem (sēdes vadītāja «Vārds deputātam …» robežas); aģents saņem tikai savu runātāju fragmentus, 6–8 runātāji vienā aģentā → ~4–5 aģenti uz sēdi (~1 sēde nedēļā), nevis viens aģents uz pāri.
-- **Rīcība:** plāns — kā stenogrammu sadalīt pa runātājiem (sēdes vadītāja «Vārds deputātam …» robežas), vai atsevišķa josla `plan_extraction.py` vai nedēļas sweep, citāta precizitātes vārti, saite uz balsojumu (T9/T14). Pirms koda — plāns operatoram.
-- **Trigeris:** nākamā sesija ar laiku koda darbam. **Īpašnieks:** operators (apstiprina plānu), tad koda darbs.
+- **Plāns:** [`docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md`](../docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md) (2026-11-30; fāzes A–D, katrai operatora «jā»).
+- **Pārmērīts 2026-12-09:** no 109 gaidošajiem Vēstneša pāriem (`stale_extraction_pairs(db, '2026-12-07')`) Saeimas sēdes ir tikai 3 (155940, 155941, 167892), viens ir MK protokols, pārējie — akti (pilsonība, rīkojumi, īpašumi); D fāze tos neatbrīvo — tās vērtība ir nākamās sēdes (~1 nedēļā).
+- **Stāvoklis:** A–C fāze izpildīta 2026-11-30 (`wiki/CHANGELOG-arhivs-2026-11.md` 2026-11-30); atlikusi D fāze — `docs/audits/2026-11-30-stenogrammas-bc.md`. A fāzes iznākums: plāna § «A fāzes iznākums (2026-11-30)».
+- **Īpašnieks:** operators (D fāzes «jā»), tad koda darbs.
 
 ### [OPEN] X citētā un atbildētā tvīta konteksts — atpakaļaizpilde 153 dokiem (plāna 7. solis)
 

@@ -1,0 +1,377 @@
+- table [ref=f1e3]:
+  - rowgroup [ref=f1e4]:
+    - row [ref=f1e5]:
+      - cell [ref=f1e6]
+      - cell [ref=f1e8]:
+        - generic [ref=f1e9]:
+          - link [ref=f1e11] [cursor=pointer]:
+            - /url: https://www.saeima.lv
+          - generic [ref=f1e14]: LATVIJAS REPUBLIKAS
+          - generic [ref=f1e15]: 15.SAEIMA
+          - table [ref=f1e17]:
+            - rowgroup [ref=f1e18]:
+              - row [ref=f1e19]:
+                - cell [ref=f1e20]
+                - cell [ref=f1e21]:
+                  - link "LIKUMPROJEKTI" [ref=f1e22] [cursor=pointer]:
+                    - /url: https://titania.saeima.lv/LIVS15/saeimalivs15.nsf/webAll?OpenView
+                - cell [ref=f1e23]:
+                  - link "LĒMUMU PROJEKTI" [ref=f1e24] [cursor=pointer]:
+                    - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webAll?OpenView
+                - cell [ref=f1e25]:
+                  - link "PIEPRASĪJUMI" [ref=f1e26] [cursor=pointer]:
+                    - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEB_requests?OpenView
+                - cell [ref=f1e27]:
+                  - link "JAUTĀJUMI" [ref=f1e28] [cursor=pointer]:
+                    - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEB_questions?OpenView
+                - cell [ref=f1e29]:
+                  - link "DARBA KĀRTĪBAS" [ref=f1e30] [cursor=pointer]:
+                    - /url: https://titania.saeima.lv/LIVS15/saeimalivs2_dk.nsf
+                - cell [ref=f1e31]
+                - cell [ref=f1e33]
+          - generic [ref=f1e34]:
+            - generic [ref=f1e35] [cursor=pointer]: Rādīt saistītos dokumentus
+            - generic [ref=f1e37] [cursor=pointer]:
+              - text: "Teksta izmērs:"
+              - generic [ref=f1e38]: A | A
+            - generic [ref=f1e40] [cursor=pointer]:
+              - text: Drukāt
+              - img "Drukāt" [ref=f1e41]
+        - table [ref=f1e42]:
+          - rowgroup [ref=f1e43]:
+            - row [ref=f1e44]:
+              - cell [ref=f1e45]
+            - row [ref=f1e47]:
+              - 'cell "Darba kārtības Aktuālās: Saeimas 20.11.2026. otrā ārkārtas sēde Šodien izskatītās: Saeimas 20.11.2026. ārkārtas sēde Visas Saeimas sēžu darba kārtības Detalizēta meklēšana meklēt pēc nosaukuma (arī nepilna) Sēdes datums no līdz (formātā - dd.mm.gggg) Meklēt Dokumenti Aktuālo Saeimas sēžu dokumenti Statistika Sēdes statistika Likumdošanas statistika Arhīvs 14.Saeimas sēžu darba kārtības 13.Saeimas sēžu darba kārtības 12.Saeimas sēžu darba kārtības 11.Saeimas sēžu darba kārtības 10.Saeimas sēžu darba kārtības 9.Saeimas sēžu darba kārtības 8.Saeimas sēžu darba kārtības" [ref=f1e48]':
+                - generic [ref=f1e49]: Darba kārtības
+                - generic [ref=f1e54]:
+                  - text: "Aktuālās:"
+                  - link "Saeimas 20.11.2026. otrā ārkārtas sēde" [ref=f1e56] [cursor=pointer]:
+                    - /url: ./DK?ReadForm&actual=1
+                  - text: "Šodien izskatītās:"
+                  - link "Saeimas 20.11.2026. ārkārtas sēde" [ref=f1e58] [cursor=pointer]:
+                    - /url: ./DK?ReadForm&nr=ee5cf0d3-b6b3-412c-b7b0-eb7ddcb38232
+                  - link "Visas Saeimas sēžu darba kārtības" [ref=f1e61] [cursor=pointer]:
+                    - /url: ./DK?ReadForm&calendar=1
+                - generic [ref=f1e65]:
+                  - generic [ref=f1e66]: Detalizēta meklēšana
+                  - generic [ref=f1e69]:
+                    - textbox [ref=f1e70]
+                    - generic [ref=f1e71]: meklēt pēc nosaukuma (arī nepilna)
+                  - generic [ref=f1e72]:
+                    - generic [ref=f1e73]: Sēdes datums
+                    - generic [ref=f1e74]:
+                      - text: "no"
+                      - textbox [ref=f1e75]
+                      - text: līdz
+                      - textbox [ref=f1e76]
+                    - generic [ref=f1e77]: (formātā - dd.mm.gggg)
+                  - button "Meklēt" [ref=f1e79]
+                - generic [ref=f1e80]:
+                  - generic [ref=f1e81]: Dokumenti
+                  - link "Aktuālo Saeimas sēžu dokumenti" [ref=f1e89] [cursor=pointer]:
+                    - /url: https://titania.saeima.lv/LIVS15/saeimalivs15.nsf/activeDocuments.xsp
+                - generic [ref=f1e90]:
+                  - generic [ref=f1e91]: Statistika
+                  - generic [ref=f1e96]:
+                    - link "Sēdes statistika" [ref=f1e99] [cursor=pointer]:
+                      - /url: ./Statistics?ReadForm&key=1&stat=1&rt=L
+                    - link "Likumdošanas statistika" [ref=f1e102] [cursor=pointer]:
+                      - /url: ./Statistics?ReadForm&key=1&stat=1&rt=S
+                - generic [ref=f1e103]:
+                  - generic [ref=f1e104]: Arhīvs
+                  - generic [ref=f1e109]:
+                    - link "14.Saeimas sēžu darba kārtības" [ref=f1e112] [cursor=pointer]:
+                      - /url: https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1
+                    - link "13.Saeimas sēžu darba kārtības" [ref=f1e115] [cursor=pointer]:
+                      - /url: https://titania.saeima.lv/LIVS13/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1
+                    - link "12.Saeimas sēžu darba kārtības" [ref=f1e118] [cursor=pointer]:
+                      - /url: https://titania.saeima.lv/LIVS12/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1
+                    - link "11.Saeimas sēžu darba kārtības" [ref=f1e121] [cursor=pointer]:
+                      - /url: https://titania.saeima.lv/LIVS11/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1
+                    - link "10.Saeimas sēžu darba kārtības" [ref=f1e124] [cursor=pointer]:
+                      - /url: https://titania.saeima.lv/LIVS10/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1
+                    - link "9.Saeimas sēžu darba kārtības" [ref=f1e127] [cursor=pointer]:
+                      - /url: https://titania.saeima.lv/LIVS/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1
+                    - link "8.Saeimas sēžu darba kārtības" [ref=f1e130] [cursor=pointer]:
+                      - /url: https://saeima.lv/lv/par-saeimu/arhivs/8-saeima/8-saeimas-sezu-darba-kartibas/
+              - cell [ref=f1e131]
+              - cell [ref=f1e133]:
+                - generic [ref=f1e134]:
+                  - generic [ref=f1e135]:
+                    - generic [ref=f1e136]: 2026.gada 20.novembra Saeimas ārkārtas sēdes darba kārtība
+                    - generic [ref=f1e137]:
+                      - link "Projekts" [ref=f1e139] [cursor=pointer]:
+                        - /url: ./DK?ReadForm&nr=ee5cf0d3-b6b3-412c-b7b0-eb7ddcb38232&stage=2
+                      - text: "|"
+                      - link "Apstiprināta" [ref=f1e141] [cursor=pointer]:
+                        - /url: ./DK?ReadForm&nr=ee5cf0d3-b6b3-412c-b7b0-eb7ddcb38232&stage=3
+                      - text: "|"
+                      - link "Izskatīta" [ref=f1e143] [cursor=pointer]:
+                        - /url: ./DK?ReadForm&nr=ee5cf0d3-b6b3-412c-b7b0-eb7ddcb38232&stage=6
+                  - generic [ref=f1e144]:
+                    - generic [ref=f1e145]: Latvijas Republikas Saeimas2026.gada 20.novembraārkārtas sēdes darba kārtība 11:00
+                    - table [ref=f1e149]:
+                      - rowgroup [ref=f1e150]:
+                        - row [ref=f1e151]:
+                          - cell "I. Amatpersonu ievēlēšana, apstiprināšana, iecelšana, atbrīvošana vai atlaišana no amata, uzticības vai neuzticības izteikšana" [ref=f1e152]
+                        - row [ref=f1e153]:
+                          - cell [ref=f1e154]:
+                            - table [ref=f1e157]:
+                              - rowgroup [ref=f1e158]:
+                                - row [ref=f1e159]:
+                                  - cell "1." [ref=f1e160]
+                                  - 'cell "1. Lēmuma projekts Par Jāņa Liepiņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (16/Lm15) (Dok. Nr. 36)Balsojums: par 85, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e161]':
+                                    - generic [ref=f1e162]:
+                                      - text: 1. Lēmuma projekts Par Jāņa Liepiņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e164]:
+                                        - text: (
+                                        - link "16/Lm15" [ref=f1e165] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=16/Lm15
+                                        - text: )
+                                    - generic [ref=f1e166]:
+                                      - generic [ref=f1e167]:
+                                        - text: (Dok. Nr.
+                                        - link "36" [ref=f1e168] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=16/Lm15|36|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e170] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/A70EA364600920C5C2258EB5003A8EB7?OpenDocument', 'BalsA70EA364600920C5C2258EB5003A8EB7','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e171]: par 85, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e172]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e173]:
+                          - cell [ref=f1e174]:
+                            - table [ref=f1e177]:
+                              - rowgroup [ref=f1e178]:
+                                - row [ref=f1e179]:
+                                  - cell "2." [ref=f1e180]
+                                  - 'cell "2. Lēmuma projekts Par Laura Gruntmaņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (17/Lm15) (Dok. Nr. 37)Balsojums: par 88, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e181]':
+                                    - generic [ref=f1e182]:
+                                      - text: 2. Lēmuma projekts Par Laura Gruntmaņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e184]:
+                                        - text: (
+                                        - link "17/Lm15" [ref=f1e185] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=17/Lm15
+                                        - text: )
+                                    - generic [ref=f1e186]:
+                                      - generic [ref=f1e187]:
+                                        - text: (Dok. Nr.
+                                        - link "37" [ref=f1e188] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=17/Lm15|37|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e190] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/66D08EF5AB309324C2258EB5003A8EB9?OpenDocument', 'Bals66D08EF5AB309324C2258EB5003A8EB9','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e191]: par 88, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e192]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e193]:
+                          - cell [ref=f1e194]:
+                            - table [ref=f1e197]:
+                              - rowgroup [ref=f1e198]:
+                                - row [ref=f1e199]:
+                                  - cell "3." [ref=f1e200]
+                                  - 'cell "3. Lēmuma projekts Par Luīzes Utānes 15. Saeimas deputātes pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Vidzemes vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (18/Lm15) (Dok. Nr. 38)Balsojums: par 88, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e201]':
+                                    - generic [ref=f1e202]:
+                                      - text: 3. Lēmuma projekts Par Luīzes Utānes 15. Saeimas deputātes pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Vidzemes vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e204]:
+                                        - text: (
+                                        - link "18/Lm15" [ref=f1e205] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=18/Lm15
+                                        - text: )
+                                    - generic [ref=f1e206]:
+                                      - generic [ref=f1e207]:
+                                        - text: (Dok. Nr.
+                                        - link "38" [ref=f1e208] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=18/Lm15|38|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e210] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/520ECC12BCA221D8C2258EB5003A8EBB?OpenDocument', 'Bals520ECC12BCA221D8C2258EB5003A8EBB','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e211]: par 88, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e212]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e213]:
+                          - cell [ref=f1e214]:
+                            - table [ref=f1e217]:
+                              - rowgroup [ref=f1e218]:
+                                - row [ref=f1e219]:
+                                  - cell "4." [ref=f1e220]
+                                  - 'cell "4. Lēmuma projekts Par Valtera Bolevica 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (19/Lm15) (Dok. Nr. 39)Balsojums: par 90, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e221]':
+                                    - generic [ref=f1e222]:
+                                      - text: 4. Lēmuma projekts Par Valtera Bolevica 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e224]:
+                                        - text: (
+                                        - link "19/Lm15" [ref=f1e225] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=19/Lm15
+                                        - text: )
+                                    - generic [ref=f1e226]:
+                                      - generic [ref=f1e227]:
+                                        - text: (Dok. Nr.
+                                        - link "39" [ref=f1e228] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=19/Lm15|39|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e230] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/0E1B5B36D13284C1C2258EB5003A8EBD?OpenDocument', 'Bals0E1B5B36D13284C1C2258EB5003A8EBD','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e231]: par 90, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e232]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e233]:
+                          - cell [ref=f1e234]:
+                            - table [ref=f1e237]:
+                              - rowgroup [ref=f1e238]:
+                                - row [ref=f1e239]:
+                                  - cell "5." [ref=f1e240]
+                                  - 'cell "5. Lēmuma projekts Par Māra Trušeļa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Zemgales vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (20/Lm15) (Dok. Nr. 40)Balsojums: par 91, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e241]':
+                                    - generic [ref=f1e242]:
+                                      - text: 5. Lēmuma projekts Par Māra Trušeļa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Zemgales vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e244]:
+                                        - text: (
+                                        - link "20/Lm15" [ref=f1e245] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=20/Lm15
+                                        - text: )
+                                    - generic [ref=f1e246]:
+                                      - generic [ref=f1e247]:
+                                        - text: (Dok. Nr.
+                                        - link "40" [ref=f1e248] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=20/Lm15|40|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e250] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/24C26226F814C906C2258EB5003A8EBF?OpenDocument', 'Bals24C26226F814C906C2258EB5003A8EBF','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e251]: par 91, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e252]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e253]:
+                          - cell [ref=f1e254]:
+                            - table [ref=f1e257]:
+                              - rowgroup [ref=f1e258]:
+                                - row [ref=f1e259]:
+                                  - cell "6." [ref=f1e260]
+                                  - 'cell "6. Lēmuma projekts Par Māra Dadža 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Kurzemes vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (21/Lm15) (Dok. Nr. 41)Balsojums: par 92, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e261]':
+                                    - generic [ref=f1e262]:
+                                      - text: 6. Lēmuma projekts Par Māra Dadža 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija” kandidātu saraksta Kurzemes vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e264]:
+                                        - text: (
+                                        - link "21/Lm15" [ref=f1e265] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=21/Lm15
+                                        - text: )
+                                    - generic [ref=f1e266]:
+                                      - generic [ref=f1e267]:
+                                        - text: (Dok. Nr.
+                                        - link "41" [ref=f1e268] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=21/Lm15|41|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e270] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/59C05E014BBDCA0FC2258EB5003A8EC8?OpenDocument', 'Bals59C05E014BBDCA0FC2258EB5003A8EC8','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e271]: par 92, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e272]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e273]:
+                          - cell [ref=f1e274]:
+                            - table [ref=f1e277]:
+                              - rowgroup [ref=f1e278]:
+                                - row [ref=f1e279]:
+                                  - cell "7." [ref=f1e280]
+                                  - 'cell "7. Lēmuma projekts Par Jāņa Grasberga 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “Nacionālā apvienība \"Visu Latvijai!\"-\"Tēvzemei un Brīvībai/LNNK\"” kandidātu saraksta Vidzemes vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (22/Lm15) (Dok. Nr. 42)Balsojums: par 93, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e281]':
+                                    - generic [ref=f1e282]:
+                                      - text: 7. Lēmuma projekts Par Jāņa Grasberga 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “Nacionālā apvienība "Visu Latvijai!"-"Tēvzemei un Brīvībai/LNNK"” kandidātu saraksta Vidzemes vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e284]:
+                                        - text: (
+                                        - link "22/Lm15" [ref=f1e285] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=22/Lm15
+                                        - text: )
+                                    - generic [ref=f1e286]:
+                                      - generic [ref=f1e287]:
+                                        - text: (Dok. Nr.
+                                        - link "42" [ref=f1e288] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=22/Lm15|42|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e290] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/DA1E1565E28E0BEAC2258EB5003A8ECA?OpenDocument', 'BalsDA1E1565E28E0BEAC2258EB5003A8ECA','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e291]: par 93, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e292]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e293]:
+                          - cell [ref=f1e294]:
+                            - table [ref=f1e297]:
+                              - rowgroup [ref=f1e298]:
+                                - row [ref=f1e299]:
+                                  - cell "8." [ref=f1e300]
+                                  - 'cell "8. Lēmuma projekts Par Ģirta Lapiņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “Nacionālā apvienība \"Visu Latvijai!\"-\"Tēvzemei un Brīvībai/LNNK\"” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (23/Lm15) (Dok. Nr. 43)Balsojums: par 90, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e301]':
+                                    - generic [ref=f1e302]:
+                                      - text: 8. Lēmuma projekts Par Ģirta Lapiņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “Nacionālā apvienība "Visu Latvijai!"-"Tēvzemei un Brīvībai/LNNK"” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e304]:
+                                        - text: (
+                                        - link "23/Lm15" [ref=f1e305] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=23/Lm15
+                                        - text: )
+                                    - generic [ref=f1e306]:
+                                      - generic [ref=f1e307]:
+                                        - text: (Dok. Nr.
+                                        - link "43" [ref=f1e308] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=23/Lm15|43|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e310] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/4E540690AE8BA86CC2258EB5003A8ECC?OpenDocument', 'Bals4E540690AE8BA86CC2258EB5003A8ECC','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e311]: par 90, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e312]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e313]:
+                          - cell [ref=f1e314]:
+                            - table [ref=f1e317]:
+                              - rowgroup [ref=f1e318]:
+                                - row [ref=f1e319]:
+                                  - cell "9." [ref=f1e320]
+                                  - 'cell "9. Lēmuma projekts Par Jurģa Klotiņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “Nacionālā apvienība \"Visu Latvijai!\"-\"Tēvzemei un Brīvībai/LNNK\"” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus (24/Lm15) (Dok. Nr. 44)Balsojums: par 94, pret 0, atturas 0 Paziņojums Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)" [ref=f1e321]':
+                                    - generic [ref=f1e322]:
+                                      - text: 9. Lēmuma projekts Par Jurģa Klotiņa 15. Saeimas deputāta pilnvaru apstiprināšanu uz laiku, kamēr no partijas “Nacionālā apvienība "Visu Latvijai!"-"Tēvzemei un Brīvībai/LNNK"” kandidātu saraksta Rīgas vēlēšanu apgabalā ievēlētie deputāti pilda Ministru kabineta locekļu amata pienākumus
+                                      - generic [ref=f1e324]:
+                                        - text: (
+                                        - link "24/Lm15" [ref=f1e325] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=24/Lm15
+                                        - text: )
+                                    - generic [ref=f1e326]:
+                                      - generic [ref=f1e327]:
+                                        - text: (Dok. Nr.
+                                        - link "44" [ref=f1e328] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=24/Lm15|44|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e330] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/00672EFF1BCE837FC2258EB5003A8ECE?OpenDocument', 'Bals00672EFF1BCE837FC2258EB5003A8ECE','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e331]: par 94, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e332]: "Pagaidu Mandātu ētikas un iesniegumu komisija (Referents: Inga Priede)"
+                        - row [ref=f1e333]:
+                          - cell "II. Patstāvīgo priekšlikumu izskatīšana" [ref=f1e334]
+                        - row [ref=f1e335]:
+                          - cell [ref=f1e336]:
+                            - table [ref=f1e339]:
+                              - rowgroup [ref=f1e340]:
+                                - row [ref=f1e341]:
+                                  - cell "10." [ref=f1e342]
+                                  - 'cell "Lēmuma projekts Par Saeimas pārstāvjiem NATO Parlamentārās asamblejas rudens sesijā (13/Lm15) (Dok. Nr. 31)Balsojums: par 96, pret 0, atturas 0 Paziņojums Deputāti Edvards Smiltēns, Ināra Mūrniece, Raimonds Bergmanis, Ramona Petraviča, Antoņina Ņenaševa, Ainars Latkovskis, Inese Lībiņa-Egnere, Raimonds Vējonis, Dāvis Melnalksnis, Raivis Kalējs" [ref=f1e343]':
+                                    - generic [ref=f1e344]:
+                                      - text: Lēmuma projekts Par Saeimas pārstāvjiem NATO Parlamentārās asamblejas rudens sesijā
+                                      - generic [ref=f1e346]:
+                                        - text: (
+                                        - link "13/Lm15" [ref=f1e347] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory=13/Lm15
+                                        - text: )
+                                    - generic [ref=f1e348]:
+                                      - generic [ref=f1e349]:
+                                        - text: (Dok. Nr.
+                                        - link "31" [ref=f1e350] [cursor=pointer]:
+                                          - /url: https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEBRespDocumByNum?OpenView&restricttocategory=13/Lm15|31|
+                                        - text: )
+                                      - link "Balsojums" [ref=f1e352] [cursor=pointer]:
+                                        - /url: javascript:var wnd=window.open('./0/7FC6D7B1B62BBB7FC2258EB5003A8ED0?OpenDocument', 'Bals7FC6D7B1B62BBB7FC2258EB5003A8ED0','resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=700, width=825');wnd.focus();
+                                      - text: ":"
+                                      - generic [ref=f1e353]: par 96, pret 0, atturas 0 Paziņojums
+                                    - generic [ref=f1e354]: Deputāti Edvards Smiltēns, Ināra Mūrniece, Raimonds Bergmanis, Ramona Petraviča, Antoņina Ņenaševa, Ainars Latkovskis, Inese Lībiņa-Egnere, Raimonds Vējonis, Dāvis Melnalksnis, Raivis Kalējs
+                        - row [ref=f1e355]:
+                          - cell [ref=f1e356]:
+                            - link "Ar sēdes norisi saistīti jautājumi" [ref=f1e358] [cursor=pointer]:
+                              - /url: javascript:var wnd=window.open("./getTechDKP?OpenAgent&tp=ut&dkp1=FAFB50C36B4FAF34C2258EB5003A8EC6&rnd=0.48822438759205666", "TechFAFB50C36B4FAF34C2258EB5003A8EC6", "resizable=yes,scrollbars=yes,location=no,menubar=no,status=no,height=400, width=825");wnd.focus();
+                  - generic [ref=f1e359]: Sēde beigusies 20.11.2026 11:41
+      - cell [ref=f1e360]
+    - row [ref=f1e362]:
+      - cell [ref=f1e363]

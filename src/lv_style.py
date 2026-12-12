@@ -475,3 +475,42 @@ def lint_lv_style_report(content: str, surnames: set[str] | None = None) -> dict
         "rules_skipped": rules_skipped,
         "surnames_loaded": len(surnames),
     }
+
+
+#: `@quality-reviewer` § H: teikums >30 vārdiem bez pamatojuma ir atradums.
+SENTENCE_MAX_WORDS = 30
+_SENTENCE_END = re.compile(r"(?<=[.!?…])[»”“\"'’)]*\s+")
+_NOTE_PREFIX = re.compile(r"^Tendence \(\d{4}-\d{2}-\d{2},[^)]*\):\s*")
+
+
+def _sentences(line: str) -> list[str]:
+    """Dala pie [.!?…] (+ aizverošās pēdiņas), ja nākamā zīme nav mazais burts."""
+    out, start = [], 0
+    for m in _SENTENCE_END.finditer(line):
+        if m.end() < len(line) and not line[m.end()].islower():
+            out.append(line[start:m.start()])
+            start = m.end()
+    return out + [line[start:]]
+
+
+def long_sentences(text: str, limit: int = SENTENCE_MAX_WORDS) -> list[tuple[int, str]]:
+    """(vārdi, teikuma sākums) katram teikumam, kas garāks par *limit* vārdiem.
+
+    Spriedžu aprakstiem un piezīmēm pirms glabāšanas — tās nonāk pārskatā
+    verbatim, un 09.12.2026. četri no deviņiem QR atradumiem bija šādi teikumi.
+    Ne `lint_lv_style` likums: pārskatu vārti to prasa tukšu (`== []`).
+
+    Aizzīme un rinda ir savas vienības; piezīmes «Tendence (…):» virsraksts
+    netiek skaitīts (pārskatā tas ir virsraksts). Kārtas skaitlis («2023. gadā»)
+    nedala, jo aiz tā ir mazais burts. Lieks dalījums («A. Kariņš», «14. Saeima»)
+    dod mazāk atradumu; viltus trauksme — tikai, ja teikums sākas ar mazo burtu
+    bez pēdiņām. Vārds = žetons ar burtu vai ciparu (domuzīme nav).
+    """
+    found = []
+    for line in _NOTE_PREFIX.sub("", (text or "").strip()).split("\n"):
+        line = re.sub(r"^\s*[-*]\s+", "", line)
+        for sentence in _sentences(line):
+            n = sum(1 for w in sentence.split() if any(ch.isalnum() for ch in w))
+            if n > limit:
+                found.append((n, sentence[:60]))
+    return found

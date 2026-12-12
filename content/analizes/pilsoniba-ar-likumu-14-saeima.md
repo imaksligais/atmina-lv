@@ -17,7 +17,7 @@ og:
 
 # Pilsonība ar Saeimas balsojumu: 11 akti 14. Saeimā un kā tos pieņem
 
-**Avoti:** Saeima (likumprojektu lietas, balsojumi, stenogrammas), «Latvijas Vēstnesis», Pilsonības likums, Satversme, LSM, LETA | **Dati uz:** 2026. gada 1. novembri (balsojumi — līdz 22. oktobrim, Saeimas sēdes — līdz 29. oktobrim; Kūtra teiktais par publikāciju sarakstu pievienots 20. novembrī; 15. Saeimas stāvoklis — 26. novembrī)
+**Avoti:** Saeima (likumprojektu lietas, balsojumi, stenogrammas), «Latvijas Vēstnesis», Pilsonības likums, Satversme, LSM, LETA | **Dati uz:** 2026. gada 1. novembri (balsojumi — līdz 22. oktobrim, Saeimas sēdes — līdz 29. oktobrim; Kūtra teiktais par publikāciju sarakstu pievienots 20. novembrī; 15. Saeimas stāvoklis — 26. novembrī; 14. oktobra pavadvēstules — 1. decembrī)
 
 <aside class="post-brief" aria-label="Īsumā" markdown="1">
 
@@ -106,6 +106,8 @@ Komisijas vārdā Kūtris 15. oktobrī steidzamību pamatoja ar tradīciju: šā
 Stenogramma rāda, kā abi oktobra likumi nonāca līdz pieņemšanai.
 
 - Sēdes sākumā komisija lūdza **grozīt jau apstiprināto darba kārtību** un iekļaut abus likumprojektus kā pirmos divus punktus sadaļā «Likumprojektu izskatīšana». Iebildumu nebija. Arī 2026. gada 21. maijā komisija lūdza iekļaut darba kārtībā dus Santusa-Šaviera un Kabicinas likumprojektus; Kabicinas likumprojekta iekļaušanu toreiz nobalsoja (75 : 2 : 0).
+- Abus lūgumus komisija 14. oktobrī nosūtīja Saeimas Prezidijam divās Kūtra parakstītās pavadvēstulēs. Abās lūgts tas pats: likumprojektu nodot tikai šai komisijai, atzīt par steidzamu un izskatīt 1. lasījumā tajā pašā sēdē bez atkārtotas izskatīšanas komisijā ([1586/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/d3878c170ccbdca4c2258e9000456ca9/$FILE/1586_Lp14.pdf) un [1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf), 1. lpp.).
+- Višvanatas likumprojektam pievienotajās deviņās lapās ir viņas iesniegums, viņas paziņojums par Pilsonības likuma 11. panta ierobežojumiem, Ivara Kalviņa ieteikums, Baibas Rivžas atbalsta vēstule un uzticības solījums. Anotācijā komisija pamatojumā min arī «ārvalstu investīciju piesaisti» (3. lpp.), bet biznesa plāna vai investīciju līgumu šajā komplektā nav. Tajā nav arī visu iesniegumā uzskaitīto pielikumu, piemēram, autobiogrāfijas, tāpēc komplekts nerāda visu, kas bija komisijas rīcībā ([1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf), 4.–12. lpp.).
 - Tajā pašā sēdē abi likumprojekti nodoti komisijai, atzīti par steidzamiem un pieņemti abos lasījumos.
 - Abos gadījumos runāja tikai komisijas ziņotājs Kūtris. **Neviens deputāts nepieteicās debatēs** — arī tad, kad par Višvanatas likumu 6 deputāti balsoja pret un 8 atturējās.
 
@@ -199,6 +201,7 @@ Kopš 2025. gada beigām daļa deputātu balso pret vai atturas. Visvairāk — 
 ## Labojumi
 
 - 2026\. gada 26. novembrī papildināts pēc 15. Saeimas sākuma: komisijas vadība, Batņas amats, 14. Saeima priekšlikumus nenobalsoja, jauni pilsonības akti 15. Saeimā nav iesniegti. Skaitļi par 14. Saeimu nav mainīti.
+- 2026\. gada 1. decembrī sadaļa «15. oktobra sēde» papildināta ar abu likumprojektu 14. oktobra pavadvēstulēm un Višvanatas likumprojektam pievienoto dokumentu sarakstu. Skaitļi nav mainīti.
 
 ## Avoti
 

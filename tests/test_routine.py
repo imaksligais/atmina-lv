@@ -1683,6 +1683,73 @@ class TestHuntTrace:
         assert s["politician_ids"] == [1, 2]
         assert s["voter_ids"] == [1]             # 'Nebalsoja' nav balss (Data Contract 4b)
 
+    def test_votes_days_are_sittings_the_new_positions_speak_at_and_newly_loaded_votes(self, empty_routine_db):
+        """Kļūme: stenogrammas pozīcija ar `stated_at` sēdes dienā tiek glabāta nedēļu vēlāk,
+        un tās dienas balsojumus pret deputāta pozīcijām neviens nenoliek (04.12.2026.: 39 pāri)."""
+        db = get_db(empty_routine_db)
+        self._seed(db, empty_routine_db)
+        db.execute("UPDATE saeima_votes SET created_at = '2026-04-01 20:00:00' WHERE id = 1")
+        db.execute("INSERT INTO saeima_votes (id, motif, vote_date, created_at) VALUES "
+                   "(2, 'm', '2026-04-02', '2026-04-02 20:00:00'), (3, 'm', '2026-04-06', '2026-04-06 20:00:00')")
+        db.execute("INSERT INTO saeima_individual_votes (vote_id, deputy_name, vote, politician_id) "
+                   "VALUES (2, 'B', 'Par', 1), (3, 'B', 'Pret', 1), (3, 'N', 'Nebalsoja', 2)")
+        db.execute("UPDATE claims SET stated_at = '2026-04-02 00:00:00' WHERE opponent_id = 1 AND created_at LIKE ?",
+                   (f"{self.DAY}%",))
+        db.commit()
+        # Deputāts 1 pēdējo reizi pārbaudīts 04-05; 04-06 dienas pēdā ir tikai deputāts 2.
+        for traced_day, pid in (("2026-04-05", 1), ("2026-04-06", 2)):
+            log_hunt_trace(claim_ids=[1], politician_ids=[pid], found=0, rejected_candidates=[],
+                           day=traced_day, db_path=empty_routine_db)
+            db.execute("UPDATE logs SET timestamp = ? WHERE action = 'contradiction_hunt' "
+                       "AND json_extract(details, '$.date') = ?", (f"{traced_day} 23:00:00", traced_day))
+            db.commit()
+        s = hunt_scope(db, self.DAY)
+        db.close()
+        # 04-02: pozīcijas diena. 04-06: balsojums ielādēts 20:00 — pirms tās dienas kopējās pēdas,
+        # bet pēc deputāta 1 PAŠA pēdējās pēdas, tātad viņam jauns. 04-01: ne viens, ne otrs.
+        assert s["votes_days"] == {1: ["2026-04-02", "2026-04-06"]}
+
+    def test_trace_takes_the_hunters_own_files_and_refuses_an_incomplete_set(self, empty_routine_db, tmp_path):
+        """Kļūme: mednieka izvērtēti un noraidīti kandidāti pazūd, jo viena grupa failu
+        neuzrakstīja vai ieraksts ir bez pamatojuma — un pēda tāpat izskatās pilna."""
+        import json as _json
+
+        from src.dashboard.views import candidates
+
+        def entry(**over):
+            return {"claim_new": 2, "politician_id": 1, "kind": "rhetoric_vs_vote",
+                    "verdict": "NESKAIDRS", "fp_class": "", "why": "Izšķirs stenogramma.", **over}
+
+        (tmp_path / "rejected-G1.json").write_text(_json.dumps([entry()], ensure_ascii=False), encoding="utf-8")
+        (tmp_path / "rejected-G2.json").write_text("[]", encoding="utf-8")  # izvērtēja, neko nenoraidīja
+
+        def trace(groups):
+            return log_hunt_trace(claim_ids=[1], politician_ids=[1], found=0, rejected_dir=tmp_path,
+                                  groups=groups, day=self.DAY, db_path=empty_routine_db)
+
+        with pytest.raises(ValueError, match="grupai G3 nav faila"):
+            trace(["G1", "G2", "G3"])
+        with pytest.raises(ValueError, match="rejected-G2.json nepieder"):
+            trace(["G1"])
+        (tmp_path / "rejected-G3.json").write_text(
+            _json.dumps([entry(why=""), entry(verdict="nav pretrunas"), entry(fp_class="NESKAIDRS")], ensure_ascii=False),
+            encoding="utf-8")
+        with pytest.raises(ValueError) as bad:
+            trace(["G1", "G2", "G3"])
+        assert all(s in str(bad.value) for s in ("[0]: trūkst why", "[1]: verdict", "[2]: fp_class"))
+        db = get_db(empty_routine_db)
+        assert db.execute("SELECT COUNT(*) FROM logs WHERE action = 'contradiction_hunt'").fetchone()[0] == 0
+        db.execute("INSERT INTO tracked_politicians (id, name, party) VALUES (1, 'Balsotājs', 'A')")
+        db.commit()
+        db.close()
+
+        (tmp_path / "rejected-G3.json").unlink()
+        trace(["G1", "G2"])
+        candidates._CACHE.update({"key": None, "ts": None, "result": None})
+        ctx = candidates.get_candidates_context(db_path=empty_routine_db, days=100000)
+        row, = ctx["candidates"]  # panelis lasa to, ko pēda uzrakstīja; vārds no politician_id
+        assert (row["politician"], row["verdict"], row["claim_new"]) == ("Balsotājs", "NESKAIDRS", 2)
+
     def test_trace_after_midnight_belongs_to_previous_day(self, empty_routine_db):
         day = log_hunt_trace(claim_ids=[1], politician_ids=[1], found=0, rejected_candidates=[],
                              db_path=empty_routine_db, now=datetime(2026, 4, 8, 0, 30))
@@ -1763,3 +1830,32 @@ class TestDiacriticHealthRoutineDay:
         db.close()
         assert _check_diacritic_health("2026-10-18") is not None
         assert _check_diacritic_health("2026-10-19") is None
+
+
+def test_generate_step_is_stale_when_positions_page_is_older_than_newest_position(
+        routine_db, tmp_path, monkeypatch):
+    """Šaurs renders atjauno index.html, bet ne pozīciju lapu — solis nedrīkst rādīt ✓.
+
+    06. un 07.12.2026. tā live nonāca koks bez divu dienu pozīcijām.
+    """
+    import src.routine as routine
+    index = tmp_path / "index.html"
+    data = tmp_path / "pozicijas-data.json"
+    index.write_text("x", encoding="utf-8")
+    data.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(routine, "_OUTPUT_INDEX_PATH", str(index))
+    old = datetime(2026, 4, 6, 8, 0).timestamp()  # pirms fixture pozīcijas 2026-04-07 12:00
+    os.utime(data, (old, old))
+    db = get_db(routine_db)
+    try:
+        stale = routine._check_generate(db, "2026-04-07")
+        os.utime(data, None)  # pozīciju lapa pārbūvēta tagad
+        fresh = routine._check_generate(db, "2026-04-07")
+        monkeypatch.setattr(routine, "_stale_data_page", lambda db: None)  # mutants
+        os.utime(data, (old, old))
+        mutant = routine._check_generate(db, "2026-04-07")
+    finally:
+        db.close()
+    assert stale["status"] == "stale" and "pozicijas" in stale["details"], stale
+    assert fresh["status"] == "done", fresh
+    assert mutant["status"] == "done", mutant  # bez pārbaudes vecā lapa izskatās kārtībā

@@ -1,12 +1,12 @@
 ---
 party: Latvija Pirmajā Vietā
 members: 24
-claims: 848
+claims: 959
 program_promises: 23
-contradictions: 2
-votes_par: 52260
-votes_pret: 12304
-votes_atturas: 204
+contradictions: 3
+votes_par: 52462
+votes_pret: 12524
+votes_atturas: 192
 top_politicians:
 - Ainārs Šlesers
 - Ēriks Stendzenieks
@@ -16,9 +16,9 @@ top_politicians:
 top_topics:
 - Koalīcija un partijas
 - airBaltic
+- Sociālā politika
 - Imigrācija
 - Valsts pārvalde
-- Sociālā politika
 ---
 
 <!-- SYNC-AUTO -->

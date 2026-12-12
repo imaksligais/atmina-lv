@@ -3,21 +3,21 @@ name: Mārtiņš Štāls
 party: JKP
 role: Jelgavas vicemērs, JKP valdes priekšsēdētāja vietnieks
 relationship_type: tracked
-positions: 59
+positions: 72
 votes: 0
 contradictions: 0
-mentioned_in: 283
-last_active: 2026-11-23
+mentioned_in: 307
+last_active: 2026-12-11
 top_topics:
 - Koalīcija un partijas
-- Korupcija un KNAB
+- Valsts kapitālsabiedrības
 - Valsts pārvalde
+- Korupcija un KNAB
 - Pašvaldības
-- Digitālā politika
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (12%), [[topics/korupcija-un-knab|Korupcija un KNAB]] (12%), [[topics/valsts-parvalde|Valsts pārvalde]] (12%)
-- **30d:** 6 claims, 1.1× bāzes līnija
-- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze), [[persons/kaspars-gorkss|Kaspars Gorkšs]] (1 spriedze)
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (12%), [[topics/valsts-parvalde|Valsts pārvalde]] (11%)
+- **30d:** 16 claims, 2.5× bāzes līnija
+- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (2 spriedzes), [[persons/nauris-puntulis|Nauris Puntulis]] (1 uzbrukums), [[persons/ilze-indriksone|Ilze Indriksone]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

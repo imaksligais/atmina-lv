@@ -1,10 +1,10 @@
 ---
 topic: NVO un pilsoniskā sabiedrība
-positions: 163
-votes: 1891
-politicians: 51
+positions: 187
+votes: 1982
+politicians: 64
 contradictions: 0
-last_activity: '2026-11-26 00:00:00'
+last_activity: '2026-12-11 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/ansis-pupols|Ansis Pūpols]]'

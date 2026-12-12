@@ -32,6 +32,9 @@ Likuma mērķis ir radīt tiesiskus priekšnoteikumus ieguldījumu brokeru sabie
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [44/Lp15](/likumprojekti/44-lp15.html) | Grozījumi Kredītiestāžu un ieguldījumu brokeru sabiedrību darbības atjaunošanas un noregulējuma likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 03.12.2026 |
+| [35/Lp15](/likumprojekti/35-lp15.html) | Grozījumi Ieguldījumu brokeru sabiedrību likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 03.12.2026 |
+| [33/Lp15](/likumprojekti/33-lp15.html) | Grozījumi Kredītiestāžu un ieguldījumu brokeru sabiedrību darbības atjaunošanas un noregulējuma likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 03.12.2026 |
 | [1448/Lp14](/likumprojekti/1448-lp14.html) | Grozījumi Kredītiestāžu un ieguldījumu brokeru sabiedrību darbības atjaunošanas un noregulējuma likumā | 1. lasījums (procesā) | 08.10.2026 |
 | [1439/Lp14](/likumprojekti/1439-lp14.html) | Grozījumi Ieguldījumu brokeru sabiedrību likumā | 1. lasījums (procesā) | 08.10.2026 |
 | [1510/Lp14](/likumprojekti/1510-lp14.html) | Grozījumi Kredītiestāžu un ieguldījumu brokeru sabiedrību darbības atjaunošanas un noregulējuma likumā | 1. lasījums (procesā) | 08.10.2026 |

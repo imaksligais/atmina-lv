@@ -3,11 +3,11 @@ name: Ainars Mielavs
 party: MMN
 role: Biedrs
 relationship_type: tracked
-positions: 12
+positions: 13
 votes: 0
 contradictions: 0
-mentioned_in: 287
-last_active: 2026-10-23
+mentioned_in: 292
+last_active: 2026-12-11
 top_topics:
 - Vēlēšanas
 - Koalīcija un partijas
@@ -17,5 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
+- **30d:** 1 claims
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze)
 <!-- /SYNC-AUTO -->

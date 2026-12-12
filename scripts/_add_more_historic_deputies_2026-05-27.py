@@ -104,6 +104,9 @@ HISTORIC_DEPUTIES_2 = [
 
 
 def main() -> int:
+    # 2026-11-27: Dorošķeviča (pid 217) apvienota ar Drelingu (pid 87) — atkārtota palaišana
+    # viņu ieliktu no jauna (scripts/_merge_doroskevica_into_drelinga_2026-11-27.py).
+    raise SystemExit("ATTEIKTS: pabeigts vienreizējs skripts (2026-05-27); sk. komentāru.")
     db = sqlite3.connect(DB_PATH)
     cur = db.cursor()
 

@@ -409,17 +409,30 @@ def test_evaluated_pair_returns_after_document_text_is_rewritten(db):
 def test_relay_quote_band_takes_listed_relay_account_only(db):
     """Fails if a TV24 clip tweet (politician only `mentioned`, no subject, often
     linked by @handle so no speech signal) stays in the blind zone — 14.11. its
-    quotes were extracted by hand — or if any other subject-less tweet is let in."""
+    quotes were extracted by hand — or if any other subject-less tweet is let in.
+
+    Also fails if a TV24 tweet that links the politician only as `mention_target`
+    (the @-tagged speaker) is missed — 24.11. three Indriksone quotes (docs
+    167004/167010/167011) were found only because an extractor named them — if
+    a pair with both roles is listed twice, or if a `mention_target` link on any
+    other tweet leaks into a band or into the blind-zone count."""
     clip = "🏛️ Trīs iestādes apvienot vienā? Saeimas deputāte @kulbergs_a rosina to darīt. #TV24"
     _doc(db, 160, clip, [(B, "mentioned")], platform="twitter")
     _doc(db, 161, clip, [(B, "mentioned")], platform="twitter")
-    db.execute("UPDATE documents SET source_url = 'https://x.com/TV24_lv/status/1' WHERE id = 160")
-    db.execute("UPDATE documents SET source_url = 'https://x.com/ltvzinas/status/2' WHERE id = 161")
+    _doc(db, 162, clip, [(B, "mention_target")], platform="twitter")
+    _doc(db, 163, clip, [(B, "mention_target")], platform="twitter")
+    _doc(db, 164, clip, [(B, "mentioned"), (B, "mention_target")], platform="twitter")
+    _doc(db, 165, SPEAKING_BOTH, [(A, "subject"), (B, "mention_target")], platform="twitter")
+    for doc_id, author in ((160, "TV24_lv"), (161, "ltvzinas"), (162, "TV24_lv"),
+                           (163, "ltvzinas"), (164, "TV24_lv"), (165, "TV24_lv")):
+        db.execute("UPDATE documents SET source_url = ? WHERE id = ?",
+                   (f"https://x.com/{author}/status/{doc_id}", doc_id))
     db.commit()
 
     res = _survey(db)
-    assert _pairs(res["bands"]["relay_quote"]) == [(160, B)]
+    assert _pairs(res["bands"]["relay_quote"]) == [(164, B), (162, B), (160, B)]
+    assert res["bands"]["beside_subject"] == []                 # 165: tag beside a subject
     assert res["bands"]["blind_no_subject"] == {"docs": 1}      # 161 only
-    assert res["checked"] == 1
+    assert res["checked"] == 3
     from src.quoted_speaker import format_recovery_line
-    assert format_recovery_line(res).startswith("ATGŪŠANA: 1 pāris (web 0 / twitter 1 / x_mention 0), aklā zona 1 doks")
+    assert format_recovery_line(res).startswith("ATGŪŠANA: 3 pāri (web 0 / twitter 3 / x_mention 0), aklā zona 1 doks")

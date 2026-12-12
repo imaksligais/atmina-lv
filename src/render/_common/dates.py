@@ -247,15 +247,41 @@ def _lv_count(n: int, one: str, many: str) -> str:
     return f"{n} {one if n % 10 == 1 and n % 100 != 11 else many}"
 
 
-def lv_gap_label(days: int | None) -> str:
-    """Starpība starp datumiem: «7 dienas», «21 diena»; no 60 dienām — mēneši."""
+#: Vienības robežas abām starpības formām: līdz 59 dienām dienas, līdz
+#: 23 mēnešiem mēneši, tad gadi («pēc 39 mēnešiem» lasās slikti).
+_GAP_UNITS = (
+    # (no dienām, dalītājs, nominatīvs vsk./dsk., «pēc» + ģenitīvs vsk./datīvs dsk.)
+    (730, 365, ("gads", "gadi"), ("gada", "gadiem")),
+    (60, 30, ("mēnesis", "mēneši"), ("mēneša", "mēnešiem")),
+    (1, 1, ("diena", "dienas"), ("dienas", "dienām")),
+)
+
+
+def _gap_text(days: int | None, after: bool) -> str:
     if days is None:
         return ""
-    if days == 0:
+    if days <= 0:
         return "tajā pašā dienā"
-    if days < 60:
-        return _lv_count(days, "diena", "dienas")
-    return _lv_count(days // 30, "mēnesis", "mēneši")
+    for floor, div, nom, gen_dat in _GAP_UNITS:
+        if days >= floor:
+            one, many = gen_dat if after else nom
+            text = _lv_count(days // div, one, many)
+            return f"pēc {text}" if after else text
+    return ""
+
+
+def lv_gap_label(days: int | None) -> str:
+    """Starpība starp datumiem: «7 dienas», «21 diena»; no 60 dienām mēneši, no 2 gadiem gadi."""
+    return _gap_text(days, after=False)
+
+
+def lv_after_gap(days: int | None) -> str:
+    """Vēlākā izteikuma attālums no agrākā: «pēc 16 dienām», «pēc 21 dienas».
+
+    «pēc» vienskaitlī prasa ģenitīvu, daudzskaitlī datīvu; vienības tās pašas
+    kā `lv_gap_label`. Aizstāj neskaidro «ΔT 16d» (2026-12-12).
+    """
+    return _gap_text(days, after=True)
 
 
 def _domain_from_url(url: str | None) -> str | None:

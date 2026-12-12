@@ -11,7 +11,6 @@ twikit==2.3.3
 
 # NLP
 sentence-transformers==5.3.0
-simplemma==1.1.2
 fasttext-wheel==0.9.2
 
 # Database

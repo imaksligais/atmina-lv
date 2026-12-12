@@ -52,9 +52,10 @@ Each layer is independently testable and replaceable. The boundary between **sto
 | `src/saeima/` | Parliament: `votes.py` (scrape + parse + `normalize_faction()`), `bills.py` (`append_bill_stage()`), `claims.py`, `schema.py`, `manifest.py`. |
 | `src/graphics/` | Featured-image generation for briefs: prompt composition, the image API client, storage + variants, weekly charts. |
 | `src/social_agent/` | Draft social posts from a published brief: candidate selection, drafters, visuals, publisher. |
-| `src/vad/` | Official asset declarations — fetch, parse, match, diff, schema. (It is a **package**, not a `vad.py` file.) |
+| `src/vad/` | Official asset declarations — fetch, parse, match, diff, schema, plus `family.py`: declared relatives for internal use only, never rendered (`docs/data-policy.md` § 1). (It is a **package**, not a `vad.py` file.) |
 | `src/csp/` | Central Statistics Bureau time series; writes the separate `data/csp.db`. |
 | `src/knab/` | Donations and declarations (`parse` · `ingest` · `queries` · `analyze`); `__init__.py` re-exports the public surface, so `from src.knab import fetch_all` works. |
+| `src/tafele/` | Investigation-board («tāfele») data: load and validate the board files in `content/tafeles/`; every link needs a source, an anchored article and an honest evidence level. |
 
 **Load-bearing flat modules** (the ones whose behaviour the invariants in CLAUDE.md hang on):
 
@@ -82,7 +83,7 @@ Other flat modules are small single-purpose helpers: see `ls src/*.py`; each has
 
 ## Storage: the single source of truth
 
-`data/atmina.db` (SQLite + WAL mode) holds everything load-bearing. Its tables are defined in four places: `grep -c "CREATE TABLE" src/schema.sql` (one hit is the comment on line 2), plus `src/saeima/schema.py` and `src/vad/schema.py` (same grep), plus more created by the migration block in `src/db_migrations.py` (`apply_migrations()`, called from `init_db()`) — grep all four for the current count. Two more are `sqlite-vec` virtual tables (`document_vectors`, `claim_vectors`), each of which expands into several shadow tables, so a raw `sqlite_master` count reads much higher.
+`data/atmina.db` (SQLite + WAL mode) holds everything load-bearing. Its tables are defined in four places: `grep -c "CREATE TABLE" src/schema.sql` (one hit is the comment on line 2), plus `src/saeima/schema.py` and `src/vad/schema.py` (same grep), plus more created by the migration block in `src/db_migrations.py` (`apply_migrations()`, called from `init_db()`) — grep all four for the current count. One more is a `sqlite-vec` virtual table (`claim_vectors`, positions only), which expands into several shadow tables, so a raw `sqlite_master` count reads much higher.
 
 - **Documents** — every scraped article, tweet, parliamentary record. Live `platform` values: `twitter`, `x_mention`, `web`, `vestnesis`, `web_scraper`, plus `video` for transcript documents. `platform='saeima'` rows are deliberately **not** created — vote provenance hangs off `saeima_individual_votes`, not a document (CLAUDE.md Data Contract #6).
 - **Claims** (positions) — extracted assertions, source-URL-anchored, idempotent on `(opponent_id, source_url, topic)`.
@@ -134,7 +135,7 @@ Violations fail at the type boundary, not at the database.
 | `position` and `commentary` claims require `document_id NOT NULL` | Convention + `save_analysis()`, **not** a DB constraint | Provenance is mandatory; only `saeima_vote` is allowed NULL (vote provenance via `saeima_individual_votes`). |
 | Context notes are append-only | Convention + audit reviewer | Overwriting destroys the over-time evolution signal that context notes exist to preserve. |
 
-The precise wording of the first row matters and is easy to get backwards: CLAUDE.md Data Contract #2 exists specifically to correct "dropped at the DB layer", and `AGENTS.md` was deleted on 2026-08-01 partly for repeating it. A contributor who believes the database enforces provenance will write a raw INSERT and lose it silently.
+The precise wording of the first row matters and is easy to get backwards: CLAUDE.md Data Contract #2 exists specifically to correct "dropped at the DB layer", and the old `AGENTS.md` rule copy was deleted on 2026-08-01 partly for repeating it (since 2026-11-25 `AGENTS.md` is only a one-line pointer to `CLAUDE.md`). A contributor who believes the database enforces provenance will write a raw INSERT and lose it silently.
 
 Full rationale and historical reasoning: [`wiki/CHANGELOG.md`](wiki/CHANGELOG.md).
 

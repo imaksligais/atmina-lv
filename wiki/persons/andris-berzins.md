@@ -3,17 +3,17 @@ name: Andris Bērziņš
 party: Zaļo un Zemnieku savienība
 role: Saeimas deputāts (14. Saeima)
 relationship_type: tracked
-positions: 11
+positions: 12
 votes: 7634
 contradictions: 0
-mentioned_in: 104
+mentioned_in: 105
 last_active: 2026-10-25
 top_topics:
 - Veselības aprūpe
-- Pensijas
 - Sociālā politika
+- Pensijas
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/veselibas-aprupe|Veselības aprūpe]] (64%), [[topics/pensijas|Pensijas]] (18%), [[topics/sociala-politika|Sociālā politika]] (18%)
+- **Top tēmas:** [[topics/veselibas-aprupe|Veselības aprūpe]] (58%), [[topics/sociala-politika|Sociālā politika]] (25%), [[topics/pensijas|Pensijas]] (17%)
 <!-- /SYNC-AUTO -->

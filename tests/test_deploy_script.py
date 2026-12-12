@@ -77,7 +77,7 @@ def _run(tmp_path: Path, *flags: str, env_text: str | None = None,
     # deploy tomēr beidzas ar 0).
     env["ATMINA_DEPLOY_LOG_DB"] = (log_db or tmp_path / "nav" / "log.db").as_posix()
     return subprocess.run(
-        [_BASH, _SCRIPT.relative_to(_ROOT).as_posix(), "--no-output-check", *flags],
+        [_BASH, _SCRIPT.relative_to(_ROOT).as_posix(), "--no-output-check", "--no-publish-gate", *flags],
         capture_output=True, text=True, cwd=_ROOT, env=env, check=False,
     )
 
@@ -174,3 +174,42 @@ def test_preflight_without_python_refuses_to_deploy(tmp_path):
     assert r.returncode == 1, (r.stdout, r.stderr)
     assert "WRANGLER-STUB" not in r.stdout
     assert "Python" in r.stderr
+
+
+@pytest.mark.parametrize("flags", [[], ["--no-output-check"]], ids=["bez karoga", "no-output-check"])
+@pytest.mark.parametrize(("gate", "message"), [
+    ("scripts/check_output.py --publish-gate-only", "bez publicēšanas vārtiem"),
+    ("scripts/audit_public_family_names.py --output output/atmina/", "radinie"),
+])
+def test_publish_and_family_gates_block_deploy_even_without_output_check(tmp_path, flags, gate, message):
+    """Nepublicēta lapa (T15) vai radinieka vārds (data-policy § 1) = deploy nenotiek.
+    Līdz 2026-12-10 `--no-output-check`, domāts kļūdainai atsauču pārbaudei, klusi
+    izslēdza arī šos abus. Viltus python: krīt tikai `gate`."""
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(_SCRIPT, tmp_path / "scripts" / "deploy.sh")
+    (tmp_path / "output" / "atmina").mkdir(parents=True)
+    (tmp_path / "output" / "atmina" / "index.html").write_text("<html></html>", encoding="utf-8")
+    (tmp_path / "output" / "atmina" / "_headers").write_text("/*\n", encoding="utf-8")
+    calls = tmp_path / "calls.txt"
+    fake = tmp_path / ".venv" / "bin" / "python"
+    fake.parent.mkdir(parents=True)
+    fake.write_text(
+        "#!/usr/bin/env bash\n"
+        f'echo "$*" >> "{calls.as_posix()}"\n'
+        f'[[ "$*" == "{gate}" ]] && exit 1\n'
+        "exit 0\n",
+        encoding="utf-8", newline="\n",
+    )
+    fake.chmod(0o755)
+    env_file = tmp_path / "env"
+    env_file.write_text("CLOUDFLARE_API_TOKEN=t\nCLOUDFLARE_ACCOUNT_ID=a\n", encoding="utf-8")
+    env = dict(os.environ, DEPLOY_ENV_FILE=env_file.as_posix(), WRANGLER_CMD="echo WRANGLER-STUB",
+               ATMINA_DEPLOY_LOG_DB=(tmp_path / "nav" / "log.db").as_posix())
+    r = subprocess.run([_BASH, "scripts/deploy.sh", *flags], capture_output=True, text=True,
+                       cwd=tmp_path, env=env, check=False)
+    assert r.returncode == 1, (r.stdout, r.stderr)
+    assert "WRANGLER-STUB" not in r.stdout
+    ran = calls.read_text(encoding="utf-8").splitlines()
+    assert ran[-1] == gate, ran
+    assert ("scripts/check_output.py" in ran) == (not flags), ran
+    assert message in r.stderr

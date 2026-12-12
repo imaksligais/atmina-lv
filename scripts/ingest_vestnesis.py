@@ -25,10 +25,8 @@ sys.path.insert(0, str(REPO_ROOT))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from src.db import get_db, insert_chunks, insert_document  # noqa: E402
-from src.embeddings import embed_document  # noqa: E402
+from src.db import get_db, insert_document  # noqa: E402
 from src.ingest import _detect_language, _get_or_create_source  # noqa: E402
-from src.preflight import ensure_embeddings_live  # noqa: E402
 from src.ingest_log import _resolve_log_file, append_ingest_entry  # noqa: E402
 from src.matcher import _filter_vestnesis_strict, match_politicians  # noqa: E402
 from src.vestnesis import (  # noqa: E402
@@ -76,12 +74,6 @@ def main(argv=None) -> int:
     p.add_argument("--dry-run", action="store_true",
                    help="Fetch and parse but do not write to DB or log")
     args = p.parse_args(argv)
-
-    # Katrs saglabātais dokuments tiek embedots (embed_document -> document_vectors),
-    # tāpēc salauzts embedding steks nozīmē daļēju rakstīšanu, ne tīru kļūmi.
-    # Vārti sit pirms pirmās rindas un nosauc pareizo interpretatoru.
-    if not args.dry_run:
-        ensure_embeddings_live()
 
     source_id = _get_or_create_source(VESTNESIS_SOURCE_CONFIG)
     if source_id is None:
@@ -149,8 +141,6 @@ def main(argv=None) -> int:
             print("  [skip] insert returned None (content_hash dedup)")
             skipped += 1
             continue
-        chunks = embed_document(full_text)
-        insert_chunks(doc_id, chunks)
         record["doc_id"] = doc_id
         stored_records.append(record)
         print(f"  [ok]   doc {doc_id}, body={len(body)}c, signers={len(signers)}, "

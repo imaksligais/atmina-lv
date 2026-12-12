@@ -6,7 +6,9 @@ partial, or missing for a given date.
 
 import json
 import os
+import re
 from datetime import datetime
+from pathlib import Path
 
 from src.db import get_db, now_lv_dt, today_lv, utc_to_lv
 from src.scope import queue_politician_sql
@@ -174,6 +176,29 @@ def _check_wiki_sync(db, target_date: str) -> dict:
     }
 
 
+def _stale_data_page(db) -> str | None:
+    """Brīdinājums, ja pozīciju datu lapa ir vecāka par jaunāko pozīciju.
+
+    Šaurs renders (`--only=dashboard,blog,static,politiki`) atjauno index.html,
+    bet ne pozicijas/spriedzes/temas/saites/x/zinas — 06. un 07.12.2026. tā live
+    nonāca koks bez divu dienu pozīcijām, un šis solis rādīja ✓. `claims.created_at`
+    ir LV laiks, tāpat kā faila mtime šajā datorā.
+    """
+    path = os.path.join(os.path.dirname(_OUTPUT_INDEX_PATH), "pozicijas-data.json")
+    if not os.path.exists(path):
+        return None
+    row = db.execute("SELECT MAX(created_at) FROM claims WHERE claim_type = 'position'").fetchone()
+    if not row or not row[0]:
+        return None
+    built = datetime.fromtimestamp(os.path.getmtime(path))
+    if built >= datetime.fromisoformat(row[0]):
+        return None
+    return (
+        f"pozicijas-data.json būvēts {built.strftime('%d.%m. %H:%M')}, jaunākā pozīcija "
+        f"{row[0][:16]} — renderē arī pozicijas,temas,spriedzes,saites,x,zinas"
+    )
+
+
 def _check_generate(db, target_date: str) -> dict:
     """Check if static site was generated today (output/atmina/index.html exists and is fresh)."""
     if not os.path.exists(_OUTPUT_INDEX_PATH):
@@ -181,6 +206,10 @@ def _check_generate(db, target_date: str) -> dict:
 
     mtime = datetime.fromtimestamp(os.path.getmtime(_OUTPUT_INDEX_PATH))
     mtime_date = mtime.strftime("%Y-%m-%d")
+
+    stale_data = _stale_data_page(db)
+    if stale_data:
+        return {"status": "stale", "details": stale_data}
 
     if mtime_date == target_date:
         return {"status": "done", "details": f"Statiskā vietne ģenerēta {mtime.strftime('%H:%M')}"}
@@ -550,13 +579,13 @@ def print_routine(target_date: str | None = None) -> dict:
     return result
 
 
-BACKUP_WARN_DAYS = 8
+BACKUP_WARN_DAYS = 7  # = scripts/backup_db.py CAP_DAYS: brīdina tajā dienā, kad kopija atkal atļauta
 
 
 def db_backup_line(db) -> str:
     """Rinda par pēdējo ārējo DB kopiju (scripts/backup_db.py, reizi nedēļā).
 
-    Brīdina, ja kopijas nav nekad vai tā ir vecāka par 8 dienām: tukšs žurnāls
+    Brīdina, ja kopijas nav nekad vai tai ir vismaz 7 dienas: tukšs žurnāls
     ir sliktākais gadījums, ne «nav ko rādīt». `logs.timestamp` ir LV laiks.
     """
     row = db.execute(
@@ -567,7 +596,7 @@ def db_backup_line(db) -> str:
         return f"⚠ Ārējā DB kopija: NAV NEVIENAS — {hint}"
     last = row[0][:10]
     age = (today_lv() - datetime.strptime(last, "%Y-%m-%d").date()).days
-    if age > BACKUP_WARN_DAYS:
+    if age >= BACKUP_WARN_DAYS:
         return f"⚠ Ārējā DB kopija: {age} d (pēdējā {last}) — {hint}"
     return f"Ārējā DB kopija: {age} d (pēdējā {last})"
 
@@ -985,33 +1014,130 @@ def _hunt_rows_for(db, target_date: str) -> list[dict]:
     return found
 
 
-def hunt_scope(db, day: str) -> dict:
+def hunt_scope(db, day: str, votes_days: bool = True) -> dict:
     """Ko rutīnas 3. solim jāpārbauda dienā *day* (rutīnas diena, 05:00 robeža).
 
     claim_ids — visas dienas `position` pozīcijas (embedding pāreja katrai);
     voter_ids — no tām politiķi ar ≥1 nodotu balsi (Par/Pret/Atturas, Data
     Contract 4b) — viņiem obligāta hunter strukturālā pāreja (T9).
+    votes_days — balsotājs → sēžu dienas, kurām jāpalaiž `vote_candidates.py
+    --votes-day` (tikai dienas, kurās viņš pats nodevis balsi): (1) sēdes diena,
+    kurā ir viņa šodien glabāta pozīcija ar `stated_at` tajā dienā (stenogramma
+    iznāk nedēļu pēc sēdes — 04.12.2026. tādi bija 39 pāri, un nevienam
+    `--votes-day` netika palaists); (2) diena, kuras balsojumi ielādēti pēc
+    šī deputāta paša pēdējās agrākās pēdas (jauns ir balsojums, #56 klase). Ne
+    «katra agrāka sēde». Abas kolonnas ir LV laikā (`saeima_votes.created_at`,
+    `logs.timestamp`). `votes_days=False` to izlaiž (statusa ceļš: ~1,6 s uz īstās DB).
     """
     from src.briefs import routine_day_window
     window = routine_day_window(day)
     rows = db.execute(
-        "SELECT id, opponent_id FROM claims WHERE claim_type = 'position' "
+        "SELECT id, opponent_id, substr(stated_at, 1, 10) FROM claims WHERE claim_type = 'position' "
         "AND created_at >= ? AND created_at < ? ORDER BY id",
         window,
     ).fetchall()
     pids = sorted({r[1] for r in rows})
+    marks = ",".join("?" * len(pids))
     voters = sorted(
         r[0] for r in db.execute(
             "SELECT DISTINCT politician_id FROM saeima_individual_votes "
-            "WHERE vote IN ('Par','Pret','Atturas') "
-            f"AND politician_id IN ({','.join('?' * len(pids))})",
+            f"WHERE vote IN ('Par','Pret','Atturas') AND politician_id IN ({marks})",
             pids,
         )
     ) if pids else []
-    return {"claim_ids": [r[0] for r in rows], "politician_ids": pids, "voter_ids": voters}
+    days_by_voter: dict[int, list[str]] = {}
+    if voters and votes_days:
+        # «Jauns balsojums» ir jauns ŠIM deputātam: ielādēts pēc viņa paša pēdējās agrākās rutīnas
+        # dienas PIRMĀS pēdas (04.12.2026. Stepaņenko pēdējo reizi pārbaudīta 30.11., tāpēc 03.12.
+        # balsojums 8691 viņai bija jauns, lai gan dienas kopējā pēda jau bija). Liekā diena ir tikai
+        # lieka izdruka, iztrūkstošā — robs. Ārpus rutīnas pēdas (`date: '<darbs>-YYYY-MM-DD'`)
+        # neskaitās. Deputātam bez pēdas — pēc pēdējās kopējās pēdas; ja nav nevienas, šīs dienas ielādētie.
+        earlier: list[tuple[str, str, set]] = []
+        for r in db.execute("SELECT timestamp, details FROM logs "
+                            "WHERE action = 'contradiction_hunt' AND json_valid(details) ORDER BY timestamp"):
+            d = json.loads(r["details"])
+            traced_day = str(d.get("date") or "")[:10] if isinstance(d, dict) else ""
+            if traced_day[:4].isdigit() and traced_day < day:
+                listed = d.get("politician_ids")
+                earlier.append((traced_day, r["timestamp"], set(listed) if isinstance(listed, list) else set()))
+
+        def first_trace(own: list[tuple[str, str, set]]) -> str | None:
+            last_day = max((d for d, _, _ in own), default=None)
+            return min((ts for d, ts, _ in own if d == last_day), default=None)
+
+        everyone = first_trace(earlier) or window[0]
+        loaded_after = {pid: first_trace([t for t in earlier if pid in t[2]]) or everyone for pid in voters}
+        stated = {(r[1], r[2]) for r in rows}
+        for pid, vote_day, loaded in db.execute(
+            "SELECT siv.politician_id, sv.vote_date, MAX(sv.created_at) "
+            "FROM saeima_individual_votes siv JOIN saeima_votes sv ON sv.id = siv.vote_id "
+            f"WHERE siv.vote IN ('Par','Pret','Atturas') AND siv.politician_id IN ({marks}) "
+            "GROUP BY siv.politician_id, sv.vote_date ORDER BY sv.vote_date",
+            pids,
+        ):
+            if (loaded or "") >= loaded_after[pid] or (pid, vote_day) in stated:
+                days_by_voter.setdefault(pid, []).append(vote_day)
+    return {"claim_ids": [r[0] for r in rows], "politician_ids": pids, "voter_ids": voters,
+            "votes_days": days_by_voter}
 
 
-def log_hunt_trace(*, claim_ids, politician_ids, found: int, rejected_candidates: list,
+HUNT_VERDICTS = ("VĀJŠ", "FALSE", "NESKAIDRS")
+_FP_CLASS_RE = re.compile(r"FP[1-8]")
+
+
+def load_rejected_candidates(rejected_dir, groups) -> list[dict]:
+    """Sapludina mednieku pašu rakstītos `rejected-<grupa>.json` failus vienā sarakstā.
+
+    Līdz 2026-12-04 orķestrators ~90 ierakstus katrā rutīnā pārrakstīja ar roku no
+    aģentu atskaitēm. `groups` ir DISPATCHĒTO grupu vārdi un nāk no saucēja — mapes
+    saturs vien nepierāda, ka visi mednieki failu uzrakstīja. Tukšs `[]` ir derīgs
+    (mednieks izvērtēja un neko nenoraidīja). Krīt (ValueError), ja grupai nav faila,
+    mapē ir fails bez dispatchētas grupas, vai ierakstam trūkst `claim_new`, `why`
+    vai derīga `verdict`; `fp_class` drīkst būt tikai FP1–FP8 vai tukšs — spriedums
+    («nav pretrunas», NESKAIDRS) iet `verdict` laukā, ne klasē.
+    """
+    folder = Path(rejected_dir)
+    groups = [str(g) for g in groups]
+    if not groups or len(groups) != len(set(groups)):
+        raise ValueError(f"groups jābūt netukšam sarakstam bez atkārtojumiem: {groups}")
+    problems: list[str] = []
+    merged: list[dict] = []
+    for group in groups:
+        path = folder / f"rejected-{group}.json"
+        if not path.exists():
+            problems.append(f"grupai {group} nav faila {path.name}")
+            continue
+        try:
+            entries = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as e:
+            problems.append(f"{path.name}: nav derīgs JSON ({e})")
+            continue
+        if not isinstance(entries, list):
+            problems.append(f"{path.name}: nav JSON saraksts")
+            continue
+        for i, entry in enumerate(entries):
+            where = f"{path.name}[{i}]"
+            if not isinstance(entry, dict):
+                problems.append(f"{where}: nav objekts")
+                continue
+            for key in ("claim_new", "why"):
+                if entry.get(key) in (None, ""):
+                    problems.append(f"{where}: trūkst {key}")
+            if entry.get("verdict") not in HUNT_VERDICTS:
+                problems.append(f"{where}: verdict {entry.get('verdict')!r} nav no {HUNT_VERDICTS}")
+            if entry.get("fp_class") and not _FP_CLASS_RE.fullmatch(str(entry["fp_class"])):
+                problems.append(f"{where}: fp_class {entry['fp_class']!r} nav FP1–FP8 (spriedumu raksti verdict laukā)")
+            merged.append({**entry, "group": group})
+    stray = sorted(p.name for p in folder.glob("rejected-*.json")
+                   if p.name not in {f"rejected-{g}.json" for g in groups})
+    problems += [f"fails {name} nepieder nevienai dispatchētajai grupai" for name in stray]
+    if problems:
+        raise ValueError("noraidīto kandidātu faili nav pilnīgi:\n  " + "\n  ".join(problems))
+    return merged
+
+
+def log_hunt_trace(*, claim_ids, politician_ids, found: int, rejected_candidates: list | None = None,
+                   rejected_dir=None, groups=None,
                    day: str | None = None, denominators: dict | None = None,
                    db_path: str | None = None, now=None, **extra) -> str:
     """Vienīgais rutīnas ceļš `contradiction_hunt` rindai (audits 2026-10-15).
@@ -1019,11 +1145,22 @@ def log_hunt_trace(*, claim_ids, politician_ids, found: int, rejected_candidates
     `date` pēc noklusējuma = current_routine_day(now): ar roku rakstīts datums
     01:20 naktī iezīmēja nākamo dienu kā izpildītu (logs #656431). Saraksti ir
     obligāti — `_check_contradictions` no tiem rēķina «pārbaudīti N no M».
+    Noraidītie kandidāti: vai nu gatavs saraksts `rejected_candidates`, vai
+    `rejected_dir` + `groups` (mednieku faili, `load_rejected_candidates`) — tieši viens.
     """
     from src.briefs import current_routine_day
     from src.db import log_action
     if "date" in extra:
         raise TypeError("date nāk no current_routine_day(); ārpus rutīnas dod day='<darbs>-YYYY-MM-DD'")
+    if (rejected_candidates is None) == (rejected_dir is None):
+        raise TypeError("dod tieši vienu: rejected_candidates=[…] vai rejected_dir=… ar groups=[…]")
+    if rejected_dir is not None:
+        if groups is None:
+            raise TypeError("rejected_dir prasa groups=[…] — dispatchēto mednieku grupu vārdus")
+        rejected_candidates = load_rejected_candidates(rejected_dir, groups)
+        extra["rejected_groups"] = [str(g) for g in groups]
+    elif groups is not None:
+        raise TypeError("groups der tikai kopā ar rejected_dir")
     day = day or current_routine_day(now)
     details = {
         "date": day,
@@ -1073,7 +1210,7 @@ def _check_contradictions(db, target_date: str) -> dict:
     traced = [r for r in _hunt_rows_for(db, target_date)
               if "claim_ids" in r or "politician_ids" in r]
     if traced:
-        scope = hunt_scope(db, target_date)
+        scope = hunt_scope(db, target_date, votes_days=False)
         named_c = {c for r in traced for c in r.get("claim_ids") or [] if isinstance(c, int)}
         named_p = {p for r in traced for p in r.get("politician_ids") or [] if isinstance(p, int)}
         miss_c = [c for c in scope["claim_ids"] if c not in named_c]

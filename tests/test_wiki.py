@@ -854,6 +854,43 @@ def test_party_biedri_list_stays_in_sync(tmp_path):
     assert "Testa Politiķe" in text
     assert "Trešais Cilvēks" not in text, "izstājies biedrs palika write-once sarakstā"
 
+    # Operatora lēmums 2026-12-12: partijas skaitļi (lapā UN indeksā) attiecas
+    # uz tiem pašiem aktīvajiem profiliem, kurus rāda biedru saraksts. Neaktīvs
+    # biedrs ar pozīciju, apstiprinātu pretrunu un balsi nedrīkst mainīt nevienu.
+    import yaml
+
+    db.execute(
+        "INSERT INTO tracked_politicians (id, name, party, role, relationship_type)"
+        " VALUES (4, 'Bijusī Biedre', 'TP', 'Deputāte', 'inactive')"
+    )
+    db.execute(
+        "INSERT INTO claims (opponent_id, topic, stance, confidence, salience, stated_at, created_at)"
+        " VALUES (4, 'Veselība', 'Iebilst', 0.8, 0.6, '2026-04-05', datetime('now'))"
+    )
+    db.execute(
+        "INSERT INTO contradictions (opponent_id, topic, summary, severity, confirmed, detected_at)"
+        " VALUES (4, 'Veselība', 's', 'minor_shift', 1, '2026-11-13')"
+    )
+    for pid in (1, 4, 4):
+        db.execute(
+            "INSERT INTO saeima_individual_votes (vote_id, deputy_name, vote, politician_id)"
+            " VALUES (1, 'x', 'Par', ?)", (pid,)
+        )
+    db.commit()
+    wiki_sync(db_path=db_path, wiki_dir=str(wiki_dir))
+    text = page.read_text(encoding="utf-8")
+    fm = yaml.safe_load(text.split("---")[1])
+    assert "Bijusī Biedre" not in text, "neaktīvs biedrs parādās partijas lapā"
+    for key, expected in (("members", 1), ("claims", 1), ("contradictions", 0), ("votes_par", 1)):
+        assert fm[key] == expected, f"tp.md {key}: {fm[key]}, gaidīts {expected}"
+    assert fm["top_topics"] == ["Budžets un finanses"], f"top_topics: {fm['top_topics']}"
+    index = (wiki_dir / "parties" / "partijas.md").read_text(encoding="utf-8")
+    rows = [ln for ln in index.splitlines() if ln.startswith("| [[parties/tp\\|")]
+    assert len(rows) == 1, f"partijas.md: TP rinda atrasta {len(rows)} reizes"
+    # | Partija | Biedri | Pozīcijas | Pretrunas | Par | Pret | Atturas |
+    cells = [c.strip() for c in rows[0].split("|")[3:-1]]
+    assert cells == ["1", "1", "0", "1", "0", "0"], f"partijas.md TP rinda: {cells}"
+
 
 def test_party_page_legacy_biedri_replaced_manual_content_kept(tmp_path):
     """Migrācija: vēsturiskās lapas nes ar roku rakstītu '## Biedri' ĀRPUS
@@ -940,7 +977,8 @@ def test_wiki_sync_prunes_topic_page_when_claims_gone(tmp_path):
         "INSERT INTO claims (opponent_id, topic, stance, confidence, salience,"
         " stated_at, created_at) VALUES"
         " (1, 'Uzņēmējdarbība un valsts iejaukšanās', 'Atbalsta', 0.8, 0.6,"
-        " '2026-08-21', datetime('now'))"
+        " '2026-08-21', datetime('now')),"
+        " (1, 'Veselība', 'Atbalsta', 0.8, 0.6, '2026-08-21', datetime('now'))"
     )
     db.commit()
     db.close()
@@ -951,14 +989,38 @@ def test_wiki_sync_prunes_topic_page_when_claims_gone(tmp_path):
     assert page.exists(), "lapai jāeksistē, kamēr claim ir"
     assert result["topics_pruned"] == []
 
+    # Otra tēma ar redaktora tekstu zem metadatiem (kā «Degviela un
+    # enerģētika»): `_update_page` tekstu saglabā, tātad dzēšana to iznīcinātu.
+    manual = wiki_dir / "topics" / "veseliba.md"
+    manual.write_text(
+        manual.read_text(encoding="utf-8") + "\nRedaktora piezīme par tēmu.\n",
+        encoding="utf-8",
+    )
+    # Trešā lapa bez metadatiem — neskaidra struktūra, arī jāsaglabā.
+    odd = wiki_dir / "topics" / "bez-metadatiem.md"
+    odd.write_text("Tikai teksts.\n", encoding="utf-8")
+
     db = sqlite3.connect(db_path)
-    db.execute("DELETE FROM claims WHERE topic = 'Uzņēmējdarbība un valsts iejaukšanās'")
+    db.execute(
+        "DELETE FROM claims WHERE topic IN"
+        " ('Uzņēmējdarbība un valsts iejaukšanās', 'Veselība')"
+    )
     db.commit()
     db.close()
 
     result = wiki_sync(db_path=db_path, wiki_dir=str(wiki_dir))
-    assert not page.exists(), "lapa bez neviena claim jāizmet"
+    assert not page.exists(), "tukša ģenerēta lapa bez neviena claim jāizmet"
     assert result["topics_pruned"] == ["uznemejdarbiba-un-valsts-iejauksanas.md"]
+    assert manual.exists(), "lapa ar manuālu tekstu nedrīkst tikt izdzēsta"
+    manual_text = manual.read_text(encoding="utf-8")
+    assert "Redaktora piezīme par tēmu." in manual_text
+    # Saglabātās lapas skaitļi nedrīkst palikt pēdējās sinhronizācijas stāvoklī.
+    assert "positions: 0\n" in manual_text, "saglabātā lapa rāda novecojušu pozīciju skaitu"
+    assert "Testa Politiķe" not in manual_text, "saglabātā lapa rāda novecojušus līderus"
+    assert odd.read_text(encoding="utf-8") == "Tikai teksts.\n", "neskaidra lapa mainīta"
+    assert odd.exists(), "lapa ar neskaidru struktūru nedrīkst tikt izdzēsta"
+    kept = result.get("topics_kept_manual")
+    assert kept == ["bez-metadatiem.md", "veseliba.md"], f"saglabātās lapas: {kept}"
 
     # Dzīvā tēma NEDRĪKST aiziet līdzi, un apakšindekss paliek.
     assert (wiki_dir / "topics" / "budzets-un-finanses.md").exists()
@@ -1153,21 +1215,76 @@ def test_wiki_frontmatter_counts_only_published_contradictions(tmp_path):
     from src.wiki import wiki_sync
     db_path = str(tmp_path / "test.db")
     db = _create_test_db(db_path)
-    for confirmed in (1, 0, -1):
+    # Politiķe 1 (TP), «Budžets un finanses»: DIVAS apstiprinātas pretrunas,
+    # viena neapstiprināta, viena atsaukta. Ar vienu apstiprinātu dubultā
+    # skaitīšana tēmu indeksā pēc statusa filtra paslēptos (1 × N = N).
+    for confirmed in (1, 1, 0, -1):
         db.execute(
             "INSERT INTO contradictions (opponent_id, topic, summary, severity, confirmed, detected_at) "
             "VALUES (1, 'Budžets un finanses', 's', 'minor_shift', ?, '2026-11-13')",
             (confirmed,),
         )
+    # Balss līdzās esošajai pozīcijai tajā pašā tēmā: tēmu indeksā 1 + 1.
+    db.execute(
+        "INSERT INTO claims (opponent_id, topic, stance, confidence, salience, source_url,"
+        " stated_at, claim_type, created_at) VALUES (1, 'Budžets un finanses', 'Par',"
+        " 1.0, 0.5, 'https://example.invalid/v1', '2026-04-02', 'saeima_vote', datetime('now'))"
+    )
+    # Politiķis 2 (JV), otra tēma: pozīcija un TIKAI neapstiprināts kandidāts —
+    # rindai jāpaliek redzamai ar 0 visos indeksos.
+    db.execute(
+        "INSERT INTO claims (opponent_id, topic, stance, confidence, salience, stated_at, created_at)"
+        " VALUES (2, 'Veselība', 'Atbalsta', 0.8, 0.6, '2026-04-03', datetime('now'))"
+    )
+    db.execute(
+        "INSERT INTO contradictions (opponent_id, topic, summary, severity, confirmed, detected_at) "
+        "VALUES (2, 'Veselība', 's', 'minor_shift', 0, '2026-11-13')"
+    )
     db.commit()
+    db.close()
     wiki_dir = tmp_path / "wiki"
     wiki_sync(db_path=db_path, wiki_dir=str(wiki_dir))
     counts = {
-        str(p.relative_to(wiki_dir)): m.group(1)
+        p.relative_to(wiki_dir).as_posix(): m.group(1)
         for p in wiki_dir.rglob("*.md")
         for m in [re.search(r"^contradictions: (\d+)$", p.read_text(encoding="utf-8"), re.M)]
-        if m and m.group(1) != "0"
+        if m
     }
-    assert counts, "neviena lapa nenes contradictions skaitu — tests neko nepārbauda"
-    wrong = {k: v for k, v in counts.items() if v != "1"}
+    nonzero = {k: v for k, v in counts.items() if v != "0"}
+    assert nonzero, "neviena lapa nenes contradictions skaitu — tests neko nepārbauda"
+    wrong = {k: v for k, v in nonzero.items() if v != "2"}
     assert not wrong, f"lapas skaita nepublicētas pretrunas: {wrong}"
+    assert len(nonzero) == 3, f"gaidītas 3 lapas ar pretrunām, ir {len(nonzero)}"
+    for page in ("persons/otrs-tests.md", "parties/jv.md", "topics/veseliba.md"):
+        assert counts.get(page) == "0", f"{page}: contradictions={counts.get(page)}, gaidīts 0"
+
+    # --- Četri indeksi: faktiskās tabulu rindas, ne tikai lapu metadati ---
+    def row(index_rel, link):
+        """Tabulas rindas šūnas pēc lapas saites; `\\|` saitē nav kolonnu robeža."""
+        prefix = f"| [[{link}\\|"
+        text = (wiki_dir / index_rel).read_text(encoding="utf-8")
+        hits = [ln for ln in text.splitlines() if ln.startswith(prefix)]
+        assert len(hits) == 1, f"{index_rel}: rinda {link} atrasta {len(hits)} reizes"
+        return [c.strip() for c in re.split(r"(?<!\\)\|", hits[0])[1:-1]]
+
+    def check(index_rel, link, col, expected, what):
+        got = row(index_rel, link)[col]
+        assert got == str(expected), f"{index_rel} {link} {what}: {got}, gaidīts {expected}"
+
+    # personas.md: | Politiķis | Pozīcijas | Pretrunas | Balsojumi | ... |
+    check("persons/personas.md", "persons/testa-politike", 2, 2, "pretrunas")
+    check("persons/personas.md", "persons/otrs-tests", 2, 0, "pretrunas")
+    # partijas.md: | Partija | Biedri | Pozīcijas | Pretrunas | ... |
+    check("parties/partijas.md", "parties/tp", 3, 2, "pretrunas")
+    check("parties/partijas.md", "parties/jv", 3, 0, "pretrunas")
+    # temas.md: | Tēma | Pozīcijas | Balsojumi | Politiķi | Pretrunas | ... |
+    check("topics/temas.md", "topics/budzets-un-finanses", 1, 1, "pozīcijas")
+    check("topics/temas.md", "topics/budzets-un-finanses", 2, 1, "balsis")
+    check("topics/temas.md", "topics/budzets-un-finanses", 4, 2, "pretrunas")
+    check("topics/temas.md", "topics/veseliba", 1, 1, "pozīcijas")
+    check("topics/temas.md", "topics/veseliba", 2, 0, "balsis")
+    check("topics/temas.md", "topics/veseliba", 4, 0, "pretrunas")
+    # index.md: kopējais pretrunu skaits «Stāvoklis» rindā
+    m = re.search(r"\*\*(\d+)\*\* pretrunas", (wiki_dir / "index.md").read_text(encoding="utf-8"))
+    assert m, "index.md: nav atrasts pretrunu skaits"
+    assert m.group(1) == "2", f"index.md pretrunas: {m.group(1)}, gaidīts 2"

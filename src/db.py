@@ -156,14 +156,10 @@ def init_db(db_path: str | None = None) -> None:
     # Static DDL lives in src/schema.sql.
     db.executescript(_SCHEMA_PATH.read_text(encoding="utf-8"))
 
-    # Vec0 virtual tables stay as separate db.execute() calls so
-    # tests/test_knab.py::_SafeConnection can intercept them when
+    # The vec0 virtual table stays as a separate db.execute() call so
+    # tests/test_knab.py::_SafeConnection can intercept it when
     # sqlite_vec is mocked to a no-op (CI environments without the
     # native extension). Don't move this into schema.sql.
-    db.execute("""
-        CREATE VIRTUAL TABLE IF NOT EXISTS document_vectors
-        USING vec0(chunk_id INTEGER PRIMARY KEY, embedding float[384])
-    """)
     db.execute("""
         CREATE VIRTUAL TABLE IF NOT EXISTS claim_vectors
         USING vec0(claim_id INTEGER PRIMARY KEY, embedding float[384])
@@ -256,6 +252,21 @@ def _x_status_author(url: Optional[str]) -> Optional[str]:
     if len(parts) > 4 and parts[4] == "status":
         return parts[3].lower()
     return None
+
+
+def _x_status_id(url: Optional[str]) -> Optional[str]:
+    """Status ID of an ``x.com/<handle>/status/<id>`` URL. Unlike the handle it
+    survives an account rename (2026-11-28: doc 170875 = 164776)."""
+    parts = (url or "").split("/")
+    if len(parts) > 5 and parts[4] == "status":
+        sid = parts[5].split("?")[0].split("#")[0]
+        return sid if sid.isdigit() else None
+    return None
+
+
+def _same_x_status(a: Optional[str], b: Optional[str]) -> bool:
+    sid = _x_status_id(a)
+    return sid is not None and sid == _x_status_id(b)
 
 
 def _tweet_salted_hash(content: str, source_url: str) -> str:
@@ -459,6 +470,7 @@ def insert_document(
     preserve_scraped_at: bool = False,
     db_path: str | None = None,
     context_json: Optional[str] = None,
+    lede_only: bool = False,
 ) -> Optional[int]:
     """Store a document, deduplicating first by content hash and then by URL.
 
@@ -496,6 +508,10 @@ def insert_document(
     re-fetch shows only the newest entries, so the stored text is kept and only
     links merge (claims 729912/729930 lost their text). Later entries are not stored.
 
+    Exception — ``lede_only`` (2026-12-10): the article page did not load and
+    ``content`` is just the RSS lede. A stored text is never replaced by it
+    (CLAUDE.md T19); a new URL is stored as usual.
+
     Both behaviours are web-only, matching the existing URL-first invariant: X
     and vestnesis URLs have stable URL→content guarantees from the source.
 
@@ -525,7 +541,10 @@ def insert_document(
     row under a URL-salted ``content_hash`` (``_tweet_salted_hash``); until
     then it was silently dropped. One author reposting the same text without
     new context stays a duplicate, and bare retweets keep the shared-document
-    rule below.
+    rule below. The same status ID under another handle is the SAME post (an
+    account rename, 2026-11-28: doc 170875 = 164776): the stored row and its URL
+    stay, links merge. Only identical text is caught this way; a renamed
+    account's tweet whose stored text differs would still get a new row.
     """
     # Stored URL = normalized (utm keys dropped, 2026-10-08); every same-URL
     # lookup below also matches a legacy row stored with its raw utm URL.
@@ -537,13 +556,17 @@ def insert_document(
     politician_links = drop_cvk_organization_links(db, politician_links, source_url)
     content_hash = _compute_content_hash(content)
 
+    def _same_post(stored_url: Optional[str]) -> bool:
+        return (normalize_source_url(stored_url) == source_url
+                or (platform == "twitter" and _same_x_status(stored_url, source_url)))
+
     # Check exact content_hash duplicate (same bytes already stored)
     existing = db.execute(
         "SELECT id, source_url, context_json FROM documents WHERE content_hash = ?",
         (content_hash,),
     ).fetchone()
     if (existing and platform == "twitter" and source_url
-            and normalize_source_url(existing["source_url"]) != source_url
+            and not _same_post(existing["source_url"])
             and not is_bare_retweet(content)
             and (_x_status_author(existing["source_url"]) != _x_status_author(source_url)
                  or (context_json and context_json != existing["context_json"]))):
@@ -554,8 +577,7 @@ def insert_document(
             (content_hash,),
         ).fetchone()
     if existing:
-        if (context_json and source_url
-                and normalize_source_url(existing["source_url"]) == source_url):
+        if context_json and source_url and _same_post(existing["source_url"]):
             db.execute(
                 "UPDATE documents SET context_json = ? "
                 "WHERE id = ? AND context_json IS NULL",
@@ -569,16 +591,16 @@ def insert_document(
         # doc-72542 hole where a cross-feed author's 'subject' junction was
         # permanently lost — content_hash dedup returned None and dropped the
         # caller's politician_links. Still return None so callers skip re-embed.
-        if (politician_links and source_url
-                and normalize_source_url(existing["source_url"]) == source_url):
+        if politician_links and source_url and _same_post(existing["source_url"]):
             _merge_links_keep_doc(db, existing["id"], politician_links)
-        elif politician_links and platform == "twitter" and is_bare_retweet(content):
+        elif politician_links and platform in ("twitter", "x_mention") and is_bare_retweet(content):
             # One tweet retweeted by two followed accounts (verdikti 2026-10-14
             # C4): the RT text carries no retweeter, so the second retweet hits
             # this branch and its retweeter used to vanish without a link. A
             # bare RT is never the retweeter speaking, so they join the stored
             # RT document as 'mentioned' only — 'subject' would put a foreign
             # status URL in their X tab. Pids already on the doc keep their row.
+            # x_mention too since its RT text is the full one (2026-12-10).
             _merge_links_keep_doc(db, existing["id"], _as_new_mentions(
                 db, existing["id"], politician_links))
         db.close()
@@ -598,7 +620,7 @@ def insert_document(
         # The UPDATE below never rewrites a matched row's stored source_url:
         # claims key on it (Data Contract #3).
         existing_url = _find_web_doc_by_url(db, source_url, raw_url)
-        if existing_url and _is_live_blog_url(source_url):
+        if existing_url and (lede_only or _is_live_blog_url(source_url)):
             # A live blog re-fetch shows only its newest entries: keep the
             # stored text (claims cite it), merge links only (2026-10-12).
             _merge_links_keep_doc(db, existing_url["id"], politician_links)
@@ -913,102 +935,6 @@ def _float_list_to_bytes(vec: list[float]) -> bytes:
     return struct.pack(f"{len(vec)}f", *vec)
 
 
-def insert_chunks(
-    document_id: int,
-    chunks: list[tuple[int, str, list[float]]],
-    db_path: str | None = None,
-) -> None:
-    db = get_db(db_path)
-    import sqlite_vec
-
-    db.enable_load_extension(True)
-    sqlite_vec.load(db)
-    db.enable_load_extension(False)
-
-    # REPLACE, never append. insert_document's URL-first branch returns the
-    # EXISTING doc id when a re-scrape brings a changed body (src/db.py:334-367),
-    # and every caller then re-embeds the full text and lands here — so a plain
-    # INSERT stacked a second full set of chunks on the same document. Measured
-    # 2026-08-02: 586 documents carrying duplicate (document_id, chunk_index),
-    # 690 surplus rows, each with a live document_vectors embedding, so
-    # semantic search ranked and returned text the article no longer contained.
-    #
-    # document_vectors is a vec0 virtual table and does NOT cascade from the
-    # document_chunks delete, so its rows must go first, by chunk_id.
-    old_ids = [
-        r[0]
-        for r in db.execute(
-            "SELECT id FROM document_chunks WHERE document_id = ?", (document_id,)
-        )
-    ]
-    if old_ids:
-        db.executemany(
-            "DELETE FROM document_vectors WHERE chunk_id = ?",
-            [(cid,) for cid in old_ids],
-        )
-        db.execute("DELETE FROM document_chunks WHERE document_id = ?", (document_id,))
-
-    for chunk_index, chunk_text, embedding in chunks:
-        db.execute(
-            "INSERT INTO document_chunks (document_id, chunk_index, content) VALUES (?, ?, ?)",
-            (document_id, chunk_index, chunk_text),
-        )
-        chunk_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
-        db.execute(
-            "INSERT INTO document_vectors (chunk_id, embedding) VALUES (?, ?)",
-            (chunk_id, _float_list_to_bytes(embedding)),
-        )
-    db.commit()
-    db.close()
-
-
-def search_similar(
-    query_embedding: list[float],
-    top_k: int = 10,
-    politician_id: Optional[int] = None,
-    db_path: str | None = None,
-) -> list[dict]:
-    db = get_db(db_path)
-    import sqlite_vec
-
-    db.enable_load_extension(True)
-    sqlite_vec.load(db)
-    db.enable_load_extension(False)
-
-    query_bytes = _float_list_to_bytes(query_embedding)
-
-    rows = db.execute(
-        """SELECT dv.chunk_id, dv.distance, dc.document_id, dc.content
-           FROM document_vectors dv
-           JOIN document_chunks dc ON dc.id = dv.chunk_id
-           WHERE dv.embedding MATCH ? AND k = ?
-           ORDER BY dv.distance""",
-        (query_bytes, top_k),
-    ).fetchall()
-
-    results = []
-    if politician_id is not None:
-        linked_doc_ids = {
-            r[0] for r in db.execute(
-                "SELECT document_id FROM document_politicians WHERE politician_id = ?",
-                (politician_id,),
-            ).fetchall()
-        }
-
-    for row in rows:
-        if politician_id is not None and row["document_id"] not in linked_doc_ids:
-            continue
-        results.append({
-            "chunk_id": row["chunk_id"],
-            "document_id": row["document_id"],
-            "distance": row["distance"],
-            "content": row["content"],
-        })
-
-    db.close()
-    return results[:top_k]
-
-
 def search_similar_claims(
     query_embedding: list[float],
     opponent_id: int,
@@ -1025,11 +951,9 @@ def search_similar_claims(
           ``['position', 'saeima_vote']``) — only claims whose ``claim_type``
           is in the list are returned.
 
-    Contradiction callers should apply this filter directionally per
-    call-site: position → candidates should include both types,
-    saeima_vote → candidates should include position only (vote-vs-vote is
-    procedural noise, see the 2026-04-11 audit). Generic similarity lookups
-    should pass ``None``.
+    Contradiction callers pass ``['position']``: vote claims have no vectors
+    (removed 2026-12-10), so this search can never return one. Words against
+    votes is ``@contradiction-hunter``'s structural SQL (CLAUDE.md T9).
 
     ``speaker_scope`` restricts matches by speaker relationship:
 
@@ -1179,10 +1103,11 @@ def store_claim(
     ``saeima_vote`` claims are NOT auto-embedded (2026-08-21 operator verdict):
     mechanical vote rows were 98% of ``claim_vectors`` (~953 MB) while every
     kNN reader filters them out (T10) and T9 bars embeddings from
-    rhetoric-vs-vote detection anyway. Historical vectors are kept;
-    ``party_contradictions.rank_candidates`` counts missing vectors as
-    ``skipped_missing_vector``. An explicitly passed ``embedding_bytes`` is
-    still stored, so kNN type-filter mechanics remain testable.
+    rhetoric-vs-vote detection anyway. The historical vote vectors were
+    removed 2026-12-10 (``scripts/shrink_vectors.py``);
+    ``party_contradictions.rank_candidates`` embeds the vote text itself.
+    An explicitly passed ``embedding_bytes`` is still stored, so kNN
+    type-filter mechanics remain testable.
 
     ``db`` is an optional externally-managed connection — when provided, the
     function reuses it and does NOT commit or close. Caller owns the
@@ -1603,6 +1528,12 @@ def store_tension(source_pid: int, target_pid: int, topic: str, description: str
         print(f"[store_tension] WARNING: pēdiņās ir vārdi, kas avotā tā nav rakstīti: "
               f"{', '.join('«' + q + '»' for q in loose)} — locījums vai pārstāsts; pārbaudi pret avotu, "
               f"citē burtiski vai pārstāsti bez pēdiņām "
+              f"(source_pid={source_pid}, target_pid={target_pid})", file=sys.stderr)
+    # Tikai ziņo: 09.12.2026. četri no deviņiem QR atradumiem bija spriedžu
+    # teikumi >30 vārdiem. Melnrakstu pārbauda pirms glabāšanas (/dienas-rutina 5.).
+    from src.lv_style import long_sentences
+    for n, start in long_sentences(description):
+        print(f"[store_tension] WARNING: teikumā {n} vārdi (QR § H: ≤30) — dali to: «{start}…» "
               f"(source_pid={source_pid}, target_pid={target_pid})", file=sys.stderr)
     cursor = db.execute(
         """INSERT INTO political_tensions (source_pid, target_pid, topic, description, tension_type, source_url, target_url)

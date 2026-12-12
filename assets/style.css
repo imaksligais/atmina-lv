@@ -560,8 +560,6 @@ details[open]::details-content { block-size: auto; }
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--transition), color var(--transition);
@@ -689,9 +687,7 @@ details[open]::details-content { block-size: auto; }
   vertical-align: bottom;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
   line-height: 1.3;
-  text-transform: uppercase;
   color: var(--text-muted);
   background: var(--tbl-bg);
   border-block-end: 2px solid var(--text);
@@ -866,8 +862,6 @@ details[open]::details-content { block-size: auto; }
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
   padding-block: 0;
   padding-inline: clamp(8px, (100vw - 960px) / 30 + 8px, 16px);
   display: flex;
@@ -1315,8 +1309,6 @@ img.prv2-avatar.prv2-avatar-photo {
   margin-top: 0.15rem;
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1327,8 +1319,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-sevbadge {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   padding: 4px 8px;
   border-radius: 3px;
   border: 1px solid var(--prv2-sev);
@@ -1338,8 +1328,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-topic {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--text-muted);
   padding: 4px 8px;
   border: 1px solid var(--prv2-border-soft);
@@ -1359,8 +1347,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-datacell-l {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .prv2-datacell-v {
@@ -1370,9 +1356,20 @@ img.prv2-avatar.prv2-avatar-photo {
   font-variant-numeric: tabular-nums;
   margin-top: 2px;
 }
+/* «pēc 16 dienām» — vārdi «ΔT 16d» vietā (2026-12-12). */
+.prv2-datacell-v.prv2-gap { font-size: 13px; margin-top: 0; white-space: nowrap; }
 
 .prv2-summary {
   padding: 16px 28px 4px;
+}
+/* Virsraksts kartītē (profila cilne); pretrunas lapā tas ir lapas h1. */
+.prv2-headline {
+  margin: 0;
+  font-family: var(--prv2-serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
 }
 .prv2-summary p {
   margin-top: 0.35rem;
@@ -1383,8 +1380,9 @@ img.prv2-avatar.prv2-avatar-photo {
   white-space: pre-line;
 }
 
+/* Konteksts stāv zem abām pusēm (2026-12-12). */
 .prv2-context {
-  margin: 10px 28px 4px;
+  margin: 0 28px 20px;
   padding: 10px 14px;
   border-inline-start: 3px solid var(--border);
   font-family: var(--ed-sans);
@@ -1398,8 +1396,6 @@ img.prv2-avatar.prv2-avatar-photo {
   font-family: var(--ed-sans);
   font-style: normal;
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--text-muted);
   opacity: 0.7;
   margin-bottom: 4px;
@@ -1408,8 +1404,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-kicker {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .prv2-kicker-sev { color: var(--prv2-sev); }
@@ -1459,7 +1453,7 @@ img.prv2-avatar.prv2-avatar-photo {
   line-height: 1.55;
   color: var(--text);
   padding: 0.4rem 0 0.4rem 0.85rem;
-  border-left: 2px solid var(--prv2-sev);
+  border-left: 2px solid var(--border);
   margin: 0;
 }
 .prv2-quote-fallback {
@@ -1515,8 +1509,6 @@ img.prv2-avatar.prv2-avatar-photo {
   display: block;
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--prv2-sev);
   margin-bottom: 0.25rem;
 }
@@ -1532,8 +1524,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-foot-meta {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .prv2-foot-id {
@@ -1559,6 +1549,9 @@ img.prv2-avatar.prv2-avatar-photo {
   max-width: 900px;
   margin: 0 auto;
 }
+/* Pretrunas virsraksts — tas pats lapas h1 kā citās lapās (§5.5); atpakaļ
+   saite jau stāv virs tā, tāpēc augšējā atkāpe mazāka. */
+.pagehead-header.prv2-detail-head { padding-block-start: 8px; }
 
 .prv2-detail-related {
   margin-block-start: 48px;
@@ -1566,8 +1559,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-detail-related h2 {
   font-family: var(--ed-sans);
   font-size: 14px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
   color: var(--text-muted);
   margin-block-end: 14px;
   font-weight: 500;
@@ -1585,7 +1576,6 @@ img.prv2-avatar.prv2-avatar-photo {
   padding: 14px 16px;
   background: var(--surface2);
   border: 1px solid var(--prv2-border-soft);
-  border-left: 3px solid var(--prv2-sev);
   border-radius: 4px;
   color: var(--text);
   text-decoration: none;
@@ -1608,8 +1598,6 @@ img.prv2-avatar.prv2-avatar-photo {
 .prv2-related-sev {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--prv2-sev);
   margin-bottom: 2px;
 }
@@ -1643,7 +1631,6 @@ img.prv2-avatar.prv2-avatar-photo {
   padding-inline: 16px;
   background: transparent;
   border: 0;
-  border-inline-start: 3px solid var(--prv2-sev);
   border-block-end: 1px solid var(--border);
   border-radius: 0;
   overflow-wrap: break-word;
@@ -1661,7 +1648,6 @@ img.prv2-avatar.prv2-avatar-photo {
 @media (hover: hover) and (pointer: fine) {
   .prv2-detail-related .prv2-related-card:hover {
     background: color-mix(in oklch, var(--prv2-sev) 8%, transparent);
-    border-inline-start-color: var(--prv2-sev);
   }
 }
 .prv2-detail-related .prv2-related-card:active {
@@ -1674,14 +1660,25 @@ img.prv2-avatar.prv2-avatar-photo {
 
 @media (max-width: 768px) {
 
+  /* Telefonā: persona savā rindā, birkas un «pēc N dienām» vienā rindā zem tās
+     uz tās pašas kreisās malas (2026-12-12; agrāk atstarpe stāvēja viena pati). */
   .prv2-head {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.6rem;
     padding: 14px 18px;
     min-height: 0;
   }
-  .prv2-meta-mid { order: 2; flex-wrap: wrap; }
-  .prv2-meta-right { order: 3; align-self: flex-start; }
+  .prv2-persona { flex: 1 1 100%; }
+  .prv2-meta-mid { order: 2; flex-wrap: wrap; justify-content: flex-start; }
+  .prv2-meta-right { order: 3; }
+  /* Pretrunas lapas galvene telefonā kompaktāka, lai abas puses sākas augstāk
+     (tāpat kā Balsojumu lapā, operators 2026-10-16). */
+  .pagehead-header.prv2-detail-head { padding-block: 0 12px; margin-block-end: 12px; }
+  .prv2-detail-head .pagehead-kicker { display: none; }
+  .prv2-detail-head .pagehead-h1 { font-size: 28px; line-height: 1.1; }
+  .prv2-detail-back { margin-bottom: 8px; }
   .prv2-meta-right .prv2-datacell {
     border-left: 0;
     padding-left: 0;
@@ -1691,7 +1688,7 @@ img.prv2-avatar.prv2-avatar-photo {
   }
 
   .prv2-summary { padding: 14px 18px 2px; }
-  .prv2-context { margin: 8px 18px 2px; padding: 8px 12px; font-size: 12px; }
+  .prv2-context { margin: 0 18px 16px; padding: 8px 12px; font-size: 12px; }
 
   .prv2-split {
     display: block;
@@ -2141,7 +2138,6 @@ img.prv2-avatar.prv2-avatar-photo {
   background: var(--surface2); color: var(--text-muted);
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
-  text-transform: uppercase;
   border: 1.5px solid var(--border);
 }
 /* Politician card internal structure — bāzes definīcijas apvienotas ar
@@ -2202,8 +2198,7 @@ a.activity-label:hover { color: var(--accent); }
 }
 .daily-type {
   font-family: var(--daily-mono);
-  font-size: 0.58rem; font-weight: 500; text-transform: uppercase;
-  letter-spacing: 0.14em; color: var(--text-muted);
+  font-size: 0.58rem; font-weight: 500; color: var(--text-muted);
   margin-top: 0.25rem; padding: 0; background: none; border: 0;
 }
 .daily-type-week { color: var(--gold-weekly); }
@@ -2319,8 +2314,6 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   gap: 0.5rem;
   font-family: var(--af-mono);
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--af-muted);
 }
 .analysis-feat-kicker {
@@ -2366,8 +2359,6 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
 .analysis-feat-tag {
   font-family: var(--af-mono);
   font-size: 10px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
   color: var(--af-muted);
   padding: 3px 8px;
   border: 1px solid var(--af-border);
@@ -2376,8 +2367,6 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
 .analysis-feat-cta {
   font-family: var(--af-mono);
   font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--accent);
   padding-top: 0.5rem;
   text-decoration: none;
@@ -2400,9 +2389,7 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   display: inline-block;
   font-family: var(--af-mono);
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  font-weight: 600;
   /* --red-soft, ne --accent-highlight: #B71C1C uz tumšās kartītes = 2,65:1
      kontrasts (nelasāms). --red-soft abās tēmās ≥5:1 pret katru virsmu. */
   color: var(--red-soft);
@@ -2467,8 +2454,6 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   display: block;
   font-family: var(--af-mono);
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 0.35rem;
 }
@@ -2484,8 +2469,6 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
 .post-related-cta {
   font-family: var(--af-mono);
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -2595,9 +2578,7 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
 .post-content .post-brief-title {
   margin-block-end: 0.4rem;
   font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 .post-content .post-brief ul { margin: 0 0 0.6rem 1.2rem; }
@@ -2657,8 +2638,6 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   padding: 0 0.45rem;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--tl-c);
   border: 1px solid color-mix(in oklch, var(--tl-c) 55%, transparent);
   border-radius: 999px;
@@ -2674,9 +2653,7 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
 .post-content :is(.post-plain, .post-caveats, .post-endnote) > h2 {
   margin-block: 0 0.6rem;
   font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 .post-content :is(.post-plain, .post-caveats) > :last-child { margin-block-end: 0; }
@@ -2794,9 +2771,7 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   margin-block-end: 0.15rem;
   font-size: 0.72rem;
   font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -3015,8 +2990,6 @@ dialog.lb.is-pan .lb-img { block-size: 100%; max-inline-size: none; max-block-si
 }
 .party-activity-label {
   font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--text-muted);
   opacity: 0.6;
 }
@@ -3092,8 +3065,6 @@ a.profile-party-tag:hover {
 .profile-bio-label {
   margin-top: 0.4rem;
   font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 .profile-bio-list {
@@ -3260,8 +3231,6 @@ a.profile-party-tag:hover {
   display: block;
   font-family: var(--mono);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .saites-card-desc {
@@ -3378,8 +3347,6 @@ a.profile-party-tag:hover {
 }
 .profile-stat-label {
   font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .wiki-profile {
@@ -3597,7 +3564,6 @@ a.profile-party-tag:hover {
 .election-below .attendance-bar-fill { opacity: 0.45; }
 .election-threshold td {
   padding-block: 0.35rem; font-size: 0.75rem; color: var(--text-muted);
-  text-transform: uppercase; letter-spacing: 0.05em;
   border-bottom: 2px dashed var(--border); background: var(--surface);
 }
 .election-note { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.75rem; }
@@ -3605,8 +3571,7 @@ a.profile-party-tag:hover {
 .election-more a {
   display: inline-flex; align-items: center; min-height: 44px;
   font-family: var(--mono);
-  font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase;
-}
+  font-size: 11px; }
 @media (max-width: 600px) {
   .election-table .election-votes { display: none; }
 }
@@ -4206,8 +4171,6 @@ a.profile-party-tag:hover {
 }
 .detail-pane .detail-section-title {
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--text-muted);
   margin: 0 0 0.5rem 0;
 }
@@ -4384,8 +4347,6 @@ a.profile-party-tag:hover {
   padding: 0.4rem 0.75rem 0.2rem;
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   position: sticky;
@@ -4683,8 +4644,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .brief-back {
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--text-muted);
   text-decoration: none;
   display: inline-block;
@@ -4704,8 +4663,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   gap: 0.5rem;
   font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 14px;
 }
@@ -4743,6 +4700,19 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-weight: 600;
 }
 
+/* Atbalsta rinda pārskatā un «Atradumā» (_support_line.html.j2). */
+.support-line {
+  margin-block: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.support-line a { text-decoration: underline; text-underline-offset: 3px; }
+/* Pārskata vidū (blog._place_support_line): līnijas abās pusēs, lai tā neizskatās pēc pārskata teksta. */
+.post-content .support-line { margin-block: 1.75rem; padding-block: 0.9rem; border-block-end: 1px solid var(--border); }
+
 .brief-footnav {
   display: flex;
   justify-content: space-between;
@@ -4755,8 +4725,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .brief-footnav-link {
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--text-muted);
   text-decoration: none;
   transition: color 0.15s;
@@ -4804,8 +4772,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-size: 0.7rem;
   color: var(--text-muted);
   margin-bottom: 0.4rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .brief-featured-type { font-weight: 700; color: var(--accent); }
 .brief-featured-type.is-weekly { color: var(--orange); }
@@ -4904,8 +4870,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .xv1-kicker {
   font-family: var(--ed-sans);
   font-size: 11px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
   margin-bottom: 10px;
 }
@@ -4922,8 +4886,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .xv1-metric-label {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
 }
 .xv1-metric-value {
@@ -4951,8 +4913,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-family: var(--ed-sans);
   font-size: 10px;
   color: var(--xv1-text-muted);
-  letter-spacing: 1px;
-  text-transform: uppercase;
   margin-bottom: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--xv1-border-soft);
@@ -4998,8 +4958,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .xv1-mention-handle {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
   margin-top: 2px;
   color: var(--party-color, var(--text-muted));
 }
@@ -5063,8 +5021,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-family: var(--ed-sans);
   font-size: 10px;
   color: var(--xv1-text-muted);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
 }
 .xv1-tabs { display: flex; flex: none; gap: 18px; white-space: nowrap; }
 .xv1-tab {
@@ -5125,8 +5081,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   gap: 4px;
 }
 .xv1-item-kind {
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   font-weight: 500;
   font-size: 10px;
   color: var(--xv1-text-muted);
@@ -5158,8 +5112,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   padding: 0;
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
   color: var(--party-color, var(--text-muted));
   cursor: pointer;
 }
@@ -5247,6 +5199,12 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
    typography — the content below keeps its legacy styling.
    ==================================================================== */
 .pagehead-section { padding: 0 0 3rem; }
+/* Likumprojekta/likuma lapa: saturs seko ārpus galvas sekcijas — 3rem + abu malas
+   deva 96 px tukšumu zem līnijas (operators 2026-11-28: «par lielu atstarpe»). Tagad visur
+   48 px: galvas mala 24 + šī atkāpe 24; nākamajam blokam augšējās malas nav.
+   Aizstāj 2026-11-23 :has(+ .bill-detail-summary) un :has(+ .law-content) likumus. */
+.pagehead-section.detail-head { padding-block-end: 1.5rem; }
+.detail-head + .bill-detail-timeline-section { margin-block-start: 0; }
 .pagehead-header {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -5259,8 +5217,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pagehead-kicker {
   font-family: var(--xv1-mono);
   font-size: 11px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
   margin-bottom: 10px;
 }
@@ -5287,8 +5243,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pagehead-metric-label {
   font-family: var(--xv1-mono);
   font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
 }
 .pagehead-metric-value {
@@ -5345,8 +5299,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .section-head-kicker {
   font-family: var(--xv1-mono);
   font-size: 10px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
   margin-bottom: 8px;
 }
@@ -5362,8 +5314,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .section-head-link {
   font-family: var(--xv1-mono);
   font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
   white-space: nowrap;
   transition: color 0.15s;
@@ -5404,8 +5354,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   color: var(--pt-muted);
   font-family: var(--pt-mono);
   font-size: 11px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -5456,8 +5404,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pnv1-rail-title {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
   padding-bottom: 6px;
   margin-bottom: 10px;
@@ -5544,8 +5490,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pzv1-rail-more {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
   color: var(--xv1-text-dim);
   padding: 6px 0;
   background: transparent;
@@ -5608,8 +5552,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-family: var(--ed-sans);
   font-size: 10px;
   color: var(--xv1-text-muted);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
 }
 .pzv1-showing,
 .pnv1-showing { font-variant-numeric: tabular-nums; }
@@ -5618,13 +5560,11 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pzv1-sortbar-spacer,
 .pnv1-sortbar-spacer { flex: 1; }
 .pzv1-sortbar-label,
-.pnv1-sortbar-label { letter-spacing: 0.8px; }
+.pnv1-sortbar-label { }
 .pzv1-sortbtn,
 .pnv1-sortbtn {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
   background: transparent;
   border: none;
@@ -5680,8 +5620,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-family: var(--ed-sans);
   font-size: 10px;
   color: var(--xv1-text-dim);
-  letter-spacing: 1px;
-  text-transform: uppercase;
   border-bottom: 1px solid var(--xv1-border);
 }
 .pzv1-thead-right { text-align: end; white-space: nowrap; }
@@ -5714,8 +5652,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pzv1-row-party {
   font-family: var(--ed-sans);
   font-size: 10px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
   margin-top: 3px;
   color: var(--party-color, var(--text-muted));
 }
@@ -5790,25 +5726,7 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   align-items: center;
   gap: 6px;
 }
-.pzv1-conf-dots {
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
-}
-.pzv1-conf-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--xv1-text-dim);
-  box-sizing: border-box;
-}
-.pzv1-conf-dot.is-on {
-  background: var(--xv1-text);
-  border-color: var(--xv1-text);
-}
 .pzv1-conf-label {
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
   color: var(--xv1-text-muted);
 }
 .pzv1-row-source {
@@ -5844,8 +5762,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-family: var(--ed-sans);
   font-size: 10px;
   color: var(--xv1-text-muted);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
 }
 .pzv1-pagination button {
   font: inherit;
@@ -5899,8 +5815,7 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pnv1-header-title { min-width: 0; }
 .pnv1-kicker {
   font-family: var(--xv1-mono); font-size: 0.68rem;
-  color: var(--text-muted); letter-spacing: 1.4px;
-  text-transform: uppercase; margin-bottom: 0.5rem;
+  color: var(--text-muted); margin-bottom: 0.5rem;
 }
 .pnv1-h1 {
   font-family: var(--xv1-serif); font-size: 2.25rem; font-weight: 500;
@@ -5910,8 +5825,7 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .pnv1-metric { display: flex; flex-direction: column; align-items: flex-start; }
 .pnv1-metric-label {
   font-family: var(--xv1-mono); font-size: 0.62rem;
-  color: var(--text-muted); letter-spacing: 0.8px;
-  text-transform: uppercase; margin-bottom: 0.2rem;
+  color: var(--text-muted); margin-bottom: 0.2rem;
 }
 .pnv1-metric-value {
   font-family: var(--xv1-serif); font-size: 1.55rem; font-weight: 500;
@@ -5961,12 +5875,10 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   color: var(--text-muted);
   display: flex; align-items: center; justify-content: center;
   font-family: var(--xv1-serif); font-weight: 500; font-size: 1rem;
-  text-transform: uppercase;
 }
 .pnv1-card-ident { min-width: 0; flex: 1; }
 .pnv1-card-eyebrow {
   font-family: var(--xv1-mono); font-size: 0.58rem;
-  letter-spacing: 0.8px; text-transform: uppercase;
   color: var(--text-muted); margin-bottom: 0.2rem;
 }
 .pnv1-card-name {
@@ -6000,9 +5912,7 @@ a.pnv1-card-stat.is-red:hover .pnv1-card-stat-n { color: var(--red); }
   line-height: 1;
 }
 .pnv1-card-stat-l {
-  font-size: 0.55rem; color: var(--text-muted);
-  letter-spacing: 0.6px; text-transform: uppercase;
-}
+  font-size: 0.55rem; color: var(--text-muted);}
 .pnv1-card-stat.is-red .pnv1-card-stat-n { color: var(--red); }
 /* Nulles stati nav saites — vizuāli nobālēti, lai nelasās kā klikšķināmi
    (tomēr paliek redzami: "0 pretr." ir informācija, ne tukšums). */
@@ -6136,8 +6046,6 @@ a.pnv1-card-stat.is-red:hover .pnv1-card-stat-n { color: var(--red); }
 .komentari-date { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .komentari-topic {
   font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .komentari-stance {
@@ -6185,8 +6093,6 @@ a.pnv1-card-stat.is-red:hover .pnv1-card-stat-n { color: var(--red); }
   color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding-top: 0.2rem;
 }
 .saeima-roles dd { grid-column: 2; margin: 0; line-height: 1.5; }
@@ -6295,9 +6201,6 @@ a.pnv1-card-stat.is-red:hover .pnv1-card-stat-n { color: var(--red); }
   margin-block: 0 1.5rem;
   color: var(--text);
 }
-/* Tikai likumprojekta lapā: galvenes apakšējā atkāpe (3rem, kopīga 16 lapām) + kopsavilkums
-   veidoja ~70 px tukšumu. */
-.pagehead-section:has(+ .bill-detail-summary) { padding-block-end: 1.5rem; }
 
 .bill-detail-timeline-section {
   margin-block-start: 1.5rem;
@@ -6307,16 +6210,13 @@ a.pnv1-card-stat.is-red:hover .pnv1-card-stat-n { color: var(--red); }
   list-style: none;
   margin: 0;
   padding: 0;
-  padding-inline-start: 1rem;
-  border-inline-start: 2px solid var(--border);
 }
 
 /* Datums savā kolonnā, pārējais (posms, iznākums, skaits, saite) aplaužas blakus —
    telefonā rinda vairs nesadalās 3–5 rindiņās ar saiti katrreiz citur. */
 .bill-detail-timeline-item {
-  position: relative;
-  padding-block: 0.5rem;
-  padding-inline: 1.2rem 0;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--border);
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: 0.75rem;
@@ -6330,18 +6230,6 @@ a.pnv1-card-stat.is-red:hover .pnv1-card-stat-n { color: var(--red); }
   align-items: center;
   gap: 0.35rem 0.6rem;
   min-inline-size: 0;
-}
-
-/* Punkts uz līnijas: ol iekšējā atkāpe (1rem) + puse no punkta un līnijas platuma. */
-.bill-detail-timeline-item::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(-1rem - 7px);
-  inset-block-start: 0.85rem;
-  inline-size: 12px;
-  block-size: 12px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 .timeline-date {
@@ -6419,8 +6307,7 @@ a.muted-link::after {
 /* Marķieris aiz rindas teksta tajā pašā šūnā (agrāk — atsevišķa kreisā kolonna). */
 .vad-delta-marker {
   display: inline-block; padding: 0.1rem 0.5rem; border-radius: 3px;
-  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;
-  margin-left: 0.4rem; white-space: nowrap; vertical-align: 0.1em;
+  font-size: 0.7rem; margin-left: 0.4rem; white-space: nowrap; vertical-align: 0.1em;
 }
 .vad-delta-marker-new { background: #dcfce7; color: #166534; }
 .vad-delta-marker-modified { background: #fef3c7; color: #92400e; }
@@ -6438,9 +6325,7 @@ tr.vad-delta-new { background: rgba(220, 252, 231, 0.15); }
 .weekly-hero { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; display: block; }
 .weekly-badge {
   display: inline-block; margin-top: 1rem; padding: 0.25rem 0.7rem;
-  background: var(--accent-brand); color: #fff; font-size: 0.85rem; letter-spacing: 0.03em;
-  border-radius: 3px; text-transform: uppercase;
-}
+  background: var(--accent-brand); color: #fff; font-size: 0.85rem; border-radius: 3px; }
 /* Telefonā zīmīte lūza datumā «2026-10-05 — 2026-/10-11» (2026-10-21). */
 .weekly-badge-date { white-space: nowrap; }
 .weekly-cover h1 { margin: 0.6rem 0 0 0; }
@@ -6495,15 +6380,13 @@ tr.vad-delta-new { background: rgba(220, 252, 231, 0.15); }
 .medijs-meta { display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem; font-size:0.85rem; }
 .medijs-chip {
   display:inline-block; padding-block:0.15rem; padding-inline:0.6rem; border:1px solid var(--border);
-  border-radius:999px; color:var(--text-muted); text-transform:uppercase;
-  letter-spacing:0.04em; font-size:0.72rem;
+  border-radius:999px; color:var(--text-muted); font-size:0.72rem;
 }
 .medijs-link { color:var(--accent); }
 .medijs-desc { color:var(--text-muted); margin-block-start:0.85rem; max-inline-size:62ch; }
 
 .medijs-h2 {
-  font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em;
-  color:var(--text-muted); border-block-end:1px solid var(--border);
+  font-size:0.8rem; color:var(--text-muted); border-block-end:1px solid var(--border);
   padding-block-end:0.5rem; margin-block:2.25rem 1rem;
 }
 .medijs-h3 { font-size:0.95rem; margin-block:2rem 0.85rem; color:var(--text); }
@@ -6520,8 +6403,7 @@ tr.vad-delta-new { background: rgba(220, 252, 231, 0.15); }
   padding-block:0.9rem; padding-inline:1rem; border-inline-start:3px solid var(--accent-brand);
 }
 .fact-label {
-  font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em;
-  color:var(--text-muted); margin-block-end:0.4rem;
+  font-size:0.7rem; color:var(--text-muted); margin-block-end:0.4rem;
 }
 .fact-value { font-size:0.88rem; line-height:1.5; }
 .fact-foot { margin-block-start:0.55rem; display:flex; gap:0.6rem; align-items:center; font-size:0.75rem; }
@@ -6628,8 +6510,7 @@ a.cover-row:active { background:var(--surface2); }
 .nav-more-btn {
   background: none; border: none; cursor: pointer;
   color: var(--text-muted); font-family: var(--mono);
-  font-size: 11px; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase;
-  padding-block: 0; padding-inline: clamp(8px, (100vw - 960px) / 30 + 8px, 16px);
+  font-size: 11px; font-weight: 400; padding-block: 0; padding-inline: clamp(8px, (100vw - 960px) / 30 + 8px, 16px);
   display: flex; align-items: center; gap: 5px;
   border-bottom: 2px solid transparent; margin-bottom: -1px;
   transition: color var(--transition), border-color var(--transition);
@@ -6643,63 +6524,127 @@ a.cover-row:active { background:var(--surface2); }
   box-shadow: 0 14px 32px var(--shadow-overlay-strong);
   display: none; flex-direction: column; padding: 0.35rem 0; z-index: 200;
 }
-.nav-more:hover .nav-more-menu,
-.nav-more:focus-within .nav-more-menu,
-.nav-more.is-open .nav-more-menu { display: flex; }
-.nav-more.is-open .nav-more-caret { transform: rotate(180deg); }
+/* Atvēršana tikai datorā: telefonā (≤960 px) šīs kārtulas uzvarēja izvēlnes
+   režģi — pēc pieskāriena vai fokusa «Vairāk» saraksts kļuva vienā kolonnā. */
+@media (min-width: 961px) {
+  .nav-more:hover .nav-more-menu,
+  .nav-more:focus-within .nav-more-menu,
+  .nav-more.is-open .nav-more-menu { display: flex; }
+  .nav-more.is-open .nav-more-caret { transform: rotate(180deg); }
+}
+/* Telefona izvēlnes daļas, kuru datorā nav: virsraksts «Vairāk», «Par mums»
+   un «Kontakti» (datorā kājenē). .nav-more-foot datorā nerada kasti —
+   «Atbalstīt» paliek parasts saraksta ieraksts aiz līnijas. */
+.nav-more-head { display: none; }
+.nav-more-foot { display: contents; }
+.nav-more-menu .nav-phone-only { display: none; }
 .nav-more-menu a {
   padding: 0.55rem 1rem; border-bottom: none !important; margin-bottom: 0;
   font-family: var(--mono);
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);
+  font-size: 11px; color: var(--text-muted);
 }
 .nav-more-menu a:hover, .nav-more-menu a.active { color: var(--text); background: var(--surface2); }
+.nav-more-menu a.nav-more-aside { margin-block-start: 0.35rem; border-block-start: 1px solid var(--border); }
 
 @media (max-width: 960px) {
-  .nav .container { flex-wrap: nowrap; position: relative; gap: 1rem; }
+  /* Bez position: relative — izvēlnes panelis pozicionējas pret pašu .nav
+     (lipīgā = pozicionēta) un sākas tieši zem tās apakšmalas. */
+  .nav .container { flex-wrap: nowrap; gap: 1rem; }
   .nav-logo { min-height: 44px; padding: 0.35rem 0; }
   .nav-logo-icon { height: 32px; }
   .nav-burger {
     display: flex; flex-direction: column; gap: 5px; cursor: pointer;
     margin-inline-start: auto; width: 44px; height: 44px;
-    justify-content: center; align-items: center;
+    justify-content: center; align-items: center; touch-action: manipulation;
   }
   .nav-links + .nav-icon-btn { margin-inline-start: 0; }
-  .nav-burger span { display: block; width: 22px; height: 2px; background: var(--text);
-    border-radius: 2px; transition: transform 0.25s ease, opacity 0.2s ease; }
+  .nav-burger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; }
   .nav.nav-open .nav-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav.nav-open .nav-burger span:nth-child(2) { opacity: 0; }
   .nav.nav-open .nav-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  /* Izvēlne aizpilda redzamo ekrānu zem galvenes un ritinās pati. 100dvh:
+     ar redzamu adreses joslu 100vh ir garāks par ekrānu (Pixel 9a: 869 pret
+     813 px), un izvēlnes apakša palika aiz malas. contain: vilciens izvēlnes
+     galā neaiziet uz lapu. Lapu aiz izvēlnes tur html:has() zemāk, fokusu —
+     chrome-v1.js (inert). --menu-edge = .container atkāpe: teksts uz logo līnijas. */
   .nav-links {
-    display: none; position: absolute; top: 100%; left: 0; right: 0;
-    /* nowrap obligāts: bāzes .nav-links ir flex-wrap:wrap (desktop saitēm), bet
-       kolonnas režīmā ar max-height tas aplauž izvēlni otrā kolonnā, tiklīdz
-       saturs pārsniedz augstumu (ritināšanu jau dod overflow-y:auto). */
+    --menu-edge: 1.5rem;
+    display: none; position: absolute; inset-inline: 0; top: calc(100% + 1px);
+    /* nowrap: bāzes .nav-links ir flex-wrap: wrap (datora saitēm). */
     flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0;
-    /* Necaurspīdīgs fons, bez sava backdrop-filter: ligzdots .nav blur lika
-       lapai spīdēt cauri izvēlnei (UI audits 2026-10-27). */
+    height: calc(100vh - var(--nav-block-size));
+    height: calc(100dvh - var(--nav-block-size));
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 0.75rem calc(var(--menu-edge) - 0.5rem) calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    /* Necaurspīdīgs fons, bez sava backdrop-filter (UI audits 2026-10-27). */
     background: var(--bg);
-    border-bottom: 1px solid var(--border); box-shadow: 0 16px 32px var(--shadow-overlay);
-    padding: 0.4rem 0; max-height: calc(100vh - 56px); overflow-y: auto;
+    font-size: 0.9375rem;
   }
   .nav.nav-open .nav-links { display: flex; }
-  .nav-links > a, .nav-more-btn {
-    padding: 0; min-height: 46px; display: flex; align-items: center;
-    padding-left: 1.5rem; border-bottom: none; margin-bottom: 0; font-size: 0.92rem;
+  /* Visām izvēlnes saitēm viens izskats: izmērs, kreisā mala, 44 px rinda. */
+  .nav .nav-links a {
+    min-height: 2.75rem; display: flex; align-items: center;
+    padding: 0.5rem; margin: 0; border: 0; border-radius: 6px;
+    font-family: var(--mono); font-size: 1em; font-weight: 400; line-height: 1.3;
+    color: var(--text); touch-action: manipulation;
+    transition: background-color 100ms ease-out;
   }
-  .nav-links > a:hover, .nav-links > a.active { border-bottom: none; color: var(--text); background: var(--surface); }
+  .nav .nav-links a:hover { background: none; }
+  .nav .nav-links a.active { background: var(--surface); font-weight: 500; }
+  .nav .nav-links a:active { background: var(--surface2); }
+  @media (hover: hover) and (pointer: fine) {
+    .nav .nav-links a:hover { background: var(--surface); }
+  }
+  /* «Vairāk» telefonā ir grupas virsraksts, ne poga (saraksts vienmēr redzams). */
   .nav-more { flex-direction: column; align-items: stretch; }
-  .nav-more-btn { width: 100%; color: var(--text-muted); border-top: 1px solid var(--border); }
-  .nav-more-menu { position: static; display: flex; box-shadow: none; border: none; background: transparent; padding: 0; min-width: 0; }
-  .nav-more-menu a { padding-left: 2.75rem; min-height: 44px; display: flex; align-items: center; }
-  .nav-more-caret { display: none; }
-  /* Meklētājs kā pilna platuma rinda burger paneļa (#nav-menu) apakšā. */
-  .nav-search {
-    width: auto; height: 42px; margin: 0.6rem 1.5rem;
-    border-top: none;
+  .nav-more-btn { display: none; }
+  .nav-more-head {
+    display: block; padding: 1.5rem 0.5rem 0.25rem;
+    font-family: var(--mono); font-size: 0.8125rem; line-height: 1.3; color: var(--text-muted);
   }
-  .nav-search .sgv1-drop {
-    position: static; width: 100%; right: auto; margin-top: 0.4rem;
-    box-shadow: none; max-height: 42vh;
+  /* Divās kolonnās jebkurā stāvoklī (datora atvēršana ir tikai ≥961 px). Pie
+     200 % teksta paliek viena kolonna: 8.5em tad ir platāks par 45 %. */
+  .nav-more-menu {
+    position: static; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(8.5em, 45%), 1fr));
+    column-gap: 0.5rem; min-width: 0; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  .nav-more-caret { display: none; }
+  /* Apakšā aiz līnijas vienā rindā trīs vienādās kolonnās: «Par mums»,
+     «Kontakti», «Atbalstīt» (skaidri atšķirīgas no divām kolonnām virs tām);
+     pie 200 % teksta pārnesas. */
+  .nav-more-foot {
+    grid-column: 1 / -1; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(6.5em, 30%), 1fr));
+    margin-block-start: 0.75rem; padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--border);
+  }
+  .nav-more-menu .nav-phone-only { display: flex; }
+  /* Meklētājs izvēlnes augšā (HTML tas ir pēdējais — datorā pa labi no
+     saitēm), lai ekrāna tastatūra to neaizsedz. 16 px: iPhone nepietuvina. */
+  .nav-search {
+    order: -1; width: auto; height: auto; min-height: 2.75rem;
+    margin: 0 0.5rem 0.75rem; padding-inline: 0.75rem;
+  }
+  .nav-search-input { font-size: max(16px, 1rem); height: auto; padding-block: 0.5rem; }
+  /* Ieteikumi pārklāj saites zem meklētāja (izvēlnes platumā). */
+  .nav-search .sgv1-drop { left: 0; right: 0; width: auto; max-height: min(50dvh, 360px); }
+  /* Lapa aiz atvērtas izvēlnes stāv uz vietas un saglabā pozīciju (tāpat kā
+     dialog.lb). Tikai šajā platumā: datorā aizmirsta klase lapu neiesaldē. */
+  html:has(.nav.nav-open) { overflow: hidden; scrollbar-gutter: stable; }
+}
+@media (max-width: 768px) {
+  .nav-links { --menu-edge: 1rem; }
+}
+/* Atvēršana: īsa parādīšanās (180 ms, tikai opacity/translate); aizver uzreiz. */
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .nav-burger span { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 120ms ease-out; }
+  .nav.nav-open .nav-links {
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), translate 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @starting-style {
+    .nav.nav-open .nav-links { opacity: 0; translate: 0 -0.5rem; }
   }
 }
 @media (max-width: 480px) {
@@ -6789,7 +6734,7 @@ a.cover-row:active { background:var(--surface2); }
 }
 .sgv1-kicker {
   padding: 0.5rem 0.9rem 0.25rem;
-  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-muted);
+  font-size: 0.68rem; color: var(--text-muted);
 }
 .sgv1-opt {
   display: flex; align-items: center; gap: 0.6rem;
@@ -6866,6 +6811,10 @@ a.cover-row:active { background:var(--surface2); }
 .hero-feature .hero-feature-block-label {
   display: block; font-size: 0.75rem;
   color: var(--text-muted); margin-block-end: 0.3rem;
+}
+.hero-feature .hero-feature-headline {
+  display: block; font-family: var(--serif); font-size: 1.1rem; font-weight: 600;
+  line-height: 1.3; color: var(--text); margin-block-end: 0.35rem;
 }
 .hero-feature-summary-text {
   margin: 0; font-size: 0.95rem; line-height: 1.55; color: var(--text-soft);
@@ -7005,7 +6954,7 @@ a.cover-row:active { background:var(--surface2); }
 /* Datums kā "vērtības" līnija fact režīmā — vizuālais svars tuvu ciparam,
    lai statu rinda paliek vienā līmenī. 1.05rem × 1.52 ≈ cipara 1.6rem. */
 .week-stat-date { font-size: 1.05rem; line-height: 1.52; }
-.week-stat-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.25rem; }
+.week-stat-label { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem; }
 .week-stat:hover .week-stat-label { color: var(--accent); }
 .week-strip-cta { margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--accent); white-space: nowrap; text-decoration: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.5rem 1rem; transition: border-color var(--transition), color var(--transition); }
 .week-strip-cta:hover { color: var(--accent-highlight); border-color: var(--accent); }
@@ -7025,8 +6974,7 @@ a.cover-row:active { background:var(--surface2); }
 .keep-digging { margin: 3rem 0 0.5rem; padding-top: 1.75rem; border-top: 1px solid var(--border); }
 .keep-digging-kicker {
   display: flex; align-items: center; gap: 0.55rem;
-  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.16em;
-  font-weight: 600; color: var(--text-muted); margin-bottom: 1.1rem;
+  font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-bottom: 1.1rem;
 }
 .keep-digging-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; }
 
@@ -7035,8 +6983,7 @@ a.cover-row:active { background:var(--surface2); }
   border-radius: 12px; padding: 0.95rem 0.85rem 0.7rem;
 }
 .keep-digging-title {
-  font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.11em;
-  color: var(--text-muted); margin: 0 0 0.5rem;
+  font-size: 0.64rem; font-weight: 600; color: var(--text-muted); margin: 0 0 0.5rem;
 }
 .keep-digging-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 
@@ -7079,9 +7026,6 @@ a.cover-row:active { background:var(--surface2); }
   font-size: 0.7rem; color: var(--text-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.kd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
-.kd-dot--coalition { background: var(--accent); }
-.kd-dot--opposition { background: var(--accent-highlight); }
 
 /* topic / metric row — name + count + proportional underline bar */
 .kd-topic .kd-topic-name {
@@ -7180,8 +7124,7 @@ html[data-theme="light"] .topic-icon { color: color-mix(in srgb, var(--topic-col
   position: relative;
   display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.3rem 0; background: none; border: 0; border-radius: 2px;
-  font: inherit; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
-  text-transform: uppercase; white-space: nowrap; line-height: 1.2;
+  font: inherit; font-size: 0.72rem; font-weight: 600; white-space: nowrap; line-height: 1.2;
   color: var(--text-muted); text-decoration: none; text-underline-offset: 0.3em;
   cursor: pointer; transition: color var(--transition);
 }
@@ -7289,7 +7232,7 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .focus-hot-chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 .focus-chip { font-size: .72rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-soft); white-space: nowrap; }
 .focus-chip-dim { opacity: .65; }
-.focus-kicker { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; margin-bottom: 8px; }
+.focus-kicker { font-family: var(--mono); font-size: .7rem; opacity: .7; margin-bottom: 8px; }
 .focus-quote-card { border-inline-start: 3px solid var(--pc, var(--accent)); border-block-end: 1px solid var(--border); padding-block: 10px; padding-inline: 12px; margin: 0; }
 .focus-quote-text { margin: 0 0 8px; font-style: italic; font-size: .95rem; }
 .focus-quote-attr { display: flex; gap: 10px; align-items: center; }
@@ -7439,8 +7382,6 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
     content: attr(data-label);
     display: block;
     font-size: 0.66rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--text-muted);
     margin-bottom: 0.1rem;
   }
@@ -7484,12 +7425,7 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 /* Empty ("—") cells sit back visually so real data reads first. */
 .post-content .cell-empty { color: var(--text-muted); opacity: .55; }
 
-/* Likuma lapa: saturs sākas ar <h2> uzreiz zem lapas galvenes. No galvenes
-   līnijas līdz «Mērķis» bija 96 px (sekcijas 3rem + virsraksta paša mala);
-   citās lapās 25–55 px. Tagad 48 px — tas pats paņēmiens un tas pats skaitlis
-   kā likumprojekta lapai (.pagehead-section:has(+ .bill-detail-summary)).
-   Mērīts 2026-11-23, 390 un 1280 px. */
-.pagehead-section:has(+ .law-content) { padding-block-end: 1.5rem; }
+/* Likuma lapa: saturs sākas ar <h2> uzreiz zem galvas (atstarpi dod .detail-head). */
 .law-content > :first-child { margin-block-start: 0; }
 
 /* Satura rādītājs ("Saturs") — compact anchor list before the prose. Reuses
@@ -7517,9 +7453,7 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .post-toc-label {
   font-family: var(--mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text);
 }
 .post-toc-count {
@@ -7651,9 +7585,7 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .syn-w-title {
   font-family: var(--mono);
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
   margin: 0 0 0.85rem 0;
 }
@@ -7972,8 +7904,6 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .prv2-view-label {
   font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -7982,7 +7912,6 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .prv2-row {
   --prv2-sev: var(--yellow);
   background: var(--paper);
-  border-inline-start: 3px solid var(--prv2-sev);
   border-block-end: 1px solid var(--border);
   overflow: clip;
   /* Dziļā saite #pretruna-N: rindas galva apstājas zem lipīgās nav. */
@@ -8052,6 +7981,13 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
   border-radius: 999px;
   padding: 0.12rem 0.5rem;
   white-space: nowrap;
+}
+/* Virsraksts rindā virs izvilkuma; paliek redzams arī atvērtai rindai. */
+.prv2-row-title {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 /* Pretrunas kopsavilkums (src.briefs.contradiction_excerpt_text) — 2 rindas, bez JS griešanas. */
 .prv2-row-summary {
@@ -8143,7 +8079,6 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .prv2-row-new {
   font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
   color: #fff;
@@ -8158,13 +8093,6 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .prv2-chip.sev-direct_contradiction { --prv2-sev: var(--red-soft); }
 .prv2-chip.sev-reversal             { --prv2-sev: var(--orange); }
 .prv2-chip.sev-minor_shift          { --prv2-sev: var(--yellow); }
-/* Punkts rindas smaguma birkā (.prv2-row-sev); čipos — .chip-dot. */
-.prv2-chip-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--prv2-sev);
-}
 
 .prv2-empty {
   padding: 2rem 1rem;
@@ -8212,6 +8140,8 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .prv2-toolbar-spacer { flex: 1 1 auto; }
 .prv2-toolbar-view { gap: 0.5rem 0.6rem; }
 .prv2-toolbar-view .prv2-seg + .prv2-view-label { margin-left: 0.6rem; }
+/* Etiķete + tās pogas lūzt kopā (bez lielajiem burtiem «Kārtot» citādi uzlec Grupēt rindā). */
+.prv2-view-group { display: inline-flex; align-items: center; gap: 0.5rem 0.6rem; }
 .prv2-count {
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -8340,9 +8270,7 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 .syn-verdict {
   font-family: var(--mono);
   font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
   padding: 0.28em 0.55em;
   border-radius: 5px;
   border: 1px solid var(--border);
@@ -8359,9 +8287,7 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
   display: block;
   font-family: var(--mono);
   font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 0.12rem;
 }
@@ -8413,7 +8339,6 @@ html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
   --pp-c-pos: var(--blue);
   --pp-c-speech: var(--red);
   --pp-c-q: var(--domain-social);
-  --pp-c-vote: var(--text-dim);
 }
 html[data-theme="light"] .pp { --pp-mark: var(--accent-highlight); }
 
@@ -8566,8 +8491,6 @@ html[data-theme="light"] .pp { --pp-mark: var(--accent-highlight); }
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-muted);
   cursor: pointer;
@@ -8623,8 +8546,6 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
   display: block;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-soft);
 }
 .pp-stat-sub {
@@ -8690,7 +8611,7 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
   border-block-start: 1px solid var(--border);
   border-radius: 0;
 }
-.pp-ov-signals .parskats-block .parskats-kicker { color: var(--text-muted); letter-spacing: 0.1em; font-weight: 600; }
+.pp-ov-signals .parskats-block .parskats-kicker { color: var(--text-muted); font-weight: 600; }
 .pp-ov-signals .parskats-block .parskats-headline { font-family: var(--prv2-serif); font-size: 1.15rem; font-weight: 700; }
 .pp-ov-signals .parskats-block .parskats-body { color: var(--text-soft); font-size: 0.93rem; }
 .pp-more {
@@ -8706,31 +8627,18 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
 }
 @media (hover: hover) and (pointer: fine) { .pp-more:hover { background: color-mix(in srgb, var(--pp-mark) 10%, transparent); color: var(--pp-mark); } }
 
-/* Laika līnija: datums | punkts uz līnijas | ikona | saturs */
+/* Laika līnija: rindas — datums kolonnā | saturs, 1px līnija starp rindām.
+   Bez kreisās malas līnijas, punktiem un ikonām (golden-rules §1.7, operators 2026-11-28). */
 .pp-tl { list-style: none; margin: 0; padding: 0; }
 .pp-tl-item {
-  --tl-c: var(--pp-c-pos);
-  position: relative;
   display: grid;
-  grid-template-columns: 5.9rem 1.2rem 1.35rem minmax(0, 1fr);
-  grid-template-areas: "date dot icon body";
+  grid-template-columns: 5.9rem minmax(0, 1fr);
+  grid-template-areas: "date body";
   column-gap: 0.8rem;
-  padding-block-end: 1.45rem;
+  padding-block: 0.85rem;
+  border-block-end: 1px solid var(--border);
 }
 .pp-tl-item[hidden] { display: none; }
-.pp-tl-item::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(5.9rem + 0.8rem + 0.6rem - 0.5px);
-  inset-block-start: 1rem;
-  inset-block-end: -0.35rem;
-  width: 1px;
-  background: var(--border);
-}
-.pp-tl-item:last-child::before { display: none; }
-.pp-tl-speech { --tl-c: var(--pp-c-speech); }
-.pp-tl-question { --tl-c: var(--pp-c-q); }
-.pp-tl-vote_day { --tl-c: var(--pp-c-vote); }
 .pp-tl-date {
   grid-area: date;
   padding-block-start: 0.12rem;
@@ -8738,29 +8646,6 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.pp-tl-dot {
-  grid-area: dot;
-  justify-self: center;
-  position: relative;
-  z-index: 1;
-  width: 0.7rem;
-  height: 0.7rem;
-  margin-block-start: 0.38rem;
-  border-radius: 50%;
-  background: var(--tl-c);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.pp-tl-icon {
-  grid-area: icon;
-  width: 1.3rem;
-  height: 1.3rem;
-  margin-block-start: 0.08rem;
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .pp-tl-body { grid-area: body; min-width: 0; max-width: 46rem; }
 .pp-tl-title {
@@ -8917,7 +8802,7 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
 
 /* Pārskata signālu bloki (agrāk inline <style> templotē) */
 .parskats-block { margin: 0 0 1.5rem; padding: 1rem 1.25rem; background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
-.parskats-block .parskats-kicker { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--accent); margin-block-end: 0.5rem; }
+.parskats-block .parskats-kicker { font-size: 0.7rem; font-weight: 600; color: var(--accent); margin-block-end: 0.5rem; }
 .parskats-block .parskats-headline { margin: 0 0 0.5rem; font-size: 1.05rem; line-height: 1.35; }
 .parskats-block .parskats-body { margin: 0.3rem 0; line-height: 1.55; }
 /* Tēmu saites — .chip/.chip-row (Pamatelementi). */
@@ -8973,7 +8858,7 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
     mask-image: linear-gradient(to right, transparent, #000 var(--fade-start),
       #000 calc(100% - var(--fade-end)), transparent);
   }
-  .pp-tab { flex: 0 0 auto; margin-block-end: 0; padding: 0.7rem 0 0.55rem; font-size: 0.72rem; letter-spacing: 0.08em; }
+  .pp-tab { flex: 0 0 auto; margin-block-end: 0; padding: 0.7rem 0 0.55rem; font-size: 0.72rem; }
   /* Kompakta skaitļu josla: viena rinda, bez paskaidrojuma apakšrindas. */
   .pp-stats { flex-wrap: nowrap; padding: 0.6rem 0; }
   .pp-stat, .pp-stats-4 .pp-stat {
@@ -8986,20 +8871,17 @@ a.pp-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px;
   }
   .pp-stat:first-child { padding-inline-start: 0; border-inline-start: 0; }
   .pp-stat-value { font-size: 1.45rem; }
-  .pp-stat-label { font-size: 0.62rem; letter-spacing: 0.06em; }
+  .pp-stat-label { font-size: 0.62rem; }
   .pp-stat-sub { display: none; }
   .pp-h2 { font-size: 1.4rem; }
   .pp-overview { padding-block-start: 1.6rem; }
   .pp-tl-item {
-    grid-template-columns: 1rem minmax(0, 1fr);
-    grid-template-areas: "dot date" ". body";
-    column-gap: 0.75rem;
-    padding-block-end: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "date" "body";
+    row-gap: 0.15rem;
+    padding-block: 0.75rem;
   }
-  .pp-tl-item::before { inset-inline-start: calc(0.5rem - 0.5px); inset-block-start: 1rem; }
-  .pp-tl-icon { display: none; }
-  .pp-tl-date { font-size: 0.8rem; padding-block-start: 0.1rem; }
-  .pp-tl-dot { margin-block-start: 0.35rem; }
+  .pp-tl-date { font-size: 0.8rem; padding-block-start: 0; }
   .pp-chart-legend { justify-content: flex-start; margin-block-start: 0; }
   .pp-chart-plot { grid-template-rows: 170px auto; grid-template-columns: 1.6rem minmax(0, 1fr); column-gap: 0.4rem; }
   .pp-chart-xaxis { font-size: 0.66rem; }
@@ -9177,7 +9059,7 @@ html[data-theme="light"] .slv {
   margin: 14px 0 0;
 }
 .slv-status { margin: 12px 0 0; font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.slv-status a { font-family: var(--xv1-mono); font-size: 11px; letter-spacing: 0.6px; color: var(--text-muted); }
+.slv-status a { font-family: var(--xv1-mono); font-size: 11px; color: var(--text-muted); }
 .slv-status a:hover { color: var(--accent); }
 
 /* ── Skatuve: pusloks + kartītes panelis ── */
@@ -9251,8 +9133,6 @@ html[data-theme="light"] .slv {
 .slv-center-l {
   font-family: var(--xv1-mono);
   font-size: 10px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -9368,7 +9248,6 @@ html[data-theme="light"] .slv {
 .slv-card-eyebrow {
   display: flex; align-items: center; gap: 0.35rem;
   font-family: var(--xv1-mono); font-size: 10px;
-  letter-spacing: 0.8px; text-transform: uppercase;
   color: var(--text-muted); margin-bottom: 0.2rem;
 }
 .slv-swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--seat-list); }
@@ -9388,7 +9267,6 @@ html[data-theme="light"] .slv {
 .slv-facts-gov .slv-fact dd { font-size: 1.05rem; line-height: 1.2; }
 .slv-fact dt {
   font-family: var(--xv1-mono); font-size: 9.5px;
-  letter-spacing: 0.6px; text-transform: uppercase;
   color: var(--text-muted); line-height: 1.3; margin-bottom: 0.2rem;
 }
 .slv-fact dd {
@@ -9400,7 +9278,6 @@ html[data-theme="light"] .slv {
 .slv-latest { border-top: 1px solid var(--border-soft); padding-top: 0.6rem; }
 .slv-latest-meta {
   font-family: var(--xv1-mono); font-size: 10px;
-  letter-spacing: 0.5px; text-transform: uppercase;
   color: var(--text-muted); margin-bottom: 0.3rem;
 }
 .slv-latest-stance {
@@ -9417,7 +9294,6 @@ html[data-theme="light"] .slv {
   margin-top: 0.3rem;
   border-top: 1px solid var(--border-soft);
   font-family: var(--xv1-mono); font-size: 11px;
-  letter-spacing: 1px; text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -9494,7 +9370,7 @@ html[data-theme="light"] .slv {
 .slv-group-name { font-family: var(--xv1-serif); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.2px; line-height: 1.2; }
 .slv-group-n {
   margin-left: auto;
-  font-family: var(--xv1-mono); font-size: 11px; letter-spacing: 0.6px;
+  font-family: var(--xv1-mono); font-size: 11px;
   color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .slv-deps {
@@ -9547,8 +9423,7 @@ html[data-theme="light"] .slv {
 .slv-dep-ident { display: flex; flex-direction: column; min-width: 0; }
 .slv-dep-name { font-family: var(--xv1-serif); font-size: 1rem; font-weight: 500; line-height: 1.2; }
 .slv-dep-region {
-  font-family: var(--xv1-mono); font-size: 9.5px; letter-spacing: 0.8px;
-  text-transform: uppercase; color: var(--text-muted);
+  font-family: var(--xv1-mono); font-size: 9.5px; color: var(--text-muted);
 }
 .slv-val {
   display: none;
@@ -9658,11 +9533,10 @@ html[data-theme="light"] .slv {
 .slv-prez-office { font-size: 0.8rem; line-height: 1.35; color: var(--text-soft); }
 .slv-prez-party {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  font-family: var(--xv1-mono); font-size: 10px; letter-spacing: 0.8px;
-  text-transform: uppercase; color: var(--text-muted);
+  font-family: var(--xv1-mono); font-size: 10px; color: var(--text-muted);
 }
 .slv-prez-note { margin-block: 0.6rem 0; margin-inline: 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); }
-.slv-prez-note a { font-family: var(--xv1-mono); font-size: 11px; letter-spacing: 0.6px; color: var(--text-muted); }
+.slv-prez-note a { font-family: var(--xv1-mono); font-size: 11px; color: var(--text-muted); }
 
 /* Šaurā konteinerā 5 kartītes 2+2+1 izskatās nepabeigti — tur tās ir kompaktas
    rindas vienā kolonnā (foto pa kreisi, teksts pa labi). */
@@ -9765,7 +9639,7 @@ html[data-theme="light"] .slv {
 .slv-kom-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .slv-kom-row:active { background: var(--surface2); }
 .slv-kom-src { margin-block: 0 0.9rem; margin-inline: 0; }
-.slv-kom-src a { font-family: var(--xv1-mono); font-size: 11px; letter-spacing: 0.6px; color: var(--text-muted); }
+.slv-kom-src a { font-family: var(--xv1-mono); font-size: 11px; color: var(--text-muted); }
 @container (inline-size < 36rem) {
   .slv-kom-head { display: none; }
   .slv-kom-sum {
@@ -10091,8 +9965,6 @@ html[data-theme="light"] .slv {
   margin-inline-end: 0.25rem;
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .stat-event-chip.cat-crisis     { --filter-color: var(--red); }
@@ -10106,9 +9978,7 @@ html[data-theme="light"] .slv {
   padding: 0.2rem 0.55rem;
   border-radius: 4px;
   font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--domain-c);
   background: color-mix(in oklch, var(--domain-c) 12%, transparent);
 }
@@ -10156,7 +10026,7 @@ html[data-theme="light"] .tf {
 .tf-head { margin-block-end: clamp(0.75rem, 1.5vw, 1.5rem); }
 .tf-head h1 { font: 700 clamp(1.6rem, 2.5vw, 2.6rem)/1.12 var(--serif); margin-block: 0.5rem; text-wrap: balance; }
 .tf-kicker, .tf-when, .tf-card-label { font: 500 clamp(0.65rem, 0.75vw, 0.8rem)/1.4 var(--mono); }
-.tf-kicker { letter-spacing: 0.07em; }
+.tf-kicker { }
 .tf-lede { max-inline-size: 76ch; font-size: clamp(0.9rem, 1.2vw, 1rem); }
 .tf-key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; padding: 0; margin-block: 0.8rem; list-style: none; }
 .tf-key li { display: flex; align-items: center; gap: 0.5rem; font-size: clamp(0.7rem, 0.9vw, 0.82rem); }

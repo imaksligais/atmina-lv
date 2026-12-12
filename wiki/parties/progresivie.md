@@ -1,23 +1,23 @@
 ---
 party: Progresīvie
 members: 18
-claims: 961
+claims: 1095
 program_promises: 22
 contradictions: 6
-votes_par: 41411
-votes_pret: 12015
-votes_atturas: 7239
+votes_par: 38457
+votes_pret: 11093
+votes_atturas: 6674
 top_politicians:
 - Andris Šuvajevs
 - Atis Švinka
 - Andris Sprūds
 - Viesturs Kleinbergs
-- Mārtiņš Staķis
+- Marta Kotello
 top_topics:
-- Aizsardzība un drošība
 - Koalīcija un partijas
-- Ukraina un Krievija
+- Aizsardzība un drošība
 - Pilsētvide
+- Ukraina un Krievija
 - Transports
 ---
 

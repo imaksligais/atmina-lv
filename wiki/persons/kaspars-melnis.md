@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 59
 votes: 2122
 contradictions: 0
-mentioned_in: 418
+mentioned_in: 421
 last_active: 2026-11-25
 top_topics:
 - Degviela un enerģētika
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/degviela-un-energetika|Degviela un enerģētika]] (53%), [[topics/valsts-parvalde|Valsts pārvalde]] (14%), [[topics/izglitiba|Izglītība]] (7%)
-- **30d:** 2 claims
+- **30d:** 1 claims
 - **Spriedzes:** [[persons/dace-melbarde|Dace Melbārde]] (1 spriedze)
 <!-- /SYNC-AUTO -->

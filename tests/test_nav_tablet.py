@@ -67,6 +67,94 @@ def test_nav_is_one_row_or_burger_at_tablet_widths(tmp_path):
         browser.close()
 
 
+PHONE_MENU = """() => {
+  const menu = document.getElementById('nav-menu');
+  const vis = e => getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+  const box = e => e.getBoundingClientRect();
+  const more = [...menu.querySelectorAll('.nav-more-menu > a:not(.nav-more-aside)')].filter(vis);
+  const items = [...menu.querySelectorAll('a, .nav-search')].filter(vis);
+  return {
+    cols: new Set(more.map(a => Math.round(box(a).left))).size, nMore: more.length,
+    deadButtons: [...menu.querySelectorAll('button[aria-expanded]')].filter(vis).length,
+    support: items.some(a => a.textContent.trim() === 'Atbalstīt'),
+    firstTop: Math.min(...items.map(e => box(e).top)),
+    lastBottom: Math.max(...items.map(e => box(e).bottom)),
+    menuTop: box(menu).top, menuBottom: box(menu).bottom, inner: innerHeight,
+    scrollY: Math.round(scrollY),
+  };
+}"""
+
+
+def test_phone_menu_keeps_two_columns_reaches_everything_and_holds_page(tmp_path):
+    """Telefona izvēlne (operators 2026-12-12: «neredzēju atbalstīt pogu»,
+    «neritinās»). Kļūmes, ko ķer:
+    - pēc pieskāriena «Vairāk» vai fokusa tā saitē saraksts atgriežas vienā
+      kolonnā (datora :hover/:focus-within/.is-open uzvarēja telefona režģi);
+    - «Vairāk» telefonā ir poga, kas neko nedara (aria-expanded bez sekām);
+    - izvēlnes augša vai apakša aiz ekrāna malas — kāda saite nesasniedzama;
+    - ritinot pār izvēlni, ritinās lapa aiz tās, un, aizverot izvēlni,
+      lasītājs vairs nav savā vietā.
+    """
+    page_path = _render(tmp_path)
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except Exception as exc:  # pragma: no cover
+            pytest.skip(f"Chromium nav pieejams: {exc}")
+        problems = []
+        for width, height in ((390, 844), (320, 568), (844, 390)):
+            at = f"{width}×{height}"
+            page = browser.new_page(viewport={"width": width, "height": height},
+                                    reduced_motion="reduce")
+            page.goto(Path(page_path).as_uri())
+            # Lapai jābūt vietai ritināties abos virzienos, citādi pārbaude nevar krist.
+            page.evaluate("document.querySelector('main').style.minHeight = '5000px'")
+            page.evaluate("window.scrollTo(0, 1500)")
+            y0 = page.evaluate("Math.round(scrollY)")
+            room = page.evaluate("document.documentElement.scrollHeight - innerHeight - scrollY")
+            assert y0 == 1500 and room > 2000, f"{at}: lapai nav vietas ritināties ({y0}, {room})"
+
+            page.click("#nav-burger")
+            for sel in (".nav-more-btn", ".nav-more-head"):  # «Vairāk» pieskāriens
+                if page.locator(sel).count() and page.locator(sel).is_visible():
+                    page.click(sel)
+            page.focus(".nav-more-menu > a")
+            page.keyboard.press("Tab")
+            g = page.evaluate(PHONE_MENU)
+            if g["cols"] != 2 or g["nMore"] != 11:
+                problems.append(f"{at}: «Vairāk» {g['nMore']} saites {g['cols']} kolonnās")
+            if g["deadButtons"]:
+                problems.append(f"{at}: izvēlnē redzama atvēršanas poga")
+            if not g["support"] or g["menuBottom"] > g["inner"] + 1:
+                problems.append(f"{at}: izvēlne {g['menuTop']:.0f}–{g['menuBottom']:.0f}, ekrāns {g['inner']}")
+
+            box = page.locator("#nav-menu").bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + min(box["height"], height - box["y"]) / 2)
+            for delta in (500,) * 8:
+                page.mouse.wheel(0, delta)
+                page.wait_for_timeout(40)
+            page.wait_for_timeout(300)
+            end = page.evaluate(PHONE_MENU)
+            if end["lastBottom"] > min(end["inner"], end["menuBottom"]) + 1:
+                problems.append(f"{at}: pēdējā saite {end['lastBottom']:.0f} aiz izvēlnes/ekrāna")
+            for delta in (-500,) * 8:
+                page.mouse.wheel(0, delta)
+                page.wait_for_timeout(40)
+            page.wait_for_timeout(300)
+            top = page.evaluate(PHONE_MENU)
+            if top["firstTop"] < top["menuTop"] - 1:
+                problems.append(f"{at}: pirmā rinda {top['firstTop']:.0f} virs izvēlnes augšas")
+            moved = {end["scrollY"], top["scrollY"]} - {y0}
+            if moved:
+                problems.append(f"{at}: lapa aiz izvēlnes ritinājās ({y0} → {sorted(moved)})")
+            page.click("#nav-burger")
+            if page.evaluate("Math.round(scrollY)") != y0:
+                problems.append(f"{at}: pēc aizvēršanas lapa nav savā vietā")
+            page.close()
+        browser.close()
+    assert not problems, "; ".join(problems)
+
+
 LENS = """() => {
   const bar = document.querySelector('.slv-lenses');
   const nav = document.querySelector('.nav');

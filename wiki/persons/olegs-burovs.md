@@ -3,10 +3,10 @@ name: Oļegs Burovs
 party: Gods kalpot Rīgai
 role: Saeimas deputāts (14. Saeima)
 relationship_type: tracked
-positions: 61
+positions: 63
 votes: 7752
 contradictions: 0
-mentioned_in: 398
+mentioned_in: 402
 last_active: 2026-10-29
 top_topics:
 - Vēlēšanas
@@ -17,7 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/velesanas|Vēlēšanas]] (30%), [[topics/valsts-parvalde|Valsts pārvalde]] (25%), [[topics/pilsetvide|Pilsētvide]] (15%)
-- **30d:** 1 claims, 0.1× bāzes līnija
+- **Top tēmas:** [[topics/velesanas|Vēlēšanas]] (29%), [[topics/valsts-parvalde|Valsts pārvalde]] (24%), [[topics/pilsetvide|Pilsētvide]] (16%)
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze)
 <!-- /SYNC-AUTO -->

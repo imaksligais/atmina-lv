@@ -1,15 +1,15 @@
 ---
 party: Nacionālā apvienība
 members: 23
-claims: 1774
+claims: 1960
 program_promises: 23
-contradictions: 2
-votes_par: 59862
-votes_pret: 11231
-votes_atturas: 2865
+contradictions: 3
+votes_par: 57491
+votes_pret: 10264
+votes_atturas: 2657
 top_politicians:
-- Ansis Pūpols
 - Jānis Dombrava
+- Ansis Pūpols
 - Rihards Kols
 - Ilze Indriksone
 - Edvards Ratnieks

@@ -21,8 +21,9 @@ ar nosacījumu "darbojas nākotnē + efficient"):
 
 2. RANGS BEZ AĢENTIEM (``--rank``, ``rank_candidates``): katram pārim
    kosinusa tuvība starp solījuma un REPREZENTATĪVĀ frakcijas deputāta
-   balsojuma claim JAU ESOŠAJIEM ``claim_vectors`` (nekas netiek embedēts no
-   jauna; trūkstošs vektors = izlaists pāris ar uzskaiti, NEVIS 0.0 tuvība)
+   balsojuma claim (solījuma vektors no ``claim_vectors``, balsojuma tekstu
+   embedē uz vietas, jo DB balsojumu vektorus neglabā kopš 2026-12-10;
+   solījums bez vektora = izlaists pāris ar uzskaiti, NEVIS 0.0 tuvība)
    + leksiskais pārklājums pār satura vārdu stumbriem. Rangs =
    tēmas_sakritība × (0.75·kosinuss + 0.25·leksiskais). Vienas ``document_nr``
    ķēdes pāri saspiesti vienā (T14 — ķēde lasāma kopā; ``--no-collapse``
@@ -68,8 +69,7 @@ def _markdown(gen_stats: dict, rank_stats: dict, ranked: list[dict],
         "",
         "Read-only izvade. Nekas nav glabāts DB (0 `store_contradiction`).",
         f"Rangs = tēmas sakritība × ({COSINE_WEIGHT}·kosinuss + "
-        f"{LEXICAL_WEIGHT}·leksiskais pārklājums), abas puses no jau esošajiem "
-        "`claim_vectors`.",
+        f"{LEXICAL_WEIGHT}·leksiskais pārklājums).",
         "",
         "## Saucēji",
         "",
@@ -115,8 +115,8 @@ def main() -> None:
                     help="rādīt arī Par nostājas (noklusēti tikai Pret/Atturas — "
                          "rupjš neatbilstības ekrāns; virziena spriedums paliek DA)")
     ap.add_argument("--rank", action="store_true",
-                    help="piltuves (i) posms: satura rangs pēc esošajiem "
-                         "claim_vectors, markdown DA dispatcham")
+                    help="piltuves (i) posms: satura rangs pēc vektoru "
+                         "tuvības, markdown DA dispatcham")
     ap.add_argument("--top", type=int, default=30, help="cik pāru izvadē (rangam)")
     ap.add_argument("--no-collapse", action="store_true",
                     help="nesaspiest vienas document_nr ķēdes pārus vienā DA "

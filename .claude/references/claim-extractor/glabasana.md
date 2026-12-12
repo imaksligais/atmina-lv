@@ -63,6 +63,8 @@ result = save_analysis(
 | `possible_duplicate` | ļoti līdzīgs claim ±5 d | sk. `datumi-dublikati.md` |
 | `quote_end_mismatch` | avotā runātāja teikums turpinās aiz citāta (`detail`) — citāts nogriezts teikuma vidū; claim glabāts | atskaitē `claim_id` + `detail`; citātu labo orķestrators (atkārtota saglabāšana to nemaina) |
 | `qualifier_dropped` | `support` satur atrunas vārdu («ja», «varētu», «daļa» …), kura stance nav (`qualifiers`); claim glabāts | pārlasi avotu; ja stance kļuvis kategorisks, atskaitē `claim_id` + `qualifiers` — stance labo orķestrators (atkārtota saglabāšana to nemaina); ja nozīme nemainās, atstāj |
+| `not_in_speaker_turns` | stenogramma: `support` vai `quote` nav vienā ŠĪ runātāja fragmentā (cita runātāja vai vadītāja vārdi, izlaidums «…»); pāris paliek rindā | kopē no `plan_transcripts.py --show` `passages`, saglabā vēlreiz (`stenogrammas.md`) |
+| `transcript_without_sitting_day` | stenogrammas virsrakstā nav sēdes datuma | apstājies, ziņo orķestratoram |
 
 Atkārtots izsaukums ir drošs: `store_claim()` ir idempotents uz `(opponent_id, source_url, topic)`.
 

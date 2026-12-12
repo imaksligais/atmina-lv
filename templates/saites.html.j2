@@ -41,7 +41,7 @@
       ielādējas tikai pēc pogas (assets/ssv1.js). #}
   <div class="saites-overview">
     <p class="saites-intro">Saikne ir politiķa publisks izteikums par citu politiķi — uzbrukums, spriedze, atbalsts vai nostāju konflikts.
-      {% if recorded %}{{ metrics.total }} {{ metrics.total|lv_plural("saikne", "saiknes") }} starp {{ politicians|length }} {{ politicians|length|lv_plural("politiķi", "politiķiem") }}, {{ metrics.total|lv_plural("reģistrēta", "reģistrētas") }} no {{ recorded[0]|lv_date }} līdz {{ recorded[1]|lv_date }}.{% endif %}
+      {% if recorded %}Saiknes reģistrētas no {{ recorded[0]|lv_date }} līdz {{ recorded[1]|lv_date }}.{% endif %}
       Neaktīvie politiķi un komentētāji nav ieskaitīti.</p>
 
     <div class="saites-search">

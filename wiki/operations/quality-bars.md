@@ -32,6 +32,7 @@ Kanoniskie nesēji: `/deep-check` + [`.claude/agents/devils-advocate.md`](../../
 - [ ] Saglabāta `confirmed=0` līdz operatora apstiprinājumam
 - [ ] Kopsavilkums latviski, smaguma apzīmējumi latviski, bez kailiem `#NNNNN`
 - [ ] **Pirmais teikums pasaka, par ko bija balsojums vai notikums** (ko likums vai lēmums darīja, cilvēku valodā, pēc avota), tikai tad politiķa rīcība un vārdi ar datumiem. Likumprojekta numurs vai nosaukums viens nepietiek (operators 2026-11-13: «grūti saprast, nezinu, par ko tie balsojumi»; paraugs — pretruna #68). Konteksts tikai vienā `[Konteksts: …]` blokā ar kolu beigās; citur kvadrātiekavu nav (renders tās izceļ kastītē; `src/models.py` atsaka tukšu etiķeti un iekavas citātā)
+- [ ] **Īsi: kopsavilkums ≤70 vārdi, konteksts ≤45** (operators 2026-12-10: «bez tādiem palagiem»). Neatkārto kartītes (datumu virteni, balsu ķēdi, otru citātu). Kontekstā tikai: paša skaidrojums vai atzīta kļūda, lomas maiņa, jauns apstāklis, noliegums un frakcijas vai ķēdes fakts, bez kā lasītājs par politiķi domātu nepareizi. `quote` laukā tikai paša vārdi, ne žurnālista atstāsts («neesot», «piedāvāšot»)
 - [ ] Pēc apstiprināšanas izlasi live pretrunas lapu, ne tikai HTTP 200 (#68 aizgāja ar tukšu konteksta kastīti)
 
 ## Dienas pārskats
@@ -42,6 +43,8 @@ Kanoniskie nesēji: [`.claude/agents/brief-writer.md`](../../.claude/agents/brie
 - [ ] Ievadā tikai tas, kas šodien JAUNS — notikuma svaigums verificēts pret agrākiem claims/pārskatiem, pirms to ceļ uz "Galvenais"
 - [ ] `### Pārējās tēmas` rindas nav klusi dzēstas; dienai būtiskas drīkst pārcelt uz pilnu sadaļu, skaitus pārrēķinot (T7)
 - [ ] Katrs "X un Y kritizē Z" ar ≥1 saglabātu claim par Z katram nosauktajam
+- [ ] Politiķa vārdi nav pretstatīti viņa paša balsojumam vai citai viņa nostājai bez publicējamas `contradictions` rindas tieši šim pārim (`COALESCE(confirmed, 1) = 1`); neitrāla hronoloģija bez pretstata drīkst palikt (2026-12-05; `brief-writer.md` 23. punkts — tas pats, kas § Ierāmējuma vārti prasa sociālajam tekstam)
+- [ ] Vārdi par balsojumu (kas izlemts, iznākums) nāk no `BALSOJUMU FAKTI` rindas; «iznākums nav citējams» → prozā tikai skaitļi (`brief-writer.md` 24. punkts)
 - [ ] Neviena rindkopa nesākas ar "N." (markdown `<ol>` slazds — pārbaude renderētajā HTML)
 - [ ] **Tēmai ar konteksta kastīti zem tabulas ir ne vairāk kā VIENS teikums** (A noteikums, 2026-09-02) — skelets kastītes ņem no `routine_day_window()`, tāpēc kastīte un sintēze stāsta vienu un to pašu dienu; divi pilni prozas bloki pēc kārtas ir dublējums. Ziņo: cik tēmām bija kastīte, cik no tām sintēze pārsniedza vienu teikumu (jābūt 0)
 - [ ] **Neviens aģenta rakstīts prozas bloks nepārsniedz 120 vārdus, un 4+ aktieri iet sarakstā, ne semikolu virtenē** (B noteikums). Ziņo: bloku skaits, garākā bloka vārdi, cik pāri 120. Etalons, kā NEdarīt: 2026-09-01 § Imigrācija, 206+149 vārdi pēc kārtas
@@ -114,7 +117,7 @@ Kanoniskie nesēji: `scripts/check.sh` + [`.claude/agents/quality-reviewer.md`](
 - [ ] `bash scripts/check.sh` iziet — baseline drifts pēc ingest ir normāla ikdiena (REGEN + commit); īsta render regresija = STOP, ne REGEN
 - [ ] Renderēts šauri ar `--only=DOMAIN` skartajai virsmai (pilns render tikai release/baseline)
 - [ ] Deploy ar `deploy.sh` (pilns koks; `--no-delete` ir no-op); kurētie katalogi (finanses, statistika) ir kokā (`_copy_curated`)
-- [ ] Deploy preflight ABI vārti zaļi (automātiski, `deploy.sh`): `check_output.py` (ref/sitemap) + `--publish-gate-only` (T15: brief lapa bez approved=1 vai orfāna = bloķē; `--no-output-check` ir apzināta apiešana, ne noklusējums)
+- [ ] Deploy preflight ABI vārti zaļi (automātiski, `deploy.sh`): `check_output.py` (ref/sitemap) + `--publish-gate-only` (T15: brief lapa bez approved=1 vai orfāna = bloķē; `--no-publish-gate` ir apzināta apiešana, ne noklusējums)
 - [ ] `@quality-reviewer` PASS ir cietie vārti — FAIL gadījumā nekas nepublicējas
 
 ## Seedēšana (politiķis / partija / organizācija)
@@ -136,5 +139,5 @@ Kanoniskais nesējs: [`.claude/agents/saeima-tracker.md`](../../.claude/agents/s
 - [ ] Visi vote-URL paterni noskrāpēti un apvienoti (saraksts: `saeima-tracker.md` Step 2.B un `scripts/p3_backfill_year_urllib.py::_extract_vote_urls_from_agenda`)
 - [ ] 0 balsojumu pie sēdes ar darba kārtības punktiem = STOP + ziņo, ne "tukša diena"
 - [ ] Katrs nesasaistīts deputāts (`unmatched_deputies`) = STOP + ziņo operatoram: jauns deputāts (operators lemj par `/seed-entity` pirms atkārtotas ielādes) vai izsekota politiķa rakstības variants (par `name_forms` lemj operators; aģents formu nepievieno)
-- [ ] Katram bill-tipa balsojumam kopsavilkums PIRMS store
+- [ ] Katram bill-tipa balsojumam kopsavilkums PIRMS store; pirmais teikums saka, kas mainītos un kam (noteikums: `saeima-tracker.md` 3.B 5. punkts), `votes_summary_readability()` problēmas = 0 ar saucēju
 - [ ] Pilnīgums/dedupe pēc `(vote_date, vote_time)`, nekad pēc URL

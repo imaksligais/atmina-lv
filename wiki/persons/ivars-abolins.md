@@ -3,11 +3,11 @@ name: Ivars Āboliņš
 party: Nacionālā apvienība
 role: Saeimas deputāts, Juridiskās komisijas priekšsēdētājs
 relationship_type: tracked
-positions: 32
-votes: 36
+positions: 35
+votes: 128
 contradictions: 0
-mentioned_in: 605
-last_active: 2026-11-23
+mentioned_in: 689
+last_active: 2026-12-10
 top_topics:
 - Valodu politika
 - NVO un pilsoniskā sabiedrība
@@ -17,6 +17,7 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/valodu-politika|Valodu politika]] (53%), [[topics/nvo-un-pilsoniska-sabiedriba|NVO un pilsoniskā sabiedrība]] (25%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (9%)
-- **30d:** 4 claims, 1.0× bāzes līnija
+- **Top tēmas:** [[topics/valodu-politika|Valodu politika]] (57%), [[topics/nvo-un-pilsoniska-sabiedriba|NVO un pilsoniskā sabiedrība]] (23%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (9%)
+- **30d:** 6 claims, 1.7× bāzes līnija
+- **Spriedzes:** [[persons/natalija-abola|Natālija Ābola]] (1 spriedze), [[persons/andrejs-pagors|Andrejs Pagors]] (1 spriedze)
 <!-- /SYNC-AUTO -->

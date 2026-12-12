@@ -712,6 +712,9 @@ def save_analysis(
     reviewed_doc_ids: set[int] = set()
     refused_doc_ids: set[int] = set()
     stored_doc_ids: set[int] = set()
+    # Saeimas stenogramma: atteikums vai T2 sadursme pāri NEzīmogo arī tad, ja
+    # cita tā runātāja pozīcija glabāta (docs/plans/2026-11-30-stenogrammas-…).
+    held_doc_ids: set[int] = set()
     if claims:
         reviewed_doc_ids.update(
             c["document_id"] for c in claims if c.get("document_id")
@@ -790,6 +793,8 @@ def save_analysis(
                 # and is stable. See post-launch debt resolution log.
                 doc_url_cache: dict[int, str | None] = {}
                 doc_text_cache: dict[int, str] = {}
+                # doc_id → (šī runātāja fragmenti, sēdes diena) — tikai stenogrammai
+                transcript_cache: dict[int, tuple[list[str], str | None]] = {}
                 pol_row = db.execute(
                     "SELECT name FROM tracked_politicians WHERE id = ?", (pid,)
                 ).fetchone()
@@ -799,14 +804,24 @@ def save_analysis(
                     doc_id = c["document_id"]
                     if doc_id not in doc_url_cache:
                         row = db.execute(
-                            "SELECT source_url, title, content FROM documents WHERE id = ?",
+                            "SELECT source_url, title, content, platform FROM documents WHERE id = ?",
                             (doc_id,),
                         ).fetchone()
                         doc_url_cache[doc_id] = row["source_url"] if row else None
                         doc_text_cache[doc_id] = (
                             f"{row['title'] or ''}\n\n{row['content'] or ''}" if row else ""
                         )
+                        if row and row["platform"] == "vestnesis":
+                            # vestnesis velk httpx/trafilatura — importē tikai šeit
+                            from src.vestnesis import assign_turns, is_saeima_transcript, sitting_day
+                            if is_saeima_transcript(row["title"], row["content"]):
+                                by_pid, _ = assign_turns(db, row["content"], sitting_day(row["title"]))
+                                transcript_cache[doc_id] = (
+                                    [p for t in by_pid.get(pid, []) for p in t.passages],
+                                    sitting_day(row["title"]),
+                                )
                     source_url = doc_url_cache[doc_id]
+                    transcript = transcript_cache.get(doc_id)
 
                     if not source_url:
                         # Skip claims without any source URL — record as a
@@ -832,10 +847,22 @@ def save_analysis(
                     # ir ziņots, ne kluss; doks netiek zīmogots kā izskatīts,
                     # ja tam nekas netika saglabāts (sk. refused_doc_ids).
                     if c.get("claim_type", "position") == "position":
-                        s_fail, s_detail = check_support(
-                            c.get("support"), doc_text_cache.get(doc_id)
-                        )
+                        if transcript is not None:
+                            # Stenogramma: tikai TĀ runātāja vārdi; bez atkāpes uz visu doku.
+                            from src.vestnesis import check_speaker_words
+                            s_fail, s_detail = (
+                                ("transcript_without_sitting_day",
+                                 "sitting day not parseable from the transcript title")
+                                if transcript[1] is None else
+                                check_speaker_words(transcript[0], c.get("support"), c.get("quote"))
+                            )
+                        else:
+                            s_fail, s_detail = check_support(
+                                c.get("support"), doc_text_cache.get(doc_id)
+                            )
                         if s_fail:
+                            if transcript is not None:
+                                held_doc_ids.add(doc_id)
                             failures.append({
                                 "type": s_fail,
                                 "opponent_id": pid,
@@ -879,6 +906,8 @@ def save_analysis(
                                 ),
                             })
                             refused_doc_ids.add(doc_id)
+                            if transcript is not None:
+                                held_doc_ids.add(doc_id)
                             print(
                                 f"[save_analysis] stance_too_long pid={pid} doc={doc_id} "
                                 f"topic={c.get('topic')!r}: {n_words} words",
@@ -929,7 +958,10 @@ def save_analysis(
                         reasoning=reasoning,
                         salience=c.get("salience", 0.5),
                         source_url=source_url,
-                        stated_at=c.get("stated_at"),
+                        # Stenogrammai `stated_at` = sēdes diena kā noteikums, ne
+                        # rezerve: 101 kļūdainajai rindai datums bija dots (2026-11-22).
+                        stated_at=(transcript[1] if transcript and transcript[1]
+                                   else c.get("stated_at")),
                         claim_type=c.get("claim_type", "position"),
                         speaker_id=c.get("speaker_id"),
                         party_id=c.get("party_id"),
@@ -956,6 +988,8 @@ def save_analysis(
                         # reported.
                         first_idx = seen_claim_ids.get(new_claim_id)
                         if first_idx is not None:
+                            if transcript is not None:
+                                held_doc_ids.add(doc_id)
                             first = claims[first_idx]
                             failures.append({
                                 "type": "silent_dedup",
@@ -1150,6 +1184,8 @@ def save_analysis(
                         # 2026-04-10 these failures were invisible to
                         # callers and only caught by post-hoc DB diffing.
                         err = claim_result.get("message", "unknown store_claim error")
+                        if transcript is not None:
+                            held_doc_ids.add(doc_id)
                         failures.append({
                             "type": "store_claim_failed",
                             "opponent_id": pid,
@@ -1184,6 +1220,9 @@ def save_analysis(
             reviewed_doc_ids -= refused_doc_ids - stored_doc_ids - set(
                 int(d) for d in (empty_doc_ids or [])
             )
+            # Stenogramma: jaukts iznākums (viena glabāta, otra atteikta vai
+            # saplūdusi) pāri atstāj rindā — citādi atteiktā pozīcija pazūd.
+            reviewed_doc_ids -= held_doc_ids
             if reviewed_doc_ids:
                 doc_list = list(reviewed_doc_ids)
                 placeholders = ",".join("?" for _ in doc_list)

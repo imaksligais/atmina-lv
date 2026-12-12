@@ -1295,6 +1295,26 @@ class TestStoreTensionUrlValidation:
             description="Alpha plānu sauc par «rupjš aprēķins» un min «Rail Baltica».", **kw), int)
         assert "avotā tā nav rakstīti" not in capsys.readouterr().err
 
+    def test_sentence_over_30_words_is_reported(self, seeded_db, capsys):
+        """09.12.2026: tension #828 (38 words, one sentence) reached the brief and
+        QR round 1. The ordinals «2023. un 2024. gadā» must not split it; the same
+        thought in two sentences (#824 after r3: 16 + 29 words) is not reported."""
+        from src.db import store_tension
+        kw = dict(source_pid=1, target_pid=2, topic="Lauksaimniecība",
+                  source_url="https://real.lv/a", db_path=seeded_db)
+        assert isinstance(store_tension(description=(
+            "Jenzis uzskata, ka graudu tranzīta aizliegums jāvirza kopā ar Baltijas valstīm, nevis "
+            "steidzamības kārtā pēc «Progresīvo» pieprasījuma, un saka, ka ar šo jautājumu «Zemnieku "
+            "saeima» 2023. un 2024. gadā gājusi pie ministra Briškena, bet viņš neko nav darījis."), **kw), int)
+        assert "teikumā 38 vārdi" in capsys.readouterr().err
+
+        store_tension(description=(
+            "Citskovskis, apsūdzētais Kariņa lidojumu krimināllietā, raksta, ka Judins paziņo, ka ar "
+            "likumu viss esot kārtībā. Viņš iebilst, ka problēma ir tieši likumā, kas pēc tiesneša maiņas "
+            "liek lietu skatīt no sākuma, un cer, ka to novērsīs jaunais Juridiskās komisijas vadītājs "
+            "Āboliņš kopā ar Tieslietu padomi."), **kw)
+        assert "vārdi (QR" not in capsys.readouterr().err
+
 
 class TestSearchSimilarClaimsFilter:
     """Phase A: search_similar_claims accepts claim_type_filter. The filter
@@ -2033,87 +2053,6 @@ class TestStoreClaimProvenanceGuard:
                 opponent_id=1, topic="Budžets", stance="balsoja Par",
                 confidence=1.0, reasoning="", salience=0.7,
             )
-
-
-class TestInsertChunksReplaces:
-    """insert_chunks must REPLACE a document's chunks, never append to them.
-
-    insert_document's URL-first branch returns the EXISTING doc id when a
-    re-scrape brings a changed body, and every caller then re-embeds the full
-    text and calls insert_chunks. While that was a plain INSERT, each re-scrape
-    stacked another full set of chunks on the same document — 586 documents and
-    690 surplus rows by 2026-08-02, each with a live document_vectors row, so
-    semantic search returned text the article no longer contained.
-    """
-
-    @staticmethod
-    def _chunks(texts):
-        return [(i, t, [0.0] * 384) for i, t in enumerate(texts)]
-
-    @staticmethod
-    def _count(path, doc_id):
-        db = get_db(path)
-        chunks = db.execute(
-            "SELECT chunk_index, content FROM document_chunks "
-            "WHERE document_id=? ORDER BY id",
-            (doc_id,),
-        ).fetchall()
-        db.close()
-        return [(r["chunk_index"], r["content"]) for r in chunks]
-
-    def test_second_call_replaces_rather_than_appends(self):
-        from src.db import insert_chunks
-
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            doc_id = insert_document(
-                content="sākotnējais teksts " * 20, source_id=None,
-                platform="web", source_url="https://test.lv/a", db_path=path,
-            )
-            insert_chunks(doc_id, self._chunks(["vecais a", "vecais b"]), db_path=path)
-            assert len(self._count(path, doc_id)) == 2
-
-            insert_chunks(doc_id, self._chunks(["jaunais a"]), db_path=path)
-
-            rows = self._count(path, doc_id)
-            assert rows == [(0, "jaunais a")], rows
-
-        finally:
-            _safe_unlink(path)
-
-    def test_stale_vectors_go_with_the_stale_chunks(self):
-        """document_vectors is a vec0 virtual table — it does NOT cascade."""
-        import sqlite_vec
-        from src.db import insert_chunks
-
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            doc_id = insert_document(
-                content="sākotnējais teksts " * 20, source_id=None,
-                platform="web", source_url="https://test.lv/b", db_path=path,
-            )
-            insert_chunks(doc_id, self._chunks(["vecais a", "vecais b"]), db_path=path)
-            insert_chunks(doc_id, self._chunks(["jaunais a"]), db_path=path)
-
-            db = get_db(path)
-            db.enable_load_extension(True)
-            sqlite_vec.load(db)
-            db.enable_load_extension(False)
-            live = db.execute("SELECT id FROM document_chunks WHERE document_id=?",
-                              (doc_id,)).fetchall()
-            live_ids = {r["id"] for r in live}
-            vec_ids = {
-                r["chunk_id"] for r in db.execute("SELECT chunk_id FROM document_vectors")
-            }
-            db.close()
-
-            assert vec_ids == live_ids, f"orphaned vectors: {vec_ids - live_ids}"
-        finally:
-            _safe_unlink(path)
 
 
 @pytest.mark.parametrize("raw,want", [

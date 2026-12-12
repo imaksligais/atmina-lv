@@ -1,9 +1,9 @@
 ---
 party: MMN
 members: 9
-claims: 604
+claims: 661
 program_promises: 25
-contradictions: 0
+contradictions: 1
 votes_par: 4310
 votes_pret: 845
 votes_atturas: 283
@@ -11,8 +11,8 @@ top_politicians:
 - Jāzeps Baško
 - Alvis Hermanis
 - Jānis Hermanis
-- Edvarts Krusts
 - Aleksandrs Kiršteins
+- Edvarts Krusts
 top_topics:
 - Vēlēšanas
 - Koalīcija un partijas

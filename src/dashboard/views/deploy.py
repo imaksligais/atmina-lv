@@ -4,7 +4,8 @@ Two endpoints are wired by the route layer:
   - `GET /api/deploy/confirm` → modal HTML with last-deploy timestamp
   - `POST /api/deploy`        → runs `bash scripts/deploy.sh --no-delete`, logs result
 
-Subprocess timeout is 300 s — historically deploys take 30-60 s; longer
+Subprocess timeout is 600 s — preflight (check_output, publish-gate, family
+names gate since 2026-11-28) takes ~2.5 min, upload 10-60 s; longer
 implies network trouble or a runaway. The route surfaces success / failure
 / timeout via the toast system; ``log_action('deploy', ...)`` persists the
 outcome for the activity timeline + last-deploy lookup.
@@ -25,7 +26,7 @@ _REPO_ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
 
-DEPLOY_TIMEOUT_SECONDS = 300
+DEPLOY_TIMEOUT_SECONDS = 600
 
 
 def get_last_deploy(db_path: str | None = None) -> dict[str, Any] | None:

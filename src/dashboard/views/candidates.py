@@ -48,7 +48,7 @@ _KIND_LV = {
 }
 
 
-def _coerce(entry: Any, day: str) -> dict[str, Any] | None:
+def _coerce(entry: Any, day: str, names: dict[int, str] | None = None) -> dict[str, Any] | None:
     """Return a normalized candidate dict, or None if the entry is unusable.
 
     The writer is an LLM agent, so the payload WILL drift. A bad entry is
@@ -67,12 +67,16 @@ def _coerce(entry: Any, day: str) -> dict[str, Any] | None:
             return None
 
     kind = str(entry.get("kind") or "")
+    pid = _int_or_none(entry.get("politician_id"))
     return {
         "date": day,
         "claim_old": _int_or_none(entry.get("claim_old")),
         "claim_new": _int_or_none(entry.get("claim_new")),
-        "politician_id": _int_or_none(entry.get("politician_id")),
-        "politician": str(entry.get("politician") or "?"),
+        "politician_id": pid,
+        # Vārds no `politician_id`, ja rakstītājs to nav ielicis (04.12.2026. visām 93 rindām
+        # trūka `politician`, un panelis rādīja «?»). Vecās žurnāla rindas nepārraksta.
+        "politician": str(entry.get("politician") or (names or {}).get(pid) or "?"),
+        "verdict": str(entry.get("verdict") or ""),
         "topic": str(entry.get("topic") or "?"),
         "kind": kind,
         "kind_lv": _KIND_LV.get(kind, kind or "—"),
@@ -95,6 +99,7 @@ def _compute(days: int, today: str, db_path: str | None) -> dict[str, Any]:
                 ORDER BY timestamp DESC""",
             (cutoff,),
         ).fetchall()
+        names = {r[0]: r[1] for r in db.execute("SELECT id, name FROM tracked_politicians")}
     finally:
         db.close()
 
@@ -130,7 +135,7 @@ def _compute(days: int, today: str, db_path: str | None) -> dict[str, Any]:
 
         got = 0
         for entry in raw:
-            coerced = _coerce(entry, day)
+            coerced = _coerce(entry, day, names)
             if coerced is None:
                 malformed += 1
                 continue

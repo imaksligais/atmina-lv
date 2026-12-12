@@ -11,7 +11,3 @@ last_active: 2026-11-01
 top_topics:
 - Koalīcija un partijas
 ---
-
-<!-- SYNC-AUTO -->
-- **30d:** 1 claims
-<!-- /SYNC-AUTO -->

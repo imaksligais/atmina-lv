@@ -4,9 +4,9 @@ party: Apvienotais saraksts
 role: Saeimas deputāts
 relationship_type: tracked
 positions: 9
-votes: 47
+votes: 139
 contradictions: 0
-mentioned_in: 45
+mentioned_in: 49
 last_active: 2026-11-03
 top_topics:
 - Lauksaimniecība
@@ -14,7 +14,3 @@ top_topics:
 - Budžets un finanses
 - Ukraina un Krievija
 ---
-
-<!-- SYNC-AUTO -->
-- **30d:** 1 claims
-<!-- /SYNC-AUTO -->

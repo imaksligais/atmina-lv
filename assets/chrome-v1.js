@@ -92,15 +92,37 @@ var chromeSrc = document.currentScript && document.currentScript.src;
   var burger = document.getElementById('nav-burger');
   var menu = document.getElementById('nav-menu');
   if (!nav || !menu) return;
+  // Telefona izvēlne (≤960 px) aizsedz visu ekrānu zem galvenes: lapa aiz tās
+  // ir inert (nav fokusējama, nav spiežama), ritināšanu tur CSS
+  // (html:has(.nav.nav-open)). Fokuss paliek galvenē un izvēlnē.
+  var phone = window.matchMedia('(max-width: 960px)');
+  var inerted = [];
   function setOpen(open) {
     nav.classList.toggle('nav-open', open);
     if (burger) {
       burger.setAttribute('aria-expanded', String(open));
       burger.setAttribute('aria-label', open ? 'Aizvērt izvēlni' : 'Atvērt izvēlni');
     }
+    inerted.forEach(function (el) { el.inert = false; });
+    inerted = [];
+    if (open && phone.matches) {
+      Array.prototype.forEach.call(document.body.children, function (el) {
+        if (el.contains(nav) || el.inert || el.tagName === 'SCRIPT') return;
+        el.inert = true;
+        inerted.push(el);
+      });
+    }
   }
   if (burger) burger.addEventListener('click', function () {
     setOpen(!nav.classList.contains('nav-open'));
+  });
+  // Platums > 960 px (pagriezta planšete, palielināts logs) — izvēlnes vairs
+  // nav; atgriežoties no bfcache (piem., pēc meklēšanas) — sākam aizvērtu.
+  if (phone.addEventListener) phone.addEventListener('change', function (e) {
+    if (!e.matches) setOpen(false);
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && nav.classList.contains('nav-open')) setOpen(false);
   });
   // Close the mobile overlay when a real link is tapped.
   menu.addEventListener('click', function (e) {

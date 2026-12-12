@@ -1,7 +1,7 @@
 ---
 name: Līga Rasnača
 party: Progresīvie
-role: Saeimas deputāts
+role: Bijusī Saeimas deputāte (14. Saeima)
 relationship_type: tracked
 positions: 2
 votes: 2454

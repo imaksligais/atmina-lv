@@ -1,11 +1,11 @@
 ---
 party: Stabilitātei!
 members: 8
-claims: 36
+claims: 37
 program_promises: 11
 contradictions: 0
-votes_par: 39401
-votes_pret: 16300
+votes_par: 31062
+votes_pret: 13556
 votes_atturas: 2
 top_politicians:
 - Svetlana Čulkova
@@ -18,7 +18,7 @@ top_topics:
 - Vēlēšanas
 - Ukraina un Krievija
 - Koalīcija un partijas
-- Tieslietas
+- Degviela un enerģētika
 ---
 
 <!-- SYNC-AUTO -->

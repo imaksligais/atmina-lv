@@ -7,6 +7,20 @@ Failures named first:
    ballot on, is offered as a candidate (T14: procedure is not a stance).
 3. On a sitting day the new thing is the vote, and an older statement about the
    same bill is never put next to it (#56: statement 16.09., vote 08.10.).
+4. A bill that reached the sitting only as a committee referral vanishes from the
+   sitting-day list (03.12.2026: Jurēvics lost his own excise bill 14/Lp15) — or
+   comes back looking like a vote on the merits. Operator 2026-12-04: show it,
+   marked as procedure, with the recorded result (a referral can be REJECTED).
+5. The position NAMES a bill by number, but only in `reasoning`, and the bill is
+   ranked low or is procedure-only — so it never reaches the list (04.12.2026:
+   Stepaņenko 17/Lp15, Jurēvics 15/Lp15). A named bill with the deputy's own
+   ballot goes on top, marked; an unnamed procedure-only chain still stays out.
+6. The brief says something about a vote that no row says (04.12.2026: «nolēma
+   turpināt izskatīt» came from the bill summary; «1. lasījumā» was dropped and
+   put back across three review rounds). The skeleton prints one fact line per
+   vote on a bill the day's positions name: what was decided comes from the
+   motif's own leading sentence, and the outcome is quoted only when it is the
+   agenda's word.
 """
 
 import struct
@@ -45,18 +59,22 @@ def env(tmp_path, monkeypatch):
         (4, "Grozījumi klimata fonda likumā (44/Lp14), 2.lasījums", "2026-03-01", "u4", "44/Lp14", "Klimata ministrijas fonds."),
         # Sēdes vadība bez numura: 13.11. rutīnā tādi ierindojās Šlesera sarakstā.
         (5, "Par sēdes pārtraukumu", "2026-03-01", "u5", None, "Pārtraukums pirms klimata ministrijas likuma."),
+        # Vēl viena tikai-procedūras ķēde ar paša balsi, ko pozīcija NEnosauc — tai sarakstā nav jābūt.
+        (6, "Grozījumi klimata nodokļa likumā (55/Lp14), nodošana komisijām", "2026-02-01", "u6", "55/Lp14", "Klimata ministrijas nodoklis."),
     ]
     for vid, motif, day, url, nr, summary in votes:
         db.execute("INSERT INTO saeima_votes (id, motif, vote_date, url, document_nr, summary, topic) VALUES (?,?,?,?,?,?,'Vide')",
                    (vid, motif, day, url, nr, summary))
-    for vid, pid in ((1, 1), (2, 1), (3, 1), (4, 2), (5, 1)):  # 44/Lp14 balsoja tikai cits deputāts
+    for vid, pid in ((1, 1), (2, 1), (3, 1), (4, 2), (5, 1), (6, 1)):  # 44/Lp14 balsoja tikai cits deputāts
         db.execute("INSERT INTO saeima_individual_votes (vote_id, deputy_name, faction, vote, politician_id) VALUES (?, 'x', 'TP', 'Par', ?)",
                    (vid, pid))
+    db.execute("UPDATE saeima_votes SET result = 'Noraidīts', result_source = 'agenda_label' WHERE id = 3")
     db.commit()
     db.close()
     cid = store_claim(
         opponent_id=1, topic="Vide", stance="Bija pret klimata ministrijas izveidi.", quote=None, confidence=0.8,
-        reasoning="Tests.", salience=0.5, document_id=10, source_url="https://x/1", stated_at="2026-03-10",
+        reasoning="Runā par 33/Lp14 un 44/Lp14 iekļaušanu darba kārtībā.", salience=0.5, document_id=10,
+        source_url="https://x/1", stated_at="2026-03-10",
         embedding_bytes=struct.pack(f"{DIM}f", *_axis(0)), db_path=path,
     )
     store_claim(
@@ -74,17 +92,58 @@ def env(tmp_path, monkeypatch):
 def test_the_bill_the_position_speaks_of_comes_first_and_procedure_is_left_out(env, capsys):
     assert script.main(["1", "--claims", str(env)]) == 0
     out = capsys.readouterr().out
-    assert "likumprojekti ar paša nodotu balsi 2" in out  # 11 un 22; 33 un sēdes pārtraukums ir procedūra, 44 nav paša balss
-    first, second = out.index("1. 11/Lp14"), out.index("2. 22/Lp14")
-    assert first < second and "paša balsis: Par×1" in out
-    assert "33/Lp14" not in out and "44/Lp14" not in out and "vote:5" not in out
+    assert "likumprojekti ar paša nodotu balsi 2" in out  # 11 un 22; 33, 55 un sēdes pārtraukums ir procedūra, 44 nav paša balss
+    # 33/Lp14 nosaukts tikai `reasoning` un ir tikai procedūra: virs saraksta, ar abām zīmēm.
+    named = next(line for line in out.splitlines() if "1. 33/Lp14" in line)
+    assert "NOSAUKTS POZĪCIJĀ" in named and "TIKAI PROCEDŪRA (T14)" in named
+    assert out.index("1. 33/Lp14") < out.index("2. 11/Lp14") < out.index("3. 22/Lp14") and "paša balsis: Par×1" in out
+    assert "NOSAUKTS" not in out.split("2. 11/Lp14")[1]
+    # 44/Lp14 arī nosaukts, bet paša balss nav — tikai piezīme, ne kandidāts.
+    assert "paša nodotas balss nav: 44/Lp14" in out and ". 44/Lp14" not in out
+    assert "55/Lp14" not in out and "vote:5" not in out  # nenosaukta procedūra paliek ārā (T14)
 
 
 def test_sitting_day_votes_are_put_next_to_the_older_positions_they_touch(env, capsys):
     assert script.main(["1", "--votes-day", "2026-03-01"]) == 0
     out = capsys.readouterr().out
-    assert "likumprojekti ar paša saturisku balsi 2" in out and "33/Lp14" not in out
-    climate, forest = out.split("LIKUMPROJEKTS 22/Lp14")
-    assert "LIKUMPROJEKTS 11/Lp14" in climate
+    assert "likumprojekti ar paša saturisku balsi 2, tikai procedūra 1" in out
+    merits, procedure = out.split("TIKAI PROCEDŪRA")
+    climate, forest = merits.split("LIKUMPROJEKTS 22/Lp14")
+    assert "LIKUMPROJEKTS 11/Lp14" in climate and "33/Lp14" not in merits
     assert climate.index("klimata ministrijas izveidi") < climate.index("mežu ciršanas")
     assert forest.index("mežu ciršanas") < forest.index("klimata ministrijas izveidi")
+    # 33/Lp14 tajā dienā tikai nodots komisijām: redzams, bet ar atzīmi un ierakstīto iznākumu.
+    assert "LIKUMPROJEKTS 33/Lp14" in procedure
+    assert "tikai nodošana komisijām (procedurāls) — iznākums: Noraidīts" in procedure
+    assert "FAKTS: balsojums 3 (2026-03-01)" in procedure and "| paša balss: Par" in procedure
+    assert "klimata ministrijas izveidi" in procedure
+    assert "vote:5" not in out and "44/Lp14" not in out  # sēdes vadība un sveša balss paliek ārā
+
+
+def test_brief_skeleton_states_what_each_named_vote_decided_and_quotes_only_the_agendas_outcome(env):
+    from src.briefs import generate_daily_brief
+
+    db = get_db(src.db.DB_PATH)
+    cols = "id, motif, vote_date, vote_time, url, document_nr, result, result_source, total_par, total_pret, total_atturas"
+    db.execute(f"INSERT INTO saeima_votes ({cols}) VALUES "
+               "(8, 'Par likumprojekta atzīšanu par steidzamu . Grozījumi klimata likumā (33/Lp14), 1.lasījums', "
+               " '2026-03-09', '10:00:00', 'u8', '33/Lp14', 'Pieņemts', 'computed', 60, 30, 1), "
+               "(9, 'Grozījumi klimata likumā (33/Lp14), 1.lasījums', "
+               " '2026-03-09', '10:05:00', 'u9', '33/Lp14', 'Pieņemts', 'agenda_label', 61, 29, 2), "
+               "(10, 'Par Jāņa Bērziņa 15. Saeimas deputāta pilnvaru apstiprināšanu (33/Lp14)', "
+               " '2026-03-09', '10:10:00', 'u10', '33/Lp14', NULL, NULL, 90, 0, 0)")
+    db.commit()
+    db.close()
+    brief = generate_daily_brief(db_path=src.db.DB_PATH, date="2026-03-10")  # pozīcija nosauc 33/Lp14 tikai `reasoning`
+    block = brief[brief.index("<!-- BALSOJUMU FAKTI (3;"):]
+    block = block[: block.index("-->")]
+    urgency, reading = (next(line for line in block.splitlines() if f"balsojums {n} " in line) for n in (8, 9))
+    # Steidzamības balsojums: lēmums ir priekšteikums; «1.lasījums» nav tas, par ko balsoja; aprēķinātu iznākumu necitē.
+    assert "lemts: «Par likumprojekta atzīšanu par steidzamu»" in urgency
+    assert "(«1.lasījums» ir punkta posms, ne šis lēmums)" in urgency
+    assert "iznākums nav citējams" in urgency and "Pieņemts" not in urgency and "60 par, 30 pret, 1 atturas" in urgency
+    assert "lemts: darba kārtības punkts «Grozījumi klimata likumā (33/Lp14), 1.lasījums»" in reading
+    assert "iznākums: «Pieņemts» (darba kārtības vārds)" in reading and "61 par, 29 pret, 2 atturas" in reading
+    # Kārtas skaitlis «15. Saeimas» nav priekšteikuma beigas (īstais balsojums 8663).
+    assert "balsojums 10 (2026-03-09) | lemts: darba kārtības punkts «Par Jāņa Bērziņa 15. Saeimas" in block
+    assert "balsojums 3 " not in block  # 01.03. ir ārpus 7 dienu loga

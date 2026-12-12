@@ -27,6 +27,7 @@ import sqlite3
 import struct
 from typing import Any, Optional
 
+from src.embeddings import embed_text
 from src.saeima.claims import is_urgency_declaration
 
 # T14: procedurāls motīvs NEKAD nevar būt pretrunas pamats. References ķēde:
@@ -175,8 +176,9 @@ def generate_candidates(db: sqlite3.Connection) -> dict[str, Any]:
 #
 # Tēmas līmeņa pārošana viena pati pārģenerē (18 914 pāri; 1 807 pēc
 # Pret/Atturas ekrāna), jo kanoniskās tēmas ir platas. Šis posms sakārto tos
-# pēc SATURA tuvības BEZ aģentiem un BEZ jaunas embedēšanas: lasa jau
-# esošos ``claim_vectors`` abām pusēm. Rangs NAV spriedums par pretrunu —
+# pēc SATURA tuvības BEZ aģentiem: solījuma vektoru lasa no
+# ``claim_vectors``, balsojuma vektoru rēķina no teksta (DB to neglabā kopš
+# 2026-12-10). Rangs NAV spriedums par pretrunu —
 # tas ir tikai DA budžeta sadales kārtība (T9/T10: embedding nekad neredz
 # stance neatbilstību; virziena spriedums paliek @devils-advocate).
 # ---------------------------------------------------------------------------
@@ -329,12 +331,19 @@ def rank_candidates(
         "top_n": top_n,
     }
     scored: list[dict[str, Any]] = []
-    vec_cache: dict[int, Optional[list[float]]] = {}
+    promise_cache: dict[int, Optional[list[float]]] = {}
+    vote_cache: dict[str, list[float]] = {}
 
-    def _vec(claim_id: int) -> Optional[list[float]]:
-        if claim_id not in vec_cache:
-            vec_cache[claim_id] = load_claim_vector(db, claim_id)
-        return vec_cache[claim_id]
+    def _promise_vec(claim_id: int) -> Optional[list[float]]:
+        if claim_id not in promise_cache:
+            promise_cache[claim_id] = load_claim_vector(db, claim_id)
+        return promise_cache[claim_id]
+
+    def _vote_vec(topic: str, stance: str) -> list[float]:
+        text = f"{topic}: {stance}"  # tas pats teksts, ko iegulda store_claim()
+        if text not in vote_cache:
+            vote_cache[text] = embed_text(text)
+        return vote_cache[text]
 
     for cand in candidates:
         # Otrais T14 slānis: ekrāns to jau izmet, bet ranžētājs nedrīkst
@@ -349,15 +358,15 @@ def rank_candidates(
         if vote_claim_id is None:
             stats["no_vote_claim"] += 1
             continue
-        pv, vv = _vec(cand["promise_id"]), _vec(vote_claim_id)
-        if pv is None or vv is None:
+        pv = _promise_vec(cand["promise_id"])
+        if pv is None:
             # Trūkstošs vektors NAV 0.0 tuvība — tas ir izlaists pāris.
             stats["skipped_missing_vector"] += 1
             continue
-        vote_topic = db.execute(
-            "SELECT topic FROM claims WHERE id = ?", (vote_claim_id,)
-        ).fetchone()[0]
-        cos = cosine(pv, vv)
+        vote_topic, vote_stance = db.execute(
+            "SELECT topic, stance FROM claims WHERE id = ?", (vote_claim_id,)
+        ).fetchone()
+        cos = cosine(pv, _vote_vec(vote_topic, vote_stance))
         lex = lexical_overlap(cand["promise_stance"], cand.get("motif") or "")
         score = score_pair(cos, lex, topic_match=vote_topic == cand["promise_topic"])
         stats["ranked"] += 1

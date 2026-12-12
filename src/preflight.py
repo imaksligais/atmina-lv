@@ -7,7 +7,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 # Modules save_analysis() needs to embed a claim. Checked by spec, not by
 # import — find_spec costs a stat walk, importing sentence_transformers costs
 # seconds and loads torch.
-_EMBEDDING_DEPS = ("sentence_transformers", "simplemma")
+_EMBEDDING_DEPS = ("sentence_transformers",)
 
 _analysis_env_checked = False
 _embeddings_live_checked = False

@@ -31,5 +31,6 @@ Likums izveido sistēmu ūdeņu aizsardzībai un apsaimniekošanai Latvijā. Nod
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [20/Lp15](/likumprojekti/20-lp15.html) | Grozījumi Ūdens apsaimniekošanas likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 03.12.2026 |
 | [1275/Lp14](/likumprojekti/1275-lp14.html) | Grozījumi Ūdens apsaimniekošanas likumā | 2. lasījums (pieņemts) | 27.05.2026 |
 <!-- /BILLS-SYNC-AUTO -->

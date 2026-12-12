@@ -1,14 +1,14 @@
 ---
 topic: Ārpolitika
-positions: 392
+positions: 439
 votes: 3781
-politicians: 72
+politicians: 80
 contradictions: 1
-last_activity: '2026-11-26 00:00:00'
+last_activity: '2026-12-11 00:00:00'
 top_politicians:
 - '[[persons/baiba-braze|Baiba Braže]]'
 - '[[persons/rihards-kols|Rihards Kols]]'
+- '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/valdis-dombrovskis|Valdis Dombrovskis]]'
-- '[[persons/edgars-rinkevics|Edgars Rinkēvičs]]'
 - '[[persons/ansis-pupols|Ansis Pūpols]]'
 ---

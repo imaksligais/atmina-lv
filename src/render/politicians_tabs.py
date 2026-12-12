@@ -174,6 +174,7 @@ def _top_contradiction_block(
     return {
         "id": top["id"],
         "topic": top.get("topic") or "",
+        "headline": top.get("headline") or "",
         "summary": (top.get("summary") or "")[:240],
         "severity": top.get("severity") or "",
         "salience": top["salience"],

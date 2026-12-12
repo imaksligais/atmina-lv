@@ -1,0 +1,74 @@
+{% extends "base.html.j2" %}
+{% set active_page = "atbalsts" %}
+{% set assets_prefix = "" %}
+{% from "_macros.html.j2" import pagehead %}
+{% from "_support_facts.html.j2" import cost_month, received, received_year, patreon_join %}
+
+{% block title %}Atbalsts{% endblock %}
+{% block description %}Atmiņa ir bez maksas un bez reklāmām. Palīdzi segt rīku izmaksas, no 3 € mēnesī.{% endblock %}
+{% block og_title %}Palīdzi uzturēt Atmiņu{% endblock %}
+{% block og_description %}{{ self.description() }}{% endblock %}
+{% block og_image %}{{ BASE_URL|default('https://atmina.lv') }}/assets/og/atbalsts.png{% endblock %}
+
+{% block styles %}
+<style>
+  .sup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem; }
+  .sup-grid > div { min-inline-size: 0; }
+  .sup-grid h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; letter-spacing: -0.4px; margin-block-end: 0.5rem; }
+  .sup-grid p { color: var(--text-soft); line-height: 1.6; max-inline-size: 62ch; }
+  .sup-grid h2 + p + h2 { margin-block-start: 2rem; }
+  .sup-ledger { inline-size: 100%; border-collapse: collapse; margin-block-end: 1rem; }
+  .sup-ledger tr { border-block-end: 1px solid var(--border); }
+  .sup-ledger th { text-align: start; font-weight: 400; padding-block: 0.9rem; padding-inline-end: 1rem; line-height: 1.4; }
+  .sup-ledger tr:first-child > * { padding-block-start: 0; }
+  .sup-ledger :is(th, td) { vertical-align: baseline; }
+  .sup-ledger th small { display: block; color: var(--text-muted); font-size: 0.85rem; }
+  .sup-ledger td { text-align: end; white-space: nowrap; padding-block: 0.9rem; font-family: var(--serif); font-size: 1.75rem; line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; }
+  .sup-btn {
+    display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem;
+    margin-block: 1.5rem 0.75rem; padding-inline: 1.5rem; border-radius: var(--radius);
+    background: var(--accent-brand); color: #fff; font-weight: 600;
+  }
+  .sup-btn:active { translate: 0 2px; background: var(--accent-brand-hover); }
+  .sup-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .sup-btn:hover { color: #fff; background: var(--accent-brand-hover); }
+  }
+  @media (max-width: 700px) { .sup-btn { display: flex; } }
+  .sup-grid .sup-note { color: var(--text-muted); font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pagehead-section">
+  {% set sup_lead %}
+      <p class="pagehead-lead">Atmiņa pieraksta, ko Latvijas politiķi publiski saka un kā viņi balso Saeimā. Katram ierakstam ir saite uz avotu. Viss saturs ir un paliks bez maksas. Reklāmu un sīkdatņu vietnē nav.</p>{% endset %}
+  {% call pagehead("Atbalsts", "Palīdzi uzturēt Atmiņu", lead=sup_lead, metrics=false) %}{%- endcall %}
+
+  <div class="sup-grid">
+    <div>
+      <table class="sup-ledger" aria-label="Izmaksas un atbalsts">
+        <tr>
+          <th scope="row">Rīki maksā<small>mēnesī</small></th>
+          <td>{{ cost_month }}</td>
+        </tr>
+        {%- for month, amount in received %}
+        <tr>
+          <th scope="row">Saņēmām no atbalstītājiem<small>{{ received_year }}. gada {{ month }}, pēc Patreon maksām</small></th>
+          <td>{{ amount }}</td>
+        </tr>
+        {%- endfor %}
+      </table>
+      <p>Pārējo sedzam paši. Lielākā daļa naudas aiziet mākslīgā intelekta rīkiem. Ar tiem apstrādājam rakstus, X ierakstus un Saeimas balsojumus.</p>
+      <a class="sup-btn" href="{{ patreon_join }}" target="_blank" rel="noopener">Atbalstīt no 3&nbsp;€ mēnesī</a>
+      <p class="sup-note">Atveras Patreon angļu valodā. Tur vajag kontu, un Patreon lieto sīkdatnes. Patreon var pieskaitīt PVN, tad 3&nbsp;€ Latvijā ir ap 3,63&nbsp;€. Summu vari izvēlēties arī lielāku.</p>
+    </div>
+    <div>
+      <h2>Atbalsts saturu neietekmē</h2>
+      <p>Atbalstītāji neizvēlas, par kuriem politiķiem rakstām, un nesaņem informāciju, kas nav publiska.</p>
+      <h2>Kur redzēt, kas paveikts</h2>
+      <p>Par paveikto un saņemto rakstām <a href="https://www.patreon.com/c/atmina/posts" target="_blank" rel="noopener">Patreon ierakstos</a>. Tos var lasīt visi, arī bez abonementa.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

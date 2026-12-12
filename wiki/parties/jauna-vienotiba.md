@@ -1,12 +1,12 @@
 ---
 party: Jaunā Vienotība
 members: 35
-claims: 1790
+claims: 2001
 program_promises: 20
-contradictions: 8
-votes_par: 108705
-votes_pret: 38295
-votes_atturas: 24688
+contradictions: 10
+votes_par: 103844
+votes_pret: 35631
+votes_atturas: 23797
 top_politicians:
 - Baiba Braže
 - Evika Siliņa

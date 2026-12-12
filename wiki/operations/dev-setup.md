@@ -10,7 +10,6 @@ Vienreizējais setup atminā strādājošam darba galdam. Pēc instalācijas —
 - **Jinja2** — templates atrodas `templates/`
 - **httpx + trafilatura + BeautifulSoup4** — ingest pipeline (RSS, web scraper)
 - **twikit** — cookie-based X/Twitter klients; **vajag lokālus patches** pēc katras pārinstalācijas (sk. [twikit-notes.md](twikit-notes.md))
-- **simplemma** — latviešu lemmatizācija
 - **fasttext** — valodas detekcija ingest laikā
 
 ## Pirmreizējās instalācijas soļi

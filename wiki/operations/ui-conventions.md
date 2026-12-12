@@ -81,8 +81,13 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 
 - **Ikona tikai lielajās virsmās** (tēmu direktorija, tēmas lapas virsraksts) ar makro `topic_icon(icon, prefix)`; birkās, filtros un meklēšanā ikonu nav. Krāsu dod vecāka `--topic-color`.
 - **Tēmu kartītei (`.tema-card`) nav 3 px sānu svītras** (operators 2026-11-25) — krāsu nes ikonas kvadrātiņš; izņēmums no § Kartītes un saraksti.
+- **Pretrunu kartītēm (`.prv2-row`, `.prv2-related-card`) nav krāsainas sānu svītras** (operators 2026-11-28) — veidu pasaka birka «Neliela novirze» u. c.; citāta mala neitrāla.
 - **Krāsu ikonai jauc `in srgb`, ne `in oklch`**: WebKit (iPhone) `in oklch` toni griež caur fona krāsu, un violetā tēma iznāk persiku krāsā (Playwright WebKit, 2026-11-23). Esošās tēmu birkas tumšajā tēmā vēl jauc `in oklch` — nav pārbaudītas.
 - **Jauna ikona:** nosaukums `TOPIC_ICONS`, tad `scripts/build_topic_sprite.py <lucide-static/icons>`; licence `assets/topics-LICENSE.txt`.
+
+## Teikuma reģistrs
+
+- **Etiķetes, pogas, cilnes un navigācija teikuma reģistrā** (2026-11-28, dizaina likums §5.1): nekāda `text-transform: uppercase` un platu `letter-spacing` nevienā publiskajā avotā (`tests/test_sentence_case.py`); etiķetes svars ≤600. Teksts veidnē raksta lielo sākumburtu pats («Kārtot», «Datums ↓»); vienība aiz skaitļa paliek ar mazo («1 032 poz.», «100 deputāti»). Saīsinājumi (JV, NA, PRO) — lielie burti pašā tekstā.
 
 ## Skaitļi
 

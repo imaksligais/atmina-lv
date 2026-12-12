@@ -222,8 +222,13 @@ class TestScorePair:
 
 
 @pytest.fixture
-def rank_db(tmp_db):
-    """Divi solījumi + divi balsojuma claims ar zināmiem vektoriem."""
+def rank_db(tmp_db, monkeypatch):
+    """Divi solījumi + divi balsojuma claims; balsojumu vektoru DB nav
+    (2026-12-10), tāpēc to pusi ranžētājs iegulda no teksta."""
+    monkeypatch.setattr("src.party_contradictions.embed_text", lambda text: {
+        "Aizsardzība un drošība: Iebilst pret: Grozījumi Valsts aizsardzības dienesta likumā":
+            _unit(0.99, 0.14, 0.0),
+    }[text])
     tmp_db.execute(
         "INSERT INTO saeima_votes (id, vote_date, vote_time, motif, url) VALUES "
         "(2, '2026-07-02', '11:00', 'Par likumprojekta nodošanu komisijai', "
@@ -242,12 +247,12 @@ def rank_db(tmp_db):
                   vector=_unit(1.0, 0.0, 0.0))
     _insert_claim(tmp_db, 200, 1, "Aizsardzība un drošība",
                   "Iebilst pret: Grozījumi Valsts aizsardzības dienesta likumā",
-                  "https://x/1", "saeima_vote", vector=_unit(0.99, 0.14, 0.0))
+                  "https://x/1", "saeima_vote")
     # solījums #101 bez vektora
     _insert_claim(tmp_db, 101, 1, "Izglītība", "Programmā solīts kaut kas cits.",
                   "https://prog/1", "program_promise", party_id=1, vector=None)
     _insert_claim(tmp_db, 201, 1, "Izglītība", "Iebilst pret: Grozījumi Izglītības likumā",
-                  "https://x/1", "saeima_vote", vector=_unit(0.0, 1.0, 0.0))
+                  "https://x/1", "saeima_vote")
     return tmp_db
 
 

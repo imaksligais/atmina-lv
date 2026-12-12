@@ -10,27 +10,24 @@
 
 {% set prv2_lead %}
       <p class="pagehead-lead">Katra pretruna pirms publicēšanas iziet pretargumentu pārbaudi, un to apstiprina cilvēks. Iespējami arī citi skaidrojumi: pozīcija laika gaitā attīstījusies, runāts citai auditorijai vai doma formulēta citādi. Avoti ir pie katra ieraksta — izvērtē tos.</p>{% endset %}
-  {% call pagehead("Politiķu pretrunu reģistrs", "Pretrunas", lead=prv2_lead) %}
-      {{ metric("Kopā", metrics.total) }}
-      {{ metric("Pēdējā nedēļā", metrics.last_week) }}
-      {{ metric("Tiešas", metrics.direct) }}
-  {%- endcall %}
+  {#- Skaitļu josla izņemta (§1.5, 2026-11-28): «Kopā» un pa veidiem — filtru pogās; viens «Pēdējā nedēļā» bija pamests. #}
+  {% call pagehead("Politiķu pretrunu reģistrs", "Pretrunas", lead=prv2_lead, metrics=false) %}{%- endcall %}
 
   <section class="prv2-section" id="register-section" aria-label="Pretrunu reģistrs">
     <div class="prv2-toolbar">
       <div class="prv2-toolbar-row">
         <div class="prv2-sev-chips chip-row" id="severity-chips" role="group" aria-label="Filtrēt pēc veida">
           <button type="button" class="chip prv2-chip sev-all active" data-sev="all" aria-pressed="true">
-            <span class="chip-dot" aria-hidden="true"></span>Visas <span class="prv2-chip-n chip-n">{{ contradictions | length }}</span>
+            Visas <span class="prv2-chip-n chip-n">{{ contradictions | length }}</span>
           </button>
           <button type="button" class="chip prv2-chip sev-direct_contradiction" data-sev="direct_contradiction" aria-pressed="false">
-            <span class="chip-dot" aria-hidden="true"></span>Tiešas pretrunas <span class="prv2-chip-n chip-n">{{ sev_counts.direct_contradiction }}</span>
+            Tiešas pretrunas <span class="prv2-chip-n chip-n">{{ sev_counts.direct_contradiction }}</span>
           </button>
           <button type="button" class="chip prv2-chip sev-reversal" data-sev="reversal" aria-pressed="false">
-            <span class="chip-dot" aria-hidden="true"></span>Nostājas maiņas <span class="prv2-chip-n chip-n">{{ sev_counts.reversal }}</span>
+            Nostājas maiņas <span class="prv2-chip-n chip-n">{{ sev_counts.reversal }}</span>
           </button>
           <button type="button" class="chip prv2-chip sev-minor_shift" data-sev="minor_shift" aria-pressed="false">
-            <span class="chip-dot" aria-hidden="true"></span>Nelielas novirzes <span class="prv2-chip-n chip-n">{{ sev_counts.minor_shift }}</span>
+            Nelielas novirzes <span class="prv2-chip-n chip-n">{{ sev_counts.minor_shift }}</span>
           </button>
         </div>
 
@@ -48,16 +45,20 @@
       </div>
 
       <div class="prv2-toolbar-row prv2-toolbar-view">
+        <div class="prv2-view-group">
         <span class="prv2-view-label" id="group-label">Grupēt</span>
         <div class="prv2-seg seg-ctl" id="group-filter" role="group" aria-labelledby="group-label">
           <button type="button" class="seg-ctl-btn prv2-seg-btn active" aria-pressed="true" data-group="chrono">Hronoloģiski</button>
           <button type="button" class="seg-ctl-btn prv2-seg-btn" aria-pressed="false" data-group="person">Pa personām</button>
           <button type="button" class="seg-ctl-btn prv2-seg-btn" aria-pressed="false" data-group="topic">Pa tēmām</button>
         </div>
+        </div>
+        <div class="prv2-view-group">
         <span class="prv2-view-label" id="sort-label">Kārtot</span>
         <div class="prv2-seg seg-ctl" id="sort-filter" role="group" aria-labelledby="sort-label">
           <button type="button" class="seg-ctl-btn prv2-seg-btn active" aria-pressed="true" data-sort="new">Jaunākās</button>
           <button type="button" class="seg-ctl-btn prv2-seg-btn" aria-pressed="false" data-sort="salience">Nozīmīgākās</button>
+        </div>
         </div>
         <span class="prv2-toolbar-spacer"></span>
         <span class="prv2-count" id="register-count" aria-live="polite"></span>
@@ -81,11 +82,12 @@
             <span class="prv2-row-top">
               <span class="prv2-row-name">{{ c.politician_name }}{% if c.party_short %} <span class="prv2-row-party">· {{ c.party_short }}</span>{% endif %}</span>
               <span class="prv2-row-tags">
-                <span class="prv2-row-sev"><span class="prv2-chip-dot" aria-hidden="true"></span>{{ c.severity_lv }}</span>
+                <span class="prv2-row-sev">{{ c.badge_label }}</span>
                 {% if c.topic %}<span class="prv2-row-topic">{{ c.topic }}</span>{% endif %}
                 {% if c.is_new %}<span class="prv2-row-new">JAUNS</span>{% endif %}
               </span>
             </span>
+            {% if c.headline %}<span class="prv2-row-title">{{ c.headline }}</span>{% endif %}
             <span class="prv2-row-summary">{{ excerpts[c.id] or ((c.old_stance or '—') ~ ' → ' ~ (c.new_stance or '—')) }}</span>
           </span>
           <span class="prv2-row-meta">

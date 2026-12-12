@@ -298,7 +298,7 @@ def _base_chrome_blocks() -> tuple:
 
 @lru_cache(maxsize=16)
 def _rendered_chrome(
-    template: str, assets_prefix: str, active_page: str, assets_version: str
+    template: str, assets_prefix: str, active_page: str, assets_version: str,
 ) -> str:
     """Render one base.html.j2 chrome fragment for a curated page's depth/tab.
 

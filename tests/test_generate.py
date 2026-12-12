@@ -879,7 +879,7 @@ class TestOgCardTemplate:
 
 def test_lv_card_date_labels():
     """Lokatīva mēneši, gada noteikums un LV skaitļa forma (11 ≠ 21)."""
-    from src.render._common import lv_date_locative, lv_gap_label
+    from src.render._common import lv_after_gap, lv_date_locative, lv_gap_label
     from src.render.contradictions import _og_card_context
     months = [lv_date_locative(f"2026-{m:02d}-01") for m in range(1, 13)]
     assert months == [
@@ -896,10 +896,18 @@ def test_lv_card_date_labels():
     assert (same["d_old"], same["d_new"]) == ("6. oktobrī", "13. oktobrī")
     cross = _og_card_context(_og_row(old_date="2025-12-31", new_date="2026-01-02"))
     assert (cross["d_old"], cross["d_new"]) == ("2025. gada 31. decembrī", "2026. gada 2. janvārī")
-    assert [lv_gap_label(n) for n in (0, 1, 11, 21, 59, 60, 330, 640)] == [
+    days = (0, 1, 11, 21, 59, 60, 330, 640, 729, 730, 1186)
+    assert [lv_gap_label(n) for n in days] == [
         "tajā pašā dienā", "1 diena", "11 dienas", "21 diena", "59 dienas",
-        "2 mēneši", "11 mēneši", "21 mēnesis",
+        "2 mēneši", "11 mēneši", "21 mēnesis", "24 mēneši", "2 gadi", "3 gadi",
     ]
+    # «pēc» + vienskaitļa ģenitīvs / daudzskaitļa datīvs (pretrunas kartītē «ΔT» vietā).
+    assert [lv_after_gap(n) for n in days] == [
+        "tajā pašā dienā", "pēc 1 dienas", "pēc 11 dienām", "pēc 21 dienas", "pēc 59 dienām",
+        "pēc 2 mēnešiem", "pēc 11 mēnešiem", "pēc 21 mēneša", "pēc 24 mēnešiem",
+        "pēc 2 gadiem", "pēc 3 gadiem",
+    ]
+    assert lv_gap_label(None) == lv_after_gap(None) == ""
 
 
 @pytest.mark.real_og
@@ -1307,6 +1315,32 @@ class TestLastActivityTweetTime:
         # A wins — pub 23.04 13:00 > B pub 22.04 23:00
         assert "/status/300" in la["source_url"]
         assert la["date"] == "2026-04-23 13:00"
+        db.close()
+
+    def test_x_post_is_own_tweet_not_newer_mention(self, tmp_path):
+        """2026-12-09: kartīte «Rakstīja X» rādīja SVEŠU tvītu, kurā politiķis
+        tikai pieminēts (`mentioned`, kopš 2026-08-18 pieminējumu saites), —
+        42 no 66 šādām kartītēm. «Rakstīja» drīkst būt tikai paša tvīts."""
+        from src.render._common import _get_last_activity
+
+        db = self._setup_db(tmp_path)
+        db.execute(
+            "INSERT INTO documents (id, content, content_hash, platform, "
+            "source_url, published_at, scraped_at) VALUES "
+            "(400, 'own tweet', 'ho', 'twitter', 'https://x.com/test/status/400', "
+            "'2026-04-20T10:00:00+00:00', '2026-04-20 13:30:00'), "
+            "(401, 'someone naming Test', 'hm', 'twitter', 'https://x.com/other/status/401', "
+            "'2026-04-23T10:00:00+00:00', '2026-04-23 13:30:00')"
+        )
+        db.execute(
+            "INSERT INTO document_politicians (document_id, politician_id, role) "
+            "VALUES (400, 1, 'subject'), (401, 1, 'mentioned')"
+        )
+        db.commit()
+
+        la = _get_last_activity(db, 1, "Test Politiķis")
+        assert la is not None and la["type"] == "x_post"
+        assert "/status/400" in la["source_url"], la["source_url"]
         db.close()
 
 

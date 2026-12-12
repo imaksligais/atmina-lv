@@ -3,21 +3,21 @@ name: Inga Bērziņa
 party: Jaunā Vienotība
 role: Saeimas deputāte, JV frakcijas vadītājas vietniece
 relationship_type: tracked
-positions: 13
-votes: 4352
+positions: 14
+votes: 4443
 contradictions: 0
-mentioned_in: 231
-last_active: 2026-11-24
+mentioned_in: 242
+last_active: 2026-12-01
 top_topics:
 - Koalīcija un partijas
+- Kultūra
 - Mežsaimniecība
 - Vēlēšanas
 - Digitālā politika
-- Izglītība
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/mezsaimnieciba|Mežsaimniecība]] (15%), [[topics/velesanas|Vēlēšanas]] (15%)
-- **30d:** 3 claims
-- **Spriedzes:** [[persons/ceslavs-batna|Česlavs Batņa]] (1 spriedze)
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (14%), [[topics/kultura|Kultūra]] (14%), [[topics/mezsaimnieciba|Mežsaimniecība]] (14%)
+- **30d:** 4 claims
+- **Spriedzes:** [[persons/ceslavs-batna|Česlavs Batņa]] (2 spriedzes)
 <!-- /SYNC-AUTO -->

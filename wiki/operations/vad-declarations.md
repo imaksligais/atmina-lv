@@ -186,8 +186,9 @@ ne trūkstošs datums.
   lapā (operatora lēmums 2026-11-27, `docs/data-policy.md` § 1, tests
   `tests/test_vad_panel_ep.py::test_family_members_never_rendered`). Radinieka
   vārds citās sadaļās (maksātājs, amata otra puse, kreditors) → «ģimenes
-  loceklis» (`src/vad/family.py`). Pirms deploy pēc VAD izmaiņām:
-  `scripts/audit_public_family_names.py` (krīt, ja vārds parādās paša profilā).
+  loceklis» (`src/vad/family.py`). Vārti
+  `scripts/audit_public_family_names.py` (krīt, ja vārds parādās paša profilā)
+  ir `deploy.sh` preflight daļa kopš 2026-11-28.
 
 ## Spec atsauce
 

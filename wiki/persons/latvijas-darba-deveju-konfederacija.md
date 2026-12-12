@@ -3,11 +3,11 @@ name: Latvijas Darba devēju konfederācija
 party: ''
 role: Darba devēju interešu organizācija
 relationship_type: organization
-positions: 88
+positions: 92
 votes: 0
 contradictions: 0
-mentioned_in: 572
-last_active: 2026-10-30
+mentioned_in: 607
+last_active: 2026-12-03
 top_topics:
 - Budžets un finanses
 - Izglītība
@@ -17,7 +17,7 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (25%), [[topics/izglitiba|Izglītība]] (20%), [[topics/sociala-politika|Sociālā politika]] (11%)
-- **30d:** 2 claims, 0.1× bāzes līnija
+- **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (24%), [[topics/izglitiba|Izglītība]] (20%), [[topics/sociala-politika|Sociālā politika]] (12%)
+- **30d:** 4 claims, 0.3× bāzes līnija
 - **Spriedzes:** [[persons/janis-dombrava|Jānis Dombrava]] (1 politikas nostāju konflikts), [[persons/maris-kucinskis|Māris Kučinskis]] (1 spriedze)
 <!-- /SYNC-AUTO -->

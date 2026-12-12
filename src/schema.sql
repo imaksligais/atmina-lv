@@ -7,8 +7,7 @@
 -- conditional pattern is portable and explicit.
 --
 -- Loaded by src/db.py::init_db() via conn.executescript(). The vec0 virtual
--- tables (document_vectors, claim_vectors) are NOT in this file — see the
--- carve-out comment at the bottom for why and how they are handled.
+-- table (claim_vectors) is NOT in this file — see init_db().
 
 PRAGMA journal_mode=WAL;
 PRAGMA synchronous=NORMAL;
@@ -118,6 +117,8 @@ CREATE TABLE IF NOT EXISTS document_politicians (
 );
 
 -- Laika zona: created_at = UTC (shēmas noklusējums).
+-- Iesaldēts kopš 2026-12-10: neviens vairs neraksta. Paturēts, jo pārlādētiem
+-- rakstiem šeit ir agrākais teksts, ko citē vecās pozīcijas.
 CREATE TABLE IF NOT EXISTS document_chunks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     document_id INTEGER REFERENCES documents(id),

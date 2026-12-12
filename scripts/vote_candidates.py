@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.briefs import current_routine_day, routine_day_window  # noqa: E402
 from src.db import get_db  # noqa: E402
+from src.render._common.enrich import vote_fact_line  # noqa: E402
 from src.vote_candidates import DEFAULT_TOP, positions_for_votes, shortlist  # noqa: E402
 
 
@@ -43,11 +44,17 @@ def format_shortlist(name: str, result: dict) -> str:
         lines.append("  Šim politiķim nav nodotu balsu — retorikai pret balsojumu nav ko salīdzināt.")
     for p in result["positions"]:
         lines.append(f"\nPOZĪCIJA {p['claim_id']} ({(p['stated_at'] or '')[:10]}, {p['topic']}): {p['stance']}")
+        if p.get("named_without_ballot"):
+            lines.append(f"  Pozīcijā nosaukts, bet paša nodotas balss nav: {', '.join(p['named_without_ballot'])}")
         for i, b in enumerate(p["bills"], 1):
             own = Counter(v["vote"] for v in b["ballots"])
             dates = sorted({v["vote_date"] for v in b["ballots"]})
             span = dates[0] if len(dates) == 1 else f"{dates[0]}…{dates[-1]}"
             mixed = " JAUKTA ĶĒDE (T14)" if len(own) > 1 else ""
+            if b.get("named"):
+                mixed += " | NOSAUKTS POZĪCIJĀ"
+            if b.get("procedural_only"):
+                mixed += " | TIKAI PROCEDŪRA (T14) — nav balss par likumprojektu pēc būtības"
             lines.append(f"  {i}. {b['key']} [{b['score']}] {span}, {b['topic']} | paša balsis: "
                          + ", ".join(f"{k}×{n}" for k, n in own.items()) + mixed)
             lines.append(f"     {b['text'][:260]}")
@@ -59,15 +66,29 @@ def format_shortlist(name: str, result: dict) -> str:
 def format_votes_day(name: str, day: str, result: dict) -> str:
     st = result["stats"]
     lines = [f"Dienas balsojumi pret pozīcijām: {name}, {day} — likumprojekti ar paša saturisku balsi {st['bills_today']}, "
-             f"pozīcijas ar vektoru un datumu {st['positions']}, rāda top {st['top']}"]
-    for b in result["bills"]:
+             f"tikai procedūra {st['procedural_today']}, pozīcijas ar vektoru un datumu {st['positions']}, rāda top {st['top']}"]
+
+    def block(b: dict, mark: str = "") -> None:
         own = Counter(v["vote"] for v in b["ballots"])
         mixed = " JAUKTA ĶĒDE (T14)" if len(own) > 1 else ""
-        lines.append(f"\nLIKUMPROJEKTS {b['key']} ({b['topic']}) | paša balsis visā ķēdē: "
+        lines.append(f"\nLIKUMPROJEKTS {b['key']} ({b['topic']}){mark} | paša balsis visā ķēdē: "
                      + ", ".join(f"{k}×{n}" for k, n in own.items()) + mixed)
         lines.append(f"   {b['text'][:260]}")
+        # Tās dienas balsojumi vārdos, kurus drīkst citēt (kas izlemts, iznākums, skaitļi) + paša balss.
+        for v in b["ballots"]:
+            if v["vote_date"] == day:
+                lines.append(f"   FAKTS: {vote_fact_line(v)} | paša balss: {v['vote']}")
         for i, p in enumerate(b["positions"], 1):
             lines.append(f"  {i}. pozīcija {p['claim_id']} [{p['score']}] {(p['stated_at'] or '')[:10]}, {p['topic']}: {(p['stance'] or '')[:200]}")
+
+    for b in result["bills"]:
+        block(b)
+    if result["procedural_bills"]:
+        lines.append("\n=== TIKAI PROCEDŪRA (T14) — par šiem likumprojektiem deputāts tajā dienā balsoja tikai procedūras jautājumā. "
+                     "Tā NAV balss par likumprojektu pēc būtības un viena pati nav pretrunas pamats; "
+                     "rādīts, lai blakus būtu redzams, ko deputāts par likumprojektu ir teicis. ===")
+    for b in result["procedural_bills"]:
+        block(b, f" | {b['procedural']} — iznākums: {b['outcome']}")
     return "\n".join(lines)
 
 

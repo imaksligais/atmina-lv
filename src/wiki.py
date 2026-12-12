@@ -262,17 +262,40 @@ def wiki_sync(
     # person/party lapām semantika ir cita (piem. `inactive` politiķiem lapu
     # apzināti neģenerē, bet esošu lapu nedrīkst klusi aiznest).
     #
-    # Drīkst dzēst bez rezerves kopijas, jo tēmas lapa ir TIKAI ģenerēta
-    # frontmatter — `_update_page` tur ar roku rakstītu tekstu neuztur —, un
-    # `wiki/topics/` ir git izsekots, tātad atgriežams.
+    # Dzēš TIKAI lapu, kurā ir vienīgi ģenerētie metadati. `_update_page`
+    # saglabā tekstu zem tiem, tātad lapā var būt redaktora rakstīts saturs
+    # (piem. `degviela-un-energetika.md`); tādu lapu — un arī lapu bez
+    # nolasāmiem metadatiem vai nenolasāmu failu — atstāj un nosauc rezultātā
+    # (`topics_kept_manual`), lai cilvēks izlemj. Līdz 2026-12-12 šeit dzēsa
+    # visu bez izšķirības.
     topics_pruned: list[str] = []
+    topics_kept_manual: list[str] = []
     for page in sorted(topics_dir.glob("*.md")):
         if page.name == "temas.md":
             continue  # apakšindekss, ne tēmas lapa (to pārraksta zemāk)
         if page.stem in live_topic_slugs:
             continue
+        try:
+            page_fm, page_body = _parse_frontmatter(page.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            page_fm, page_body = {}, ""
+        if not page_fm or _sanitize_body(page_body).strip():
+            # Atpazīstamai tēmas lapai skaitļus pārrēķina (pozīcijas, balsis un
+            # politiķi kļūst 0, līderi pazūd), lai tie nepaliek novecojuši;
+            # lapu bez nolasāma `topic` neaiztiek vispār.
+            kept_topic = page_fm.get("topic") if isinstance(page_fm, dict) else None
+            if isinstance(kept_topic, str) and _slugify(kept_topic) == page.stem:
+                _update_page(page, _build_topic_frontmatter(db, kept_topic))
+            topics_kept_manual.append(page.name)
+            continue
         page.unlink()
         topics_pruned.append(page.name)
+    if topics_kept_manual:
+        logger.warning(
+            "wiki_sync: %d tēmu lapas bez claims SAGLABĀTAS (manuāls teksts vai "
+            "neskaidra struktūra): %s",
+            len(topics_kept_manual), ", ".join(topics_kept_manual),
+        )
     if topics_pruned:
         logger.info(
             "wiki_sync: izmestas %d tēmu lapas bez claims: %s",
@@ -285,13 +308,22 @@ def wiki_sync(
     # Stabilitātei! 56 794 īsto 16 vietā — un `ORDER BY claims DESC` tāpēc
     # sakārtoja partijas pēc nobalsoto biļetenu skaita, ne pēc izteiktajām
     # pozīcijām (mērīts 2026-08-01).
+    #
+    # Visi partijas skaitļi (pozīcijas, pretrunas, balsis, populārākie politiķi
+    # un tēmas) attiecas uz tiem pašiem AKTĪVAJIEM profiliem, kurus rāda biedru
+    # saraksts un `parties/partijas.md` (operatora lēmums 2026-12-12). Līdz tam
+    # lapa skaitīja arī `inactive` biedrus un nesakrita ar indeksu. Balsis ir
+    # pašreizējo biedru individuālās balsis visā periodā — NE frakcijas nostāja
+    # balsojuma dienā (T6: partija šodien ≠ frakcija toreiz).
     party_rows = db.execute("""
         SELECT party, COUNT(DISTINCT id) AS members,
                (SELECT COUNT(*) FROM claims c WHERE c.claim_type = 'position'
                 AND c.opponent_id IN
-                (SELECT id FROM tracked_politicians WHERE party = tp.party)) AS claims,
+                (SELECT id FROM tracked_politicians
+                 WHERE party = tp.party AND relationship_type != 'inactive')) AS claims,
                (SELECT COUNT(*) FROM contradictions ct WHERE ct.confirmed = 1 AND ct.opponent_id IN
-                (SELECT id FROM tracked_politicians WHERE party = tp.party)) AS contradictions
+                (SELECT id FROM tracked_politicians
+                 WHERE party = tp.party AND relationship_type != 'inactive')) AS contradictions
         FROM tracked_politicians tp
         WHERE party IS NOT NULL AND relationship_type != 'inactive'
         GROUP BY party ORDER BY claims DESC
@@ -306,14 +338,16 @@ def wiki_sync(
         top_pols = db.execute("""
             SELECT p.name, COUNT(c.id) AS cnt
             FROM claims c JOIN tracked_politicians p ON c.opponent_id = p.id
-            WHERE p.party = ? AND c.claim_type = 'position'
+            WHERE p.party = ? AND p.relationship_type != 'inactive'
+              AND c.claim_type = 'position'
             GROUP BY p.id ORDER BY cnt DESC LIMIT 5
         """, (party,)).fetchall()
 
         top_topics = db.execute("""
             SELECT c.topic, COUNT(*) AS cnt
             FROM claims c JOIN tracked_politicians p ON c.opponent_id = p.id
-            WHERE p.party = ? AND c.claim_type = 'position' AND c.topic IS NOT NULL
+            WHERE p.party = ? AND p.relationship_type != 'inactive'
+              AND c.claim_type = 'position' AND c.topic IS NOT NULL
             GROUP BY c.topic ORDER BY cnt DESC LIMIT 5
         """, (party,)).fetchall()
 
@@ -323,7 +357,7 @@ def wiki_sync(
                    SUM(CASE WHEN siv.vote='Atturas' THEN 1 ELSE 0 END) AS atturas
             FROM saeima_individual_votes siv
             JOIN tracked_politicians p ON siv.politician_id = p.id
-            WHERE p.party = ?
+            WHERE p.party = ? AND p.relationship_type != 'inactive'
         """, (party,)).fetchone()
 
         members = db.execute("""
@@ -410,6 +444,8 @@ def wiki_sync(
         # klusi dzēš failus no versionēta koka, tāpēc skaits IR jāatgriež — un
         # tukšs saraksts ir atšķirams no „solis nenostrādāja".
         "topics_pruned": topics_pruned,
+        # Lapas bez claims, kas NAV dzēstas, jo tajās ir manuāls teksts.
+        "topics_kept_manual": topics_kept_manual,
         "parties": parties_synced,
         "briefs": briefs,
         "updated_at": now_lv(),

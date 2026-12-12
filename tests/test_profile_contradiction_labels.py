@@ -5,7 +5,7 @@ from src.db import get_db, init_db, store_claim, store_contradiction
 from src.saeima.schema import init_saeima_bills, init_saeima_tables
 
 
-def test_profile_vote_contradiction_has_words_deeds_badge_and_chronological_panes(
+def test_profile_vote_contradiction_has_words_deeds_panes_and_severity_badge(
     tmp_path, monkeypatch,
 ):
     import src.render._orchestrator as orch
@@ -68,8 +68,10 @@ def test_profile_vote_contradiction_has_words_deeds_badge_and_chronological_pane
     html = (tmp_path / "site/atmina/politiki/testa-politikis.html").read_text(encoding="utf-8")
     cards = re.findall(r'<article class="prv2-card\b[^>]*>(.*?)</article>', html, re.S)
     assert len(cards) == 1, "The seeded contradiction must render on the politician profile"
+    # Birka = smagums visās virsmās (operators 2026-12-12, variants A); vārdu un
+    # balsojuma pāri profilā atpazīst pušu etiķetes «Darbi» / «Vārdi».
     badge = re.search(r'class="prv2-sevbadge"[^>]*>(.*?)</span>', cards[0], re.S)
-    assert badge and "Vārdi pret darbiem" in badge[1]
+    assert badge and "Nostājas maiņa" in badge[1]
     kickers = re.findall(
         r'class="prv2-pane prv2-pane-(?:old|new)">\s*'
         r'<div class="prv2-kicker[^\"]*">([^<]+)</div>', cards[0],

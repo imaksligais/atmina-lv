@@ -3,21 +3,21 @@ name: Jurģis Liepnieks
 party: ''
 role: Politiskais stratēģis
 relationship_type: neutral
-positions: 199
+positions: 242
 votes: 0
 contradictions: 0
-mentioned_in: 2258
-last_active: 2026-11-26
+mentioned_in: 2436
+last_active: 2026-12-10
 top_topics:
-- Koalīcija un partijas
 - Aizsardzība un drošība
-- Valsts pārvalde
+- Koalīcija un partijas
 - Valsts kapitālsabiedrības
-- Vēlēšanas
+- Tieslietas
+- Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (21%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (20%), [[topics/valsts-parvalde|Valsts pārvalde]] (8%)
-- **30d:** 48 claims, 2.0× bāzes līnija
-- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (22 uzbrukumi), [[persons/baiba-braze|Baiba Braže]] (3 uzbrukumi), [[persons/aivis-cerins|Aivis Ceriņš]] (2 uzbrukumi)
+- **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (19%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (18%), [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (12%)
+- **30d:** 70 claims, 2.4× bāzes līnija
+- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (26 uzbrukumi), [[persons/baiba-braze|Baiba Braže]] (3 uzbrukumi), [[persons/aivis-cerins|Aivis Ceriņš]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

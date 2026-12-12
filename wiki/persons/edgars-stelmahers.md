@@ -3,20 +3,21 @@ name: Edgars Štelmahers
 party: Apvienotais saraksts
 role: Ekonomikas ministrs
 relationship_type: tracked
-positions: 8
+positions: 17
 votes: 14
 contradictions: 0
-mentioned_in: 98
-last_active: 2026-11-23
+mentioned_in: 156
+last_active: 2026-12-10
 top_topics:
+- Valsts kapitālsabiedrības
 - Ekonomika un uzņēmējdarbība
-- Koalīcija un partijas
 - Valsts pārvalde
+- Koalīcija un partijas
 - Degviela un enerģētika
-- Imigrācija
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/ekonomika-un-uznemejdarbiba|Ekonomika un uzņēmējdarbība]] (25%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (25%), [[topics/valsts-parvalde|Valsts pārvalde]] (25%)
-- **30d:** 8 claims
+- **Top tēmas:** [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (29%), [[topics/ekonomika-un-uznemejdarbiba|Ekonomika un uzņēmējdarbība]] (24%), [[topics/valsts-parvalde|Valsts pārvalde]] (24%)
+- **30d:** 15 claims
+- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 atbalsts)
 <!-- /SYNC-AUTO -->

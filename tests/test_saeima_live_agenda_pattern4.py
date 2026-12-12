@@ -209,3 +209,36 @@ def test_registration_item_drawn_by_another_dkp_helper_is_not_dropped():
     guid = "99887766-5544-3322-1100-aabbccddeeff"
     urls = _extract_vote_urls_from_agenda(_draw_call("drawDKP_UT", guid))
     assert urls == [f"{SAEIMA_BASE}/Voting?ReadForm&parentID={guid}"]
+
+
+# ---------------------------------------------------------------------------
+# Iznākuma etiķete dzīvajā lapā (backlog/saeima.md (i), 2026-11-28)
+# ---------------------------------------------------------------------------
+
+def _live_20_11() -> str:
+    from pathlib import Path
+    return (Path(__file__).parent / "fixtures" / "saeima"
+            / "agenda_live34_2026-11-20.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page, convocation, expected", [
+    # 21 arg. forma (2026-09-10): GUID [20], abi punkti «Pieņemts».
+    (lambda: LIVE_AGENDA, 15, {GUID_1: "Pieņemts", GUID_2: "Pieņemts"}),
+    # 34 arg. forma, 14. Saeimas sēde: «Nod. kom.» bez balsojuma — nav atslēgas.
+    (lambda: LIVE34_AGENDA, 14, {"cae480d4-7bd5-4722-a32e-e2902dd632df": "Likums"}),
+    # Īsta 20.11.2026. otrās ārkārtas sēdes lapa; reģistrācijai etiķetes nav.
+    (_live_20_11, 15, {"01f0739b-32b1-41e3-929b-5c370a2aa85f": "Paziņojums"}),
+])
+def test_live_agenda_labels_are_keyed_by_the_discovered_vote_url(page, convocation, expected):
+    """Etiķete ir citējama tikai tad, ja tās atslēga ir TAS PATS URL, ko atrod
+    balsojumu meklēšana (`store_vote(agenda_result=)` meklē pēc URL). Līdz
+    2026-11-28 dzīvajā lapā etiķetes nebija vispār (0), un sasaukuma bāze bija
+    cieti kārtējā (14. Saeimas sēde → LIVS15 atslēga)."""
+    from src.saeima import extract_agenda_result_labels
+    from src.saeima.convocation import base_url
+
+    html, base = page(), base_url(convocation)
+    labels = extract_agenda_result_labels(html, base)
+    discovered = set(_extract_vote_urls_from_agenda(html, base))
+    assert set(labels) <= discovered, sorted(set(labels) - discovered)
+    assert labels == {f"{base}/Voting?ReadForm&parentID={g}": v for g, v in expected.items()}

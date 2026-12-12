@@ -3,20 +3,21 @@ name: Edgars Putra
 party: Apvienotais saraksts
 role: Zemkopības ministrs
 relationship_type: tracked
-positions: 31
+positions: 44
 votes: 6958
 contradictions: 0
-mentioned_in: 227
-last_active: 2026-11-26
+mentioned_in: 292
+last_active: 2026-12-10
 top_topics:
 - Lauksaimniecība
-- Degviela un enerģētika
-- Mežsaimniecība
 - Budžets un finanses
+- Mežsaimniecība
+- Degviela un enerģētika
 - Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/lauksaimnieciba|Lauksaimniecība]] (29%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (13%), [[topics/mezsaimnieciba|Mežsaimniecība]] (13%)
-- **30d:** 12 claims, 3.4× bāzes līnija
+- **Top tēmas:** [[topics/lauksaimnieciba|Lauksaimniecība]] (34%), [[topics/budzets-un-finanses|Budžets un finanses]] (14%), [[topics/mezsaimnieciba|Mežsaimniecība]] (14%)
+- **30d:** 24 claims, 6.9× bāzes līnija
+- **Spriedzes:** [[persons/edgars-tavars|Edgars Tavars]] (1 atbalsts)
 <!-- /SYNC-AUTO -->

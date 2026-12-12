@@ -103,7 +103,9 @@ def _pair_renamed_positions(rows: list[DeltaRow]) -> list[DeltaRow]:
         elif d.delta == "removed":
             removed_by.setdefault(_position_entity(d.payload), []).append(d)
     out = [d for d in rows if d.delta not in ("new", "removed")]
-    for ent in set(new_by) | set(removed_by):
+    # sorted: set secība mainās ar PYTHONHASHSEED → rindu secība panelī un lapu heši
+    # mainījās starp renderiem bez satura izmaiņām (2026-11-27).
+    for ent in sorted(set(new_by) | set(removed_by)):
         news, gone = new_by.get(ent, []), removed_by.get(ent, [])
         if ent and len(news) == 1 and len(gone) == 1:
             prev_title = gone[0].payload["position_title"]

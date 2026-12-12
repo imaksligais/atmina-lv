@@ -3,11 +3,11 @@ name: Latvijas valsts meži (LVM)
 party: ''
 role: Valsts mežu apsaimniekotājs (kapitālsabiedrība)
 relationship_type: organization
-positions: 24
+positions: 27
 votes: 0
 contradictions: 0
-mentioned_in: 838
-last_active: 2026-11-23
+mentioned_in: 865
+last_active: 2026-12-07
 top_topics:
 - Mežsaimniecība
 - Digitālā politika
@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/mezsaimnieciba|Mežsaimniecība]] (54%), [[topics/digitala-politika|Digitālā politika]] (12%), [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (12%)
-- **30d:** 3 claims
+- **Top tēmas:** [[topics/mezsaimnieciba|Mežsaimniecība]] (59%), [[topics/digitala-politika|Digitālā politika]] (11%), [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (11%)
+- **30d:** 6 claims
 <!-- /SYNC-AUTO -->

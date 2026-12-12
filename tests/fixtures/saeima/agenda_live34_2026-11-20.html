@@ -1,0 +1,382 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>Darba k&#257;rt&#299;ba </title><meta name = "format-detection" content = "telephone=no" /> 
+<link rel="shortcut icon" href="/LIVS15/SaeimaLIVS2_DK.nsf/mainicon.ico" type="image/x-icon" />
+<script language="JavaScript" type="text/javascript" src="WEB_viewFunctions.js"></script>
+<script language="JavaScript" type="text/javascript" src="./commonFunctions.js"></script>
+<script language="JavaScript" type="text/javascript" src="calendar.js?OpenJavascriptLibrary"></script>
+<link rel="stylesheet" href="WEB_viewDocStyles.css?ReadForm" />
+<script type="text/javascript">
+	var dbPath="/LIVS15/SaeimaLIVS2_DK.nsf/";
+	var dateFMT='dd.mm.yyyy';
+// necessary for calendar
+var calendar = null;
+function selected(cal, date) {
+  cal.sel.value = date; 
+  if (cal.sel.id == "id_startDate" || cal.sel.id == "id_endDate" || cal.sel.id == "pid_startDate" || cal.sel.id == "pid_endDate")
+       cal.callCloseHandler();
+}
+// end calendar
+</script>
+<script language="JavaScript" type="text/javascript">
+<!-- 
+document._domino_target = "_self";
+function _doClick(v, o, t) {
+  var returnValue = false;
+  var url="/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm&actual=1&Click=" + v;
+  if (o.href != null) {
+    o.href = url;
+    returnValue = true;
+  } else {
+    if (t == null)
+      t = document._domino_target;
+    window.open(url, t);
+  }
+  return returnValue;
+}
+// -->
+</script>
+<link rel="stylesheet" type="text/css" href="/LIVS15/SaeimaLIVS2_DK.nsf/calendar-exigen.css?OpenCssResource">
+</head>
+<body text="#000000" bgcolor="#FFFFFF" rightmargin="0"  leftmargin="0" marginheight="0" marginwidth="0" topmargin="0" >
+
+<form onsubmit="return submitFlag;return true;" action=""> 
+<div style="display:none">
+	<!-- CACHE FLAG -->
+	readedFromCache=true
+</div>
+<script language="javascript">
+isActualDay="1";
+stageLabels["1"]="Sagatave";
+stageLabels["2"]="Projekts";
+stageLabels["3"]="Apstiprin&#257;ta";
+stageLabels["4"]="Public&#275;ta";
+stageLabels["5"]="S&#257;kta s&#275;de";
+stageLabels["6"]="Izskat&#299;ta";
+stageLabels["7"]="P&#257;rtraukta s&#275;de";
+stageLabels["8"]="Atcelta";
+stageLabels["9"]="Dz&#275;sta";
+stageLabels["10"]="S&#275;de nav notikusi";
+stageLabels["11"]="Nav kvoruma - s&#275;de sl&#275;gta";
+stageLabels["12"]="P&#257;rcelta";
+stageLabels["15"]="Sagatave_fiks&#275;ta";	//stageLabels
+var drAl=[];
+drAl["1"]="Nodo&#353;ana komisij&#257;m";
+drAl["2"]="1. las&#299;jums";
+drAl["3"]="2. las&#299;jums";
+drAl["4"]="3. las&#299;jums";
+drAl["5"]="Nodo&#353;ana komisij&#257;m";
+drAl["6"]="Otrreiz&#275;ja caurl&#363;ko&#353;ana";
+drAl["7"]="";
+drAl["8"]="";
+drAl["9"]="";
+drAl["10"]="1. las&#299;jums";
+drAl["11"]="2. las&#299;jums";	//drAl
+var dkpStatusViewed="3";
+var dkpStatusIsBeingViewed="2";
+var nullStatusLst=[];
+nullStatusLst["1"]=true;
+nullStatusLst["5"]=true;	//nullStatusLst
+var pants39HideLst="";
+pants39HideLst='2';	// 39pants 1. reading aliases List
+var dkpSecondReadingLst=[];
+dkpSecondReadingLst["5"]="Valsts%20prezidents";	//dkpSecondReadingLst
+var setupDocTypes=[];
+setupDocTypes['1']="Likumprojekts";
+setupDocTypes['2']="L%C4%93muma%20projekts";
+setupDocTypes['3']="Piepras%C4%ABjums";
+setupDocTypes['4']="Jaut%C4%81jums";
+setupDocTypes['5']="";
+setupDocTypes['6']="";
+setupDocTypes['7']="";
+setupDocTypes['8']="";
+setupDocTypes['9']="Likums";	//setupDocTypes
+var hideSend2Com=[];
+hideSend2Com['Noraid&#299;ts']=true;
+hideSend2Com['Atsaukts']=true;	//hideSend2Com
+var qTypesTexts=[];
+qTypesTexts["Jaut%C4%81jums"]='q';	//qTypesTexts question
+qTypesTexts["Atbilde%20uz%20deput%C4%81tu%20jaut%C4%81jumu"]='a';
+qTypesTexts["V%C4%93stule%20par%20jaut%C4%81juma%20p%C4%81radres%C4%81ciju"]='a';
+qTypesTexts["V%C4%93stule%20par%20neiera%C5%A1anos%20uz%20atbildes%20snieg%C5%A1anu"]='a';	//qTypesTexts answer
+var lastViewedID="01f0739b-32b1-41e3-929b-5c370a2aa85f";
+var lastTimeStampLoaded="20.11.2026 17:34:52|!AAAAAAKqAsA=!";
+reloadPrefix="dkp";
+var reloadTM=10000;
+if(readCookie('viewHolderRLD')!='viewHolderWOSD') checkDataFromXML();	//page reload for XML
+var calendarSesTpAliases=[];
+calendarSesTpAliases["1"]="";
+calendarSesTpAliases["2"]="A";
+calendarSesTpAliases["3"]="S";
+calendarSesTpAliases["4"]="Sl";
+calendarSesTpAliases["5"]="J";
+calendarSesTpAliases["6"]="As";
+calendarSesTpAliases["7"]="";
+calendarSesTpAliases["8"]="As";
+calendarSesTpAliases["9"]="As";	//sedes tipa aliases
+var sesTpTitles=[];
+sesTpTitles["1"]="k&#257;rt&#275;j&#257;";
+sesTpTitles["2"]="&#257;rk&#257;rtas";
+sesTpTitles["3"]="svin&#299;g&#257;";
+sesTpTitles["4"]="sl&#275;gt&#257;";
+sesTpTitles["5"]="jaut&#257;jumu";
+sesTpTitles["6"]="&#257;rk&#257;rtas sesija";
+sesTpTitles["7"]="k&#257;rt&#275;j&#257;s s&#275;des pusstundu p&#275;c &#257;rk&#257;rtas";
+sesTpTitles["8"]="otr&#257;s &#257;rk&#257;rtas sesijas";
+sesTpTitles["9"]="tre&#353;&#257;s &#257;rk&#257;rtas sesijas";	//sedes tipa nosaukumi
+var showAttachSections=false; //sedes tips
+var actualXML_DkId="20cb79eb-5609-4668-adfd-5338bcb16550";
+</script>
+<span style="display:none;" id="additionalStylesHolder"></span>
+ <table class="mainTable" width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+<td width=7 class="scrOnly"><img src="/icons/ecblank.gif" width=7></td>
+<td style="width:100%" >
+<input type=hidden name="ViewTitle" id="ViewTitle" value="web_DkpByDkUnid">
+<input type=hidden name="FullWebPath" id="FullWebPath" value="http://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/">
+<div class="pageHeader">
+<div style="margin-top:5px;width:100%;background-image:URL('./web_logo_bg.gif');background-repeat:repeat-x">
+<a href="https://www.saeima.lv" style="position:absolute;z-index:99"><img src="./ecblank.gif" style="width:230px; height:58px;"></a>
+<img src="./ecblank.gif" height="58" width="1">
+</div>
+<div style="position:absolute;top:7px;left:14px;color:#F5F5F5;font-family:Arial,Trebuchet MS; font-size:11px;">
+<b>LATVIJAS REPUBLIKAS</b>
+</div>
+<div style="position:absolute;top:17px;left:13px;color:#900000;font-family:Arial,Trebuchet MS; font-size:29px;">
+15<font style="font-size:20px">.</font>SAEIMA
+</div>
+<div style="position:absolute;top:22px;width:100%;">
+<table width=100% class="DBswitch" cellspacing=0 cellpadding=0><tr><td width=263>&nbsp;</td><td width=142 background="top_tab_neact.gif""><a href="https://titania.saeima.lv/LIVS15/saeimalivs15.nsf/webAll?OpenView">LIKUMPROJEKTI</a></td> <td width=142 background="top_tab_neact.gif""><a href="https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/webAll?OpenView">L&#274;MUMU PROJEKTI</a></td> <td width=142 background="top_tab_neact.gif""><a href="https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEB_requests?OpenView">PIEPRAS&#298;JUMI</a></td> <td width=142 background="top_tab_neact.gif""><a href="https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf/WEB_questions?OpenView">JAUT&#256;JUMI</a></td> <td width=142 class="Act" background="top_tab_act.gif""><a href="https://titania.saeima.lv/LIVS15/saeimalivs2_dk.nsf">DARBA K&#256;RT&#298;BAS</a></td> <td width=4><img src="top_tab_sturis.gif" border=0></td><td style="background-repeat:repeat-x" background="top_tab_bg.gif">&nbsp;</td></tr></table>
+<script type="text/javascript">
+dbPathLp="https://titania.saeima.lv/LIVS15/saeimalivs15.nsf";
+dbPathLm="https://titania.saeima.lv/LIVS15/saeimalivs_lmp.nsf";
+dbPathPub="https://titania.saeima.lv/ELDIS/webpublic.nsf";
+</script>
+
+</div>
+<div class="printButton"  style="position:absolute;top:46px;">
+<span style="margin:0px 20px 0px 0px;font-family:Arial;font-size:12px;vertical-align:middle;" >
+<img src="./ecblank.gif" mark="1" onclick="shSD(this)" style="height:9px;width:9px;border:1px solid gray;" class=""> R&#257;d&#299;t saist&#299;tos dokumentus
+<!-- Atslegt lapas automatisko parladi -->
+<img src="./ecblank.gif" mark="1" onclick="shRLD(this)" style="margin-left:20px;height:9px;width:9px;border:1px solid gray;" class=""> Atsl&#275;gt lapas autom&#257;tisko p&#257;rl&#257;di
+</span>
+<span style="margin:0px 5px 0px 0px;font-family:Default Sans Serif, Arial;font-size:12px;">
+Teksta izm&#275;rs: &nbsp; 
+<b>
+<a id="switchFSSM" style="font-size:8pt;cursor:pointer;color:#303030;text-decoration:underline;" onclick="javascript:chFS(this,'SM');return void(0)" sz="SM">A</a>
+ | 
+<a id="switchFSNR" style="font-size:10pt;cursor:pointer;color:#404040;" onclick="javascript:chFS(this, 'NR');return void(0)" sz="NR">A</a>
+</b>
+</span>
+<br>
+<span style="vertical-align:middle;margin-top:3px;" ><a  onclick="window.print()" ><span>Druk&#257;t&nbsp;</span><img src="web_bigPrint.jpg"  alt="Druk&#257;t"></a></span>
+</div>
+</div>
+<table class="mainTable" border="0" cellspacing="0" cellpadding="0">
+<tr><td colspan="3" class="scrOnly"><img src="/icons/ecblank.gif" height=5></td></tr>
+<tr>
+<td class="outlines" valign="top" ><div class="OutlineTitle">Darba k&#257;rt&#299;bas</div>
+<div style="width:250px;background-image:url(WEB_bg_m2.jpg);background-repeat:repeat-y;margin-bottom:0px">
+<div style="background-image:url(WEB_bg_m1.jpg);background-repeat:no-repeat;">
+<div style="background-image:url(WEB_bg_m3.jpg);background-repeat:no-repeat;background-position:bottom left">
+<div class="menuBlock">
+<div class="mainOutline" style="margin-top:6px;">
+<b>Aktu&#257;l&#257;s: </b><br>
+<div  class="selected"  style="background-image:URL('./WEB_scroll5.gif');"><a href="./DK?ReadForm&actual=1">Saeimas 20.11.2026. otr&#257; &#257;rk&#257;rtas s&#275;de</a></div>	<!-- Saeimas s&#275;des aktu&#257;l&#257; darba k&#257;rt&#299;ba -->
+<br><b>&#352;odien izskat&#299;t&#257;s:</b><div  style="background-image:URL('./WEB_scroll5.gif');"><a href="./DK?ReadForm&nr=ee5cf0d3-b6b3-412c-b7b0-eb7ddcb38232">Saeimas 20.11.2026. &#257;rk&#257;rtas s&#275;de</a></div>	<!-- Saeimas s&#275;des izskat&#299;t&#257;s darba k&#257;rt&#299;ba -->
+<br>
+<div  style="background-image:URL('./Calendar_view.gif');"><b><a href="./DK?ReadForm&calendar=1">Visas Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div> 	<!-- Visas Saeimas s&#275;d&#382;u darba k&#257;rt&#299;bas -->
+</div>
+</div>
+</div>
+</div>
+</div>
+<div style="background-image:url(WEB_bg_m2.jpg);background-repeat:repeat-y;background-position:bottom left;margin-bottom:10px">
+<div style="background-image:url(WEB_bg_m3F.jpg);background-repeat:no-repeat;background-position:top left">
+<div style="background-image:url(WEB_bg_m3.jpg);background-repeat:no-repeat;background-position:bottom left">
+<div class="menuBlock" style="">
+<div><img src="WEB_search.gif"><b>&nbsp;&nbsp;Detaliz&#275;ta mekl&#275;&#353;ana</b></div>
+<div style="border:1px solid #E0E0E0;margin:2px 0px;padding:2px 4px;background-color:#F0F0D0;">
+<div align=right>
+<input align=left name="sFilter" id="sFilter" type=text onkeypress="if (event.keyCode==13 && (this.value!='')) submitSearch()" style="margin:2px 0px 0px 0px; width: 225px;"><br>
+<div style="text-align:center;margin:0px 5px 7px 3px;padding:0px;font-size:8pt">mekl&#275;t p&#275;c nosaukuma (ar&#299; nepilna)</div>
+<div style="display:none;margin:0px 5px 7px 3px;padding:0px;cursor:pointer;font-size:8pt" onclick="srchFullW(this)" id="srchFull" ><img src="WEB_CB_white.gif" style="width:7px; height:7px; border:1px solid #909090;"> mekl&#275;t p&#275;c piln&#257; v&#257;rda</div>
+</div>
+</div>
+<div style="border:1px solid #E0E0E0;margin:2px 0px;padding:2px 4px;background-color:#F0F0D0;">
+<div style="margin-top:5px">S&#275;des datums</div>
+<div style="font-size:8pt; padding-left:10px">no&nbsp;<input name="startDatePi" value="" id="pid_startDate" style="width: 70px;"> <img src="/LIVS15/SaeimaLIVS2_DK.nsf/WEB_DateSelector.gif?OpenImageResource" style="cursor: pointer;" onClick="showCalendar('pid_startDate',dateFMT);" alt="" />
+&nbsp;l&#299;dz&nbsp;<input name="endDatePi" value="" id="pid_endDate" style="width: 70px;"> <img src="/LIVS15/SaeimaLIVS2_DK.nsf/WEB_DateSelector.gif?OpenImageResource" style="cursor: pointer;" onClick="showCalendar('pid_endDate',dateFMT);" alt="" /></div>
+<div style="font-size:9px;text-align:right;">(form&#257;t&#257; - dd.mm.gggg) &nbsp; </div>
+</div>
+<div class="srchButtons" style="background-color:#FCFDF7;">
+<input type=button value="Mekl&#275;t" onclick="submitSearch()" style="font-weight:bold;font-size:10pt;height:24;width:105px;">&nbsp;
+<input type=button id="searchBackButt" value="Atcelt mekl&#275;&#353;anu" onclick="window.location.reload()"  style="display:none;font-size:10pt;height:24;width:115px;">
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div style="margin-top:10px;">
+<!-- Active documents -->
+<div class="OutlineTitle">Dokumenti</div>
+<div style="width:250px;background-image:url(WEB_bg_m2.jpg);background-repeat:repeat-y;margin-bottom:0px">
+<div style="background-image:url(WEB_bg_m1.jpg);background-repeat:no-repeat;">
+<div style="background-image:url(WEB_bg_m3.jpg);background-repeat:no-repeat;background-position:bottom left">
+<div class="menuBlock">
+<div class="mainOutline" style="margin-top:6px;">
+<div style="background-image:URL('./WEB_activeDocuments.png');"><b><a href="https://titania.saeima.lv/LIVS15/saeimalivs15.nsf/activeDocuments.xsp" target="_blank"">Aktu&#257;lo Saeimas s&#275;&#382;u dokumenti</a></b></div> 	<!-- Saeimas s&#275;&#382;u aktu&#257;lie dokumenti-->
+</div>
+</div>
+</div>
+</div>
+</div></div><div style="margin-top:10px;">
+<!-- Statistic -->
+<div class="OutlineTitle">Statistika</div>
+<div style="width:250px;background-image:url(WEB_bg_m2.jpg);background-repeat:repeat-y;margin-bottom:0px">
+<div style="background-image:url(WEB_bg_m1.jpg);background-repeat:no-repeat;">
+<div style="background-image:url(WEB_bg_m3.jpg);background-repeat:no-repeat;background-position:bottom left">
+<div class="menuBlock">
+<div class="mainOutline" style="margin-top:6px;">
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a href="./Statistics?ReadForm&key=1&stat=1&rt=L">S&#275;des statistika</a></b></div> 	<!-- Sedes -->
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a href="./Statistics?ReadForm&key=1&stat=1&rt=S">Likumdo&#353;anas statistika</a></b></div> 	<!-- Likumdo&#353;anas statistika-->
+</div>
+</div>
+</div>
+</div>
+</div></div>
+<div style="margin-top:10px;">
+<!-- Archive-->
+<div class="OutlineTitle">Arh&#299;vs</div>
+<div style="width:250px;background-image:url(WEB_bg_m2.jpg);background-repeat:repeat-y;margin-bottom:0px">
+<div style="background-image:url(WEB_bg_m1.jpg);background-repeat:no-repeat;">
+<div style="background-image:url(WEB_bg_m3.jpg);background-repeat:no-repeat;background-position:bottom left">
+<div class="menuBlock">
+<div class="mainOutline" style="margin-top:6px;">
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1">14.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div>
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://titania.saeima.lv/LIVS13/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1">13.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div>
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://titania.saeima.lv/LIVS12/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1">12.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div>
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://titania.saeima.lv/LIVS11/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1">11.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div>
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://titania.saeima.lv/LIVS10/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1">10.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div>
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://titania.saeima.lv/LIVS/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1">9.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div>
+<div  style="background-image:URL('./WEB_scroll5.gif');"><b><a target="_blank" href="https://saeima.lv/lv/par-saeimu/arhivs/8-saeima/8-saeimas-sezu-darba-kartibas/">8.Saeimas s&#275;&#382;u darba k&#257;rt&#299;bas</a></b></div> 	<!-- Archive-->
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</td>
+<td style="width:14px"><img src="/icons/ecblank.gif" height=5 width=14></td>
+<td class="views">
+<div class="viewHolderFSSM" id="viewHolderFS">
+<script>var sfs=readCookie("selectedFontSize"); if(sfs) chFS(document.getElementById("switchFS"+sfs), sfs);</script>
+<div class="scrOnly" id="stageNavigationBlock" style="display:block;">
+ <div class="StageDate" style="width:550px;">2026.gada 20.novembra Saeimas &#257;rk&#257;rtas s&#275;des darba k&#257;rt&#299;ba</div> 
+<div class="Stage"><span class="StageNoneAct"><a href='./DK?ReadForm&nr=20cb79eb-5609-4668-adfd-5338bcb16550&stage=2'>Projekts</a></span> | <span class="StageNoneAct"><a href='./DK?ReadForm&nr=20cb79eb-5609-4668-adfd-5338bcb16550&stage=3'>Apstiprin&#257;ta</a></span> | <span class="StageAct"><a href='./DK?ReadForm&actual=1' style='color:red'>Akt&#299;v&#257; darba k&#257;rt&#299;ba</a></span></div>	<!-- Stage Navigation -->
+</div>
+<div class="viewHolderText" id="viewHolderText" style="display:none">
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+ 
+setHeaderTxt("Latvijas Republikas Saeimas<br>2026.gada 20.novembra<br>&#257;rk&#257;rtas s&#275;des darba k&#257;rt&#299;ba 12:40<br>  ");
+drawDKP_Pr("L&#275;muma projekta izskat&#299;&#353;ana","","Par%20Saeimas%20komisiju%20sast%C4%81vu","15/Lm15","1","01f0739b-32b1-41e3-929b-5c370a2aa85f","","","par 94, pret 0, atturas 0 &nbsp; <b>Pazi&#326;ojums</b>","9","","","35","6","","","3","12:42","","","","01f0739b-32b1-41e3-929b-5c370a2aa85f","","2","1","0","","","0#0#0","0","","2","","");
+drawDKP_UT("","","Deput%C4%81tu%20kl%C4%81tb%C5%ABtnes%20re%C4%A3istr%C4%81cija","","*","d53b76d2-161b-4b7a-8996-3b4503823d9b","",""," re&#291;istr&#275;ju&#353;ies 95","","","","","6","","","3","12:43","","","","d53b76d2-161b-4b7a-8996-3b4503823d9b","","6","","","","","0#0#0","0","","","","");
+
+</div>
+<div class="viewHolder" id="viewHolder" valign=top>
+<br><div id='headerHolder'>
+	<!-- HEAD -->
+</div>
+<div id='emptyLine'></div>
+ 	<!-- BREAK  INFO -->
+<div id="viewHolderSD" class="viewHolderSD">
+<div class="viewHolder" id="tableHolder" valign=top>
+<table cellspacing="0" cellpadding="0" border="0" width="100%" id="contentTable">
+<script language="javascript">
+try{
+var nodoc=document.getElementById('viewHolderText');
+if(nodoc){eval(nodoc.innerHTML);}
+//var dbPathLp="";
+//var dbPathLm="";
+ iAD("15/Lm15","5B4B9C9BF1724540C2258EB500365610","L%C4%93mumprojekta%20teksts%3A%20%5BNr.%2035%5D%20Par%20Saeimas%20komisiju%20sast%C4%81vu","L%C4%93mumprojekta%20teksts");
+iAD("15/Lm15","A2FAF23B7FFC467BC2258EB500341640","Dokuments%3A%20elektroniski%20parakst%C4%ABtie%20dokumenti","Dokuments"); 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  	//<!-- ATTACHMENTS -->
+runAfterTasks()
+dataParsingFinished=true;
+}catch(e){ 
+if(!atLeastOneDkpAdded) document.write("<div class='searchMsg'>Neviens dokuments nav atrasts</div>");
+}
+</script>
+</table>
+ 	<!-- Kalendara saisinajumu paskaidrojumi -->
+</div>
+</div>
+</div><br>
+ <div id='timeMsgBott'><span class='breakMsg1'>S&#275;de beigusies 20.11.2026 12:46</span><span class='breakMsg2'>&nbsp;&nbsp;&nbsp;</span></div>	<!-- END INFO -->
+</div>
+</td>
+</tr>
+</table>
+<br>
+</td>
+<td width=7 class="scrOnly"><img src="/icons/ecblank.gif" width=7></td>
+</tr>
+<tr><td colspan="3"><img src="/icons/ecblank.gif" style="width:990px;height:1px;"></td></tr>
+</table></form>
+</body>
+</html>

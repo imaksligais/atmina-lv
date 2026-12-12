@@ -1,7 +1,7 @@
 ---
 party: Austošā Saule Latvijai
 members: 4
-claims: 518
+claims: 592
 program_promises: 23
 contradictions: 0
 votes_par: 0
@@ -11,14 +11,13 @@ top_politicians:
 - Andris Velps
 - Raivis Zeltīts
 - Dace Lindberga
-- Rihards Freidenfelds
 - Jānis Zalāns
 top_topics:
 - Imigrācija
-- Koalīcija un partijas
 - Ukraina un Krievija
+- Koalīcija un partijas
 - Sociālā politika
-- Vēlēšanas
+- Aizsardzība un drošība
 ---
 
 <!-- SYNC-AUTO -->

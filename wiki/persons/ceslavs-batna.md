@@ -3,20 +3,20 @@ name: Česlavs Batņa
 party: Apvienotais saraksts
 role: Izglītības un zinātnes ministrs
 relationship_type: tracked
-positions: 36
+positions: 48
 votes: 7129
 contradictions: 0
-mentioned_in: 284
-last_active: 2026-11-26
+mentioned_in: 318
+last_active: 2026-12-11
 top_topics:
 - Izglītība
 - Kultūra
 - Sociālā politika
-- Degviela un enerģētika
 - Sports
+- Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/izglitiba|Izglītība]] (69%), [[topics/kultura|Kultūra]] (8%), [[topics/sociala-politika|Sociālā politika]] (8%)
-- **30d:** 11 claims, 2.0× bāzes līnija
+- **Top tēmas:** [[topics/izglitiba|Izglītība]] (73%), [[topics/kultura|Kultūra]] (6%), [[topics/sociala-politika|Sociālā politika]] (6%)
+- **30d:** 17 claims, 2.6× bāzes līnija
 <!-- /SYNC-AUTO -->

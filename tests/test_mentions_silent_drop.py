@@ -49,8 +49,6 @@ def harness(monkeypatch):
     })()
     monkeypatch.setattr(social._db_mod, "get_db", lambda *a, **k: fake_db)
     monkeypatch.setattr(social, "reset_pool", lambda *a, **k: None)
-    monkeypatch.setattr(social, "embed_document", lambda *a, **k: [])
-    monkeypatch.setattr(social, "insert_chunks", lambda *a, **k: None)
 
     def _log_action(action, **kw):
         calls["log_action"].append({"action": action, **kw})

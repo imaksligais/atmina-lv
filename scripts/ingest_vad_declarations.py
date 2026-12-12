@@ -68,13 +68,14 @@ def main(argv=None) -> int:
     db = get_db()
     init_vad_tables()  # idempotent
 
+    only = {int(x) for x in args.pids.split(",") if x.strip()} if args.pids else None
+    # Izsaukti --pids ņem jebkuru relationship_type (arī 'inactive' bijušos
+    # deputātus, 2026-11-27) — tāpat kā vad_resweep_dryrun.select_pids.
     rows = db.execute(
         "SELECT id, name FROM tracked_politicians "
-        "WHERE relationship_type IN ('tracked') OR relationship_type IS NULL "
-        "ORDER BY name"
+        + ("" if only else "WHERE relationship_type IN ('tracked') OR relationship_type IS NULL ")
+        + "ORDER BY name"
     ).fetchall()
-
-    only = {int(x) for x in args.pids.split(",") if x.strip()} if args.pids else None
     politicians = []
     for r in rows:
         if only is not None and r["id"] not in only:

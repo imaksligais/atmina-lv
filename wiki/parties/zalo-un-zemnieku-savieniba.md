@@ -1,12 +1,12 @@
 ---
 party: Zaļo un Zemnieku savienība
 members: 21
-claims: 809
+claims: 816
 program_promises: 21
 contradictions: 1
-votes_par: 78871
-votes_pret: 17756
-votes_atturas: 18361
+votes_par: 75481
+votes_pret: 17094
+votes_atturas: 17603
 top_politicians:
 - Viktors Valainis
 - Uldis Augulis

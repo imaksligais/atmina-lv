@@ -533,6 +533,49 @@ def format_context_note(content: str) -> str:
     return f"{heading}\n\n{body}" if heading else body
 
 
+_VOTE_FACT_COLUMNS = {"id", "vote_date", "vote_time", "motif", "result", "result_source", "document_nr",
+                      "total_par", "total_pret", "total_atturas"}
+
+
+def _vote_fact_block(db, day: str) -> list[str]:
+    """Skeleta komentārs `BALSOJUMU FAKTI`: pēdējo 7 dienu balsojumi par likumprojektiem,
+    kurus dienas pozīcijas nosauc ar numuru (`stance`, `quote`, `reasoning`).
+
+    Viena rinda balsojumam (`vote_fact_line`); rakstītājs un pārbaudītājs vārdus par
+    to, kas izlemts un ar kādu iznākumu, ņem tikai no tās. Tukšs saraksts, ja neviens
+    likumprojekts nav nosaukts vai balsojumu tabulas nav.
+    """
+    from src.render._common.enrich import vote_fact_line
+    from src.vote_candidates import named_bill_numbers
+
+    if not _VOTE_FACT_COLUMNS <= {r[1] for r in db.execute("PRAGMA table_info(saeima_votes)")}:
+        return []
+    named = named_bill_numbers(*(
+        text for row in db.execute(
+            f"SELECT c.stance, c.quote, c.reasoning FROM claims c "
+            f"WHERE {_BRIEF_DAY_CLAIM_SQL} AND c.claim_type = 'position' ORDER BY c.id",
+            _brief_day_params(day),
+        ) for text in row
+    ))
+    if not named:
+        return []
+    votes = db.execute(
+        f"SELECT {', '.join(sorted(_VOTE_FACT_COLUMNS))} FROM saeima_votes "
+        f"WHERE document_nr IN ({','.join('?' * len(named))}) "
+        "AND vote_date BETWEEN DATE(?, '-7 days') AND ? ORDER BY vote_date, vote_time, id",
+        (*named, day, day),
+    ).fetchall()
+    if not votes:
+        return []
+    return [
+        f"<!-- BALSOJUMU FAKTI ({len(votes)}; saglabā šo bloku): balsojumi par likumprojektiem, ko nosauc "
+        "dienas pozīcijas. Vārdus par to, KAS izlemts un ar kādu iznākumu, ņem tikai no šīm rindām — "
+        "ne no likumprojekta apraksta (T20).",
+        *(f"  - {v['document_nr']}: {vote_fact_line(v)}" for v in votes),
+        "-->",
+    ]
+
+
 def generate_daily_brief(db_path: str = None, date: str = None) -> str:
     """Generate a neutral daily brief in markdown. No campaign framing."""
     date = date or now_lv_dt().strftime("%Y-%m-%d")
@@ -747,6 +790,7 @@ def generate_daily_brief(db_path: str = None, date: str = None) -> str:
         for i, r in enumerate(skipped)
     )
     lines.append(f"<!-- NEEDS_REVIEW IZLAISTAS: {len(skipped)}{skipped_list} -->")
+    lines.extend(_vote_fact_block(db, date))
 
     # Narrative hints — @brief-writer uses these to write the Galvenais paragraph
     if top_tension_topics or cross_party_clashes:
@@ -1027,13 +1071,20 @@ def generate_daily_brief(db_path: str = None, date: str = None) -> str:
         lines.append("\n## Spriedzes\n")
         lines.append("| Tips | Avots | Mērķis | Tēma | Apraksts | Saite |")
         lines.append("|------|-------|--------|------|----------|-------|")
+        # Viens ieraksts var nosaukt vairākus politiķus: DB tā ir rinda katram
+        # pārim (profili, saišu karte), pārskatā — viena rinda ar visiem
+        # mērķiem, citādi teikums atkārtojas (lasītājs to norādīja 2026-12-11).
+        merged: dict[tuple, tuple] = {}
         for t in tension_rows:
+            key = (t["tension_type"], t["s_name"], t["topic"], t["description"], t["source_url"])
+            merged.setdefault(key, (t, []))[1].append(_name_party(t["t_name"], t["t_party"]))
+        for t, targets in merged.values():
             link = _source_link(t["source_url"], tension_domains.get(t["source_url"]))
             desc = (t["description"] or "").strip()
             # Party suffix only when a party exists — bezpartejiskie render as
             # bare name, never 'Vārds ()' (Fix 1, 2026-07-16).
             src = _name_party(t["s_name"], t["s_party"])
-            tgt = _name_party(t["t_name"], t["t_party"])
+            tgt = ", ".join(dict.fromkeys(targets))
             lines.append(f"| {t['tension_type']} | {src} | {tgt} | {t['topic']} | {desc} | {link} |")
         lines.append("")
 

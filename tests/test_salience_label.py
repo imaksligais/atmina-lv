@@ -25,4 +25,4 @@ def test_card_template_uses_label_not_raw_number():
 def test_detail_template_keeps_number_beside_label():
     detail = (TPL / "pretruna-detail.html.j2").read_text(encoding="utf-8")
     assert "salience|salience_label" in detail
-    assert "'%.2f' % c.salience" in detail
+    assert "c.salience|lv_number(2)" in detail  # LV pieraksts: «(0,60)», ne «(0.60)»

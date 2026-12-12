@@ -97,5 +97,6 @@
   {{ notes_html|safe }}
 </section>
 {% endif %}
+<div class="brief-content">{% include "_support_line.html.j2" %}</div>
 {% endblock %}
 {% block scripts %}<script src="{{ assets_prefix }}assets/tfv1.js?v={{ assets_version }}" defer></script>{% endblock %}

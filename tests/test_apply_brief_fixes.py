@@ -8,7 +8,9 @@ Failures named first:
 2. A fix lands in one place of three (14.11.: «daudzus» → «visus» in one of two
    places), moves an older daily brief's `created_at` (drops backdated claims
    from a later day's brief), or the rollback cannot restore the text byte for
-   byte once git has turned the file's line ends into CRLF.
+   byte once git has turned the file's line ends into CRLF. Or the report cuts
+   the new text at 70 characters, so nobody sees what fell out of the paragraph
+   next to the fix (04.12.2026: «1. lasījumā», then the attribution).
 """
 
 import json
@@ -17,21 +19,25 @@ import pytest
 
 import src.db
 from scripts import apply_brief_fixes as abf
+from src.briefs import format_context_note
 from src.db import get_db, init_db
 
 OLD = "Šlesers apgalvo, ka viņam ir 17 deputātu balsis"
 NEW = "Šlesers saka, ka daļa LPV deputātu varētu atbalstīt premjeru"
+TITLE = "(2026-10-13, «airBaltic» sarunas)"  # the brief shows it as «AirBaltic»
+NOTE = f"Tendence {TITLE}: Piezīme par sarunām.\n- {OLD}.\n- Otrs punkts paliek."
+TENSION = f"Dombrava atbild Šleseram: {OLD}."
 BRIEF_CREATED = "2026-10-13 23:40:00"
-BRIEF = (
+BRIEF = (  # the skeleton carries the day's note and tension verbatim
     "# Dienas analīze — 2026-10-13\n\n## Galvenais\n\n"
     f"- **Koalīcijas sarunas.** {OLD} ([lsm.lv](https://lsm.lv/a)).\n\n"
     "## Aktīvākie politiķi\n\n| Politiķis | Partija | Pozīcijas |\n|---|---|---|\n"
     "| Ainārs Šlesers | Latvija Pirmajā Vietā | 3 |\n\n## Galvenās tēmas\n\n"
+    f'<div class="context-box" markdown="1">\n{format_context_note(NOTE)}\n</div>\n\n'
     + "Šī rindkopa aizpilda pārskatu līdz prasītajam garumam ar latviešu tekstu. " * 60
     + "\n\n## Koalīcija vs Opozīcija\n\n| Bloks | Pozīcijas |\n|---|---|\n| Opozīcija | 3 |\n"
+    + f"\n## Spriedzes\n\n| Apraksts |\n|---|\n| {TENSION} |\n"
 )
-NOTE = f"Piezīme par sarunām.\n\n- {OLD}.\n- Otrs punkts paliek."
-TENSION = f"Dombrava atbild Šleseram: {OLD}."
 
 
 @pytest.fixture
@@ -117,8 +123,13 @@ def test_refuses_and_writes_nothing(env, monkeypatch):
     assert _state(env["path"]) == before
 
 
-def test_applies_everywhere_keeps_created_at_and_rollback_survives_crlf(env):
+def test_applies_everywhere_keeps_created_at_and_rollback_survives_crlf(env, capsys):
     before = _state(env["path"])
+    assert _run(env) == 0  # dry-run: the report shows every changed paragraph whole, as it will read
+    report = capsys.readouterr().out
+    assert f"  - **Koalīcijas sarunas.** {NEW} ([lsm.lv](https://lsm.lv/a))." in report
+    assert f"[note 51]\n  - {NEW}." in report and f"[tension 60]\n  {TENSION.replace(OLD, NEW)}" in report
+    assert "pārskatā burtiski: piezīmes 1/1, spriedzes 1/1\n" in report
     assert _run(env, "--write-rollback") == 0
     assert _run(env, "--apply") == 0
 
@@ -133,3 +144,21 @@ def test_applies_everywhere_keeps_created_at_and_rollback_survives_crlf(env):
     db.executescript(rb.replace("\n", "\r\n"))  # as git checks the file out on Windows
     db.close()
     assert _state(env["path"]) == before
+
+
+def test_fix_that_misses_the_briefs_copy_is_reported(env, capsys):
+    """09.12.2026 r2: the pair changed note #928's title, but the brief shows the
+    title capitalised («AirBaltic»), so its copy kept the old one until QR round 2."""
+    fixes = env["tmp"] / "title.json"
+    fixes.write_text(json.dumps([[TITLE, "(2026-10-13, valsts galvojums «airBaltic»)"]],
+                                ensure_ascii=False), encoding="utf-8")
+    assert _run(env, fixes=str(fixes)) == 0  # a warning, not a refusal
+    assert "pārskatā nav burtiski: piezīmes [51], spriedzes []" in capsys.readouterr().out
+
+    # A published note left as history on purpose (--skip-published-notes) is no mismatch.
+    db = get_db(env["path"])
+    db.execute("INSERT INTO logs (timestamp, action, status) VALUES ('2026-10-13 23:55:00', 'deploy', 'success')")
+    db.commit()
+    db.close()
+    assert _run(env, "--skip-published-notes") == 0
+    assert "pārskatā burtiski: piezīmes 0/0, spriedzes 1/1\n" in capsys.readouterr().out

@@ -127,20 +127,6 @@ def test_normalize_coerces_missing_or_none_engagement_counts_to_zero():
     assert out["lang"] is None            # atribūta nav vispār
 
 
-def test_normalize_matches_handles_case_insensitively_but_not_as_substrings_of_words():
-    """Raksturojums: sakritība ir ``@handle`` apakšvirkne, BEZ vārda robežas.
-
-    ``@beta`` tāpēc trāpa arī ``@betatesteris``. Tā ir tā pati T1 klase, ko
-    ``src/matcher.py`` risināja ar vārda robežām 2026-07-27, bet
-    ``_normalize_mention`` to NEDARA. Pinēts kā raksturojums — labojums pieder
-    ``src/x_mentions.py``.
-    """
-    out = x_mentions._normalize_mention(
-        _Tweet("1", text="Sveiki @BetaTesteris"), {"beta": 2},
-    )
-    assert out["mention_target_ids"] == [2]
-
-
 # --- _resolve_strategy -----------------------------------------------------
 
 

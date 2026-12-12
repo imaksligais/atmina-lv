@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from tests._profile_counts import shown_count
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -174,9 +175,7 @@ def test_rule_counts(site):
 @pytest.mark.parametrize("pid,slug", [(A_ID, A_SLUG), (B_ID, B_SLUG)])
 def test_profile_saeima_tab_count(site, pid, slug):
     html = _read(site, f"politiki/{slug}.html")
-    m = re.search(r'id="tab-btn-saeima".*?<span class="pp-tab-count">(\d+)</span>', html, re.S)
-    assert m, "Saeimā cilnes skaitlis nav atrasts"
-    assert int(m.group(1)) == _rule_count(site["db"], pid)
+    assert shown_count(html, "saeima", "balsojumi") == _rule_count(site["db"], pid)
 
 
 @pytest.mark.parametrize("pid,name", [(A_ID, A_NAME), (B_ID, B_NAME)])

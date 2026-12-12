@@ -55,7 +55,7 @@ Saglabā analīzi + apgalvojumus + automātiski atzīmē reviewed dokumentus. Vi
 - `empty_doc_ids` = dokumentu ID, ko skatījies bet neizvilki claims (ceremoniāli/dublikāti). Obligāts, lai tie netiktu atkal atgriezti backlog.
 - **Atomicity (S10, 2026-04-11):** viss analīzes + claims + reviewed-docs saglabājums iet vienā SQLite transakcijā. Katastrofāls DB write failure (disk full, lock timeout) atgriež `status="failed"` ar `transaction_rolled_back` failure un pilnībā atceļ izmaiņas. Validation-level drops (missing source_url) paliek best-effort skip ar `status="partial"`.
 - **Indirect-reference gate (2026-04-22):** ja claim `reasoning` satur stiprus indirect-reference markerus (`nav paša pozīcij`, `pašam nav ekstraktēj`, `bare retweet`, `pure retweet`, `does not speak`, `tikai pieminē` u.c. — sk. `_INDIRECT_MARKERS_LOWER` tuple `src/analyze.py`), `save_analysis` automātiski prepend `NEEDS_REVIEW:` prefiksu reasoning laukam pirms `store_claim`. Claim tiek saglabāts (nevis nomests) — `@quality-reviewer` triāžē NEEDS_REVIEW ierakstus. Soft gate ir ar nolūku, jo hard-drop false-positive uz likumīgiem "netiešs citāts caur LETA" saglabājumiem (~50% no round-1 saves). Sk. [[CHANGELOG]] § 2026-04-22 batch-drift fixes.
-- Contradictions vairs netiek automātiski salīdzinātas no `save_analysis` — analītiķis manuāli izsauc `search_similar_claims` (ar direcional `claim_type_filter`) un `store_contradiction` kad atrod reālu pretrunu.
+- Contradictions vairs netiek automātiski salīdzinātas no `save_analysis` — analītiķis manuāli izsauc `search_similar_claims` (ar `claim_type_filter=['position']`) un `store_contradiction` kad atrod reālu pretrunu.
 
 ---
 
@@ -101,13 +101,13 @@ Saglabā perioda analīzi kā JSON.
 
 ## 3. Datu izgūšana
 
-### retrieve_context(opponent_id, days=1, query=None, max_results=20) → str
+### retrieve_context(opponent_id, days=1, max_results=20) → str
 **Avots:** `src/tools.py`
-Ja `query` ir norādīts — veic semantisko meklēšanu ar embedding vektoriem. Citādi atgriež jaunākos dokumentus.
+Atgriež politiķa jaunākos dokumentus. Semantiskās dokumentu meklēšanas nav kopš 2026-12-10 (dokumentu vektori izņemti; meklē ar SQL `documents.content LIKE`).
 ```python
 from src.tools import retrieve_context
 import json
-result = json.loads(retrieve_context(opponent_id=42, query="nodokļu reforma"))
+result = json.loads(retrieve_context(opponent_id=42, days=7))
 ```
 
 ### get_opponent_summary(opponent_id) → str
@@ -121,10 +121,8 @@ Atgriež visus apgalvojumus politiķim (filtrējami pēc tēmas).
 ### search_similar_claims(opponent_id, claim_text, top_k=10, claim_type_filter=None, speaker_scope="first_party") → str
 **Avots:** `src/tools.py`
 Embedding meklēšana — atrod līdzīgus apgalvojumus. Izmanto pretrunu noteikšanai.
-- **`claim_type_filter`** (Phase A, 2026-04-11) — neobligāts `list[str]`, piem. `['position']` vai `['position', 'saeima_vote']`. `None` = visi tipi (legacy). Izmanto **directionally** per call-site:
-  - Pretrunas no position viedokļa → `['position', 'saeima_vote']` (iekļaut retoriku un balsojumus — rhetoric-vs-action)
-  - Pretrunas no saeima_vote viedokļa → `['position']` (vote-vs-vote ir procesuāls troksnis)
-  - Vispārēja līdzīguma meklēšana → `None`
+- **`claim_type_filter`** (Phase A, 2026-04-11) — neobligāts `list[str]`, piem. `['position']`. `None` = visi tipi (legacy).
+  - Pretrunām vienmēr `['position']`. Balsojumu vektoru DB nav (2026-12-10), tāpēc vārdus pret balsojumu šī meklēšana neredz — to dara `@contradiction-hunter` ar SQL (T9)
 - **`speaker_scope`** — `'first_party'` (noklusējums: tikai paša politiķa claims), `'commentary'` (trešo personu komentāri par viņu) vai `'all'`.
 - Filtri (`opponent_id`, `claim_type_filter`, `speaker_scope`) kopš 2026-07-24 tiek piemēroti k-NN vaicājuma IEKŠIENĒ (`claim_id IN` apakšvaicājums) — `top_k` ir budžets politiķa paša filtrēto claims ietvaros, nevis pret visu indeksu. `top_k` uzpūšana kompensācijai vairs nav vajadzīga.
 

@@ -1,14 +1,14 @@
 ---
 topic: Ukraina un Krievija
-positions: 1052
-votes: 18169
-politicians: 110
+positions: 1178
+votes: 18356
+politicians: 118
 contradictions: 4
-last_activity: '2026-11-26 00:00:00'
+last_activity: '2026-12-11 00:00:00'
 top_politicians:
 - '[[persons/baiba-braze|Baiba Braže]]'
-- '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/janis-slaidins|Jānis Slaidiņš]]'
+- '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/rihards-kols|Rihards Kols]]'
 - '[[persons/edgars-rinkevics|Edgars Rinkēvičs]]'
 ---

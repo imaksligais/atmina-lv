@@ -32,14 +32,21 @@ fi
 
 DRY_RUN=""
 SKIP_OUTPUT_CHECK=""
+SKIP_PUBLISH_GATE=""
 for arg in "$@"; do
   case "$arg" in
     --no-output-check)
       # Escape hatch for an urgent push when check_output.py is itself wrong.
       # Everything it flags is a reference the deploy will NOT satisfy, and
       # the full-tree deploy means it stays broken live until someone notices.
+      # Kopš 2026-12-10 (operatora «jā») izlaiž TIKAI atsauču pārbaudi.
       SKIP_OUTPUT_CHECK="1"
-      echo ">> --no-output-check — built-tree validation SKIPPED" >&2
+      echo ">> --no-output-check — atsauču pārbaude (check_output) IZLAISTA" >&2
+      ;;
+    --no-publish-gate)
+      # Publicēšanas atļaujas (T15) un radinieku vārdi: atsevišķs, apzināts karogs.
+      SKIP_PUBLISH_GATE="1"
+      echo ">> --no-publish-gate — publicēšanas atļauju UN radinieku vārdu vārti IZLAISTI" >&2
       ;;
     --dry-run)
       DRY_RUN="1"
@@ -57,13 +64,19 @@ done
 # Additive is the standard mode, so anything broken that lands here has no
 # reclaim path and no detector — it just sits on the live site (2026-08-01 audit
 # found two published briefs whose hero + og:image had 404'd since May).
-# PY_CHECK tiek atrisināts arī ar --no-output-check — to lieto deploy log beigās.
+# PY_CHECK tiek atrisināts arī ar abiem karogiem — to lieto deploy log beigās.
 PY_CHECK=""
 for cand in .venv/Scripts/python.exe .venv/bin/python; do
   [[ -x "$cand" ]] && { PY_CHECK="$cand"; break; }
 done
-if [[ -z "$SKIP_OUTPUT_CHECK" ]]; then
-  if [[ -n "$PY_CHECK" ]]; then
+if [[ -z "$SKIP_OUTPUT_CHECK" || -z "$SKIP_PUBLISH_GATE" ]]; then
+  if [[ -z "$PY_CHECK" ]]; then
+    # Fail closed (2026-10-12): bez Python nav ne koka pārbaudes, ne publish-gate (T15).
+    echo "ERROR: nav atrasts .venv Python — preflight (check_output + publish-gate + ģimenes vārti) nevar palaist." >&2
+    echo "       Atjauno .venv; apzināta apiešana: --no-output-check --no-publish-gate" >&2
+    exit 1
+  fi
+  if [[ -z "$SKIP_OUTPUT_CHECK" ]]; then
     echo ">> Preflight: scripts/check_output.py"
     if ! "$PY_CHECK" scripts/check_output.py; then
       echo "ERROR: built tree has broken references — refusing to deploy." >&2
@@ -72,6 +85,8 @@ if [[ -z "$SKIP_OUTPUT_CHECK" ]]; then
       echo "       Genuine emergency override: --no-output-check" >&2
       exit 1
     fi
+  fi
+  if [[ -z "$SKIP_PUBLISH_GATE" ]]; then
     # Publish-gate (T15, 2026-08-09): deploy aiznes visu koku, tāpēc
     # jebkurš deploy var aiznest live dienas pārskata MELNRAKSTU, ko check.sh
     # pilnais renders ir ielicis kokā. Vārti (kopš 2026-08-18 divi, UN nevis VAI):
@@ -86,14 +101,18 @@ if [[ -z "$SKIP_OUTPUT_CHECK" ]]; then
       echo "       .venv/Scripts/python.exe scripts/approve_publish.py <YYYY-MM-DD>" >&2
       echo "       (nedēļas pārskatam: nedela-<YYYY-MM-DD>; analīzei: analizes/<slug>)," >&2
       echo "       vai izmet lapu no koka." >&2
-      echo "       Apzināta apiešana: --no-output-check" >&2
+      echo "       Apzināta apiešana: --no-publish-gate" >&2
       exit 1
     fi
-  else
-    # Fail closed (2026-10-12): bez Python nav ne koka pārbaudes, ne publish-gate (T15).
-    echo "ERROR: nav atrasts .venv Python — preflight (check_output + publish-gate) nevar palaist." >&2
-    echo "       Atjauno .venv; apzināta apiešana: --no-output-check" >&2
-    exit 1
+    # Ģimenes vārti (2026-11-28, docs/data-policy.md § 1): radinieku vārdi no VID
+    # deklarācijām nekad nav publiski. Līdz šim palaida ar roku; ~50 s.
+    echo ">> Preflight: radinieku vārdi publiskajā kokā (audit_public_family_names)"
+    if ! "$PY_CHECK" scripts/audit_public_family_names.py --output "$SRC"; then
+      echo "ERROR: kokā ir radinieka vārds paša politiķa profilā (vai vārti neko nepārbaudīja) — deploy bloķēts." >&2
+      echo "       Labo renderi (src/vad/family.py) vai izskaidrotu izņēmumu EXPLAINED skriptā." >&2
+      echo "       Apzināta apiešana: --no-publish-gate" >&2
+      exit 1
+    fi
   fi
 fi
 

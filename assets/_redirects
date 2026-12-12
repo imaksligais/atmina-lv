@@ -9,3 +9,10 @@
 # paradums, tāpēc to aizved uz kanonisko ceļu ar 301 (nevis rewrite — lai
 # paliek viena adrese, ko norāda arī paša faila lauks Canonical).
 /security.txt /.well-known/security.txt 301
+# Īsā adrese postiem un sarunām; lapa ir /atbalsts.html (2026-12-10).
+/atbalsts /atbalsts.html 301
+# Pārskatā 2026-04-30 (#184) ir divas sintēžu saites bez .html. Līdz 2026-09-16
+# vecais hostings tās atrisināja pats; ar html_handling=none tās deva 404
+# (mērīts 2026-12-08). Publicēta pārskata tekstu nemainām — aizvedam uz lapu.
+/sintezes/saeima-2026-04-30-balsojumi /sintezes/saeima-2026-04-30-balsojumi.html 301
+/sintezes/spruda-uzbrukumu-konvergence /sintezes/spruda-uzbrukumu-konvergence.html 301

@@ -31,7 +31,7 @@ def _env() -> Environment:
 
 CONTRA = {
     "id": 1, "severity": "reversal", "severity_lv": "Nostājas maiņa",
-    "severity_glyph": "≈", "category_label": None,
+    "severity_glyph": "≈", "category_label": None, "badge_label": "Nostājas maiņa",
     "politician_name": "Andris Bērziņš", "slug": "andris-berzins",
     "initials": "AB", "party_short": "AS", "party_color": "#112233",
     "has_photo": False, "topic": "Budžets", "delta_days": 0,

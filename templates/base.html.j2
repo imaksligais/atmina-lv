@@ -91,7 +91,9 @@
         <a href="{{ assets_prefix }}personas.html"{% if active_page == "personas" %} class="active" aria-current="page"{% endif %}>Profili</a>
         <a href="{{ assets_prefix }}analizes.html"{% if active_page == "analizes" %} class="active" aria-current="page"{% endif %}>Analīzes</a>
         <div class="nav-more">
-          <button type="button" class="nav-more-btn{% if active_page in ['temas', 'partijas', 'valdiba', 'mediji', 'zinas', 'x', 'likumi', 'spriedzes', 'saites', 'finanses', 'statistika'] %} active{% endif %}" aria-expanded="false" aria-controls="nav-more-menu">Vairāk<span class="nav-more-caret" aria-hidden="true">▾</span></button>
+          <button type="button" class="nav-more-btn{% if active_page in ['temas', 'partijas', 'valdiba', 'mediji', 'zinas', 'x', 'likumi', 'spriedzes', 'saites', 'finanses', 'statistika', 'atbalsts'] %} active{% endif %}" aria-expanded="false" aria-controls="nav-more-menu">Vairāk<span class="nav-more-caret" aria-hidden="true">▾</span></button>
+          {# Telefonā (≤960 px) «Vairāk» ir grupas virsraksts, ne poga: saraksts tur vienmēr atvērts. #}
+          <span class="nav-more-head">Vairāk</span>
           <div class="nav-more-menu" id="nav-more-menu">
             <a href="{{ assets_prefix }}temas.html"{% if active_page == "temas" %} class="active" aria-current="page"{% endif %}>Tēmas</a>
             <a href="{{ assets_prefix }}partijas.html"{% if active_page == "partijas" %} class="active" aria-current="page"{% endif %}>Partijas</a>
@@ -104,6 +106,12 @@
             <a href="{{ assets_prefix }}saites.html"{% if active_page == "saites" %} class="active" aria-current="page"{% endif %}>Saites</a>
             <a href="{{ assets_prefix }}finanses.html"{% if active_page == "finanses" %} class="active" aria-current="page"{% endif %}>Finanses</a>
             <a href="{{ assets_prefix }}statistika.html"{% if active_page == "statistika" %} class="active" aria-current="page"{% endif %}>Statistika</a>
+            {# «Par mums» un «Kontakti» tikai telefona izvēlnē (datorā tie ir kājenē). #}
+            <div class="nav-more-foot">
+              <a href="{{ assets_prefix }}about.html" class="nav-phone-only{% if active_page == "about" %} active" aria-current="page{% endif %}">Par mums</a>
+              <a href="{{ assets_prefix }}kontakti.html" class="nav-phone-only{% if active_page == "kontakti" %} active" aria-current="page{% endif %}">Kontakti</a>
+              <a href="{{ assets_prefix }}atbalsts.html" class="nav-more-aside{% if active_page == "atbalsts" %} active" aria-current="page{% endif %}">Atbalstīt</a>
+            </div>
           </div>
         </div>
         {% if active_page != "index" %}
@@ -158,7 +166,7 @@
           <div class="footer-links">
             <a href="{{ assets_prefix }}about.html">Par mums</a>
             <a href="{{ assets_prefix }}kontakti.html">Kontakti</a>
-            <a href="https://atbalsts.atmina.lv" target="_blank" rel="noopener">Atbalstīt</a>
+            <a href="{{ assets_prefix }}atbalsts.html">Atbalstīt</a>
             <a href="{{ assets_prefix }}feed.xml">RSS</a>
             <a href="https://x.com/AtminaLV" target="_blank" rel="noopener" aria-label="atmina.lv uz X" class="footer-x-link">
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" aria-hidden="true">

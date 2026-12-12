@@ -103,7 +103,7 @@
             <span class="hero-feature-name">{{ c.politician_name }}</span>
             <span class="hero-feature-role">{{ c.party_short }}{% if c.topic %} · {{ c.topic }}{% endif %}</span>
           </span>
-          <span class="hero-feature-badge">{{ c.severity_glyph }} {{ c.category_label or c.severity_lv }}{% if c.delta_days is not none %} · ΔT {{ c.delta_days|lv_number }}d{% endif %}</span>
+          <span class="hero-feature-badge">{{ c.severity_glyph }} {{ c.badge_label }}{% if c.delta_days is number %} · {{ c.delta_days|lv_after_gap }}{% endif %}</span>
         </div>
         {#- T1 (2026-09-05): īss citāts nenosauc savu priekšmetu, tāpēc pirms
             citātu pāra rādām jau esošo analīzi — `summary` un no kvadrātiekavām
@@ -116,7 +116,7 @@
         {%- set no_summary = not c.summary %}
         {% if c.summary %}
         <div class="hero-feature-summary">
-          <span class="hero-feature-block-label">Kopsavilkums</span>
+          {% if c.headline %}<span class="hero-feature-headline">{{ c.headline }}</span>{% else %}<span class="hero-feature-block-label">Kopsavilkums</span>{% endif %}
           <p class="hero-feature-summary-text">{{ c.summary }}</p>
         </div>
         {% endif %}
@@ -133,7 +133,7 @@
           </div>
           <span class="hero-feature-arrow" aria-hidden="true">→</span>
           <div class="hero-feature-pane hero-feature-pane-new">
-            <span class="hero-feature-pane-label">{{ c.new_label or 'Pašlaik' }} · {{ c.new_date|lv_date }}</span>
+            <span class="hero-feature-pane-label">{{ c.new_label or 'Vēlāk' }} · {{ c.new_date|lv_date }}</span>
             <span class="hero-feature-stance">{% if no_summary and c.new_stance %}{{ c.new_stance }}{% elif c.new_is_quote %}„{{ c.new_excerpt }}”{% else %}{{ c.new_excerpt }}{% endif %}</span>
           </div>
         </div>
@@ -323,7 +323,7 @@
     <div class="focus-slot focus-slot-full">
       {% set c = focus.slot_b.item %}
       <div class="focus-kicker">Svaiga pretruna</div>
-    {{ prv2_card(c, register=false, img_attrs=' width="56" height="56" loading="lazy"', summary_class="contra-summary-clamp") }}
+    {{ prv2_card(c, register=false, img_attrs=' width="56" height="56" loading="lazy"', summary_class="contra-summary-clamp", heading="h3") }}
     </div>
     {% endif %}
 

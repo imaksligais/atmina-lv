@@ -197,7 +197,7 @@ TENSION_LINK_CLASS: dict[str, str] = {
 }
 
 # Label for a single claim panel when the pair is mixed-type.
-# For same-type pairs we fall back to chronological "Iepriekš" / "Pašlaik".
+# For same-type pairs we fall back to chronological "Iepriekš" / "Vēlāk".
 CLAIM_TYPE_LABEL = {
     "position": "Vārdi",
     "saeima_vote": "Darbi",

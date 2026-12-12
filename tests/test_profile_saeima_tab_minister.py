@@ -10,6 +10,7 @@ cilnes skaitlī.
 """
 import re
 from src.db import get_db, init_db
+from tests._profile_counts import shown_count
 from src.render.politicians import _fetch_politicians, render_politicians
 from src.saeima.schema import init_saeima_bills, init_saeima_tables
 from tests.test_render_saeima_activity import _env
@@ -55,7 +56,6 @@ def test_minister_kind_with_votes_gets_saeima_tab(tmp_path):
     assert "Vēsturisks (bijušais deputāts)" not in html
     # Klātbūtnes reģistrācija nav balsojums: nav sarakstā, cilnes skaitlis = 100.
     assert "Deputātu klātbūtnes reģistrācija" not in html
-    assert re.search(r'id="tab-btn-saeima"[^>]*>\s*<span class="pp-tab-label">Saeimā</span>'
-                     r'<span class="pp-tab-count">100</span>', html)
+    assert shown_count(html, "saeima", "balsojumi") == 100
     # Saites: balsojumu sakritība arī ``minister`` kind profilam ar balsojumiem.
     assert "Visbiežāk balso vienādi" in html and "Juris Bērzs" in html

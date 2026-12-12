@@ -14,6 +14,7 @@ _Hronoloģisks žurnāls — katrs dokuments, kad apstrādāts, no kura avota._
 - [[log-ingest/2026-09|2026. gada septembris]]
 - [[log-ingest/2026-10|2026. gada oktobris]]
 - [[log-ingest/2026-11|2026. gada novembris]]
+- [[log-ingest/2026-12|2026. gada decembris]]
 
 > **Šo sarakstu tagad uztur kods** (`_ensure_index_entry()`, `src/ingest_log.py`, 2026-08-27) — `_resolve_log_file()` to izsauc katrā ingest, tāpēc jauns mēnesis rindu pieliek pats, un jau aizdreifējis indekss nākamajā ingest panāk sevi. Nepievieno rindas ar roku.
 >

@@ -9,3 +9,7 @@ data/saeima_topic_gold/*.csv -text
 *.warc binary
 # Saeimas komisiju lapu kopijas: SHA256SUMS ir pa baitiem — bez CRLF pārveides (2026-11-25).
 docs/audits/2026-11-25-saeima-komisijas/** -text
+# Biķes atbildes pierādījumi: SHA256SUMS ir pa baitiem — bez CRLF pārveides (2026-11-27).
+docs/audits/2026-11-27-bike-atbilde/** -text
+# MAF pierādījumi: SHA256SUMS ir pa baitiem — bez CRLF pārveides (2026-12-02).
+docs/audits/2026-12-02-maf/kopijas/** -text

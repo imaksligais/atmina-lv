@@ -12,8 +12,9 @@ KONTROLES KOPA IR METODES DAĻA, NE PAPILDINĀJUMS. Salauzts salīdzinājums zi�
 VISU kā stale — apgriezti "vārti, kas nevar nekrist". Tāpēc: (a) ja kontroles
 rinda (zināma svaigi pārrēķināta) nesakrīt, viss skrējiens ir metodes artefakts;
 (b) ja kontroles nav un sakritību ir nulle, rezultātam neuzticamies un to
-sakām. Noklusētā kontrole: data/reembed_elektr_vectors_2026-08-03.ids izlase
-(pārrēķināta un verificēta 2026-08-03/04).
+sakām. Noklusētā kontrole: `CONTROL_IDS_FILE` — 25 pozīcijas, izkliedētas pa visu
+korpusu un pārbaudītas 2026-12-10 (līdz tam kontrole bija balsojumi, un to
+vektorus DB vairs neglabā).
 
 Lietošana (no repo saknes, VIENMĒR .venv interpretators):
   .venv/Scripts/python.exe scripts/audit_vector_staleness.py                 # kandidāti no data/fix_*.sql
@@ -36,6 +37,8 @@ _REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO))
 
 from src.db import _float_list_to_bytes  # noqa: E402
+
+CONTROL_IDS_FILE = "vector_control_positions.ids"  # mapē data/
 
 # Tikai embedotie lauki: `reasoning` (un citi) vektoru neietekmē. `quote` arī
 # neietilpst embed tekstā, bet quote labojumi bieži nāk kopā ar stance — lēts
@@ -183,7 +186,7 @@ def main() -> int:
     ap.add_argument("--sample", type=int, default=300,
                     help="izlases lielums (0 = visa kopa)")
     ap.add_argument("--control-ids", metavar="PATH",
-                    default=str(_REPO / "data" / "reembed_elektr_vectors_2026-08-03.ids"),
+                    default=str(_REPO / "data" / CONTROL_IDS_FILE),
                     help="zināmi svaigu vektoru id (metodes kontrole)")
     ap.add_argument("--control-sample", type=int, default=25)
     args = ap.parse_args()

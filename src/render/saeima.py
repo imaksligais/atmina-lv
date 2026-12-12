@@ -540,7 +540,7 @@ def _build_context(
             "name": e["name"],
             "slug": slug,
             # Aizstājējam CVK apgabala nav; rinda pasaka, kāpēc viņš sēž.
-            "region": "ministra vietā" if e.get("substitute") else (e.get("region") or ""),
+            "region": "Ministra vietā" if e.get("substitute") else (e.get("region") or ""),
             "substitute": bool(e.get("substitute")),
             "tracked": p is not None,
             "voted14": bool(p and p["voted14"]),

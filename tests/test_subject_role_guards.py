@@ -55,8 +55,6 @@ def tmp_roles_db(tmp_path, monkeypatch):
 
     monkeypatch.setattr(matcher_mod, "get_db", _redirected_get_db)
     matcher_mod._clear_politician_cache()
-    monkeypatch.setattr(social_mod, "embed_document", lambda text: [])
-    monkeypatch.setattr(social_mod, "insert_chunks", lambda *a, **kw: None)
 
     conn = orig_get_db(db_path)
     # 1 — ordinary tracked politician with an own first_party X account.

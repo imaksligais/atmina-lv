@@ -8,7 +8,7 @@
 {% block og_description %}{{ self.description() }}{% endblock %}
 
 {% block content %}
-<section class="pagehead-section">
+<section class="pagehead-section detail-head">
   {% call pagehead("Likums", law.title) %}
       {% if law.likumi_lv_url %}
       {{ metric("Avots", "likumi.lv ↗", href=law.likumi_lv_url | safe_url) }}

@@ -895,6 +895,63 @@ def test_save_analysis_passes_speaker_id(tmp_path, monkeypatch):
     db.close()
 
 
+def test_save_analysis_without_stated_at_dates_x_claim_by_tweet_lv_day(tmp_path, monkeypatch):
+    """Fails if a tweet claim stored without `stated_at` gets the INGEST time —
+    #11388 (Madžiņš, doc 25646): tweet 2026-04-14 05:24 UTC, scraped 04-25, the
+    stored date was 04-25 (15 such X positions fixed by hand 2026-11-30) — or if
+    a late-evening UTC tweet lands on the previous LV day. Web keeps the
+    `scraped_at` fallback: its `published_at` formats are mixed (naive, `Z`)."""
+    from src.analyze import save_analysis
+    import src.analyze as analyze_mod
+    import src.tools as tools_mod
+    import src.db as db_mod
+
+    db_path = str(tmp_path / "test.db")
+    init_db(db_path)
+    monkeypatch.setattr(analyze_mod, "get_db", lambda: get_db(db_path))
+    monkeypatch.setattr(tools_mod, "get_db", lambda: get_db(db_path))
+    monkeypatch.setattr(db_mod, "DB_PATH", db_path)
+
+    scraped = "2026-04-25 02:03:51"
+    docs = [  # (id, platform, published_at, source_url, topic, stance)
+        (1, "twitter", "2026-04-14T05:24:48+00:00", "https://x.com/Madzins/status/1", "Ārpolitika",
+         "Atbalsta sabiedroto karavīru skaita palielināšanu Latvijā."),
+        (2, "twitter", "2026-04-13T22:30:00+00:00", "https://x.com/Madzins/status/2", "Izglītība",
+         "Iebilst pret lauku skolu slēgšanu nākamajā mācību gadā."),
+        (3, "web", "2026-04-10T00:00:00", "https://www.lsm.lv/raksts/a1", "Veselība",
+         "Prasa saīsināt rindas pie ārstiem speciālistiem."),
+    ]
+    db = get_db(db_path)
+    db.execute("INSERT INTO tracked_politicians (id, name, relationship_type) "
+               "VALUES (1, 'Jānis Testiņš', 'tracked')")
+    for doc_id, platform, published, url, _, _ in docs:
+        db.execute("INSERT INTO documents (id, content, content_hash, source_url, platform, "
+                   "published_at, scraped_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                   (doc_id, f"Teksts ar garumzīmēm ā ē ī ū ņ {doc_id}.", f"h-stated-{doc_id}",
+                    url, platform, published, scraped))
+        db.execute("INSERT INTO document_politicians (document_id, politician_id, role) "
+                   "VALUES (?, 1, 'subject')", (doc_id,))
+    db.commit()
+    db.close()
+
+    result = save_analysis(
+        pid=1, analysis_date="2026-04-25", sentiment=0.0, topics=["t"], quotes=[],
+        brief="Testa pārskats ar garumzīmēm ā ē ī ū ņ.", confidence=0.7,
+        claims=[{
+            "document_id": doc_id, "topic": topic, "source_url": url, "stance": stance,
+            "confidence": 0.7, "reasoning": "Pamatojums ar garumzīmēm ā ē ī ū ņ.",
+            "salience": 0.5,
+        } for doc_id, _, _, url, topic, stance in docs],
+    )
+    assert result["status"] == "success", result
+    assert len(result["claim_ids"]) == 3, result
+
+    db = get_db(db_path)
+    got = dict(db.execute("SELECT document_id, stated_at FROM claims").fetchall())
+    db.close()
+    assert got == {1: "2026-04-14 00:00:00", 2: "2026-04-14 00:00:00", 3: scraped}, got
+
+
 class TestRelayOrganizationsLeaveTheQueue:
     """Relay news slots never hold a first-party position — keep them out.
 

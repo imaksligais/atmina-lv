@@ -362,9 +362,11 @@ def _content_hash_problem(rel: str, key: str, stored: str | None,
 def _check_brief_gate(allow: list[str], hits: dict[str, int] | None = None) -> list[str]:
     """Publish-gate (T15, 2026-08-09): neviens deploy nedrīkst aiznest uz
     hostingu blog/<datums>.html, kuras briefs DB nav izgājis publicēšanas
-    vārtus. check.sh APZINĀTI renderē melnrakstus kokā (render vingrināšana),
-    un additīvais deploy tos tad publicē uz mūžu — 2026-08-09 08-09 pārskats
-    tā nonāca live ar NVO lapas deploy, pirms vārtiem.
+    vārtus. Līdz 2026-10-26 check.sh renderēja melnrakstus kokā (render
+    vingrināšana), un additīvais deploy tos tad publicēja uz mūžu — 2026-08-09
+    08-09 pārskats tā nonāca live ar NVO lapas deploy, pirms vārtiem. Kopš
+    2026-10-26 render pārskatu bez `publish_approvals` rindas kokā neliek
+    (`src.briefs.is_brief_published`); šie vārti paliek otrā aizsardzība.
 
     v1 patiesības avots (heiristika, 2026-08-09): briefam jābūt
     `brief_images.approved=1` rindai — attēla apstiprinājums bija vienīgais

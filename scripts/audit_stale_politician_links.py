@@ -119,8 +119,11 @@ def main() -> int:
 
     # Katra politiķa vārda formas no paša saistītāja (ne pašu ģenerētas).
     forms_by_pid: dict[int, list[str]] = {}
-    for pid, forms, _canon, aux in _load_politician_forms():
-        forms_by_pid.setdefault(pid, []).extend(list(forms) + list(aux or []))
+    # Ceturtais elements ir negative_patterns (veto apakšvirknes), NE vārda formas:
+    # līdz 2026-12-08 tās te pieskaitīja formām, un saite ar veto frāzi tekstā
+    # izskatījās «vārds ir tekstā».
+    for pid, forms, _first, _negative in _load_politician_forms():
+        forms_by_pid.setdefault(pid, []).extend(forms)
 
     stale: list[dict] = []
     t0 = time.time()

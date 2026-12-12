@@ -3,21 +3,21 @@ name: Kristaps Krištopans
 party: Latvija Pirmajā Vietā
 role: Bijušais Saeimas deputāts (14. Saeima)
 relationship_type: tracked
-positions: 85
+positions: 97
 votes: 7267
 contradictions: 0
-mentioned_in: 881
-last_active: 2026-11-24
+mentioned_in: 925
+last_active: 2026-12-11
 top_topics:
+- Koalīcija un partijas
 - Rail Baltica
 - Budžets un finanses
-- Imigrācija
-- Koalīcija un partijas
 - Valsts pārvalde
+- airBaltic
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/rail-baltica|Rail Baltica]] (13%), [[topics/budzets-un-finanses|Budžets un finanses]] (12%), [[topics/imigracija|Imigrācija]] (11%)
-- **30d:** 14 claims, 1.2× bāzes līnija
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (13%), [[topics/rail-baltica|Rail Baltica]] (12%), [[topics/budzets-un-finanses|Budžets un finanses]] (10%)
+- **30d:** 15 claims, 1.1× bāzes līnija
 - **Spriedzes:** [[persons/edmunds-jurevics|Edmunds Jurēvics]] (2 politikas nostāju konflikts), [[persons/atis-svinka|Atis Švinka]] (1 politikas nostāju konflikts)
 <!-- /SYNC-AUTO -->

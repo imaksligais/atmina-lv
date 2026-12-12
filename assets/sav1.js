@@ -694,7 +694,7 @@ function _initSaitesGraph() {
           '<div class="link-desc">' + escHtml(c.summary) + '</div>';
         if (c.old_stance || c.new_stance) {
           var oldLbl = c.old_label || 'Iepriekš';
-          var newLbl = c.new_label || 'Pašlaik';
+          var newLbl = c.new_label || 'Vēlāk';
           html += '<div style="margin-top:0.4rem;font-size:0.8rem;">';
           if (c.old_stance) html += '<div style="color:var(--text-muted);margin-bottom:0.2rem;"><span style="opacity:0.5;">' + escHtml(oldLbl) + ':</span> ' + escHtml(c.old_stance) +
             (safeHttpUrl(c.old_url) ? ' <a href="' + escHtml(safeHttpUrl(c.old_url)) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:0.75rem;">avots</a>' : '') + '</div>';
@@ -703,7 +703,7 @@ function _initSaitesGraph() {
           html += '</div>';
         }
         if (c.context_note) {
-          html += '<div style="margin-top:0.4rem;padding:6px 10px;border-left:2px solid var(--border-soft);background:var(--surface-lift);font-size:0.72rem;font-style:italic;color:var(--text-muted);"><span style="opacity:0.6;font-style:normal;letter-spacing:1px;text-transform:uppercase;font-size:0.6rem;">Konteksts</span><br>' + escHtml(c.context_note) + '</div>';
+          html += '<div style="margin-top:0.4rem;padding:6px 10px;border-left:2px solid var(--border-soft);background:var(--surface-lift);font-size:0.72rem;font-style:italic;color:var(--text-muted);"><span style="opacity:0.6;font-style:normal;font-size:0.6rem;">Konteksts</span><br>' + escHtml(c.context_note) + '</div>';
         }
         html += '</div>';
       });

@@ -3,17 +3,17 @@ name: Jānis Grasbergs
 party: Nacionālā apvienība
 role: Saeimas deputāts (mandāts uz laiku), Ārlietu komisijas priekšsēdētājs
 relationship_type: tracked
-positions: 6
-votes: 7131
+positions: 7
+votes: 7215
 contradictions: 0
-mentioned_in: 164
+mentioned_in: 215
 last_active: 2026-11-20
 top_topics:
+- Degviela un enerģētika
 - Sociālā politika
 - Ukraina un Krievija
 - Valsts pārvalde
 - Vide
-- Vēlēšanas
 ---
 
 <!-- SYNC-AUTO -->

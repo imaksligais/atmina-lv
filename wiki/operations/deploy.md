@@ -12,7 +12,7 @@ Migrācijas spec + plāns: `docs/superpowers/specs/2026-09-15-cloudflare-pages-m
 # 1. Renders — kā līdz šim (šaurais ar `static` līdzi; static kopē arī _headers/_redirects/.assetsignore)
 .venv/Scripts/python.exe -m src.render --only=dashboard,blog,static
 
-# 2. Sausais reiss: abi preflight vārti + failu skaits, wrangler NETIEK saukts
+# 2. Sausais reiss: visi preflight vārti + failu skaits, wrangler NETIEK saukts
 bash scripts/deploy.sh --dry-run --no-delete
 
 # 3. Īstais deploy (pilns koks, ~10–60 s; pirmajā reizē npx lejupielādē wrangler)
@@ -65,8 +65,8 @@ bash scripts/deploy.sh --no-delete
   „additīvā" režīma: tas, kā nav `output/atmina/`, pēc deploy nav arī live.
   Tāpēc pirms deploy koks ir jāpārrenderē tik plaši, cik ir mainījies —
   šaurais renders NEIZMET citu domēnu lapas, tās paliek kokā no iepriekšējā.
-- **Preflight nemainīts:** `check_output.py` + `--publish-gate-only` PIRMS
-  augšupielādes; `--no-output-check` ir apzināta apiešana. Papildu vārti
+- **Preflight:** `check_output.py` + `--publish-gate-only` + ģimenes vārti (kopš 2026-11-28) PIRMS
+  augšupielādes; apiešana: `--no-output-check` (tikai atsauces), `--no-publish-gate` (pārējie divi). Papildu vārti
   transportā: >15 000 failu brīdinājums, >25 MiB fails = kļūda, `_headers`
   trūkst kokā = kļūda (renderē `static`).
 - **Galvenes:** `assets/_headers` (vienīgais galveņu avots, tests
@@ -99,11 +99,11 @@ Nekad `rmtree output/atmina` mērīšanai vai tīrīšanai — renderē uz tmp m
 koks = tukšāka vietne pēc nākamā deploy. (Līdz 2026-09-16 rsync deploy bija
 additīvs; tagad `--no-delete`/`--delete` ir no-op.)
 
-## Preflight vārti pirms wrangler (abi obligāti, automātiski)
+## Preflight vārti pirms wrangler (visi trīs obligāti, automātiski)
 
-`deploy.sh` pirms `wrangler deploy` izpilda divas pārbaudes ar `.venv` python;
-katra kļūme = `exit 1`, deploy nenotiek. Apzināta apiešana: `--no-output-check`
-(viens karogs ABIEM vārtiem).
+`deploy.sh` pirms `wrangler deploy` izpilda trīs pārbaudes ar `.venv` python;
+katra kļūme = `exit 1`, deploy nenotiek. Apzināta apiešana, kopš 2026-12-10 divi karogi:
+`--no-output-check` izlaiž tikai 1. pārbaudi, `--no-publish-gate` — 2. un 3.
 
 1. **`scripts/check_output.py`** (kopš 2026-08-01) — uzbūvētā koka atsauces
    (`src=`/`href=`/og:image) izšķiras pret failu + `sitemap.xml` abos virzienos.
@@ -120,7 +120,9 @@ katra kļūme = `exit 1`, deploy nenotiek. Apzināta apiešana: `--no-output-che
    `check.sh` daļa.
    Kopš 2026-10-19 arī `analizes/<slug>.html` («Atradumi»):
    `scripts/approve_publish.py analizes/<slug>` — tikai atļauja, bez attēla zara
-   (CHANGELOG 2026-10-19 (4)).
+   (CHANGELOG 2026-10-19 (4)). Renders «Atraduma» lapu kokā neliek tikai tad, ja tās
+   frontmatter ir `draft: true` (`src/render/analyses.py`); bez šī karoga lapa kokā ir,
+   tāpēc «Atradumiem» šie preflight vārti ir VIENĪGIE atļaujas vārti (pārskatiem — otrā aizsardzība).
    Kopš 2026-11-03 apstiprinājums attiecas uz saturu (SHA-256 avota tekstam,
    audits A1): labojums pēc apstiprināšanas → apstiprini vēlreiz; citādi deploy
    preflight atsaka (`saturs mainījies pēc apstiprināšanas`).
@@ -133,8 +135,12 @@ katra kļūme = `exit 1`, deploy nenotiek. Apzināta apiešana: `--no-output-che
    (`docs/audits/2026-11-12-arhivs/`). Tāpēc citētu kopiju nenomaini un neizņem — pieliec blakus
    otru kopiju vai mūsu pašu kopiju.
 
+3. **`scripts/audit_public_family_names.py`** (kopš 2026-11-28, `docs/data-policy.md` § 1) —
+   radinieka vārds no VID deklarācijām paša politiķa profilā = bloķē; saucējs 0 (0 vārdu
+   vai 0 failu) arī bloķē. ~50 s; viss preflight ~2,5 min (paneļa noildze 600 s).
+
 Melnraksts gaida atļauju? Citus labojumus var deployēt kā parasti — tā lapa kokā nav.
-Korektūrai renderētā HTML: `python -m src.render --only=blog,dashboard,static --drafts
+Korektūrai renderētā HTML: `.venv/Scripts/python.exe -m src.render --only=blog,dashboard,static --drafts
 --output=.scratch/drafts` (šo koku nekad nedeployē). Melnraksta lapu no `output/` ar roku
 neizņem: atsauces uz to paliktu, un krīt 1. vārti (2026-10-26 catch-22).
 
@@ -174,7 +180,7 @@ Deaktivēta politiķa lapa **pati nepazūd** no `output/` (2026-06-13 Kļaviņa/
 2. `inactive` filtrē: x.py, positions.py, dashboard, personas, parties, links (nodes), profila ģenerāciju. Pārbaudi `political_tensions` — ja deaktivētajam ir tensions rindas, dzēs tās vai pārliecinies, ka render filtrs tās izlaiž (dangling-link risks spriedzes.html / saites grafā).
 3. Editorial sintēzes (manuāls teksts) var pieminēt vārdā — operatora editorial lēmums, ne automātika.
 4. **`wiki/persons/<slug>.md` paliek un kļūst par orphan** — `wiki_sync()` deaktivēto no `wiki/persons/personas.md` izņem, bet pašu lapu nedzēš, tāpēc `wiki_lint` to mūžīgi rāda kā `orphan_page` un `index.md` statusā stāv „Lint: N orphans". Tas ir GAIDĪTS, ne defekts (2026-07-25: 1 orphan = Freidenfelds, id=190). Ja orphans krājas, dzēs lapu manuāli; pirms tam apsver, vai tās pozīcijas vēl vajag vēsturei.
-5. Ja profils dzēšams PILNĪBĀ (privātuma lūgums, 2026-06-13 precedents): backup DB pirms purge; vec0 vektoru tabulām vajag `sqlite_vec.load()`; `claim_vectors`→claim_id, `document_vectors`→chunk_id.
+5. Ja profils dzēšams PILNĪBĀ (privātuma lūgums, 2026-06-13 precedents): backup DB pirms purge; vec0 tabulai `claim_vectors` (→claim_id) vajag `sqlite_vec.load()`; agrākais raksta teksts var būt arī `document_chunks`.
 
 ## Vecais hostings — Namecheap (vēsture)
 

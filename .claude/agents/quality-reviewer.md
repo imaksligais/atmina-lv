@@ -511,7 +511,15 @@ Tad IZLASI visu tekstu kā lasītājs, rindkopu pa rindkopai, un pārbaudi:
    domu; tabulas šūna ar teikumu virkni; virsraksts, kas sola vairāk nekā
    teksts dod; pirmais teikums, kas nepasaka, par ko ir sadaļa.
 4. Pārskatāmība — skaitļi bez avota; «vienā dienā» bez pirmavota datuma
-   (C2); vārds «pretruna» bez `contradictions` rindas. Citātu burtiskums
+   (C2); vārds «pretruna» bez `contradictions` rindas — un tas pats bez vārda:
+   politiķa izteikums pretstatīts viņa paša balsojumam vai citai viņa nostājai
+   (vienā teikumā vai blakus teikumos; «tomēr», «lai gan», «pirms tam solīja»),
+   ja šim pārim nav publicējamas rindas (`COALESCE(confirmed, 1) = 1`) —
+   neitrāla hronoloģija bez pretstata nav atradums (`brief-writer.md` 23.
+   punkts). Vārdi par balsojumu (kas izlemts, iznākums) sakrīt ar pārskata
+   `<!-- BALSOJUMU FAKTI -->` rindu; pie «iznākums nav citējams» prozā ir tikai
+   skaitļi (24. punkts). Runātājs piesaistīts notikumam, ko nosauc tikai
+   pozīcijas `reasoning` minējums («visticamāk»), ne avots. Citātu burtiskums
    (`src.support.unverbatim_quotes`) — tikai MŪSU tekstam: prozai un tabulu
    rindām, ko rakstītājs pats uzrakstījis vai pārrakstījis. Skeleta pozīciju
    šūnas (`claims.stance`) šeit neskaiti un neziņo — tās jau pārbauda

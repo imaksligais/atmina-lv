@@ -24,8 +24,8 @@ SEVERITY_LV: dict[str, str] = {
     "minor_shift": "Neliela novirze",
 }
 
-# Category from the claim_type pair (sorted types joined by "_"). Drives the
-# main badge on OG cards, the pretrunas list, detail pages, politician pages.
+# Category from the claim_type pair (sorted types joined by "_"). The main label
+# on OG cards; HTML badges show SEVERITY_LV everywhere (operator 2026-12-12).
 CATEGORY_LV: dict[str, str] = {
     "position_position": "Retorikas maiņa",
     "position_saeima_vote": "Vārdi pret darbiem",

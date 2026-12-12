@@ -10,6 +10,7 @@ Importē tikai pakotnes iekšējos lapu-moduļus (``constants``, ``slugs``,
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from collections import Counter, defaultdict
 from datetime import date
@@ -120,10 +121,12 @@ def _get_last_activity(db: sqlite3.Connection, politician_id: int, politician_na
     # real post time — not the scrape run HH:MM that would collapse many
     # tweets onto the same minute. Matches _fetch_x_data (now in
     # src/render/x.py post-F3f.2; original ordering shipped in c197827).
+    # Tikai `subject` = paša tvīts: `mentioned` ir svešs tvīts, kas viņu min
+    # (bez filtra 42 no 66 kartītēm «Rakstīja X» rādīja svešu tvītu, 2026-12-09).
     xpost = db.execute("""
         SELECT d.published_at, d.scraped_at, d.source_url FROM documents d
         JOIN document_politicians dp ON dp.document_id = d.id
-        WHERE dp.politician_id = ? AND d.platform = 'twitter'
+        WHERE dp.politician_id = ? AND dp.role = 'subject' AND d.platform = 'twitter'
         ORDER BY COALESCE(d.published_at, d.scraped_at) DESC LIMIT 1
     """, (politician_id,)).fetchone()
     if xpost:
@@ -259,6 +262,44 @@ def ballot_line(
     return f"{prefix} — {vote['motif']} {totals}" if vote["motif"] else f"{prefix} {totals}"
 
 
+# Motīva priekšteikums nosauc pašu lēmumu («Par nodošanu papildus komisijām . Grozījumi … (15/Lp15),
+# 1.lasījums»): 3 256 no 8 617 motīviem (mērīts 2026-12-05) — priekšlikums, steidzamība, termiņš, nodošana.
+# «15. Saeimas» ir kārtas skaitlis teikuma vidū, ne priekšteikuma beigas (balsojums 8663).
+_MOTIF_DECISION_RE = re.compile(r"^(Par\s.+?)\s*\.\s+(?=[A-ZĀČĒĢĪĶĻŅŠŪŽ“\"«])(?!Saeim)", re.DOTALL)
+_MOTIF_STAGE_RE = re.compile(r"\),\s*([^()]+?)\s*$")
+
+
+def vote_fact_line(vote: Any) -> str:
+    """Viens teikums par balsojumu, no kura pārskata rakstītājs un pārbaudītājs ņem vārdus.
+
+    Kāpēc: 04.12.2026. pārskata formulējums par vienu balsojumu mainījās trīs kārtās, jo
+    katrs ņēma savu avotu (SQL, likumprojekta `summary`, ieteikums). Rinda neko neatvasina:
+    - KAS izlemts — motīva priekšteikums burtiski, ja tāds ir; tad motīva beigu «1.lasījums»
+      ir darba kārtības punkts, NE šis lēmums (balsojums 8696: nodošana papildu komisijām);
+    - iznākums — burtiski tikai ar `result_source='agenda_label'`; aprēķināts `result` nav
+      darba kārtības vārds un nav citējams (BACKLOG § Ne-darīt);
+    - skaitļi no `saeima_votes`.
+    Etiķeti par darbības vārdu nepārvērš (tabula ir operatora lēmums). `vote` — rinda ar
+    `id, vote_date, motif, result, result_source, total_par, total_pret, total_atturas`.
+    """
+    motif = " ".join((vote["motif"] or "").split())
+    decision = _MOTIF_DECISION_RE.match(motif)
+    if decision:
+        item = motif[decision.end():]
+        stage = _MOTIF_STAGE_RE.search(item)
+        what = f"lemts: «{decision.group(1)}» — par punktu «{item}»"
+        if stage:
+            what += f" («{stage.group(1)}» ir punkta posms, ne šis lēmums)"
+    else:
+        what = f"lemts: darba kārtības punkts «{motif}»" if motif else "lemts: motīvs nav ierakstīts"
+    if vote["result"] and vote["result_source"] == "agenda_label":
+        outcome = f"iznākums: «{vote['result']}» (darba kārtības vārds)"
+    else:
+        outcome = "iznākums nav citējams (nav darba kārtības vārds) — raksti tikai skaitļus"
+    totals = f"{vote['total_par']} par, {vote['total_pret']} pret, {vote['total_atturas']} atturas"
+    return f"balsojums {vote['id']} ({vote['vote_date']}) | {what} | {outcome} | {totals}"
+
+
 def _enrich_contradiction(d: dict[str, Any], db: sqlite3.Connection) -> None:
     """In-place enrichment for a contradiction row.
 
@@ -305,13 +346,17 @@ def _enrich_contradiction(d: dict[str, Any], db: sqlite3.Connection) -> None:
     new_ct = d.get("new_claim_type") or "position"
     d["category"] = "_".join(sorted([old_ct, new_ct]))
     d["category_label"] = CATEGORY_LV.get(d["category"], d["severity_lv"])
+    # Viena birka visās HTML virsmās (saraksts un tā filtri, detaļlapa, profils,
+    # sākumlapa, tēma) = smagums (operatora izvēle 2026-12-12, variants A).
+    # Kategorija paliek jaukto pāru pušu etiķetēs («Vārdi» / «Darbi») un OG kartītē.
+    d["badge_label"] = d["severity_lv"]
     # Panel labels: chronological for same-type pairs, claim-type-named for mixed.
     if old_ct == new_ct:
         d["old_label"] = "Iepriekš"
-        d["new_label"] = "Pašlaik"
+        d["new_label"] = "Vēlāk"
     else:
         d["old_label"] = CLAIM_TYPE_LABEL.get(old_ct, "Iepriekš")
-        d["new_label"] = CLAIM_TYPE_LABEL.get(new_ct, "Pašlaik")
+        d["new_label"] = CLAIM_TYPE_LABEL.get(new_ct, "Vēlāk")
     d["old_link"] = _source_to_internal_link(d.get("old_source"), d["politician_name"], db)
     d["new_link"] = _source_to_internal_link(d.get("new_source"), d["politician_name"], db)
     d["vote_summary"] = None

@@ -32,6 +32,10 @@
 # pastāvīga vidēju atšķirības atzīme: `check_output.py` staigā pa UZBŪVĒTO KOKU,
 # kur lapas eksistē tikai ar `.html`, kamēr serveris bezpaplašinājuma formu
 # atrisina pats. Nedzēs tos, cerot „salabot" pārskatu.
+#
+# 2026-12-08 pārmērīts: kopš Cloudflare Workers (2026-09-16, html_handling=none)
+# bezpaplašinājuma forma dzīvajā vietnē deva 404. Salabots ar divām 301 rindām
+# `assets/_redirects`; ieraksti te paliek, jo `check_output` pāradresācijas nelasa.
 atmina.lv/sintezes/saeima-2026-04-30-balsojumi
 atmina.lv/sintezes/spruda-uzbrukumu-konvergence
 

@@ -1,7 +1,7 @@
 ---
 party: SARAUJ, LATGALE!
 members: 1
-claims: 54
+claims: 58
 program_promises: 0
 contradictions: 1
 votes_par: 0
@@ -11,10 +11,10 @@ top_politicians:
 - Andrejs Elksniņš
 top_topics:
 - Pašvaldības
-- Koalīcija un partijas
 - Transports
+- Koalīcija un partijas
 - Aizsardzība un drošība
-- Ukraina un Krievija
+- Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->

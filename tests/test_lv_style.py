@@ -1,6 +1,6 @@
 """Tests for src.lv_style — LV-stilistikas linteris brief-writer aģentam."""
 
-from src.lv_style import lint_lv_style
+from src.lv_style import lint_lv_style, long_sentences
 
 
 def _rules(issues):
@@ -483,3 +483,16 @@ def test_rule7_spares_noun_and_participle():
     """Lietvārds «iezīme» un budžeta divdabis «iezīmēti līdzekļi» ir pareiza valoda."""
     text = "Viena iezīme ir skaidra. Budžetā iezīmēti līdzekļi aizsardzībai.\n"
     assert not [i for i in lint_lv_style(text, surnames=set()) if i["rule"] == "analytic-filler-iezime"]
+
+
+def test_long_sentences_counts_note_lines_without_title():
+    """A note's «Tendence (…):» title is a heading in the brief, not sentence words,
+    and each bullet line is measured on its own. A sentence that starts with a
+    digit, «airBaltic» or after „…“ is a new sentence (note #905: 27 + 10 words
+    read as 37)."""
+    w20, w29 = " ".join(["vārds"] * 20), " ".join(["vārds"] * 29)
+    note = (f"Tendence (2026-12-09, «airBaltic» galvojums): {w29} beigas.\n"  # 30: title not counted
+            f"- Māris Kučinskis — {w29}.\n"  # 31: the dash is no word
+            f"- {w29}\n"  # 29: a line of its own, not joined to the one above
+            f"- {w20} kam. 3. decembrī viņš {w20}. «airBaltic» {w20}. „{w20}.“ Viņš {w20}.")
+    assert [n for n, _ in long_sentences(note)] == [31]

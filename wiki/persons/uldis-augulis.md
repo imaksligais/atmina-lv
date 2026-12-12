@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 117
 votes: 3709
 contradictions: 0
-mentioned_in: 790
+mentioned_in: 797
 last_active: 2026-11-18
 top_topics:
 - Lauksaimniecība
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/lauksaimnieciba|Lauksaimniecība]] (38%), [[topics/mezsaimnieciba|Mežsaimniecība]] (15%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (6%)
-- **30d:** 7 claims, 0.5× bāzes līnija
+- **30d:** 4 claims, 0.4× bāzes līnija
 - **Spriedzes:** [[persons/kaspars-briskens|Kaspars Briškens]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

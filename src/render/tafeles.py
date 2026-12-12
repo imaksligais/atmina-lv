@@ -41,7 +41,8 @@ def render_board(env: Environment, atmina_dir: Path, board: Board,
                  og_image_url: str | None = None, notes_html: str | None = None) -> Path:
     out = atmina_dir / "analizes" / f"{board.slug}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    _render_page(env, "tafele.html.j2", out, {**_context(board), "og_image_url": og_image_url, "notes_html": notes_html})
+    _render_page(env, "tafele.html.j2", out, {**_context(board), "og_image_url": og_image_url, "notes_html": notes_html,
+                                               "support_noun": "atradums"})
     return out
 
 

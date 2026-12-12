@@ -449,11 +449,14 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
       ``scraped_at`` logā, runas signāls ≥1. **Platformu nefiltrē** — divi vārti
       ar vienu aklo zonu nav divi vārti (2026-08-26). Inversijas pāri te
       neatkārtojas.
-    * ``relay_quote`` — tādi paši neapstrādāti `mentioned` pāri tvītā bez
-      aktīva subjekta, kura autors ir ``RELAY_QUOTE_HANDLES`` (TV24). Runas
-      signālu NEprasa: šajos tvītos politiķi bieži piesaista tikai @rokturis,
-      un nominatīva formas tekstā nav. Aģents nosaka ``stated_at`` = tvīta
-      Latvijas diena, ja tvīts raidījuma dienu nenosauc.
+    * ``relay_quote`` — tādi paši neapstrādāti `mentioned` VAI `mention_target`
+      pāri tvītā bez aktīva subjekta, kura autors ir ``RELAY_QUOTE_HANDLES``
+      (TV24). Runas signālu NEprasa: šajos tvītos politiķi bieži piesaista tikai
+      @rokturis, un nominatīva formas tekstā nav. `mention_target` (@-atzīmētais
+      runātājs) der TIKAI šai joslai — 24.11. trīs Indriksones citāti TV24
+      tvītos atradās tikai nejauši; citos tvītos tā ir uzruna, ne runa, un tie
+      neieskaitās nevienā joslā. Aģents nosaka ``stated_at`` = tvīta Latvijas
+      diena, ja tvīts raidījuma dienu nenosauc.
     * ``blind_no_subject`` — pārējie doki ar tādu pašu neapstrādātu `mentioned`
       pāri, bet bez neviena aktīva subjekta; tikai skaitlis (doku), ne rinda.
 
@@ -486,7 +489,7 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
     excl = ",".join("?" for _ in _SURVEY_EXCLUDED_REL)
     rows = db.execute(
         f"""
-        SELECT dp.document_id, dp.politician_id, tp.name, tp.name_forms,
+        SELECT dp.document_id, dp.politician_id, dp.role, tp.name, tp.name_forms,
                d.platform, d.content, d.source_url,
                EXISTS (
                    SELECT 1 FROM document_politicians s
@@ -504,7 +507,7 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
         FROM document_politicians dp
         JOIN tracked_politicians tp ON tp.id = dp.politician_id
         JOIN documents d ON d.id = dp.document_id
-        WHERE dp.role = 'mentioned'
+        WHERE dp.role IN ('mentioned', 'mention_target')
           AND dp.extracted_at IS NULL
           AND COALESCE(tp.relationship_type, '') NOT IN ({excl})
           AND d.content IS NOT NULL
@@ -543,8 +546,15 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
     already_claimed: set[tuple[int, int]] = set()
     evaluated = _evaluated_pairs(db)
     evaluated_skipped: set[tuple[int, int]] = set()
+    seen: set[tuple[int, int]] = set()
     for r in rows:
         key = (r["document_id"], r["politician_id"])
+        if r["role"] == "mention_target" and (r["has_subject"] or not _is_relay_quote_tweet(
+                r["platform"], r["source_url"])):
+            continue             # `mention_target` der tikai relay_quote joslai
+        if key in seen:          # abas lomas vienam pārim — viens pāris
+            continue
+        seen.add(key)
         if r["already_claimed"]:
             already_claimed.add(key)
             continue

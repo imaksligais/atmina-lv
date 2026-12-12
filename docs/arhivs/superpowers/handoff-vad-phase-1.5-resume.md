@@ -4,4 +4,4 @@
 
 Phase 1.5 darbs ir **pabeigts un ieplūdis `master`** (T1–T11 sanācija, homonīmu deny-list, parsera robi). Vēsture ar saucējiem: `wiki/CHANGELOG-arhivs.md` ieraksti 2026-05-02 (vakars), 2026-05-03, 2026-05-05 un 2026-08-21 (5)/(6)/(14).
 
-**NEATKĀRTO VAD ielādes vai re-ingest soļus no atmiņas.** Šodienas VAD stāvoklis un atvērtie jautājumi: [`backlog/vad.md`](../../backlog/vad.md); kanoniskā procedūra: [`wiki/operations/vad-declarations.md`](../../wiki/operations/vad-declarations.md).
+**NEATKĀRTO VAD ielādes vai re-ingest soļus no atmiņas.** Šodienas VAD stāvoklis un atvērtie jautājumi: [`backlog/vad.md`](../../../backlog/vad.md); kanoniskā procedūra: [`wiki/operations/vad-declarations.md`](../../../wiki/operations/vad-declarations.md).

@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 56
 votes: 7448
 contradictions: 1
-mentioned_in: 606
+mentioned_in: 607
 last_active: 2026-11-01
 top_topics:
 - Ukraina un Krievija
@@ -18,6 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (27%), [[topics/valsts-parvalde|Valsts pārvalde]] (16%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (9%)
-- **30d:** 3 claims, 0.3× bāzes līnija
 - **Pretrunas:** 1 apstiprināta; pēdējā par [[topics/ukraina-un-krievija|Ukraina un Krievija]], 2026-04-05
 <!-- /SYNC-AUTO -->

@@ -97,9 +97,9 @@ def test_ep_deputy_gets_note_with_declarations_link(profiles):
 def test_renamed_position_same_entity_is_modified_not_new_and_removed(profiles):
     panel = _panel(profiles["ep"])
     newest = panel[:panel.index('class="vad-decl"', panel.index('class="vad-decl"') + 1)]
-    assert "vairs nav" not in newest
-    assert ">jauns<" not in newest
-    assert "mainījies" in newest
+    assert "Vairs nav" not in newest
+    assert ">Jauns<" not in newest
+    assert "Mainījies" in newest
     assert "amats: Eiropas Parlamenta deputāte → Deputāts" in newest
 
 

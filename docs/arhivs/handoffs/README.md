@@ -112,3 +112,7 @@ Atvērtie punkti pārcelti uz `docs/HANDOFF-2026-11-11.md`; 11-09 saraksti «gai
 ## 2026-11-16 — `HANDOFF-2026-11-14.md`, `HANDOFF-2026-11-15.md`
 
 Atvērtie punkti pārcelti uz `docs/HANDOFF-2026-11-16.md`. Izpildītais paliek tikai šeit un `git log`: 11-14 § 3 visi trīs būvdarbi (labojumu skripts, vārdu skaitītājs, releja citātu josla — CHANGELOG 2026-11-16, (2)), `zinas`/`saites` renders, rutīnu 14. un 15.11. skaitļi un mērījumi. Atsauce nomainīta `docs/audits/2026-11-16-relay-citati.md`.
+
+## Kopš 2026-11-17
+
+Dienas handoffus arhivē nākamajā dienā; atvērtie punkti iet ķēdē uz jaunāko `docs/HANDOFF-*.md`. Atsevišķus ierakstus šeit vairs neveido.

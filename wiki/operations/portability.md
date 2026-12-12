@@ -25,7 +25,7 @@ Pydantic modeļi (`src/models.py`), `check.sh` vārti.
 **Daļēji kodā:** publish-pauze. Kopš 2026-08-09 `scripts/deploy.sh` preflight
 izsauc `check_output.py --publish-gate-only` un iziet ar 1, ja `output/atmina/blog/`
 ir pārskata lapa bez `approved=1` attēla vai ar orfānu (T15) — tas ir CIETS vārts,
-ne konvencija, un to apiet tikai ar apzinātu `--no-output-check`. Konvencijā paliek
+ne konvencija, un to apiet tikai ar apzinātu `--no-publish-gate`. Konvencijā paliek
 pati **atļauja**: kas drīkst iziet un kad, joprojām ir operatora lēmums, un vieni
 vārti to neaizstāj.
 

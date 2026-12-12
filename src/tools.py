@@ -4,9 +4,9 @@ from datetime import date, datetime
 from typing import Optional
 
 from src.db import (
+    LV_TZ,
     get_db,
     lv_cutoff,
-    search_similar as db_search_similar,
     search_similar_claims as db_search_similar_claims,
     store_claim as db_store_claim,
     store_contradiction as db_store_contradiction,
@@ -33,45 +33,19 @@ def _json_error(message: str) -> str:
 def retrieve_context(
     opponent_id: int,
     days: int = 1,
-    query: str | None = None,
     max_results: int = 20,
 ) -> str:
     try:
         db = get_db()
-        if query:
-            query_vec = embed_text(query)
-            # NB `db.search_similar()` nosauc šo parametru `politician_id`, ne
-            # `opponent_id`. Līdz 2026-08-02 šeit bija `opponent_id=`, tāpēc KATRS
-            # izsaukums ar `query=` meta TypeError — ceļš bija miris kopš 2026-04-09,
-            # un to nepamanīja, jo neviens ražošanas kods to nesauc; vienīgais
-            # patērētājs ir `wiki/operations/wiki-tools.md` dokumentētais piemērs.
-            results = db_search_similar(query_vec, top_k=max_results, politician_id=opponent_id)
-            # Enrich with document metadata
-            docs = []
-            seen_doc_ids = set()
-            for r in results:
-                doc_id = r["document_id"]
-                if doc_id in seen_doc_ids:
-                    continue
-                seen_doc_ids.add(doc_id)
-                doc = db.execute(
-                    "SELECT * FROM documents WHERE id = ?", (doc_id,)
-                ).fetchone()
-                if doc:
-                    d = dict(doc)
-                    d["match_distance"] = r["distance"]
-                    d["matched_chunk"] = r["content"]
-                    docs.append(d)
-        else:
-            cutoff = lv_cutoff(days)
-            rows = db.execute(
-                """SELECT d.* FROM documents d
-                   JOIN document_politicians dp ON dp.document_id = d.id
-                   WHERE dp.politician_id = ? AND d.scraped_at >= ?
-                   ORDER BY d.scraped_at DESC LIMIT ?""",
-                (opponent_id, cutoff, max_results),
-            ).fetchall()
-            docs = [dict(r) for r in rows]
+        cutoff = lv_cutoff(days)
+        rows = db.execute(
+            """SELECT d.* FROM documents d
+               JOIN document_politicians dp ON dp.document_id = d.id
+               WHERE dp.politician_id = ? AND d.scraped_at >= ?
+               ORDER BY d.scraped_at DESC LIMIT ?""",
+            (opponent_id, cutoff, max_results),
+        ).fetchall()
+        docs = [dict(r) for r in rows]
 
         # Split long documents into ~800-word segments
         for doc in docs:
@@ -425,6 +399,29 @@ def writeback_insight(
         return _json_error(str(e))
 
 
+# Tvītam laiks ir zināms: `published_at` ar zonu (X API, UTC). Rezerve ir tvīta
+# Latvijas diena 00:00:00 — tā pati forma, ko dod aģenti (598/602 X pozīcijas
+# kopš 2026-11-20). #11388: ielādes laiks bija 11 dienas vēlāk par tvītu.
+# Citas platformas paliek pie `scraped_at`: web `published_at` formāti jaukti
+# (naivs, `Z`), un naivam laikam zona nav zināma.
+_TWEET_PLATFORMS = ("twitter", "x_mention")
+
+
+def _fallback_stated_at(doc_row) -> datetime | None:
+    published = doc_row["published_at"]
+    if doc_row["platform"] in _TWEET_PLATFORMS and published:
+        try:
+            dt = datetime.fromisoformat(published)
+        except ValueError:
+            dt = None
+        if dt is not None and dt.tzinfo is not None:
+            lv = dt.astimezone(LV_TZ)
+            return datetime(lv.year, lv.month, lv.day)
+    if doc_row["scraped_at"]:
+        return datetime.fromisoformat(doc_row["scraped_at"])
+    return None
+
+
 def store_claim(
     opponent_id: int,
     document_id: int,
@@ -482,17 +479,17 @@ def store_claim(
             stated_at=datetime.fromisoformat(stated_at) if stated_at else None,
         )
 
-        # Auto-fill stated_at from document scraped_at if not provided
+        # Auto-fill stated_at if not provided: tweet → its LV day, else scraped_at
         if not claim.stated_at and document_id:
             owns_lookup_conn = db is None
             lookup_db = get_db() if owns_lookup_conn else db
             try:
                 doc_row = lookup_db.execute(
-                    "SELECT scraped_at FROM documents WHERE id = ?",
+                    "SELECT scraped_at, published_at, platform FROM documents WHERE id = ?",
                     (document_id,),
                 ).fetchone()
-                if doc_row and doc_row["scraped_at"]:
-                    claim.stated_at = datetime.fromisoformat(doc_row["scraped_at"])
+                if doc_row:
+                    claim.stated_at = _fallback_stated_at(doc_row)
             finally:
                 if owns_lookup_conn:
                     lookup_db.close()
@@ -552,8 +549,7 @@ def search_similar_claims(
 ) -> str:
     """Vector-search claims by semantic similarity, optionally filtered by
     claim_type. See ``db.search_similar_claims`` docstring for the filter
-    semantics and the directional usage pattern contradictions callers
-    should follow.
+    semantics; contradiction callers pass ``['position']``.
 
     ``speaker_scope`` (CLAUDE.md #7): ``'first_party'`` (default) excludes
     third-party commentary; pass ``'commentary'`` for commentator

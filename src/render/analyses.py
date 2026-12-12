@@ -368,6 +368,7 @@ def render_analyses(
             # Lodziņš + polpop.js tikai lapās, kurās ir politiķu saites.
             "pol_asof": pol_summaries["as_of"] if has_pol_links else None,
             "toc": toc if len(toc) >= 3 else [],
+            "support_noun": "atradums" if is_atradums else None,
             "back_href": (
                 "../analizes.html#atradumi" if is_atradums else "../analizes.html#tematic"
             ),

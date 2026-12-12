@@ -1,0 +1,1565 @@
+{
+ "apraksts": "USAspending.gov API vaicājumi un atbildes, iegūti 2026-12-01. Summas ir saistības (piešķirtās summas) ASV dolāros, nevis izmaksas.",
+ "vaicajumi": [
+  {
+   "ko_parbauda": "USAID kā piešķīrēja: piešķīrumi saņēmējiem Latvijā (visi veidi), kopš 2007-10-01",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award_count/",
+   "vaicajums": {
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ],
+     "agencies": [
+      {
+       "type": "awarding",
+       "tier": "toptier",
+       "name": "Agency for International Development"
+      }
+     ]
+    }
+   },
+   "laiks_utc": "2026-12-01T13:15:45+00:00",
+   "sha256_atbildei": "12b26f5a3f3e545a9cd8796e4a00470ce7ac1d97766784f6b32691cc779b868b",
+   "atbilde": {
+    "results": {
+     "contracts": 0,
+     "direct_payments": 0,
+     "grants": 0,
+     "idvs": 0,
+     "loans": 0,
+     "other": 0
+    },
+    "spending_level": "awards",
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Visi ASV granti saņēmējiem Latvijā: skaits",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award_count/",
+   "vaicajums": {
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ]
+    }
+   },
+   "laiks_utc": "2026-12-01T13:15:47+00:00",
+   "sha256_atbildei": "e16e35c8c9287fe5f389ca24100ba9e5040cf37094bf8b1825e06d8f469c501d",
+   "atbilde": {
+    "results": {
+     "contracts": 0,
+     "direct_payments": 0,
+     "grants": 357,
+     "idvs": 0,
+     "loans": 0,
+     "other": 0
+    },
+    "spending_level": "awards",
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Visi ASV granti saņēmējiem Latvijā: neto saistības pa finanšu gadiem",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_over_time/",
+   "vaicajums": {
+    "group": "fiscal_year",
+    "spending_level": "transactions",
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ]
+    }
+   },
+   "laiks_utc": "2026-12-01T13:15:46+00:00",
+   "sha256_atbildei": "45348e1f69282bb1d042043f22583b95de86acb7c37b0663d5ccb4e5ebfc00db",
+   "atbilde": {
+    "group": "fiscal_year",
+    "results": [
+     {
+      "aggregated_amount": 0,
+      "time_period": {
+       "fiscal_year": "2008"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 44683.0,
+      "time_period": {
+       "fiscal_year": "2009"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 44683.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 26218.0,
+      "time_period": {
+       "fiscal_year": "2010"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 26218.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 9944.0,
+      "time_period": {
+       "fiscal_year": "2011"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 9944.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 10150.0,
+      "time_period": {
+       "fiscal_year": "2012"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 10150.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 75000.0,
+      "time_period": {
+       "fiscal_year": "2013"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 75000.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 54850.0,
+      "time_period": {
+       "fiscal_year": "2014"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 54850.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 442603.0,
+      "time_period": {
+       "fiscal_year": "2015"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 442603.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 8000.0,
+      "time_period": {
+       "fiscal_year": "2016"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 8000.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 529980.0,
+      "time_period": {
+       "fiscal_year": "2017"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 529980.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 549196.05,
+      "time_period": {
+       "fiscal_year": "2018"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 549196.05,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 491716.0,
+      "time_period": {
+       "fiscal_year": "2019"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 491716.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 545606.0,
+      "time_period": {
+       "fiscal_year": "2020"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 545606.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 612914.54,
+      "time_period": {
+       "fiscal_year": "2021"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 612914.54,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 575412.62,
+      "time_period": {
+       "fiscal_year": "2022"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 575412.62,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 1775185.0,
+      "time_period": {
+       "fiscal_year": "2023"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 1775185.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 806858.0,
+      "time_period": {
+       "fiscal_year": "2024"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 806858.0,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": 12040.82,
+      "time_period": {
+       "fiscal_year": "2025"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": 12040.82,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     },
+     {
+      "aggregated_amount": -111936.58,
+      "time_period": {
+       "fiscal_year": "2026"
+      },
+      "Contract_Obligations": 0,
+      "Direct_Obligations": 0,
+      "Grant_Obligations": -111936.58,
+      "Idv_Obligations": 0,
+      "Loan_Obligations": 0,
+      "Other_Obligations": 0,
+      "total_outlays": null,
+      "Contract_Outlays": null,
+      "Direct_Outlays": null,
+      "Grant_Outlays": null,
+      "Idv_Outlays": null,
+      "Loan_Outlays": null,
+      "Other_Outlays": null
+     }
+    ],
+    "spending_level": "transactions",
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. ",
+     "The 'subawards' field will be deprecated in the future. Set 'spending_level' to 'subawards' instead. See documentation for more information.",
+     "You may see additional month, quarter and year results when searching for Awards or Subawards. This is due to Awards or Subawards overlapping with the time period specified but having an 'action date' outside of that time period."
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Granti saņēmējiem Latvijā: Valsts departaments (skaits)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award_count/",
+   "vaicajums": {
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ],
+     "agencies": [
+      {
+       "type": "awarding",
+       "tier": "toptier",
+       "name": "Department of State"
+      }
+     ]
+    }
+   },
+   "laiks_utc": "2026-12-01T13:22:38+00:00",
+   "sha256_atbildei": "70e8f21417d79513875254ed9a088ef08d00983594d4d06b58991f4e2a34bfd5",
+   "atbilde": {
+    "results": {
+     "contracts": 0,
+     "direct_payments": 0,
+     "grants": 354,
+     "idvs": 0,
+     "loans": 0,
+     "other": 0
+    },
+    "spending_level": "awards",
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Granti saņēmējiem Latvijā: Aizsardzības ministrija (skaits)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award_count/",
+   "vaicajums": {
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ],
+     "agencies": [
+      {
+       "type": "awarding",
+       "tier": "toptier",
+       "name": "Department of Defense"
+      }
+     ]
+    }
+   },
+   "laiks_utc": "2026-12-01T13:22:39+00:00",
+   "sha256_atbildei": "79b0f03459d0b10083e6bde1590c576dea2a1fe869d6cf4cf81b779602fb35d3",
+   "atbilde": {
+    "results": {
+     "contracts": 0,
+     "direct_payments": 0,
+     "grants": 3,
+     "idvs": 0,
+     "loans": 0,
+     "other": 0
+    },
+    "spending_level": "awards",
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Granti saņēmējiem Latvijā no federālā konta 072-0306 (AEECA)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "vaicajums": {
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ],
+     "tas_codes": {
+      "require": [
+       [
+        "072",
+        "072-0306"
+       ]
+      ]
+     }
+    },
+    "fields": [
+     "Award ID",
+     "Recipient Name",
+     "Award Amount",
+     "Start Date",
+     "Awarding Agency",
+     "Awarding Sub Agency"
+    ],
+    "page": 1,
+    "limit": 100
+   },
+   "laiks_utc": "2026-12-01T13:15:47+00:00",
+   "sha256_atbildei": "2d853cee6c80f9dcb7e2edcd4bee246551f64f59f44d82814d0aa4d2e39a17e0",
+   "atbilde": {
+    "spending_level": "awards",
+    "limit": 100,
+    "results": [
+     {
+      "internal_id": 271417435,
+      "Award ID": "SLG75024GR0065",
+      "Recipient Name": "RIGAS JURIDISKAS AUGSTSKOLAS FONDS",
+      "Award Amount": 500000.0,
+      "Start Date": "2024-09-30",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75024GR0065_019"
+     },
+     {
+      "internal_id": 271417410,
+      "Award ID": "SLG75023GR0040",
+      "Recipient Name": "RIGAS JURIDISKAS AUGSTSKOLAS FONDS",
+      "Award Amount": 225000.0,
+      "Start Date": "2023-08-28",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0040_019"
+     },
+     {
+      "internal_id": 271417408,
+      "Award ID": "SLG75023GR0036",
+      "Recipient Name": "MISCELLANEOUS FOREIGN AWARDEES",
+      "Award Amount": 177149.33,
+      "Start Date": "2023-09-11",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0036_019"
+     },
+     {
+      "internal_id": 271417407,
+      "Award ID": "SLG75023GR0035",
+      "Recipient Name": "NGO CREATIVE IDEAS",
+      "Award Amount": 249523.0,
+      "Start Date": "2023-09-01",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0035_019"
+     },
+     {
+      "internal_id": 271417406,
+      "Award ID": "SLG75023GR0034",
+      "Recipient Name": "MISCELLANEOUS FOREIGN AWARDEES",
+      "Award Amount": 226219.97,
+      "Start Date": "2023-08-18",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0034_019"
+     },
+     {
+      "internal_id": 271417405,
+      "Award ID": "SLG75023GR0033",
+      "Recipient Name": "BALTIJAS DROSIBAS FONDS",
+      "Award Amount": 58260.0,
+      "Start Date": "2023-09-01",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0033_019"
+     },
+     {
+      "internal_id": 271417404,
+      "Award ID": "SLG75023GR0032",
+      "Recipient Name": "NGO TEV",
+      "Award Amount": 174206.12,
+      "Start Date": "2023-08-10",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0032_019"
+     },
+     {
+      "internal_id": 271417403,
+      "Award ID": "SLG75023GR0031",
+      "Recipient Name": "NGO SHELTER SAFE HOUSE (DROSA MAJA)",
+      "Award Amount": 212836.0,
+      "Start Date": "2023-08-04",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75023GR0031_019"
+     },
+     {
+      "internal_id": 271417344,
+      "Award ID": "SLG75021GR3057",
+      "Recipient Name": "RIGAS JURIDISKAS AUGSTSKOLAS FONDS",
+      "Award Amount": 200000.0,
+      "Start Date": "2021-09-30",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75021GR3057_019"
+     },
+     {
+      "internal_id": 271417264,
+      "Award ID": "SLG75020GR0023",
+      "Recipient Name": "RIGAS JURIDISKAS AUGSTSKOLAS FONDS",
+      "Award Amount": 200000.0,
+      "Start Date": "2020-08-04",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75020GR0023_019"
+     },
+     {
+      "internal_id": 271417117,
+      "Award ID": "SLG75018GR0008",
+      "Recipient Name": "RIGAS JURIDISKAS AUGSTSKOLAS FONDS",
+      "Award Amount": 251994.0,
+      "Start Date": "2018-08-31",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75018GR0008_019"
+     },
+     {
+      "internal_id": 271417106,
+      "Award ID": "SLG75017GR058",
+      "Recipient Name": "MISCELLANEOUS FOREIGN AWARDEES",
+      "Award Amount": 200491.0,
+      "Start Date": "2017-09-25",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SLG75017GR058_019"
+     },
+     {
+      "internal_id": 270962255,
+      "Award ID": "SECAGD21GR3115",
+      "Recipient Name": "RIGAS JURIDISKAS AUGSTSKOLAS FONDS",
+      "Award Amount": 0.0,
+      "Start Date": "2021-09-28",
+      "Awarding Agency": "Department of State",
+      "Awarding Sub Agency": "Department of State",
+      "awarding_agency_id": 315,
+      "agency_slug": "department-of-state",
+      "generated_internal_id": "ASST_NON_SECAGD21GR3115_019"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "hasNext": false,
+     "last_record_unique_id": null,
+     "last_record_sort_value": "None"
+    },
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Apakšgranti saņēmējiem Latvijā",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "vaicajums": {
+    "subawards": true,
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LVA"
+      }
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ]
+    },
+    "fields": [
+     "Sub-Award ID",
+     "Sub-Awardee Name",
+     "Sub-Award Amount",
+     "Sub-Award Date",
+     "Prime Recipient Name",
+     "Awarding Agency",
+     "Prime Award ID"
+    ],
+    "page": 1,
+    "limit": 100
+   },
+   "laiks_utc": "2026-12-01T13:17:00+00:00",
+   "sha256_atbildei": "dfba40606c2c13eb717076624daa9b62107b189d753e76813d33ee626d6188a6",
+   "atbilde": {
+    "spending_level": "subawards",
+    "limit": 100,
+    "results": [],
+    "page_metadata": {
+     "page": 1,
+     "hasNext": false,
+     "last_record_unique_id": null,
+     "last_record_sort_value": "None"
+    },
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Kontrole: apakšgranti saņēmējiem Lietuvā (tas pats vaicājums)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+   "vaicajums": {
+    "subawards": true,
+    "filters": {
+     "recipient_locations": [
+      {
+       "country": "LTU"
+      }
+     ],
+     "time_period": [
+      {
+       "start_date": "2007-10-01",
+       "end_date": "2026-09-30"
+      }
+     ],
+     "award_type_codes": [
+      "02",
+      "03",
+      "04",
+      "05"
+     ]
+    },
+    "fields": [
+     "Sub-Award ID",
+     "Sub-Awardee Name",
+     "Sub-Award Amount",
+     "Sub-Award Date",
+     "Prime Recipient Name",
+     "Awarding Agency",
+     "Prime Award ID"
+    ],
+    "page": 1,
+    "limit": 5
+   },
+   "laiks_utc": "2026-12-01T13:22:23+00:00",
+   "sha256_atbildei": "cb73fa237a0821aefa365bbf3066dd061cc10e7f075352997ae3ef4a5dd990cf",
+   "atbilde": {
+    "spending_level": "subawards",
+    "limit": 5,
+    "results": [
+     {
+      "internal_id": "ASDL TP-SAA-01",
+      "prime_award_internal_id": 270962423,
+      "Sub-Award ID": "ASDL TP-SAA-01",
+      "Sub-Awardee Name": "VSI DEBUNK EU",
+      "Sub-Award Amount": 559688.0,
+      "Sub-Award Date": "2023-10-01",
+      "Prime Recipient Name": "PROJECT HARMONY INC",
+      "Awarding Agency": "Department of State",
+      "Prime Award ID": "SECAGD23CA0078",
+      "prime_award_generated_internal_id": "ASST_NON_SECAGD23CA0078_019"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "hasNext": false,
+     "last_record_unique_id": null,
+     "last_record_sort_value": "None"
+    },
+    "messages": [
+     "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Re:Baltica grants SLG75020GR0015: darījumi",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75020GR0015_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:25:18+00:00",
+   "sha256_atbildei": "2001179d6db7a67592ac32ce0bf9c0d84152ee7aa2ab48c1ac35ff38fceff620",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75020GR0015_-NONE-_19.040_001",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2020-05-19",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": "001",
+      "description": "CORRECTION OF BUDGET: U.S. SHARE OF COSTS: $27270; RECIPIENT SHARE OF COSTS: $0.",
+      "federal_action_obligation": 27270.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.040"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75020GR0015_-NONE-_19.040_002",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2021-03-02",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "002",
+      "description": "CHANGE IN THE BUDGET (REDUCED COSTS). TOTAL: $25311.",
+      "federal_action_obligation": -1959.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.040"
+     }
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Re:Baltica grants SLG75020GR0015: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75020GR0015_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:55:33+00:00",
+   "sha256_atbildei": "7169e1c1c17f2e95ea0247a167a0024663de66f53698ab8687b33c08d0add2cd",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 27270.0,
+      "federal_account": "019-0113",
+      "account_title": "Diplomatic and Consular Programs, State",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0031: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0031_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:15:48+00:00",
+   "sha256_atbildei": "6f86d97e34a932ffafe3bb06b97f80c6a4f7e4d99c52ccb53ab220da98a97bad",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 212836.0,
+      "federal_account": "072-0306",
+      "account_title": "Assistance for Europe, Eurasia, and Central Asia, Funds Appropriated to the President, US Agency for International Development",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0032: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0032_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:15:48+00:00",
+   "sha256_atbildei": "318adcf32fe9a8fc597f17dce16c45001d4cbf2caa89ccca6e9b1f375e7956a5",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 174206.12,
+      "federal_account": "072-0306",
+      "account_title": "Assistance for Europe, Eurasia, and Central Asia, Funds Appropriated to the President, US Agency for International Development",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0033: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0033_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:15:48+00:00",
+   "sha256_atbildei": "037f36d7aa6fffe2eb890b29cef6e9a91d1817fb218a131b87e54166d10602c9",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 58260.0,
+      "federal_account": "072-0306",
+      "account_title": "Assistance for Europe, Eurasia, and Central Asia, Funds Appropriated to the President, US Agency for International Development",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0034: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0034_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:15:48+00:00",
+   "sha256_atbildei": "8542053fad0e9f97016835c10e6d5d8e8f8484a65b8e363dc8bce5ba0f70d2e3",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 226219.97,
+      "federal_account": "072-0306",
+      "account_title": "Assistance for Europe, Eurasia, and Central Asia, Funds Appropriated to the President, US Agency for International Development",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0035: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0035_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:15:49+00:00",
+   "sha256_atbildei": "da188ba4de19b68b13311b1fa0d8d0051eab8694dfd303cf4918f9b652d45c72",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 249523.0,
+      "federal_account": "072-0306",
+      "account_title": "Assistance for Europe, Eurasia, and Central Asia, Funds Appropriated to the President, US Agency for International Development",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0036: federālais konts",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/awards/accounts/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0036_019",
+    "limit": 10,
+    "page": 1
+   },
+   "laiks_utc": "2026-12-01T13:15:49+00:00",
+   "sha256_atbildei": "588ac298798b079f99ebf2b6980207c8ab828f3964762af8ebaab929c50924e9",
+   "atbilde": {
+    "results": [
+     {
+      "total_transaction_obligated_amount": 177149.33,
+      "federal_account": "072-0306",
+      "account_title": "Assistance for Europe, Eurasia, and Central Asia, Funds Appropriated to the President, US Agency for International Development",
+      "funding_agency_abbreviation": "DOS",
+      "funding_agency_name": "Department of State",
+      "funding_agency_id": 315,
+      "funding_toptier_agency_id": 21,
+      "funding_agency_slug": "department-of-state"
+     }
+    ],
+    "page_metadata": {
+     "page": 1,
+     "count": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    }
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0031: darījumi (arī 2026-08-27 samazinājumi)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0031_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:39:15+00:00",
+   "sha256_atbildei": "4709fc501ef1a41b6ed7bfc001ed0b6d1e68b76ac095660541057839c4ea1590",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75023GR0031_-NONE-_19.878_-NONE-",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-08-01",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": null,
+      "description": "TO SUPPORT UKRAINIAN REFUGEES RESIDING IN LATVIA BY PROVIDING PSYCHO-SOCIAL ASSISTANCE IN TARGETED GROUPS.",
+      "federal_action_obligation": 249960.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0031_-NONE-_19.878_1",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2025-04-03",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "1",
+      "description": "THIS AWARD HAS BEEN TERMINATED IN ALIGNMENT WITH AN EXECUTIVE ORDER OR ALDAC.",
+      "federal_action_obligation": 0.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0031_-NONE-_19.878_2",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2026-08-27",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "2",
+      "description": "THIS IS AN ADMINISTRATIVE AMENDMENT TO DEOBLIGATE THE BALANCE OF U.S. SHARE OF COST. RECIPIENT COUNTERSIGNATURE IS NOT REQUIRED.",
+      "federal_action_obligation": -37124.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     }
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0032: darījumi (arī 2026-08-27 samazinājumi)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0032_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:39:17+00:00",
+   "sha256_atbildei": "77809fbe19f07153e5ef11aaca0f6f07711aa535c07e6eb1b862f48b933352e8",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75023GR0032_-NONE-_19.878_-NONE-",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-08-10",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": null,
+      "description": "TO PROVIDE CONTINUOUS, SUSTAINABLE AND SOCIALLY INCLUSIVE SUPPORT SYSTEM FOR UKRAINIAN REFUGEES AND THEIR CHILDREN IN LATVIA.",
+      "federal_action_obligation": 235200.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0032_-NONE-_19.878_1",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2025-04-01",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "1",
+      "description": "THIS AWARD HAS BEEN TERMINATED IN ALIGNMENT WITH AN EXECUTIVE ORDER OR ALDAC.",
+      "federal_action_obligation": 0.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0032_-NONE-_19.878_2",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2026-08-27",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "2",
+      "description": "THIS IS AN ADMINISTRATIVE AMENDMENT TO DEOBLIGATE THE BALANCE OF U.S. SHARE OF COST.  RECIPIENT COUNTERSIGNATURE IS NOT REQUIRED.",
+      "federal_action_obligation": -60993.88,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     }
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0033: darījumi (arī 2026-08-27 samazinājumi)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0033_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:39:18+00:00",
+   "sha256_atbildei": "aa2c34588577792d810cd9919567cc206b17caf8fd6605f60acdad4659c4121b",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75023GR0033_-NONE-_19.878_-NONE-",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-08-10",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": null,
+      "description": "TO SUPPORT UKRAINIAN REFUGEES IN LATVIA BY PROVIDING ENGLISH LANGUAGE CLASSES TO DEVELOP THEIR COMPETENCIES AND VALUE IN LABOR MARKET.",
+      "federal_action_obligation": 58860.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0033_-NONE-_19.878_001",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-09-05",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "001",
+      "description": "GRANT AMOUNT CHANGED ACCORDING TO THE AVAILABLE FUNDING (PREVIOUSLY MADE MISTAKE CORRECTED).",
+      "federal_action_obligation": -600.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     }
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0034: darījumi (arī 2026-08-27 samazinājumi)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0034_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:39:19+00:00",
+   "sha256_atbildei": "6ca10430ec5bca37d6af0139c8694d082b37795900e33156347a7c1f09ff1769",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75023GR0034_-NONE-_19.878_-NONE-",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-08-15",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": null,
+      "description": "TO SUPPORT REFUGEES FROM UKRAINE IN LATVIA BY PROVIDING LEGAL COUNSELLING AND PSYCHOLOGICAL ASSISTANCE TO REFUGEES IN REGIONS VIA MOBILE MOVABLE TRAILERS, AND RENOVATING DAYCARE ACTIVITY CENTER FOR CHILDREN.",
+      "federal_action_obligation": 249912.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0034_-NONE-_19.878_1",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2025-04-01",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "1",
+      "description": "THIS AWARD HAS BEEN TERMINATED IN ALIGNMENT WITH AN EXECUTIVE ORDER OR ALDAC.",
+      "federal_action_obligation": 0.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0034_-NONE-_19.878_2",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2026-08-27",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "2",
+      "description": "THIS IS AN ADMINISTRATIVE AMENDMENT TO DEOBLIGATE THE BALANCE OF U.S. SHAER OF COST.  RECIPIENT COUNTERSIGNATURE IS NOT REQUIRED.",
+      "federal_action_obligation": -23692.03,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     }
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0035: darījumi (arī 2026-08-27 samazinājumi)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0035_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:39:20+00:00",
+   "sha256_atbildei": "c8e9f53f173e860bf79235ec5c30785e8427eb5fc1a402fc78c0527aa61610c8",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75023GR0035_-NONE-_19.878_-NONE-",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-08-10",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": null,
+      "description": "TO SUPPORT UKRAINIAN REFUGEES IN LATVIA THROUGH A HOLISTIC TRAINING PROGRAM, TO PROMOTE THEIR SOCIAL AND ECONOMIC INTEGRATION AND INCLUSION IN THE SOCIETY.",
+      "federal_action_obligation": 249523.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     }
+    ]
+   }
+  },
+  {
+   "ko_parbauda": "Bēgļu atbalsta grants SLG75023GR0036: darījumi (arī 2026-08-27 samazinājumi)",
+   "metode": "POST",
+   "url": "https://api.usaspending.gov/api/v2/transactions/",
+   "vaicajums": {
+    "award_id": "ASST_NON_SLG75023GR0036_019",
+    "page": 1,
+    "limit": 50,
+    "sort": "action_date",
+    "order": "asc"
+   },
+   "laiks_utc": "2026-12-01T13:39:21+00:00",
+   "sha256_atbildei": "f92dd53ce6ce8e38bc1bd8bcb696f06d30e51e9b57659f9980ae17d0a591f7cb",
+   "atbilde": {
+    "page_metadata": {
+     "page": 1,
+     "next": null,
+     "previous": null,
+     "hasNext": false,
+     "hasPrevious": false
+    },
+    "results": [
+     {
+      "id": "ASST_TX_1900_SLG75023GR0036_-NONE-_19.878_-NONE-",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2023-09-10",
+      "action_type": "A1",
+      "action_type_description": "New Award",
+      "modification_number": null,
+      "description": "TO PROVIDE LATVIAN LANGUAGE TRAINING, SOCIAL INTEGRATION COURSES, AND MENTOR PROGRAM FOR UKRAINIAN REFUGEES.",
+      "federal_action_obligation": 197276.0,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     },
+     {
+      "id": "ASST_TX_1900_SLG75023GR0036_-NONE-_19.878_1",
+      "type": "04",
+      "type_description": "PROJECT GRANT (B)",
+      "action_date": "2026-08-27",
+      "action_type": "EX",
+      "action_type_description": "Other Action, Non-Financial",
+      "modification_number": "1",
+      "description": "THIS IS AN ADMINISTRATIVE AMENDMENT TO DEOBLIGATE THE BALANCE OF U.S. SHARE OF COST.  RECIPIENT COUNTERSIGNATURE IS NOT REQUIRED.",
+      "federal_action_obligation": -20126.67,
+      "face_value_loan_guarantee": 0.0,
+      "original_loan_subsidy_cost": 0.0,
+      "cfda_number": "19.878"
+     }
+    ]
+   }
+  }
+ ]
+}

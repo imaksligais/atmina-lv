@@ -55,9 +55,14 @@
                       bez data-*, tikai partija
       img_attrs     — papildu <img> atribūti (loading/decoding/width/height)
       summary_class — kopsavilkuma <p> klase
+      heading       — virsraksta (`headline`) tags kartītē, piem. "h3" profilā;
+                      none, ja virsraksts jau stāv ārpus kartītes (pretrunas lapas
+                      h1, saraksta rindas galva)
     Kājene nāk no `{% call %}` ķermeņa (BASE_URL un dalīšanās saite paliek
-    lapas tvērumā); bez call bloka kartei kājenes nav. -#}
-{% macro prv2_card(c, prefix="", card_id=false, name_link=true, register=true, img_attrs="", summary_class="") -%}
+    lapas tvērumā); bez call bloka kartei kājenes nav.
+    Secība (2026-12-12): galva → virsraksts/kopsavilkums → abas puses →
+    konteksts, lai telefonā abas puses redz uzreiz pēc kopsavilkuma. -#}
+{% macro prv2_card(c, prefix="", card_id=false, name_link=true, register=true, img_attrs="", summary_class="", heading=none) -%}
 <article class="prv2-card sev-{{ c.severity }}"{% if card_id %} id="pretruna-{{ c.id }}"{% endif %}
 {%- if register %}
              data-severity="{{ c.severity }}" data-party="{{ c.party or '' }}"
@@ -82,31 +87,24 @@
           </div>
         </div>
         <div class="prv2-meta-mid">
-          <span class="prv2-sevbadge">{{ c.severity_glyph }} {{ c.category_label or c.severity_lv }}</span>
+          <span class="prv2-sevbadge">{{ c.severity_glyph }} {{ c.badge_label }}</span>
           {% if c.topic %}<span class="prv2-topic">{{ c.topic }}</span>{% endif %}
         </div>
-        {% if c.delta_days is not none %}
+        {% if c.delta_days is number %}
         <div class="prv2-meta-right">
           <div class="prv2-datacell">
-            <span class="prv2-datacell-l">ΔT</span>
-            <span class="prv2-datacell-v">{{ c.delta_days|lv_number }}d</span>
+            <span class="prv2-datacell-v prv2-gap">{{ c.delta_days|lv_after_gap }}</span>
           </div>
         </div>
         {% endif %}
       </header>
 
-      {% if c.summary %}
+      {%- set show_heading = heading and c.headline %}
+      {% if c.summary or show_heading %}
       <section class="prv2-summary">
-        <div class="prv2-kicker">Kopsavilkums</div>
-        <p{% if summary_class %} class="{{ summary_class }}"{% endif %}>{{ c.summary | autolink_bills(bill_slugs, prefix) | safe }}</p>
+        {% if show_heading %}<{{ heading }} class="prv2-headline">{{ c.headline }}</{{ heading }}>{% else %}<div class="prv2-kicker">Kopsavilkums</div>{% endif %}
+        {% if c.summary %}<p{% if summary_class %} class="{{ summary_class }}"{% endif %}>{{ c.summary | autolink_bills(bill_slugs, prefix) | safe }}</p>{% endif %}
       </section>
-      {% endif %}
-
-      {% if c.context_note %}
-      <aside class="prv2-context">
-        <span class="prv2-context-kicker">Konteksts</span>
-        {{ c.context_note }}
-      </aside>
       {% endif %}
 
       <div class="prv2-split">
@@ -137,7 +135,7 @@
         </div>
 
         <div class="prv2-pane prv2-pane-new">
-          <div class="prv2-kicker prv2-kicker-sev">{{ c.new_label or 'Pašlaik' }}</div>
+          <div class="prv2-kicker prv2-kicker-sev">{{ c.new_label or 'Vēlāk' }}</div>
           <div class="prv2-pane-meta">
             <time datetime="{{ c.new_date }}">{{ c.new_date|lv_date }}</time>
             {% if c.new_source %}
@@ -158,6 +156,13 @@
           {% endif %}
         </div>
       </div>
+
+      {% if c.context_note %}
+      <aside class="prv2-context">
+        <span class="prv2-context-kicker">Konteksts</span>
+        {{ c.context_note }}
+      </aside>
+      {% endif %}
 {%- if caller is defined %}{{ caller() }}{% endif %}
     </article>
 {%- endmacro %}

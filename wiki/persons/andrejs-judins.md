@@ -3,22 +3,22 @@ name: Andrejs Judins
 party: Jaunā Vienotība
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 111
-votes: 8335
-contradictions: 1
-mentioned_in: 1273
-last_active: 2026-11-23
+positions: 148
+votes: 8426
+contradictions: 2
+mentioned_in: 1509
+last_active: 2026-12-10
 top_topics:
 - Tieslietas
 - Valsts pārvalde
+- Korupcija un KNAB
 - Sociālā politika
 - Vēlēšanas
-- Korupcija un KNAB
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/tieslietas|Tieslietas]] (59%), [[topics/valsts-parvalde|Valsts pārvalde]] (17%), [[topics/sociala-politika|Sociālā politika]] (8%)
-- **30d:** 2 claims, 0.1× bāzes līnija
-- **Spriedzes:** [[persons/edgars-rinkevics|Edgars Rinkēvičs]] (1 atbalsts), [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze), [[persons/ansis-pupols|Ansis Pūpols]] (1 spriedze)
-- **Pretrunas:** 1 apstiprināta; pēdējā par [[topics/sociala-politika|Sociālā politika]], 2026-10-23
+- **Top tēmas:** [[topics/tieslietas|Tieslietas]] (50%), [[topics/valsts-parvalde|Valsts pārvalde]] (23%), [[topics/korupcija-un-knab|Korupcija un KNAB]] (7%)
+- **30d:** 34 claims, 1.5× bāzes līnija
+- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (4 spriedzes), [[persons/edgars-rinkevics|Edgars Rinkēvičs]] (1 atbalsts), [[persons/ansis-pupols|Ansis Pūpols]] (1 spriedze)
+- **Pretrunas:** 2 apstiprinātas (1 retorika↔balsojums, 1 pozīciju maiņa); pēdējā par [[topics/valsts-parvalde|Valsts pārvalde]], 2026-12-10
 <!-- /SYNC-AUTO -->

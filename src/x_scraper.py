@@ -17,6 +17,8 @@ import time
 from datetime import date, datetime, timezone
 
 from twikit.errors import (
+    AccountLocked,
+    AccountSuspended,
     NotFound,
     TooManyRequests,
     UserNotFound,
@@ -46,6 +48,27 @@ MAX_RETRIES = 2  # kept for backward compat
 # `src.x_pool.reset_transaction_key`), and condemning the slot for the rest of
 # the process cost us the account's replies for a whole ingest run.
 _replies_broken_slots: set[int] = set()
+
+# A locked account (error 326) fails every request, so its slot is parked for
+# the rest of the run and the handle moves to the next slot. twikit also raises
+# AccountSuspended for a 429 on an account whose state reads «suspended»; on
+# 2026-12-09 such a slot served timelines again minutes later, so it is parked
+# only until the rate-limit reset. Before 2026-12-09 the first such error
+# returned [] and the handle lost its timeline (81 of 181 accounts that day).
+# Test: tests/test_x_scraper_locked_slot.py.
+DEAD_ACCOUNT_ERRORS = (AccountLocked, AccountSuspended)
+DEAD_SLOT_PARK_S = 6 * 3600
+SUSPENDED_429_PARK_S = 15 * 60
+
+
+def _park_dead_slot(pool, slot: int, handle: str, exc: Exception, where: str) -> None:
+    until = time.time() + DEAD_SLOT_PARK_S
+    if isinstance(exc, AccountSuspended):
+        reset = (getattr(exc, "headers", None) or {}).get("x-rate-limit-reset")
+        until = float(reset) + 2 if reset and str(reset).isdigit() else time.time() + SUSPENDED_429_PARK_S
+    pool.report_rate_limit(slot, until)
+    logger.warning("%s(@%s): slot %d account dead (%s: %s), trying next",
+                   where, handle, slot, type(exc).__name__, str(exc)[:80])
 
 
 async def _replies_with_key_repair(client, user_id: str, count: int):
@@ -324,6 +347,9 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
             pool.report_rate_limit(slot, reset_time + 2)
             logger.warning("fetch_user_tweets(@%s): slot %d rate-limited, trying next", handle, slot)
             continue
+        except DEAD_ACCOUNT_ERRORS as e:
+            _park_dead_slot(pool, slot, handle, e, "fetch_user_tweets")
+            continue
         except Exception:
             logger.exception("fetch_user_tweets: @%s lookup error", handle)
             return []
@@ -340,6 +366,9 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
             pool.report_rate_limit(slot, reset_time + 2)
             logger.warning("fetch_user_tweets(@%s): slot %d rate-limited on tweets, trying next", handle, slot)
             continue
+        except DEAD_ACCOUNT_ERRORS as e:
+            _park_dead_slot(pool, slot, handle, e, "fetch_user_tweets")
+            continue
         except TwitterException:
             logger.exception("fetch_user_tweets: API error for @%s", handle)
             return []
@@ -351,7 +380,9 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
         if result:
             for tweet in result:
                 normalized = _normalize_tweet(tweet)
-                if since_id and normalized["id"] <= since_id:
+                # int, ne teksts: pirms 2018. gada vidus ID ir 18 ciparu, un
+                # "972…" <= "2130…" ir aplams (tests/test_x_cursor.py).
+                if since_id and int(normalized["id"]) <= int(since_id):
                     continue
                 tweets.append(normalized)
                 if len(tweets) >= limit:
@@ -506,6 +537,9 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             pool.report_rate_limit(slot, reset_time + 2)
             logger.warning("fetch_user_replies(@%s): slot %d rate-limited on lookup, trying next", handle, slot)
             continue
+        except DEAD_ACCOUNT_ERRORS as e:
+            _park_dead_slot(pool, slot, handle, e, "fetch_user_replies")
+            continue
         except Exception:
             logger.exception("fetch_user_replies: @%s lookup error", handle)
             return []
@@ -524,6 +558,9 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             reset_time = e.rate_limit_reset if e.rate_limit_reset else time.time() + 60
             pool.report_rate_limit(slot, reset_time + 2)
             logger.warning("fetch_user_replies(@%s): slot %d rate-limited on replies, trying next", handle, slot)
+            continue
+        except DEAD_ACCOUNT_ERRORS as e:
+            _park_dead_slot(pool, slot, handle, e, "fetch_user_replies")
             continue
         except TwitterException:
             logger.exception("fetch_user_replies: API error for @%s", handle)
@@ -551,7 +588,9 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
         for top in result or []:
             own, foreign = _own_from_block(top, handle)
             skipped += foreign
-            fresh = [t for t in own if not _before_floor(t.get("created_at"))]
+            # `from_replies`: kursoru drīkst bīdīt tikai laika josla (src/social.py).
+            fresh = [{**t, "from_replies": True} for t in own
+                     if not _before_floor(t.get("created_at"))]
             old += len(own) - len(fresh)
             replies.extend(fresh[:limit - len(replies)])
             if len(replies) >= limit:

@@ -1,0 +1,9 @@
+{#- Atbalsta rinda pārskatā vai «Atradumā». Rādās tikai tur, kur renderis padod
+    support_noun («pārskats» / «atradums»): blog-post.html.j2 renderē arī sintēzes un
+    tematiskās analīzes, tām rindas nav. Pārskatā to aiz ievada ieliek
+    blog._place_support_line; citur tā stāv beigās. support_early = lasītājs redzējis
+    tikai ievadu, tāpēc «ja tev noderēja» vēl ir par agru.
+    Raksta saturs un tā publicēšanas hešs nemainās. #}
+{%- if support_noun %}
+  <p class="support-line">Atmiņa ir bez maksas un bez reklāmām, bet tās rīki katru mēnesi maksā naudu. {% if support_early %}<a href="{{ assets_prefix }}atbalsts.html">Palīdzi{% else %}Ja šis {{ support_noun }} tev noderēja, <a href="{{ assets_prefix }}atbalsts.html">palīdzi{% endif %} segt izmaksas, no 3&nbsp;€ mēnesī</a>.</p>
+{%- endif %}

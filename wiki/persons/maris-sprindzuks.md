@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 15
 votes: 3324
 contradictions: 0
-mentioned_in: 267
+mentioned_in: 268
 last_active: 2026-10-27
 top_topics:
 - Pilsētvide
@@ -17,6 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 1 claims
 - **Spriedzes:** [[persons/viesturs-kleinbergs|Viesturs Kleinbergs]] (2 spriedzes)
 <!-- /SYNC-AUTO -->

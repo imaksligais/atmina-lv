@@ -11,7 +11,7 @@
 {% block og_description %}{{ self.description() }}{% endblock %}
 
 {% block content %}
-<section class="pagehead-section">
+<section class="pagehead-section detail-head">
   <a href="../likumprojekti.html" class="back-link">&larr; Visi likumprojekti</a>
   {% call pagehead((bill.convocation ~ ". Saeima · " ~ bill.kind_label) if bill.convocation else "", bill.title) %}
       {{ metric("Nr.", bill.document_nr) }}

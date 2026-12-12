@@ -243,7 +243,8 @@ The outcome label ("Pieņemts", "Nod. kom.", "Likums", "Paziņojums", …) exist
 **only here**, on the agenda page — the vote page's red `<span>` is empty. It
 sits in the 9th argument of the `drawDKP_*(...)` call, keyed to the agenda ITEM,
 and `addVotesLink(DKP_HEX, VOTE_HEX)` (the same call Step 2.B reads) bridges it
-to the vote. Harvest it here, in the same visit, and pass it to Step 3.C — that
+to the vote; on a LIVE page (no `addVotesLink`) the bridge is the pattern-4 GUID
+(since 2026-11-28 the helper reads both). Harvest it here, in the same visit, and pass it to Step 3.C — that
 is the ONLY way `saeima_votes.result` becomes a source quote instead of our
 arithmetic (`result_source='agenda_label'` vs `'computed'`; BACKLOG § Saeima).
 
@@ -251,8 +252,11 @@ arithmetic (`result_source='agenda_label'` vs `'computed'`; BACKLOG § Saeima).
 cd ~/atmina
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -c "
 from src.saeima import extract_agenda_result_labels
+from src.saeima.convocation import base_url
 html = open('path/to/agenda.html', encoding='utf-8').read()
-labels = extract_agenda_result_labels(html)
+# Tā pati sasaukuma bāze kā Step 2.B meklēšanā — citādi vecākas Saeimas sēdei
+# etiķetes atslēga (LIVS15) nesakrīt ar balsojuma URL (LIVS14).
+labels = extract_agenda_result_labels(html, base_url())  # base_url(N) citam sasaukumam
 print(len(labels), 'no', len(vote_urls), 'balsojumiem ar etiķeti')
 for url, label in labels.items(): print(label, url)
 "
@@ -290,7 +294,7 @@ browser_snapshot → save to file
 
 #### 3.B: Read bill text + compose summary (MANDATORY for bill-type votes)
 
-Bill-type = vote motif contains `(nr/Lp{N})` or `(nr/Lm{N})`. For procedural votes
+Bill-type = vote motif contains `(nr/Lp{N})`, `(nr/Lm{N})` or `(nr/P{N})` (deputātu pieprasījums — see the P rule below). For procedural votes
 without a bill reference (no-confidence motion, treaty text-only, presidential
 appointments), skip to 3.C with `summary=None`. Exception — deputātu klātbūtnes
 reģistrācijai lieto kanonisko frāzi (DB konvencija 2026-07-05):
@@ -301,11 +305,25 @@ reģistrācijai lieto kanonisko frāzi (DB konvencija 2026-07-05):
    - `Lp{N}`: `https://titania.saeima.lv/LIVS{N}/saeimalivs{N}.nsf/webSasaiste?OpenView&restricttocategory={nr}`
    - `Lm{N}`: `https://titania.saeima.lv/LIVS{N}/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory={nr}`
 3. **Navigate** → document page → click bill text or annotation (`anotācija`)
-4. **Read enough** to understand SUBSTANCE — focus on first paragraphs or annotation
-5. **Compose 1-2 sentence LV summary** of what the bill actually does:
-   - GOOD: "Paaugstina aizsardzības budžeta minimumu no 3% līdz 5% no IKP sākot ar 2027. gadu"
-   - BAD: "Grozījumi Valsts aizsardzības finansēšanas likumā"
-   - **First letter and proper nouns** (2026-10-07; code 2026-10-08). `generate_claims_from_votes()` lowercases the summary's first letter for «Atbalsta: …», except acronyms («NA/AS deputātu…») and proper-noun starts listed in `src/saeima/votes.py::_PROPER_NOUN_STARTS` / `_PROPER_NOUN_RES` («Ministru kabineta…», «Saeimas…», «Finanšu ministrijas…», «Izglītības likuma…»). Starting with a verb or common noun («Paziņojums par…», «Valdības likumprojekts…», «Komisijas priekšlikums…») is always safe. If a summary must start with a proper noun that is NOT covered (check: `stance_summary_case(summary)` returns it unchanged), rephrase or report it so the list grows.
+4. **Read enough** to understand SUBSTANCE — the annotation first, then skim EVERY article of the bill text: the change people feel most is often not in the first paragraphs (28/Lp15: the tax relief for dependants was missed on 2026-12-03 and 12-10)
+5. **Kopsavilkums cilvēkam bez juridiskām zināšanām** (operatora lēmums 2026-12-11; noteikums dzīvo tikai šeit, citi faili uz to norāda). Lasītājam vienreiz telefonā izlasot jāsaprot, kas mainītos:
+   1. **Pirmais teikums — kas mainītos un kam:** ko kāds drīkstētu, nedrīkstētu, maksātu vai saņemtu. Ja var, arī kā ir tagad. Ne «precizē / pilnveido / nosaka regulējumu», ne iesniedzējs, ne «14. Saeimas valdības likumprojekts, ko turpina izskatīt …».
+   2. **2–4 teikumi, katrs līdz 30 vārdiem** (vēlams līdz 20), viena doma teikumā; kopā parasti 30–65 vārdi. Garā grozījumā izvēlies 2–4 cilvēkiem svarīgākās izmaiņas un pasaki «ir arī citas izmaiņas».
+   3. **Terminu aizstāj vai paskaidro turpat** («galvojums nozīmē: ja uzņēmums nenorēķinātos, maksātu valsts»). Likuma pantus un direktīvu numurus neraksti.
+   4. **Izteiksme:** projekts, kas vēl nav likums, — vēlējuma («varētu», «būtu jāmaksā»), arī ja lasījumā atbalstīts; galīgi pieņemts likums (iznākums «Likums») — nākotne; lēmumi par amatpersonām un sesijām — tagadne. Citam lēmuma projektam sāc ar lietvārdu («Atļauja …»): «Iebilst pret: Saeima atļauj …» lasās kā pretruna.
+   5. **Juridisko spēku nemaini:** «ļauj» nav «uzliek», «atliek» nav «ļauj atlikt», galvojums nav aizdevums. Nosacījumi un izņēmumi, kas maina nozīmi, paliek. Iesniedzēju mērķus un aprēķinus piedēvē iesniedzējiem. Skaitļi un uzvārdi — tikai no dokumenta.
+   6. **Iesniedzējs un izcelsme — aiz satura, īsi:** «Iesniedza valdība.», «Iesniedza desmit deputāti, pirmais parakstītājs — …», «Valdība to iesniedza 14. Saeimas laikā (1506/Lp14).» Komisiju, kas rosināja turpināt izskatīšanu, nemini.
+   7. **Pašās beigās — ko izšķīra ŠIS balsojums**, ja tas nav lasījums vai galīgais lēmums: «Šis balsojums izšķīra tikai to, vai projektu nodot izskatīšanai komisijā.» / «… vai projektu izskatīt steidzami — divos lasījumos, nevis trijos.» / «… vai projektu iekļaut šīs sēdes darba kārtībā.»
+   - Slikti: «14. Saeimas valdības likumprojekts (1506/Lp14), ko 15. Saeimā turpina izskatīt pēc … komisijas ierosinājuma, ļauj iestādes vadītājam atstādināt ierēdni no amata jau tad, kad …» → Labi: «Iestādes vadītājs varētu atstādināt ierēdni un apturēt viņa algu jau tad, kad viņš kriminālprocesā atzīts par aizdomās turēto; tagad to drīkst tikai pēc kriminālvajāšanas sākuma. Lēmums būtu jāpārskata vismaz reizi divos gados. Attaisnotam ierēdnim izmaksātu aizturēto algu. Valdība to iesniedza 14. Saeimas laikā (1506/Lp14).»
+   - Slikti: «… izpildītu parādnieka darbības finansējuma otrās daļas izmaksas nosacījumus …» → Labi: «Atļauja finanšu ministram valsts vārdā galvot par aviokompānijas “airBaltic” saistībām 175 miljonu eiro apmērā. Galvojums nozīmē: ja uzņēmums pats nenorēķinātos, maksātu valsts.»
+   - Slikti: «Precizē dabas resursu nodokļa piemērošanu …» → Labi: «Dabas resursu nodoklis no 2027. gada būtu jāmaksā arī par degvielas filtriem …»
+   - **Pārbaudi PIRMS 3.C** (pēc tam katrs labojums nozīmē ~85 stances): izlasi tekstu aiz «Atbalsta: » un «Iebilst pret: », un
+     ```python
+     from src.saeima.summaries import summary_readability_problems
+     assert summary_readability_problems(summary) == []   # garš teikums, procedūras sākums, >90 vārdi
+     ```
+     Tukšs saraksts nozīmē tikai to, ka forma kārtībā; saprotamību un faktus pārbaudi pats pret dokumentu.
+   - **First letter and proper nouns** (2026-10-07; code 2026-10-08). `generate_claims_from_votes()` lowercases the summary's first letter for «Atbalsta: …», except acronyms («NA/AS deputātu…») and proper-noun starts listed in `src/saeima/votes.py::_PROPER_NOUN_STARTS` / `_PROPER_NOUN_RES` («Ministru kabineta…», «Saeimas…», «Finanšu ministrijas…», «Izglītības likuma…»). Starting with a verb or common noun («Degvielai vēl trīs mēnešus…», «Paziņojums par…», «Komisijas priekšlikums…») is always safe for the letter. If a summary must start with a proper noun that is NOT covered (check: `stance_summary_case(summary)` returns it unchanged), rephrase or report it so the list grows.
    - **Collective petitions / draft decisions: name the object voted on** (2026-10-07; code 2026-10-08). Saeima votes on the COMMITTEE'S PROPOSAL, not on the petition's demand. For a decision vote (motif «Par N Latvijas pilsoņu kolektīvā iesnieguma "…" turpmāko virzību (nr/Lm{N})»), open «Lēmumprojekta teksts» (not the «elektroniski» copy), take its body text and let the helper read the verb — do not eyeball it:
      ```python
      from src.saeima.petitions import petition_decision_verb, petition_polarity_problem
@@ -313,6 +331,7 @@ reģistrācijai lieto kanonisko frāzi (DB konvencija 2026-07-05):
      problem = petition_polarity_problem(summary, decision)
      ```
      `decision is None` → STOP, read the draft yourself and report; never guess. Write the summary as «Komisijas priekšlikums <verb> … kolektīvo iesniegumu "…" …» — REQUIRED for «noraidīt» / «atstāt bez virzības», recommended for «nodot». Never write the petition's demand for a rejecting draft, and never write the outcome («virzība noraidīta») into a «nodot» summary: both invert every ballot. `problem` must be None before 3.C; pass `petition_decision=decision` to `process_vote_snapshot()`. Procedural sub-votes on the same nr («Par iekļaušanu nākamās sēdes darba kārtībā. Par …», «Par nodošanu … komisijai. Par …») vote on a different proposal — no `petition_decision`. See wiki/CHANGELOG.md 2026-10-08 (6).
+   - **Deputātu pieprasījumi `(nr/P{N})`: name the request, never the policy in its title** (2026-12-02). A `/P` document is a request to a minister (KR 124. pants), usually CRITICISING the policy its title names; «Par» = support for sending the request. Document URL: `…/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory={nr}` → «Pieprasījuma teksts» (scanned PDF — read the page images). Write «Deputātu pieprasījums <adresātam ar amatu un vārdu>, kas <apšauba / kritizē / prasa paskaidrot> …, noraidīts (Par:Pret)». Never «iniciatīva/lēmumprojekts/priekšlikums par <title>»: in 24 of 67 historic rows that made «Atbalsta: …» read as support for the criticised policy (73/P14 «tālmācības aizliegšana»). The request's accusations stay attributed («kas apgalvo, ka …»), never stated in our voice. Fix + evidence: `data/{fix,rollback}_p14_summaries_2026-12-02{,b}.sql`, wiki/CHANGELOG.md 2026-12-02 (3).
 
 **Tips:**
 - The annotation (`anotācija`) is usually the cleanest source
@@ -479,7 +498,26 @@ if problems:
     raise SystemExit(1)
 ```
 
-`checked == 0` is normal here (most sittings have no petition). Reasons:
+**Summary readability — same `SESSION_DATE` pass** (rule: 3.B item 5):
+
+```python
+from src.saeima.summaries import votes_summary_readability
+db = get_db()
+checked, problems = votes_summary_readability(db, SESSION_DATE)
+db.close()
+print(f"kopsavilkumu lasāmība: pārbaudīti {checked}, problēmas {len(problems)}")
+for vid, motif, reasons in problems:
+    print(f"  STOP vote_id={vid} {reasons}  {motif[:70]}")
+if checked == 0 or problems:
+    raise SystemExit(1)
+```
+
+`checked` = the sitting's votes with a summary, attendance registrations excluded.
+Fix = rewrite the summary per 3.B and rebuild the `saeima_vote` stances in the
+same script with a paired rollback — never `saeima_votes.summary` alone
+(precedent: `scripts/fix_vote_summaries_plain_2026-12-11.py`).
+
+Collective-petition gate: `checked == 0` is normal there (most sittings have no petition). Reasons:
 `decision_missing` / `decision_unrecorded` — the draft verb was not passed;
 `object_unnamed` — a rejecting draft whose summary does not start «Komisijas
 priekšlikums noraidīt|atstāt»; `rejection_wording` — a «nodot» draft whose
@@ -579,7 +617,7 @@ DB tables: saeima_votes (incl. summary), saeima_individual_votes, claims
 
 ## What Gets Stored
 
-- `saeima_votes` — vote motif, totals (par/pret/atturas), result, topic (auto-mapped), document_url, document_nr, **summary** (1-2 sentence description of what the bill actually does)
+- `saeima_votes` — vote motif, totals (par/pret/atturas), result, topic (auto-mapped), document_url, document_nr, **summary** (plain-language description of what would change, 3.B item 5)
 - `saeima_individual_votes` — each deputy's name, faction, vote, linked politician_id
 - `claims` — stance = "Balsoja PAR/PRET/ATTURĒJĀS", confidence = 1.0, **claim_type = 'saeima_vote'**, **document_id = NULL**. Vote provenance is the `saeima_individual_votes` join on `opponent_id` + `source_url` + `stated_at` — **do NOT write `documents` rows with `platform='saeima'`** (banned by CLAUDE.md #6 / 2026-04-25 strukturālā sanācija; `src/saeima/` no longer creates them).
 
@@ -674,9 +712,8 @@ canonical politician. The raw deputy_name is the audit trail — keep it.
 `saeima_votes.summary` is rendered right below `saeima_votes.motif`. Writing
 `"Grozījumi X likumā (2. lasījums, steidzams); X likums paredz..."` duplicates
 the title and wastes reading attention. Start the summary with the
-SUBSTANCE — what the bill actually does, who initiated it, why the coalition
-split. Procedural metadata like readings and steidzams is already on the
-card.
+SUBSTANCE — full rule: Step 3.B item 5. Procedural metadata like readings and
+steidzams is already on the card.
 
 ### Flag non-standard cases, don't paper over them
 If a vote's motif doesn't fit the topic map cleanly, the result is that the

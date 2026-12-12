@@ -786,6 +786,18 @@ class TestParseAgendaSynthetic:
         assert parse_agenda_snapshot(glued)[0].individual_submitters == [
             "Jana Simanovska", "Andris Sprūds"]
 
+    def test_lowercase_deputati_in_title_is_not_a_submitter(self):
+        """Īsta 20.11.2026. darba kārtība: mandātu lēmumprojektu nosaukumā ir
+        «… ievēlētie deputāti pilda …», un 500 zīmju logs to nogrieza līdz «pi»,
+        «pilda M» (backlog/saeima.md (g)). Iesniedzēju etiķete ir «Deputāti»
+        ar lielo burtu, kam seko vārds."""
+        from pathlib import Path
+        text = (Path(__file__).parent / "fixtures" / "saeima_snapshots"
+                / "agenda_2026-11-20.yml").read_text(encoding="utf-8")
+        by_nr = {b.document_nr: b.individual_submitters for b in parse_agenda_snapshot(text)}
+        assert [nr for nr in ("16/Lm15", "22/Lm15", "23/Lm15", "24/Lm15") if by_nr[nr]] == []
+        assert len(by_nr["13/Lm15"]) == 10 and by_nr["13/Lm15"][0] == "Edvards Smiltēns"
+
     def test_title_quotes_unescaped(self):
         # Accessibility-tree cells are YAML strings: an inner quote arrives as
         # \" and was stored verbatim in 14 titles (132/P14; 2026-10-20).

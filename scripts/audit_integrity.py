@@ -90,14 +90,20 @@ ACCEPTED_9: frozenset[int] = frozenset({77, 87, 96, 100, 119, 135, 145})
 # 9b: partija pārbaudīta ar roku pret svaigiem avotiem (2026-10-12): Braže JV,
 # Vītols AS, Melbārde JV, Lāce PRO, Uzulnieks izslēgts no ZZS → bezpartejisks,
 # Raivis Melnis bezpartejisks («Melnis (ZZS)» avotos = Kaspars Melnis).
-ACCEPTED_9B: frozenset[int] = frozenset({15, 64, 155, 158, 159, 224})
+# + 2026-11-28 (operators): Purgailis 307, Staņēvičs 308, Jaunzems 309
+# bezpartejiski (LSM 17.11.); Bergholcs 240 AS; Lipšāns 306 bezpartejisks
+# (LSM 17.11., puaro.lv; «(AS)» = kandidēja AS sarakstā, CVK SV2026 Zemgale 12.).
+ACCEPTED_9B: frozenset[int] = frozenset({15, 64, 155, 158, 159, 224, 240, 306, 307, 308, 309})
 # 17. pārbaude: zināmie/pieņemtie claim id (bāzlīnija 2026-08-05, 11 id).
 # + 729912, 729930 (2026-10-12): jauns.lv teksta tiešraide — pārskrāpēšana
 # patur tikai jaunākos ierakstus (T12), arhīva kopijas nav.
+# + 756022 (operators 2026-11-28): Delfi doc 165090 pārskrāpēts 23.11. uz maksas
+# sienas tīzeri; citāts pārbaudīts tikai 22.11. izvērtējumā — kopijas nav
+# (dzīvā lapa, Wayback CDX, D: kopijas 22.11./24.11., chunki).
 ACCEPTED_17: frozenset[int] = frozenset({
     7481, 18095, 18096, 18377, 20450, 20538, 20802,
     548162, 548267, 548268, 555829,
-    729912, 729930,
+    729912, 729930, 756022,
 })
 
 # --- Sliekšņi (prompta triāžas noteikumi) -----------------------------------
@@ -645,11 +651,11 @@ def check_15(ctx: Ctx) -> CheckResult:
 def check_13(ctx: Ctx) -> CheckResult:
     """`scripts/audit_vector_staleness.run_audit` ar skripta noklusējumiem
     (kandidāti no `data/fix_*.sql`, izlase 300, kontrole 25 no
-    `reembed_elektr_vectors_2026-08-03.ids`). `method_ok=False` → 2."""
-    from scripts.audit_vector_staleness import extract_fix_file_ids, run_audit
+    `CONTROL_IDS_FILE`). `method_ok=False` → 2."""
+    from scripts.audit_vector_staleness import CONTROL_IDS_FILE, extract_fix_file_ids, run_audit
 
     ids = extract_fix_file_ids(ctx.data_dir)
-    cpath = ctx.data_dir / "reembed_elektr_vectors_2026-08-03.ids"
+    cpath = ctx.data_dir / CONTROL_IDS_FILE
     control = [int(x) for x in cpath.read_text().split()][:25] if cpath.exists() else []
     rep = run_audit(ctx.db_path, ids, sample=300, control_ids=control, embed_fn=ctx.embed_fn)
     return CheckResult(

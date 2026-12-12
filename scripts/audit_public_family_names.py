@@ -17,7 +17,8 @@ parādās kā politiķis (saites) — atsevišķa informācijas grupa. 2026-11-2
 bez slēpšanas → 249 trāpījumi profilos (krīt), ar slēpšanu → 0.
 `EXPLAINED` = izskaidroti izņēmumi ar iemeslu.
 
-Exit 0 — nav neizskaidrotu trāpījumu profilos; 1 — ir.
+Exit 0 — nav neizskaidrotu trāpījumu profilos; 1 — ir, vai saucējs 0 (0 vārdu
+vai 0 failu). Kopš 2026-11-28 to palaiž `scripts/deploy.sh` preflight.
 """
 
 from __future__ import annotations
@@ -112,6 +113,10 @@ def main() -> int:
     root = Path(args.output)
     n_files, hits = find_hits(root, names)
     print(f"[saucējs] vārdi {len(names)}; faili {n_files} — {root}")
+    if not names or not n_files:
+        # Deploy preflight (2026-11-28): tukšs saucējs = vārti neko nepārbaudīja.
+        print("[FLAG] saucējs 0 — nepareiza DB vai koks; vārti nevar apliecināt neko")
+        return 1
     own, explained, other, politicians = [], [], [], []
     from collections import Counter
 

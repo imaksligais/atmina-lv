@@ -27,9 +27,7 @@ import src.social as social_mod
 @pytest.fixture
 def tmp_social_db(tmp_path, monkeypatch):
     """Isolated DB per test. Redirects get_db in src.db so
-    insert_document (frozen DB_PATH default) routes to the tmp file. Also
-    stubs out embed_document and insert_chunks on src.social so tests don't
-    drag in the sentence-transformer model for a role-assignment check."""
+    insert_document (frozen DB_PATH default) routes to the tmp file."""
     db_path = str(tmp_path / "atmina_test.db")
     db_mod.init_db(db_path)
 
@@ -45,11 +43,6 @@ def tmp_social_db(tmp_path, monkeypatch):
     # (2026-08-18) calls match_politicians(), which loads name forms from the DB.
     monkeypatch.setattr(matcher_mod, "get_db", _redirected_get_db)
     matcher_mod._clear_politician_cache()
-
-    # Skip real embeddings — they'd load a 100MB transformer model for a
-    # test that only cares about role in document_politicians.
-    monkeypatch.setattr(social_mod, "embed_document", lambda text: [])
-    monkeypatch.setattr(social_mod, "insert_chunks", lambda *a, **kw: None)
 
     # Seed tracked politicians with registered twitter handles.
     #   id=1 Testa Politiķis — first_party fetch account (the classic case).
@@ -265,6 +258,28 @@ def test_store_tweets_dedup_different_url_does_not_merge(tmp_social_db):
     assert len(doc_ids2) == 2, "a different tweet is a separate document"
     assert _junctions(tmp_social_db, doc_ids2[0]) == before, "different-url must not merge"
     assert _junctions(tmp_social_db, doc_ids2[1]) == {(1, "subject")}
+
+
+def test_store_tweets_renamed_account_same_status_stays_one_document(tmp_social_db):
+    """Fails if a tweet re-read after its author renamed the account becomes a
+    second document — 28.11. @GirtsJaunzems13 → @GirtsJaunzemsLV: status
+    2124251957049078180 was stored again as doc 170875 (= 164776), because the
+    copypasta gate saw a different author. Same status ID = same post; the
+    stored URL stays, because claims key on it (Data Contract #3)."""
+    from src.social import _store_tweets
+    text = "Cerams, ka šis pavērs vēl plašākas iespējas Latvijas eksportam un uzņēmējiem."
+    tweet = {"text": text, "source_url": "https://x.com/OtrsPolitikis/status/7777777777",
+             "created_at": "2026-11-21T21:21:47+00:00", "lang": "lv"}
+    _store_tweets([tweet], opponent_id=2)
+    tmp_social_db.execute("UPDATE social_accounts SET handle = 'OtrsPolitikisLV' WHERE opponent_id = 2")
+    tmp_social_db.commit()
+    _store_tweets([{**tweet, "source_url": "https://x.com/OtrsPolitikisLV/status/7777777777"}],
+                  opponent_id=2)
+
+    rows = tmp_social_db.execute("SELECT id, source_url FROM documents").fetchall()
+    assert len(rows) == 1, "same status ID under a renamed handle is the same post"
+    assert rows[0][1] == "https://x.com/OtrsPolitikis/status/7777777777"
+    assert _junctions(tmp_social_db, rows[0][0]) == {(2, "subject")}
 
 
 def test_store_tweets_relay_feed_cross_author_subject(tmp_social_db):
@@ -669,7 +684,8 @@ def test_fetch_twitter_twice_in_one_process_keeps_fetching(tmp_social_db, tmp_pa
         async def get_user_tweets(self, user_id, tweet_type, count):
             await self.http.get(url)
             kind = "atbilde" if tweet_type == "Replies" else "tvīts"
-            tid = f"{user_id}{1 if tweet_type == 'Replies' else 2}"
+            # X ID vienmēr ir skaitlis; konta garums dara to katram kontam savu.
+            tid = f"{len(user_id)}{1 if tweet_type == 'Replies' else 2}"
             return [SimpleNamespace(
                 id=tid,
                 full_text=f"{user_id} {kind}: pietiekami garš teksts par budžetu un Saeimas darbu šonedēļ.",
@@ -702,3 +718,44 @@ def test_fetch_twitter_twice_in_one_process_keeps_fetching(tmp_social_db, tmp_pa
     assert len(second) == 2, second
     # Tvītiem un atbildēm pietiek ar vienu konta uzmeklēšanu.
     assert lookups == ["TestaPolitikis", "OtrsPolitikis"]
+
+
+def test_mention_fetch_of_stored_retweet_adds_no_second_document(tmp_social_db, monkeypatch):
+    """09.12.2026: the mention path re-stored a politician's retweet as a new row.
+
+    X cuts a retweet's own ``full_text`` at 140 chars. The timeline path
+    rebuilds the full text (``x_scraper._tweet_text``), the mention path kept
+    the cut one, so ``content_hash`` never matched: 76 copies on 09.12., 151 on
+    13.11., each back in the extraction queue. Now both paths store one row, and
+    a second retweeter whose own timeline was not loaded joins it as
+    'mentioned', as on the timeline path (test above)."""
+    from types import SimpleNamespace as NS
+
+    from src import x_mentions, x_scraper
+
+    full = ("Ministrs šodien skaidroja budžeta grozījumus un to, kāpēc pašvaldību "
+            "aizņēmumu griesti nākamgad paliks iepriekšējā līmenī, lai gan opozīcija "
+            "to vērtē kā nepietiekamu atbalstu reģioniem.")
+    original = NS(id="9", full_text=full, text=full,
+                  user=NS(screen_name="kads_zurnalists", name="Žurnālists"))
+
+    def _rt(tid, handle):
+        return NS(id=tid, full_text=f"RT @kads_zurnalists: {full[:117]}…", text=None,
+                  retweeted_tweet=original, created_at_datetime=None, lang="lv",
+                  user=NS(screen_name=handle, name=handle),
+                  reply_count=0, retweet_count=0, favorite_count=0)
+
+    rt1, rt2 = _rt("555", "TestaPolitikis"), _rt("556", "OtrsPolitikis")
+    social_mod._store_tweets([x_scraper._normalize_tweet(rt1)], opponent_id=1)
+
+    async def _fetch(handle_to_pid, *a, **k):
+        return [x_mentions._normalize_mention(t, handle_to_pid) for t in (rt1, rt2)], 0
+
+    monkeypatch.setattr(social_mod, "fetch_mentions", _fetch)
+    monkeypatch.setattr(social_mod, "reset_pool", lambda *a, **k: None)
+    monkeypatch.setattr(social_mod, "append_ingest_entry", lambda **kw: None)
+    social_mod.fetch_all_mentions()
+
+    rows = tmp_social_db.execute("SELECT id, platform FROM documents").fetchall()
+    assert len(rows) == 1, f"viens tvīts, {len(rows)} dokumenti: {[tuple(r) for r in rows]}"
+    assert _junctions(tmp_social_db, rows[0][0]) == {(1, "subject"), (2, "mentioned")}

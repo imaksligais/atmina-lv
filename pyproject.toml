@@ -61,7 +61,6 @@ ignore = [
 "scripts/*" = ["E402", "F401", "F841", "ARG005", "B007", "E401", "E701", "B905", "UP009"]
 # Monolith modules slated for Phase 1-4 split — defer style cleanup to
 # the refactor that touches them.
-"src/generate.py" = ["E402", "F401", "F841", "B007", "UP031", "E702"]
 "src/ingest.py" = ["E402", "F401", "F841", "B007", "B005"]
 "src/db.py" = ["E402", "F401", "F841"]
 # Pre-existing findings in modules NOT slated for refactor — documented as

@@ -127,15 +127,21 @@ def test_flagged_point_whose_getTechDKP_renders_nothing_stops_with_exit_2(
     assert "getTechDKP" in captured.err and POINT in captured.err
 
 
-@pytest.mark.parametrize("day, expect_rc", [(17, 0), (24, 2)])
+@pytest.mark.parametrize("day, expect_rc, dkid", [
+    (17, 0, "1f916d52b0704078b3b57e95872f1df8"),
+    (17, 0, "1f916d52-b070-4078-b3b5-7e95872f1df8"),
+    (24, 2, "1f916d52b0704078b3b57e95872f1df8"),
+])
 def test_live_session_is_audited_through_dashed_dkid_for_its_own_date(
-        tmp_path, monkeypatch, capsys, day, expect_rc):
-    """Dzīvā rinda (`uuid=None`) ar `--tech`: DkId nāk bez domuzīmēm, un `nr=` bez
-    tām atdod tukšu darba kārtību (mērīts 2026-11-10); `active=1` rīt rāda citu
-    sēdi, tāpēc `nr={DkId}` punktu datumam jāsakrīt ar prasīto dienu."""
+        tmp_path, monkeypatch, capsys, day, expect_rc, dkid):
+    """Dzīvā rinda (`uuid=None`) ar `--tech`: DkId nāca bez domuzīmēm (09-17), no
+    2026-11-17 — ar tām (backlog/saeima.md (h)); `nr=` bez domuzīmēm atdod tukšu
+    darba kārtību (mērīts 2026-11-10), tāpēc abas formas → GUID ar domuzīmēm.
+    `active=1` rīt rāda citu sēdi, tāpēc `nr={DkId}` punktu datumam jāsakrīt
+    ar prasīto dienu."""
     live = _session(day=day, uuid=None)
     pages = {
-        live["url"]: 'var actualXML_DkId="1f916d52b0704078b3b57e95872f1df8";\n'
+        live["url"]: f'var actualXML_DkId="{dkid}";\n'
                      'drawDKP_Hd("Saeimas sēde","","","IsActual","1");\n',
         f"{BASE}/DK?ReadForm&nr={UUID}": _fx("agenda_item42_2026-09-17.html"),
         _tech_url(actual=True): _fx("getTechDKP_item42_2026-09-17.html"),
