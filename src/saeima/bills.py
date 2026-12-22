@@ -266,6 +266,56 @@ def _parse_vote_datetime(date_str: Optional[str], time_str: Optional[str]) -> Op
         return None
 
 
+# Iestādes, ko ielāde pieņem kā iesniedzēju (`institutional_submitter`). Nezināms
+# nosaukums JAUNAM dokumentam ir STOP (`scripts/ingest_saeima_session.py`): klusi
+# pieņemts tas kļūtu par paliekošu kļūdainu iesniedzēju. Sarakstu papildina tikai
+# ar operatora «jā».
+KNOWN_INSTITUTIONAL_SUBMITTERS = frozenset({
+    "Ministru kabinets",
+    "Saeimas Prezidijs",
+    # Saeimas komisijas
+    "Tautsaimniecības, agrārās, vides un reģionālās politikas komisija",
+    "Juridiskā komisija",
+    "Sociālo un darba lietu komisija",
+    "Aizsardzības, iekšlietu un korupcijas novēršanas komisija",
+    "Cilvēktiesību un sabiedrisko lietu komisija",
+    "Izglītības, kultūras un zinātnes komisija",
+    "Valsts pārvaldes un pašvaldības komisija",
+    "Budžeta un finanšu (nodokļu) komisija",
+    "Eiropas lietu komisija",
+    "Mandātu, ētikas un iesniegumu komisija",
+    "Pagaidu Mandātu, ētikas un iesniegumu komisija",
+    "Publisko izdevumu un revīzijas komisija",
+    "Pieprasījumu komisija",
+    "Ārlietu komisija",
+    "Ilgtspējīgas attīstības komisija",
+    "Ilgtspējīgas attīstības un demogrāfijas jautājumu komisija",
+    "Nacionālās drošības komisija",
+    "Pilsonības, migrācijas un sabiedrības saliedētības komisija",
+    # Konstitucionālās iestādes
+    "Latvijas Bankas padome",
+    "Augstākā tiesa",
+    "Valsts kontrole",
+    "Valsts prezidents",
+})
+
+
+def _submitter_key(name: str) -> str:
+    return " ".join(name.replace(",", " ").casefold().split())
+
+
+_SUBMITTER_BY_KEY = {_submitter_key(n): n for n in KNOWN_INSTITUTIONAL_SUBMITTERS}
+
+
+def canonical_submitter(name: str) -> str:
+    """Zināmas iestādes nosaukums mūsu rakstībā; nezināmu atgriež nemainītu.
+
+    titania raksta «Valsts Prezidents» un «Pagaidu Mandātu ētikas un iesniegumu
+    komisija» (bez komata) — atšķiras tikai lielie burti un komati.
+    """
+    return _SUBMITTER_BY_KEY.get(_submitter_key(name), name)
+
+
 # ---------------------------------------------------------------------------
 # Bill upsert & stage append (Phase 1A)
 # ---------------------------------------------------------------------------

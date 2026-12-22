@@ -4,21 +4,21 @@ party: Apvienotais saraksts
 role: Rīgas domes Pilsētas attīstības komitejas priekšsēdētājs; ekonomikas ministra
   padomnieks (no 2026-11-24)
 relationship_type: tracked
-positions: 29
+positions: 31
 votes: 0
 contradictions: 0
-mentioned_in: 174
-last_active: 2026-11-19
+mentioned_in: 211
+last_active: 2026-12-14
 top_topics:
 - Pilsētvide
 - Pašvaldības
-- Sports
 - Transports
+- Sports
 - Degviela un enerģētika
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/pilsetvide|Pilsētvide]] (45%), [[topics/pasvaldibas|Pašvaldības]] (17%), [[topics/sports|Sports]] (14%)
-- **30d:** 3 claims, 0.7× bāzes līnija
+- **Top tēmas:** [[topics/pilsetvide|Pilsētvide]] (42%), [[topics/pasvaldibas|Pašvaldības]] (16%), [[topics/transports|Transports]] (16%)
+- **30d:** 2 claims, 0.4× bāzes līnija
 - **Spriedzes:** [[persons/elina-treija|Elīna Treija]] (1 spriedze)
 <!-- /SYNC-AUTO -->

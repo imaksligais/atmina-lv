@@ -3,19 +3,20 @@ name: Mairita Lūse
 party: Progresīvie
 role: Saeimas deputāte
 relationship_type: tracked
-positions: 17
-votes: 3779
+positions: 21
+votes: 3898
 contradictions: 0
-mentioned_in: 105
-last_active: 2026-12-10
+mentioned_in: 114
+last_active: 2026-12-17
 top_topics:
 - Sociālā politika
-- Valsts pārvalde
 - Aizsardzība un drošība
+- Koalīcija un partijas
+- Valsts pārvalde
 - Budžets un finanses
-- Digitālā politika
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 11 claims
+- **Top tēmas:** [[topics/sociala-politika|Sociālā politika]] (24%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (10%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (10%)
+- **30d:** 8 claims, 2.3× bāzes līnija
 <!-- /SYNC-AUTO -->

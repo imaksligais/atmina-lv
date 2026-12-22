@@ -1,7 +1,7 @@
 # Melnraksts. Avoti un datumi pārņemti tikai no četriem norādītajiem rakstiem.
 slug: saites-visvanati-2026
 title: 'Kas ar ko saistīts: pilsonības, institūts un uzņēmumi'
-data_date: '2026-11-20'
+data_date: '2026-12-21'
 draft: false
 articles:
   visvanati-pilsoniba-2026: Divas Saeimas pilsonības vienai ģimenei
@@ -429,7 +429,7 @@ entities:
       label: LETA, firmas.lv
       url: https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas
     article: s-baltic-uzturesanas-atlaujas-2026#gtech-un-lights-akcijas-bez-balsstiesibam-par-50-000-
-  unknown: Vai akcionāri par šo ieguldījumu saņēma uzturēšanās atļauju, nav zināms.
+  unknown: Kuri akcionāri par šo ieguldījumu saņēma uzturēšanās atļauju, nav zināms. Žurnāls «Ir» ar PMLP datiem ziņoja par astoņām atļaujām.
 - id: lights-medical
   type: company
   name: AS «LIGHTS Medical»
@@ -551,14 +551,6 @@ entities:
   summary: 10 GTECH + 11 LIGHTS. Divi ir Hoppstaedter un Kanans Višvanats; pārējo 19 vārdus nepublicējam.
   not_claimed: Saite nav pārkāpums.
   zone: citi
-- id: privatpersona
-  type: aggregate
-  name: Privātpersona · 5 %
-  pos:
-  - 210
-  - 660
-  summary: LIGHTS Medical akcionārs; vārdu nepublicējam.
-  not_claimed: Saite nav pārkāpums.
 - id: ls-vietne
   type: group
   name: LIGHTS projekta vietne
@@ -1021,7 +1013,7 @@ links:
   source:
     label: UR akcionāri (datu kopa vairs nav publiska)
     url: https://data.gov.lv/dati/lv/dataset/stockholders
-  article: visvanati-pilsoniba-2026#as-gtech-un-as-lights-21-iemaksa-pa-50-000-
+  article: visvanati-pilsoniba-2026#as-gtech-un-as-lights-21-akciju-pakete-pa-50-000-
 - id: s37
   from: linde
   to: lights
@@ -1054,7 +1046,7 @@ links:
   source:
     label: UR akcionāri (datu kopa vairs nav publiska)
     url: https://data.gov.lv/dati/lv/dataset/stockholders
-  article: visvanati-pilsoniba-2026#as-gtech-un-as-lights-21-iemaksa-pa-50-000-
+  article: visvanati-pilsoniba-2026#as-gtech-un-as-lights-21-akciju-pakete-pa-50-000-
 - id: s40
   from: akcionari21
   to: gtech
@@ -1106,47 +1098,36 @@ links:
   from: linde
   to: lights-medical
   verb: ir 50 % akciju īpašniece
-  period: Dati uz 2026. gada 24. oktobri; iegādes datums nav zināms
+  period: Pārbaudīts 2026. gada 21. decembrī; iegādes datums nav zināms
   tier: 1
   kind: ipasums
   source:
-    label: UR akcionāri (datu kopa vairs nav publiska)
-    url: https://data.gov.lv/dati/lv/dataset/stockholders
+    label: UR ieraksts
+    url: https://info.ur.gov.lv/#/legal-entity/40203396521
   article: s-baltic-uzturesanas-atlaujas-2026#gtech-un-lights-akcijas-bez-balsstiesibam-par-50-000-
 - id: s45
   from: lights
   to: lights-medical
-  verb: ir 20 % akciju īpašniece
-  period: Dati uz 2026. gada 24. oktobri; iegādes datums nav zināms
+  verb: ir 25 % akciju īpašniece
+  period: UR norādītais datums — 2026. gada 25. oktobris; pārbaudīts 21. decembrī
   tier: 1
   kind: ipasums
   source:
-    label: UR akcionāri (datu kopa vairs nav publiska)
-    url: https://data.gov.lv/dati/lv/dataset/stockholders
+    label: UR ieraksts
+    url: https://info.ur.gov.lv/#/legal-entity/40203396521
   article: s-baltic-uzturesanas-atlaujas-2026#gtech-un-lights-akcijas-bez-balsstiesibam-par-50-000-
+  caveat: 2026. gada 24. oktobrī reģistrs rādīja 20 %.
 - id: s46
   from: invest-in-latvia
   to: lights-medical
   verb: ir 25 % akciju īpašniece
-  period: UR datos norādīts 2025. gada 22. janvāris; iegādes datums nav zināms
+  period: UR datos norādīts 2025. gada 22. janvāris; iegādes datums nav zināms; pārbaudīts 2026. gada 21. decembrī
   tier: 1
   kind: ipasums
   source:
-    label: UR akcionāri (datu kopa vairs nav publiska)
-    url: https://data.gov.lv/dati/lv/dataset/stockholders
+    label: UR ieraksts
+    url: https://info.ur.gov.lv/#/legal-entity/40203396521
   article: s-baltic-uzturesanas-atlaujas-2026#gtech-un-lights-akcijas-bez-balsstiesibam-par-50-000-
-- id: s47
-  from: privatpersona
-  to: lights-medical
-  verb: tur 5 % akciju
-  period: Dati uz 2026. gada 24. oktobri; iegādes datums nav zināms
-  tier: 1
-  kind: ipasums
-  source:
-    label: UR akcionāri (datu kopa vairs nav publiska)
-    url: https://data.gov.lv/dati/lv/dataset/stockholders
-  article: s-baltic-uzturesanas-atlaujas-2026#gtech-un-lights-akcijas-bez-balsstiesibam-par-50-000-
-  caveat: Vārdu nepublicējam.
 - id: s48
   from: linde
   to: zoar-hk
@@ -1411,6 +1392,18 @@ links:
     url: https://web.archive.org/web/20261108234209/https://www.tvnet.lv/8577640/visvanatas-latvijas-pilsonibas-pamatojuma-minetie-investiciju-projekti-ir-solijumu-limeni
   article: lza-ieteikums-ekonomikas-instituts-2026#viens-uznemums-tris-lomas
   caveat: Pēc LETA publikācijas, kurā atstāstīti institūta skaidrojumi; līgumu neesam redzējuši. Pienākumi — galvenokārt ekonomikas foruma organizēšana un ekspertu piesaiste.
+- id: s70
+  from: kanans
+  to: lights-medical
+  verb: ir padomes priekšsēdētāja vietnieks
+  period: Kopš 2022. gada 28. aprīļa; pārbaudīts 2026. gada 21. decembrī
+  tier: 1
+  kind: amats
+  source:
+    label: UR ieraksts
+    url: https://info.ur.gov.lv/#/legal-entity/40203396521
+  article: s-baltic-uzturesanas-atlaujas-2026#gtech-un-lights-akcijas-bez-balsstiesibam-par-50-000-
+  caveat: Amats nepierāda, ka viņš piesaistīja ieguldītājus vai kārtoja uzturēšanās atļaujas.
 guides:
 - article: visvanati-pilsoniba-2026
   label: Pilsonības
@@ -1484,7 +1477,7 @@ guides:
   - s44
   - s45
   - s46
-  - s47
+  - s70
   - s62
   - s63
   - s64

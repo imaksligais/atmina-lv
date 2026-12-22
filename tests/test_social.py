@@ -535,7 +535,9 @@ def test_fetch_all_twitter_ingest_log_counts_stored_not_fetched(tmp_social_db, m
     ]
 
     async def _fake_fetch_all(accounts):
-        return {1: tweets}
+        batch = social_mod._x_scraper.ProfileBatch()
+        batch[1] = tweets
+        return batch
 
     entries = []
     monkeypatch.setattr(social_mod, "fetch_all_x_accounts", _fake_fetch_all)

@@ -46,10 +46,6 @@ Pārskats (36 aģenti, tikai lasīšana; katru atradumu pārbaudīja vēl viens 
 
 *Trigeris:* nākamā koda sesija. *Īpašnieks:* koda darbs; KNAB — operators.
 
-### [FIX] Nestabils tests `test_goto_retries_once_and_a_truly_broken_page_still_fails` (2026-12-05)
-
-`tests/test_browser_env.py` — 05.12. nokrita vienreiz. Iespējamais cēlonis: īsts loopback zudums šajā datorā pieliek trešo savienojumu, un `len(calls) == 2` krīt. *Trigeris:* nākamā nejaušā krišana vai nākamā koda sesija. *Rīcība:* skaitīt tikai tos savienojumus, ko tests pats pārtrauc; ja neizdodas — testu dzēst (nejauši krītošu testu neatkārto un neizlaiž). *Īpašnieks:* koda darbs.
-
 ### [OPEN] Fable pārskats 2026-12-10 — vietnes teksti, divi mērījumi (2026-12-10)
 
 Pārskats un plāns: [`docs/audits/2026-12-10-fable-parskats/README.md`](../docs/audits/2026-12-10-fable-parskats/README.md). Kļūdas 1.–3., 6. un DB samazināšana izdarītas (CHANGELOG 2026-12-10 (2)). Atlikušais:
@@ -58,7 +54,6 @@ Pārskats un plāns: [`docs/audits/2026-12-10-fable-parskats/README.md`](../docs
   - Patreon «About» vēl min «serverus un datu glabāšanu» (mitināšana ir bez maksas); `docs/data-policy.md` § 4 un § 12 jāsaskaņo ar «Par mums».
   - PVN: gala summa Patreon apmaksas solī nav redzēta, tāpēc lapā «var pieskaitīt». Kad operators to apskata — precizēt.
   - Klikšķus uz atbalsta pogu nekas neskaita (Umami redz tikai lapas `atbalsts.html` apmeklējumus). Ja vajag: `data-umami-event` uz pogas un teikums privātuma sadaļā — operatora «jā».
-- **Piecas publicētas pretrunas ir virs tagadējā frakcijas noteikuma** (>80 % frakcijas balsoja tāpat → augstākais `minor_shift`; `quality-bars.md`, kopš 2026-11-06): #59, #60, #61 (JV 23/23), #63, #64 (AS 9/10) ir `reversal`. Publicētas pirms noteikuma; frakcijas balsojums ir kontekstā. Vaicājums: `saeima_individual_votes` pēc `saeima_votes.url` = balsojuma pozīcijas `source_url`. Vai pazemināt — operatora lēmums.
 - **Izslēgts avots pats neatgriežas** (3 neveiksmes → `sources.active=0`): kopš 2026-12-10 tas katrā ielādē redzams kā neveiksme, bet ieslēdz ar roku.
 - **`scripts/quality_gate.py <diena>`** — korektūras mehāniskās pārbaudes ar saucējiem (papildina `backlog/agenti-pipeline.md` 1. ierakstu); **`in_shortlist` mērījums** — cik izdzīvojušo pretrunu bija īsajā sarakstā; līdz tam mednieka tvērumu nešaurināt.
 
@@ -70,4 +65,4 @@ Pārskats un plāns: [`docs/audits/2026-12-10-fable-parskats/README.md`](../docs
 
 ### [OPERATOR] Ārējā DB kopija nekad nav atstājusi šo datoru — vajag mērķi ārpus tā (2026-12-08)
 
-*Pierādījums:* `logs` 2026-12-08 — 14 no 14 `db_backup` rindām ir `dest_kind: local`, jaunākā 2026-12-08 (`SELECT COUNT(*), MAX(timestamp) FROM logs WHERE action='db_backup'`); `wiki/operations/db-snapshots.md` § Ārējā kopija kopiju ārpus datora sauc par atvērtu darbu, bet ieraksta te nebija. *Trigeris:* datora zudums (zādzība, ugunsgrēks, barošanas bloks) = zaudēta DB un visas tās kopijas vienlaikus. *Rīcība:* operators izvēlas galamērķi ārpus šī datora; `scripts/backup_db.py` jau atbalsta `BACKUP_DEST=ssh:<alias>:<mape>` (bez tā — `local:<mape>`), tātad vajag tikai SSH mērķi un `.env.backup` ierakstu. *Īpašnieks:* operators.
+*Pierādījums:* `logs` 2026-12-08 — 14 no 14 `db_backup` rindām ir `dest_kind: local`, jaunākā 2026-12-08 (`SELECT COUNT(*), MAX(timestamp) FROM logs WHERE action='db_backup'`); `wiki/operations/db-snapshots.md` § Ārējā kopija kopiju ārpus datora sauc par atvērtu darbu, bet ieraksta te nebija. **Operators 2026-12-21: pagaidām paliek `D:/atmina-backups`** (atsevišķs fizisks disks tajā pašā datorā; sedz diska bojājumu, ne datora zudumu); jautājumu neatkārtot bez jauna iemesla. *Trigeris:* datora zudums (zādzība, ugunsgrēks, barošanas bloks) = zaudēta DB un visas tās kopijas vienlaikus. *Rīcība:* operators izvēlas galamērķi ārpus šī datora; `scripts/backup_db.py` jau atbalsta `BACKUP_DEST=ssh:<alias>:<mape>` (bez tā — `local:<mape>`), tātad vajag tikai SSH mērķi un `.env.backup` ierakstu. *Īpašnieks:* operators.

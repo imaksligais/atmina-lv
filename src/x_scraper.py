@@ -335,13 +335,13 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
             client = pool.get_client(slot)
         except RuntimeError:
             logger.warning("fetch_user_tweets(@%s): all pool slots exhausted", handle)
-            return []
+            raise RuntimeError(f"@{handle}: tweets unavailable")
 
         try:
             user = await _lookup_user(client, handle, known_users)
         except (UserNotFound, UserUnavailable) as e:
             logger.warning("fetch_user_tweets: @%s — %s", handle, e)
-            return []
+            raise RuntimeError(f"@{handle}: tweets unavailable")
         except TooManyRequests as e:
             reset_time = e.rate_limit_reset if e.rate_limit_reset else time.time() + 60
             pool.report_rate_limit(slot, reset_time + 2)
@@ -352,7 +352,7 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
             continue
         except Exception:
             logger.exception("fetch_user_tweets: @%s lookup error", handle)
-            return []
+            raise RuntimeError(f"@{handle}: tweets unavailable")
 
         if _has_no_posts(user):
             logger.info("fetch_user_tweets: @%s has 0 posts — skipping", handle)
@@ -371,10 +371,10 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
             continue
         except TwitterException:
             logger.exception("fetch_user_tweets: API error for @%s", handle)
-            return []
+            raise RuntimeError(f"@{handle}: tweets unavailable")
         except Exception as e:
             logger.exception("fetch_user_tweets: unexpected error for @%s — %s", handle, type(e).__name__)
-            return []
+            raise RuntimeError(f"@{handle}: tweets unavailable")
 
         tweets = []
         if result:
@@ -390,7 +390,7 @@ async def fetch_user_tweets(handle: str, since_id: str | None = None,
         return tweets
 
     logger.warning("fetch_user_tweets(@%s): exhausted all slots", handle)
-    return []
+    raise RuntimeError(f"@{handle}: tweets unavailable")
 
 
 async def fetch_tweet_by_id(tweet_id: str) -> dict | None:
@@ -513,7 +513,7 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
     pool = await get_pool()
 
     if len(_replies_broken_slots) >= pool.slot_count:
-        return []
+        raise RuntimeError(f"@{handle}: replies unavailable")
 
     for _attempt in range(pool.slot_count + 1):
         try:
@@ -521,7 +521,7 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             client = pool.get_client(slot)
         except RuntimeError:
             logger.warning("fetch_user_replies(@%s): all pool slots exhausted", handle)
-            return []
+            raise RuntimeError(f"@{handle}: replies unavailable")
 
         if slot in _replies_broken_slots:
             continue
@@ -531,7 +531,7 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             user = await _lookup_user(client, handle, known_users)
         except (UserNotFound, UserUnavailable) as e:
             logger.warning("fetch_user_replies: @%s — %s", handle, e)
-            return []
+            raise RuntimeError(f"@{handle}: replies unavailable")
         except TooManyRequests as e:
             reset_time = e.rate_limit_reset if e.rate_limit_reset else time.time() + 60
             pool.report_rate_limit(slot, reset_time + 2)
@@ -542,7 +542,7 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             continue
         except Exception:
             logger.exception("fetch_user_replies: @%s lookup error", handle)
-            return []
+            raise RuntimeError(f"@{handle}: replies unavailable")
 
         if _has_no_posts(user):
             logger.info("fetch_user_replies: @%s has 0 posts — skipping", handle)
@@ -564,10 +564,10 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             continue
         except TwitterException:
             logger.exception("fetch_user_replies: API error for @%s", handle)
-            return []
+            raise RuntimeError(f"@{handle}: replies unavailable")
         except Exception as e:
             logger.exception("fetch_user_replies: unexpected error for @%s — %s", handle, type(e).__name__)
-            return []
+            raise RuntimeError(f"@{handle}: replies unavailable")
 
         if result is None:
             logger.warning(
@@ -577,7 +577,7 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
             )
             _replies_broken_slots.add(slot)
             if len(_replies_broken_slots) >= pool.slot_count:
-                return []
+                raise RuntimeError(f"@{handle}: replies unavailable")
             continue
 
         # `limit` counts the account's OWN tweets returned (2026-11-10). Before,
@@ -600,10 +600,18 @@ async def fetch_user_replies(handle: str, limit: int = 10, *,
         return replies
 
     logger.warning("fetch_user_replies(@%s): exhausted all slots", handle)
-    return []
+    raise RuntimeError(f"@{handle}: replies unavailable")
 
 
-async def fetch_all_x_accounts(accounts: list[dict], delay: float = REQUEST_DELAY) -> dict[int, list[dict]]:
+class ProfileBatch(dict[int, list[dict]]):
+    """Posts by politician, coverage by handle (a politician can have two)."""
+
+    def __init__(self):
+        super().__init__()
+        self.failed_handles: list[str] = []
+
+
+async def fetch_all_x_accounts(accounts: list[dict], delay: float = REQUEST_DELAY) -> ProfileBatch:
     """Fetch tweets + replies for a batch of social_accounts rows.
 
     ``last_batch_foreign_skipped`` afterwards holds the batch's foreign reply
@@ -613,7 +621,7 @@ async def fetch_all_x_accounts(accounts: list[dict], delay: float = REQUEST_DELA
     global last_batch_foreign_skipped, last_batch_before_floor
     last_batch_foreign_skipped = 0
     last_batch_before_floor = 0
-    results = {}
+    results = ProfileBatch()
     total = len(accounts)
 
     for i, account in enumerate(accounts, 1):
@@ -623,25 +631,29 @@ async def fetch_all_x_accounts(accounts: list[dict], delay: float = REQUEST_DELA
 
         logger.info("X fetch [%d/%d]: @%s (opponent_id=%d)", i, total, handle, opponent_id)
 
+        known_users: dict = {}
+        complete = True
         try:
-            known_users: dict = {}
             tweets = await fetch_user_tweets(
                 handle, since_id=since_id, limit=20, known_users=known_users)
-            replies = await fetch_user_replies(
-                handle, limit=10, known_users=known_users)
+        except Exception:
+            logger.exception("@%s: timeline failed", handle)
+            tweets, complete = [], False
+        try:
+            replies = await fetch_user_replies(handle, limit=10, known_users=known_users)
             last_batch_foreign_skipped += last_replies_foreign_skipped
             last_batch_before_floor += last_replies_before_floor
-        except Exception as e:
-            logger.exception("  @%s: failed (%s), skipping", handle, type(e).__name__)
-            if i < total:
-                await asyncio.sleep(delay)
-            continue
+        except Exception:
+            logger.exception("@%s: replies failed", handle)
+            replies, complete = [], False
+        if not complete:
+            results.failed_handles.append(handle)
 
         all_posts = tweets + replies
         if all_posts:
             results.setdefault(opponent_id, []).extend(all_posts)
             logger.info("  @%s: %d tweets, %d replies", handle, len(tweets), len(replies))
-        else:
+        elif complete:
             logger.info("  @%s: no new posts", handle)
 
         if i < total:

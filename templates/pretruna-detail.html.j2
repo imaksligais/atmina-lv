@@ -25,6 +25,15 @@
 
     {% call prv2_card(c, prefix=assets_prefix, card_id=true) %}
 
+      {%- if c.context_links %}
+      <aside class="prv2-context">
+        <span class="prv2-context-kicker">Papildu avoti</span>
+        {% for link in c.context_links %}
+        <a href="{{ link.url|safe_url|e }}" target="_blank" rel="noopener noreferrer">{{ link.domain|e }} ↗</a>{% if not loop.last %} · {% endif %}
+        {% endfor %}
+      </aside>
+      {%- endif %}
+
       <footer class="prv2-foot">
         <div class="prv2-foot-meta">
           <span class="prv2-foot-id">ID {{ '%03d' % c.id }}</span>

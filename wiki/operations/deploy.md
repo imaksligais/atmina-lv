@@ -9,8 +9,9 @@ Migrācijas spec + plāns: `docs/superpowers/specs/2026-09-15-cloudflare-pages-m
 `docs/superpowers/plans/archive/2026-09-15-cloudflare-migracija.md`.
 
 ```bash
-# 1. Renders — kā līdz šim (šaurais ar `static` līdzi; static kopē arī _headers/_redirects/.assetsignore)
-.venv/Scripts/python.exe -m src.render --only=dashboard,blog,static
+# 1. Renders — domēnu saraksts: .claude/commands/dienas-rutina.md § Renders un deploy, nekad šaurāk
+#    (`static` kopē arī _headers/_redirects/.assetsignore)
+.venv/Scripts/python.exe -m src.render --only=DOMAIN1,DOMAIN2
 
 # 2. Sausais reiss: visi preflight vārti + failu skaits, wrangler NETIEK saukts
 bash scripts/deploy.sh --dry-run --no-delete
@@ -65,8 +66,7 @@ bash scripts/deploy.sh --no-delete
   „additīvā" režīma: tas, kā nav `output/atmina/`, pēc deploy nav arī live.
   Tāpēc pirms deploy koks ir jāpārrenderē tik plaši, cik ir mainījies —
   šaurais renders NEIZMET citu domēnu lapas, tās paliek kokā no iepriekšējā.
-- **Preflight:** `check_output.py` + `--publish-gate-only` + ģimenes vārti (kopš 2026-11-28) PIRMS
-  augšupielādes; apiešana: `--no-output-check` (tikai atsauces), `--no-publish-gate` (pārējie divi). Papildu vārti
+- **Preflight:** trīs vārti pirms augšupielādes — § Preflight vārti zemāk. Papildu vārti
   transportā: >15 000 failu brīdinājums, >25 MiB fails = kļūda, `_headers`
   trūkst kokā = kļūda (renderē `static`).
 - **Galvenes:** `assets/_headers` (vienīgais galveņu avots, tests
@@ -77,9 +77,8 @@ bash scripts/deploy.sh --no-delete
   `assets/_headers`, `assets/_redirects` (citādi publiski lasāmi).
 - **Bezpaplašinājuma URL** (`/blog/2026-04-23`) — 404 kopš Cloudflare (apzināts,
   spec § Apzināts zaudējums); ja Umami rāda tādus, pievieno rindu `_redirects`.
-- **Kurētie `finanses/` + `statistika/`** nāk no `curated/atmina/` caur
-  `_copy_curated` un ir kokā — pilns deploy tos nes līdzi (2. fāzes audits
-  2026-09-15: 10/10 abās pusēs).
+- **Kurētās `finanses.html` + `analizes/*`** nāk no `curated/atmina/` caur
+  `_copy_curated` un ir kokā — pilns deploy tās nes līdzi.
 - **Drošības slēdži, DNS un Security Insights ieteikumi** — atsevišķs runbook:
   [cloudflare-security.md](cloudflare-security.md) (SPF/DMARC soļi, Bot Fight
   Mode un AI Labyrinth noraidījumi, `security.txt`, „ko nekad" saraksts). Neviens
@@ -138,6 +137,20 @@ katra kļūme = `exit 1`, deploy nenotiek. Apzināta apiešana, kopš 2026-12-10
 3. **`scripts/audit_public_family_names.py`** (kopš 2026-11-28, `docs/data-policy.md` § 1) —
    radinieka vārds no VID deklarācijām paša politiķa profilā = bloķē; saucējs 0 (0 vārdu
    vai 0 failu) arī bloķē. ~50 s; viss preflight ~2,5 min (paneļa noildze 600 s).
+
+**Atļauju ieraksta pēc korektūras un operatora «jā», PIRMS rendera** (bez rindas renders pārskatu
+kokā neliek, un deploy iziet veiksmīgi, tikai bez tā):
+
+```bash
+.venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18            # dienas pārskats
+.venv/Scripts/python.exe scripts/approve_publish.py nedela-2026-08-10     # nedēļas pārskats
+.venv/Scripts/python.exe scripts/approve_publish.py analizes/<slug>       # «Atradums»
+.venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18 --revoke   # atsaukt
+.venv/Scripts/python.exe scripts/approve_publish.py --list                # pēdējie 10
+```
+
+Atslēga ir lapas slugs (fails bez `.html`), tāpēc atļauja pārdzīvo pārskata pārģenerēšanu ar
+jaunu id, bet ne satura maiņu.
 
 Melnraksts gaida atļauju? Citus labojumus var deployēt kā parasti — tā lapa kokā nav.
 Korektūrai renderētā HTML: `.venv/Scripts/python.exe -m src.render --only=blog,dashboard,static --drafts

@@ -74,10 +74,8 @@ def disclosure_site(tmp_path_factory):
         mp.setattr(orch, "_download_annotation_plugin", lambda *a, **k: None)
         mp.setattr(og_render, "render_og_images", lambda jobs, root: 0)
         orch.generate_public_site(db_path=db_path, output_dir=str(base / "site"),
-                                  only={"politiki", "blog", "bills", "static", "analizes"})
+                                  only={"politiki", "blog", "bills", "static", "analizes", "statistika"})
     out = base / "site" / "atmina"
-    (out / "statistika").mkdir(exist_ok=True)
-    shutil.copyfile(REPO / "curated/atmina/statistika/IBE010.html", out / "statistika/IBE010.html")
     shutil.copytree(REPO / "assets", out / "assets", dirs_exist_ok=True)
     if css := os.environ.get("DISCLOSURE_TEST_CSS"):
         shutil.copyfile(css, out / "assets/style.css")

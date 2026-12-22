@@ -6,7 +6,8 @@ Viens end-to-end tests: īsta DB shēma → render_valdiba() → HTML. Kļūmes,
 - ministrija bez mūsu datos esoša ministra klusi pazūd no saraksta;
 - uzticības balsojuma skaitlis nav tas, kas DB, vai nav saites uz mūsu balsojuma kartīti;
 - partijas saīsinājums ved uz neesošu partijas lapu («Bezp.»);
-- ministrijas rindai nav enkura, uz kuru ved saeima.html bloks «Valdība».
+- ministrijas rindai nav enkura, uz kuru ved saeima.html bloks «Valdība»;
+- iekšlietu ministra rindā iekļūst aizsardzības (piem., NATO) pozīcijas (operators 2026-12-22).
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ def _seed(path: str):
         (3, "Juris Vecais", "Apvienotais saraksts", "Saeimas deputāts, bijušais Finanšu ministrs"),
         (4, "Pēteris Biedrs", "Apvienotais saraksts", "Ministru prezidenta biedrs"),
         (5, "Māris Brīvais", "Bezpartejisks", "Satiksmes ministrs"),
+        (6, "Kārlis Sargs", "Nacionālā apvienība", "Iekšlietu ministrs"),
     ]
     # Partijas lapa ir tikai `parties` rindām — šeit tikai NA.
     db.execute("INSERT INTO parties (name, short_name) VALUES ('Nacionālā apvienība', 'NA')")
@@ -45,6 +47,8 @@ def _seed(path: str):
         (2, "Izglītība", "position", "Par skolu tīklu", "2026-11-12"),
         (2, "Sociālā politika", "saeima_vote", "Par: likumprojekts", "2026-11-11"),
         (1, "Budžets un finanses", "position", "Par budžeta disciplīnu", "2026-11-14"),
+        (6, "Imigrācija", "position", "Par stingrāku robežkontroli", "2026-11-13"),
+        (6, "Aizsardzība un drošība", "position", "Par NATO brigādi", "2026-11-15"),
     ]
     for i, (pid, topic, ctype, stance, day) in enumerate(claims):
         db.execute(
@@ -96,6 +100,11 @@ def test_valdiba_page_lists_cabinet_with_portfolio_positions(tmp_path):
     assert "Par skolu tīklu" not in lab, "citas nozares pozīcija rindā"
     assert "politiki/ilze-lauka.html" in lab
     assert lab.startswith('<details class="vld-row" id="labklajibas-ministrija"'), "rindai nav enkura"
+
+    # Iekšlietu ministra nozare ir tikai «Imigrācija».
+    iek = _row(html, "Iekšlietu ministr")
+    assert 'data-count="1"' in iek and "Par stingrāku robežkontroli" in iek
+    assert "Par NATO brigādi" not in iek, "aizsardzības pozīcija iekšlietu ministra rindā"
 
     # Bijušais finanšu ministrs nav strādājošs: rinda paliek, bet bez viņa.
     fin = _row(html, "Finanšu ministr")

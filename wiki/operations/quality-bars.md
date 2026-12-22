@@ -116,8 +116,8 @@ Kanoniskie nesēji: `scripts/check.sh` + [`.claude/agents/quality-reviewer.md`](
 
 - [ ] `bash scripts/check.sh` iziet — baseline drifts pēc ingest ir normāla ikdiena (REGEN + commit); īsta render regresija = STOP, ne REGEN
 - [ ] Renderēts šauri ar `--only=DOMAIN` skartajai virsmai (pilns render tikai release/baseline)
-- [ ] Deploy ar `deploy.sh` (pilns koks; `--no-delete` ir no-op); kurētie katalogi (finanses, statistika) ir kokā (`_copy_curated`)
-- [ ] Deploy preflight ABI vārti zaļi (automātiski, `deploy.sh`): `check_output.py` (ref/sitemap) + `--publish-gate-only` (T15: brief lapa bez approved=1 vai orfāna = bloķē; `--no-publish-gate` ir apzināta apiešana, ne noklusējums)
+- [ ] Deploy ar `deploy.sh` (pilns koks; `--no-delete` ir no-op); kurētās lapas (`finanses.html`, `analizes/*`) ir kokā (`_copy_curated`)
+- [ ] Deploy preflight visi trīs vārti zaļi (automātiski, `deploy.sh`; [deploy.md](deploy.md) § Preflight vārti): `check_output.py` (ref/sitemap) + `--publish-gate-only` (T15: pārskats vai «Atradums» bez `publish_approvals` rindas, pārskats bez approved=1 attēla vai orfāna lapa = bloķē) + `audit_public_family_names.py` (radinieka vārds profilā = bloķē); `--no-publish-gate` ir apzināta apiešana, ne noklusējums
 - [ ] `@quality-reviewer` PASS ir cietie vārti — FAIL gadījumā nekas nepublicējas
 
 ## Seedēšana (politiķis / partija / organizācija)
@@ -136,7 +136,7 @@ Kanoniskais nesējs: [seeding.md](seeding.md)
 
 Kanoniskais nesējs: [`.claude/agents/saeima-tracker.md`](../../.claude/agents/saeima-tracker.md)
 
-- [ ] Visi vote-URL paterni noskrāpēti un apvienoti (saraksts: `saeima-tracker.md` Step 2.B un `scripts/p3_backfill_year_urllib.py::_extract_vote_urls_from_agenda`)
+- [ ] Visi vote-URL paterni noskrāpēti un apvienoti (saraksts: `scripts/p3_backfill_year_urllib.py::_page_vote_urls`; to lieto `ingest_saeima_session.py fetch`)
 - [ ] 0 balsojumu pie sēdes ar darba kārtības punktiem = STOP + ziņo, ne "tukša diena"
 - [ ] Katrs nesasaistīts deputāts (`unmatched_deputies`) = STOP + ziņo operatoram: jauns deputāts (operators lemj par `/seed-entity` pirms atkārtotas ielādes) vai izsekota politiķa rakstības variants (par `name_forms` lemj operators; aģents formu nepievieno)
 - [ ] Katram bill-tipa balsojumam kopsavilkums PIRMS store; pirmais teikums saka, kas mainītos un kam (noteikums: `saeima-tracker.md` 3.B 5. punkts), `votes_summary_readability()` problēmas = 0 ar saucēju

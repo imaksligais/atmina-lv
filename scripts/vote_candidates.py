@@ -11,6 +11,7 @@ Usage:
   .venv/Scripts/python.exe scripts/vote_candidates.py 105 --claims 527657 --top 20
   .venv/Scripts/python.exe scripts/vote_candidates.py 105 --day 2026-11-12
   .venv/Scripts/python.exe scripts/vote_candidates.py 105 --votes-day 2026-11-18   # sēdes diena: balsojumi pret visām pozīcijām
+  .venv/Scripts/python.exe scripts/vote_candidates.py --hunt                 # rutīnas 3. solis: visi dienas balsotāji uzreiz
 """
 from __future__ import annotations
 
@@ -92,18 +93,76 @@ def format_votes_day(name: str, day: str, result: dict) -> str:
     return "\n".join(lines)
 
 
+HUNT_GROUP_SIZE = 5
+
+
+def prepare_hunt(db, day: str, out_dir: Path, top: int = DEFAULT_TOP, new_only: bool = False) -> list[str]:
+    """Rutīnas 3. soļa sagatave: katram `hunt_scope()` balsotājam īsais saraksts failā un dalījums grupās.
+
+    Agrāk orķestrators katru dienu ar roku rakstīja ciklu pār balsotājiem un atsevišķi `--votes-day`
+    izsaukumus; 04.12.2026. `--votes-day` tā palika nepalaists 39 pāriem.
+    `new_only` (vakara kārta): bez pozīcijām, ko dienas agrāka `contradiction_hunt` pēda jau nosauc;
+    balsotājs, kura neviena pēda nenosauc, paliek ar visām dienas pozīcijām.
+    """
+    from src.routine import _hunt_rows_for, hunt_scope
+    scope = hunt_scope(db, day)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    voters, votes_days, claim_ids = scope["voter_ids"], scope["votes_days"], scope["claim_ids"]
+    if new_only:
+        rows = _hunt_rows_for(db, day)
+        traced = {c for r in rows for c in r.get("claim_ids") or []}
+        hunted = {p for r in rows for p in r.get("politician_ids") or []}
+        left_out = {c for p in voters if p not in hunted for c in _day_positions(db, p, day)}
+        claim_ids = [c for c in claim_ids if c not in traced or c in left_out]
+        voters = [p for p in voters if p not in hunted or set(_day_positions(db, p, day)) & set(claim_ids)]
+    names = dict(db.execute("SELECT id, name FROM tracked_politicians").fetchall())
+    day_files = 0
+    lines = []
+    for start in range(0, len(voters), HUNT_GROUP_SIZE):
+        lines.append(f"G{start // HUNT_GROUP_SIZE + 1}")
+        for pid in voters[start:start + HUNT_GROUP_SIZE]:
+            ids = [c for c in _day_positions(db, pid, day) if c in claim_ids]
+            files = [out_dir / f"votes-{pid}.txt"]
+            files[0].write_text(format_shortlist(names[pid], shortlist(db, pid, ids, top=top)) + "\n", encoding="utf-8")
+            for vday in votes_days.get(pid, []):
+                f = out_dir / f"votesday-{pid}-{vday}.txt"
+                f.write_text(format_votes_day(names[pid], vday, positions_for_votes(db, pid, vday, top=top)) + "\n",
+                             encoding="utf-8")
+                files.append(f)
+                day_files += 1
+            lines.append(f"  {pid} {names[pid]} | pozīcijas {', '.join(map(str, ids)) or '—'} | "
+                         + " ".join(f.as_posix() for f in files))
+    groups = -(-len(voters) // HUNT_GROUP_SIZE)
+    return [f"Medību sagatave {day}: pozīcijas {len(claim_ids)} no {len(scope['claim_ids'])}, "
+            f"balsotāji {len(voters)}, grupas {groups}; sēžu dienu saraksti {day_files}",
+            *lines,
+            f"claim_ids={claim_ids}", f"politician_ids={voters}",
+            f"groups={[f'G{i + 1}' for i in range(groups)]}"]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("politician", type=int, help="tracked_politicians.id")
+    ap.add_argument("politician", type=int, nargs="?", help="tracked_politicians.id")
+    ap.add_argument("--hunt", action="store_true", help="visi rutīnas dienas balsotāji: faili + dalījums grupās pa 5")
+    ap.add_argument("--new-only", action="store_true",
+                    help="--hunt vakara kārtai: tikai pozīcijas bez šīs dienas pēdas; mape .scratch/hunt-<diena>-vakars")
+    ap.add_argument("--out", type=Path, help="--hunt mape (noklusējums: .scratch/hunt-<diena>)")
     ap.add_argument("--claims", type=int, nargs="+", help="pozīciju id (noklusējums: rutīnas dienas pozīcijas)")
     ap.add_argument("--day", help="rutīnas diena YYYY-MM-DD (noklusējums: šodienas)")
     ap.add_argument("--votes-day", help="sēdes diena YYYY-MM-DD: tās dienas balsojumi pret visām deputāta pozīcijām")
     ap.add_argument("--top", type=int, default=DEFAULT_TOP)
     args = ap.parse_args(argv)
+    if args.hunt == (args.politician is not None):
+        ap.error("dod vai nu politiķa id, vai --hunt")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     db = get_db()
     try:
+        if args.hunt:
+            day = args.day or current_routine_day()
+            out = args.out or Path(f".scratch/hunt-{day}{'-vakars' if args.new_only else ''}")
+            print("\n".join(prepare_hunt(db, day, out, top=args.top, new_only=args.new_only)))
+            return 0
         row = db.execute("SELECT name FROM tracked_politicians WHERE id = ?", (args.politician,)).fetchone()
         if row is None:
             print(f"KĻŪDA: politiķa {args.politician} nav")

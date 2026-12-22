@@ -69,10 +69,8 @@ class VadDeclarationView:
     sort_date: str = ""
 
 
-# VID `declaration_type` teksta tips — NE `declaration_kind` kods: kods
-# `interim` nes gan «stājoties amatā» (125), gan «Beidzot darbu - <datums>»
-# (74), tāpēc nozīmi lasām no teksta. Secība svarīga: «par pirmo gadu»
-# jāpārbauda pirms vispārīgā «beidzot».
+# Lasītāja etiķete no VID `declaration_type` teksta. Secība svarīga: «par pirmo
+# gadu» jāpārbauda pirms vispārīgā «beidzot».
 _DECL_TYPE_RULES = (
     ("par pirmo gadu", "1. gads pēc amata"),
     ("par otro gadu", "2. gads pēc amata"),

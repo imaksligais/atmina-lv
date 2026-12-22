@@ -92,3 +92,28 @@ def test_profile_card_stats_equal_profile_page(og_site):
         assert {k: card_stats.get(k) for k in tiles} == tiles, page.name
         compared += 1
     assert compared >= 1, "fikstūrā nav profila ar pozīcijām UN pretrunām — tests neko nepārbauda"
+
+
+def test_card_font_draws_every_latvian_letter_and_digit():
+    """Līdz 2026-12-21 abi apakšfonti stāvēja vienā `src`, un pārlūks ņēma tikai
+    latin-ext: parastie burti un cipari kartītēs bija Georgia. Ja kāda zīme krīt uz
+    rezerves fontu, platums mainās līdzi rezerves fontam."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    from src.render._common.og_render import _font_css
+
+    line = "<span style=\"font:{style} 40px 'SS4',{fallback}\">Rīga 2026 «āčēģīķļņšūž» — 47 %</span><br>"
+    spans = "".join(line.format(style=s, fallback=f)
+                    for s in ("normal", "italic") for f in ("monospace", "serif"))
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch()
+        except Exception as exc:  # pragma: no cover — nav instalēta pārlūka
+            pytest.skip(f"Chromium nav pieejams: {exc}")
+        page = browser.new_page()
+        page.set_content(f"<html><head>{_font_css()}</head><body>{spans}</body></html>")
+        page.evaluate("() => document.fonts.ready.then(() => true)")
+        widths = page.evaluate(
+            "() => [...document.querySelectorAll('span')].map(s => s.getBoundingClientRect().width)")
+        browser.close()
+    normal_mono, normal_serif, italic_mono, italic_serif = widths
+    assert (normal_mono, italic_mono) == (normal_serif, italic_serif)

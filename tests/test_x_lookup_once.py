@@ -63,3 +63,4 @@ def test_batch_looks_up_each_account_once_and_keeps_both_timelines(monkeypatch):
     # The failed lookup is retried for replies, so those replies are not lost.
     assert lookups.count("pirmoreiz_krit") == 2
     assert len(posts[3]) == 1
+    assert "pirmoreiz_krit" in posts.failed_handles, "replies do not prove timeline coverage"

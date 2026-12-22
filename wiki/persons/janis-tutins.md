@@ -3,19 +3,20 @@ name: Jānis Tutins
 party: Kopā Latvijai
 role: Rēzeknes domes priekšsēdētājs
 relationship_type: tracked
-positions: 18
+positions: 19
 votes: 0
 contradictions: 0
-mentioned_in: 46
-last_active: 2026-12-04
+mentioned_in: 47
+last_active: 2026-12-12
 top_topics:
 - Pašvaldības
 - Aizsardzība un drošība
+- Sociālā politika
 - Droni
 - Izglītība
-- Sociālā politika
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 2 claims
+- **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (47%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (26%), [[topics/sociala-politika|Sociālā politika]] (11%)
+- **30d:** 3 claims
 <!-- /SYNC-AUTO -->

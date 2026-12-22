@@ -340,8 +340,8 @@ def _sync_curated_chrome(html: str, rel: Path) -> str:
 
     ``rel`` is the page path relative to ``curated/atmina/`` — its depth gives
     ``assets_prefix`` (``""`` at root, ``"../"`` one level down for
-    ``statistika/*``) and its top-level segment gives the ``active_page`` tab
-    (``finanses`` / ``statistika``). Chrome blocks absent from the page are left
+    ``analizes/*``) and its top-level segment gives the ``active_page`` tab
+    (``finanses`` / ``analizes``). Chrome blocks absent from the page are left
     untouched; page-specific content (incl. the <script> after </footer>) is
     preserved.
     """
@@ -379,12 +379,12 @@ _FROZEN_ASSET_V_RE = re.compile(
 def _copy_curated(curated_root: Path, atmina_dir: Path) -> int:
     """Overlay frozen one-off curated pages onto the build output.
 
-    ``finanses.html`` + ``statistika.*`` are unique analyses generated ONCE,
+    ``finanses.html`` + ``analizes/*`` are unique analyses generated ONCE,
     NOT per build — ``generate_public_site`` deliberately does not render them.
     They live as frozen snapshots under ``curated/atmina/`` (git-tracked) and
     are copied through each build, so a clean rebuild + rsync ``--delete``
-    deploy preserves them instead of wiping them. The nested ``statistika/``
-    subtree is preserved.
+    deploy preserves them instead of wiping them. Nested subtrees are
+    preserved. (Statistika was frozen here until 2026-12-19; now it renders.)
 
     The page CONTENT is frozen, but each ``.html`` page's ``<nav>`` + ``<footer>``
     chrome is re-rendered from base.html.j2 at copy time (see

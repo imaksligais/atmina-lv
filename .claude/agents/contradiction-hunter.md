@@ -89,8 +89,10 @@ positions = db.execute('''
     ORDER BY stated_at
 ''', (pid,)).fetchall()
 
-# Get their vote claims with full Saeima context
-votes = db.execute('''
+# Their votes with full Saeima context — ONLY the bills you need. Without the
+# document_nr filter one deputy returns thousands of rows (median 3 192).
+nrs = ["28/Lp15", "41/Lp15"]   # from the shortlist below, plus laws a position names
+votes = db.execute(f'''
     SELECT c.id, c.topic, c.stance, c.source_url, c.stated_at,
            sv.id AS vote_id, sv.motif, sv.summary, sv.document_nr, sv.document_url,
            sv.total_par, sv.total_pret, sv.total_atturas, sv.result,
@@ -101,9 +103,12 @@ votes = db.execute('''
     WHERE c.opponent_id = ? AND c.claim_type = 'saeima_vote'
     AND (c.speaker_id IS NULL OR c.speaker_id = c.opponent_id)
     AND c.source_url = sv.url
+    AND sv.document_nr IN ({','.join('?' * len(nrs))})
     ORDER BY c.stated_at
-''', (pid,)).fetchall()
+''', (pid, *nrs)).fetchall()
 ```
+
+Votes without a bill (no-confidence, appointments, decisions) have `document_nr IS NULL`: search them by `sv.motif`/`sv.vote_date` instead. For a sitting day use `sv.vote_date = ?`.
 
 **Note:** `claims.source_url` = `saeima_votes.url` precīzi; savienojums strādā jebkuram sasaukumam (`LIVS14`, `LIVS15`; 2026-09-27: 669 825/669 825). `claim_type` ir `'saeima_vote'`, ne `'vote'` (2026-06-11).
 
@@ -260,9 +265,11 @@ Use the appropriate template depending on detection type.
 
 ### Step 4: Store surviving candidates as UNPUBLISHED (`confirmed=0`)
 
+**Kurš glabā.** Ja tevi palaida orķestrators (rutīna, `/deep-check`), tu NEglabā: atdod kandidātus atskaitē, un orķestrators tos glabā pēc `@devils-advocate`. Šo soli pats izpildi tikai tad, ja strādā viens un uzbrukuma kārta jau ir notikusi.
+
 Pēc `@devils-advocate` glabā STIPRS/VIDĒJS izdzīvojušos ar `confirmed=0` (`src/schema.sql`: `confirmed BOOLEAN DEFAULT FALSE`). Operatora atļauja vajadzīga publicēšanai, ne glabāšanai (2026-08-09: nesaglabāti kandidāti starp sesijām pazuda; CLAUDE.md eskalācijas 3. noteikums). Publiskās virsmas rāda tikai `COALESCE(confirmed, 1) = 1`; `confirmed=1` nosaka tikai operators. VĀJŠ/FALSE neglabā — pamato tos atskaitē un Step 5 žurnālā.
 
-**Pirms `@devils-advocate` un pirms glabāšanas — faktu pārbaude (kopš 2026-11-13).** Kandidāta melnrakstu ieraksti JSON failā (`opponent_id`, `claim_old_id`, `claim_new_id`, `summary`, `headline`, `severity`) un palaid `.venv/Scripts/python.exe scripts/check_contradiction.py --draft <fails>`. `KĻŪDA` izlabo tekstā (ne apejot pārbaudi) — `store_contradiction()` tādu rindu atsaka pati un atbildē `fact_check` atgriež `PĀRBAUDI` rindas. Pēdiņās «…» drīkst būt tikai burtiski avota vārdi: locītu vai saīsinātu citātu (arī likumprojekta nosaukumu) vārti atsaka — raksti bez pēdiņām vai citē burtiski. Citātam no avota ārpus abu pozīciju dokumentiem un DB padod `extra_sources=[{"url": …, "text": …}]` gan melnrakstā, gan `store_contradiction()`; faktu lapu un `PĀRBAUDI` rindas nodod `@devils-advocate` kopā ar kandidātu. Skaitļus, balsis un frakcijas sadalījumu kopsavilkumā raksti no faktu lapas, ne no atmiņas.
+**Pirms `@devils-advocate` un pirms glabāšanas — faktu pārbaude (kopš 2026-11-13).** Kandidāta melnrakstu ieraksti JSON failā (`opponent_id`, `claim_old_id`, `claim_new_id`, `summary`, `headline`, `severity`) un palaid `.venv/Scripts/python.exe scripts/check_contradiction.py --draft <fails>`. `KĻŪDA` izlabo tekstā (ne apejot pārbaudi) — `store_contradiction()` tādu rindu atsaka pati un atbildē `fact_check` atgriež `PĀRBAUDI` rindas. Pēdiņās «…» drīkst būt tikai burtiski avota vārdi: locītu vai saīsinātu citātu (arī likumprojekta nosaukumu) vārti atsaka — raksti bez pēdiņām vai citē burtiski. Citātam no avota ārpus abu pozīciju dokumentiem un DB padod `extra_sources=[{"url": …, "text": …}]` gan melnrakstā, gan `store_contradiction()`. Atver avotu, pārbaudi autoru, datumu un precīzos vārdus. Pievieno tikai lasītājam paredzētu publisku saiti bez piekļuves datiem. Pēc apstiprināšanas lapa rādīs saiti, citāta fragments paliks pārbaudei datubāzē. Pēc glabāšanas atkārto pārbaudi ar `--id N`; faktu lapu un `PĀRBAUDI` rindas nodod `@devils-advocate` kopā ar kandidātu. Skaitļus, balsis un frakcijas sadalījumu kopsavilkumā raksti no faktu lapas, ne no atmiņas.
 
 Piemērs (`claim_old`/`claim_new` pēc `stated_at` — balsojums var būt agrāks par izteikumu):
 
@@ -289,17 +296,17 @@ cid = res["contradiction_id"]
 
 ### Step 5: Izpildes pēda un noraidītie kandidāti (OBLIGĀTI)
 
-Pēc katra palaidiena raksti pēdu, arī pie nulles — rutīnā to dara orķestrators ar `src.routine.log_hunt_trace(claim_ids=…, politician_ids=…, …)` (datums no `current_routine_day()`, saraksti obligāti); tālāk aprakstītā `log_action` forma der tikai ārpus rutīnas (`date: '<darbs>-YYYY-MM-DD'`): `store_contradiction()` raksta tikai atradumus, un dienā bez atradumiem rutīna bez šīs rindas rāda `missing` (`src/routine.py`). `details.rejected_candidates` saglabā visus izvērtētos noraidījumus operatora panelim; tavs noraidījums ir ieteikums (2026-09-04: pazuda seši izvērtēti kandidāti).
+Pēc katra palaidiena raksti pēdu, arī pie nulles, — to dara orķestrators vai tu pats, ja strādā viens: `store_contradiction()` raksta tikai atradumus, un dienā bez pēdas rutīna rāda `missing`. Vienīgais ceļš ir `src.routine.log_hunt_trace()`; rutīnā datumu tā nosaka pati, ārpus rutīnas dod `day='<darbs>-YYYY-MM-DD'`. `details.rejected_candidates` saglabā visus izvērtētos noraidījumus operatora panelim; tavs noraidījums ir ieteikums (2026-09-04: pazuda seši izvērtēti kandidāti).
 
 ```python
-from src.db import log_action
-log_action("contradiction_hunt", details={
-    "date": "<YYYY-MM-DD>",            # rutīnas diena, ne kalendāra
-    "claims_checked": <N>,
-    "found": <M>,
-    "scope": "<ko tieši sedza šis palaidiens, ar claim id diapazonu>",
-    "denominators": { ... },            # sk. zemāk
-    "rejected_candidates": [
+from src.routine import log_hunt_trace
+log_hunt_trace(
+    claim_ids=[...], politician_ids=[...],   # obligāti: tieši tie, kas pārbaudīti
+    found=<M>,
+    day="<darbs>-YYYY-MM-DD",           # rutīnā izlaid
+    scope="<ko tieši sedza šis palaidiens, ar claim id diapazonu>",
+    denominators={ ... },               # sk. zemāk
+    rejected_candidates=[               # vai rejected_dir=… + groups=[…]
         {
             "claim_old": 689413,        # int; None, ja kandidāts ir tikai retorika↔balsojums
             "claim_new": 709028,        # int — OBLIGĀTS, vienmēr `position` id (ne saeima_vote; balsojuma pusi liec vote_id/claim_old)
@@ -313,7 +320,7 @@ log_action("contradiction_hunt", details={
             "why": "Fiziska apsardze nav tas pats, kas rīcības plānu segums; viņš to pasniedz kā pārmantotu."
         },
     ],
-})
+)
 ```
 
 **Lauku līgums.** `claim_new` un `why` ir obligāti; ja to trūkst, panelis rindu atmet un ieskaita `malformed`. Pārējie lauki ir papildinājumi. Atslēgu nosaukumus nemaini (`tests/test_dashboard_candidates.py::test_panel_reads_the_key_the_hunter_actually_writes`).
@@ -344,7 +351,7 @@ tabulā ir skaitļi.
 |---|---|---|
 | `direct_contradiction` | Same specific issue, opposite stance, no reasonable explanation | Publishes bill for X, votes against citizen petition for X |
 | `reversal` | Clear position change over time on same issue | "ZZS betrayed us" → "we'll work with ZZS again" |
-| `minor_shift` | Nuanced difference, or coalition discipline softens an otherwise clear contradiction | Strong anti-Russia rhetoric + abstains on Russia transparency vote (whole coalition abstained) |
+| `minor_shift` | Nuanced difference, or coalition discipline softens an otherwise clear contradiction | Says the list of firms trading with Russia must be published + abstains on the vote to publish it (whole coalition abstained). General anti-Russia rhetoric is not enough (#13, withdrawn 2026-12-22) |
 
 ## Salience Rubric
 
@@ -358,15 +365,7 @@ tabulā ir skaitļi.
 
 Codes as they appear in `saeima_individual_votes.faction`:
 
-| Code | Party |
-|------|-------|
-| JV | Jaunā Vienotība |
-| ZZS | Zaļo un Zemnieku savienība |
-| NA | Nacionālā apvienība |
-| PRO | Progresīvie |
-| LPV | Latvija Pirmajā Vietā |
-| AS | Apvienotais saraksts |
-| ST | Stabilitātei! (legacy `ST!` is normalized by `src/saeima/votes.py` `normalize_faction`) |
+`JV`, `NA`, `PRO`, `LPV`, `AS`, `SV/AJ` (15. Saeima, kopš 17.11.2026.; Suverēnā vara/Jaunlatvieši, `parties.short_name` ir `SV-AJ`). Vecākos balsojumos arī `ZZS` (līdz 29.10.2026.) un `ST` (līdz 01.04.2026.).
 
 `NULL` faction is legitimate: a party member can sit outside the faction for a
 given vote (CLAUDE.md T6 corollary). Do not "fix" it.

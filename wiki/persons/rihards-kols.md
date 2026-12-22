@@ -1,13 +1,13 @@
 ---
 name: Rihards Kols
 party: Nacionālā apvienība
-role: EP deputāts
+role: EP deputāts, NA priekšsēdētāja vietnieks
 relationship_type: tracked
-positions: 207
+positions: 217
 votes: 2237
 contradictions: 0
-mentioned_in: 1183
-last_active: 2026-12-11
+mentioned_in: 1248
+last_active: 2026-12-20
 top_topics:
 - Ukraina un Krievija
 - ES politika
@@ -17,7 +17,7 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (31%), [[topics/es-politika|ES politika]] (18%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (14%)
-- **30d:** 26 claims, 0.7× bāzes līnija
+- **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (32%), [[topics/es-politika|ES politika]] (18%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (13%)
+- **30d:** 30 claims, 1.0× bāzes līnija
 - **Spriedzes:** [[persons/janis-dombrava|Jānis Dombrava]] (3 atbalsti), [[persons/baiba-braze|Baiba Braže]] (3 uzbrukumi), [[persons/reinis-poznaks|Reinis Pozņaks]] (1 spriedze)
 <!-- /SYNC-AUTO -->

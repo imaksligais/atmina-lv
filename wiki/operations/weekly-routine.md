@@ -2,6 +2,10 @@
 
 Izpilda reizi nedēļā (pārskats — pirmdienas rītā, sk. 2. sadaļu).
 
+`".venv/Scripts/python.exe" "scripts/routine_status.py"` rāda pēdējo reģistrēto izpildi un atgādina par darbiem pēc septiņām dienām. Atgādinājumi neaptur dienas rutīnu. Ja izpilde nav reģistrēta, vispirms pārbaudi pēdējo atskaiti.
+
+Pēc darba reģistrē rezultātu ar `".venv/Scripts/python.exe" "scripts/routine_status.py" --weekly DARBS --checked N --findings M`. Izmanto `deep_check` (pārbaudītie politiķi un kandidāti), `saeima_vote_audit` (pārbaudītie balsojumi un nesakritības) vai `weekly_checks` (izpildītie testi un kļūmes). Pilno integritātes auditu un kopiju nolasa no `integrity_audit` ar `scope=all` un `db_backup` žurnāla ierakstiem.
+
 ## 1. Pretrunu medības — `/deep-check`
 
 Nedēļas pretrunu pāreja ir `/deep-check` nedēļas aktīvākajiem politiķiem (@contradiction-hunter → @devils-advocate; izdzīvojušie `confirmed=0` operatora pārskatam). Iepriekšējais `src/cross_check.py` pilnais pāru saraksts izņemts 2026-10-01 (operatora verdikts D5): pie 0,80 tas deva 56 871 pāri, ko neviens nevarēja izskatīt.
@@ -33,7 +37,7 @@ store_context_note(topic="nedēļas analīze START līdz END", note_type="weekly
 
 > **Formāts** — pilnais SAGLABĀ/PAPILDINI apraksts dzīvo `.claude/agents/weekly-brief-writer.md`; koplietotie noteikumi `wiki/operations/agenti/brief-shared-rules.md`.
 
-**Vārti pirms deploy: `@quality-reviewer` PASS (obligāts, tāpat kā dienas rutīnā).** Nedēļas pārskatam ir tie paši vārti, kas dienas pārskatam ([quality-reviewer.md](../../.claude/agents/quality-reviewer.md)) — QR pārbauda datu integritāti, operators pieņem publicēšanas lēmumu, un abi notiek **pirms** `deploy.sh`; pēc atļaujas — `scripts/approve_publish.py nedela-<YYYY-MM-DD>` (T15). Labojums pēc apstiprināšanas → apstiprini vēlreiz; citādi deploy preflight atsaka. 2026-09-21 šis solis tika izlaists (QR palaists pēc publicēšanas) un atrada reālu kļūdu jau dzīvā lapā: bloku komentārs rakstīja „pret balsoja ZZS un LPV (27)", kaut Pret=27 bija ZZS 9 + LPV 5 + AS 4 + ārpusfrakciju 9 — premjera partija bija sašķēlusies, un tieši tas bija tēzes kodols. Labošana prasīja `store_context_note` UPSERT, pārrenderēšanu un otru deploy (`1569452c`).
+**Vārti pirms deploy: `@quality-reviewer` PASS (obligāts, tāpat kā dienas rutīnā).** Nedēļas pārskatam ir tie paši vārti, kas dienas pārskatam ([quality-reviewer.md](../../.claude/agents/quality-reviewer.md)) — QR pārbauda datu integritāti, operators pieņem publicēšanas lēmumu, un abi notiek **pirms** `deploy.sh`; pēc atļaujas — `scripts/approve_publish.py nedela-<YYYY-MM-DD>` (T15). Labojums pēc apstiprināšanas → apstiprini vēlreiz; citādi deploy preflight atsaka. 2026-09-21 šis solis tika izlaists (QR palaists pēc publicēšanas) un atrada reālu kļūdu jau dzīvā lapā: bloku komentārs rakstīja „pret balsoja ZZS un LPV (27)", kaut Pret=27 bija ZZS 9 + LPV 5 + AS 4 + ārpusfrakciju 9 — premjera partija bija sašķēlusies, un tieši tas bija tēzes kodols. Labošana prasīja `store_context_note` UPSERT, pārrenderēšanu un otru deploy.
 
 **Labojumi un atkārtota pārbaude — kā dienas rutīnā (kopš 2026-11-15).** `/dienas-rutina` noteikumi «QR labojumus piemēro pēc domas» un «Operatoram jautā tikai pēc tīras kārtas» attiecas arī uz nedēļas pārskatu: labojumus pirms piemērošanas redz advisor, `@quality-reviewer` lasa vēlreiz, līdz atradumu ir 0, un operatora jautājumā stāv atradumi pa kārtām. 02.11. un 09.11. bija viena kārta (9 un 13 atradumi), un pārskatu publicēja pēc labojumiem bez atkārtotas pārbaudes. Rakstītāja promptā iedod nedēļas zināmās kļūdas publicētajos dienas pārskatos (jaunākais handoff) — `daily_lead` kandidāta teksts nāk no pārskata, kāds tas publicēts. Nedēļā bez Saeimas balsojumiem atskaitē raksti «balsojumu 0», ne «skaitļi sakrīt».
 
@@ -51,7 +55,7 @@ Pēc tam Saeimas aktivitāte (amati, debašu runātāji, deputātu jautājumi; ~
 
 - **`/audit-integrity`** — read-only DB integritātes pārbaude; triāža un labojumi tikai ar operatora atļauju un rollback pārī.
 - **Saeima vote-result audit** — palaid `.venv/Scripts/python.exe scripts/audit_saeima_vote_results.py` (exit 0 = clean). Ja exit 1, palaid ar `--verbose` lai redzētu konkrētus vote_id un izmeklē, vai `78d87fb` style fallback bug ir atgriezies vai jauns parser drift. **Gaidāmā vērtība ir 0** (datu labojums izpildīts 2026-08-17, sk. `backlog/saeima.md`; 2026-09-07 mērījums: `rows=8012 asserted=7442 unknown=570 aliased=30 mismatches=0`, exit 0). Jebkurš nenulles `mismatches` ir jauns parsera dreifs, ne vecais 562 atlikums — līdz 2026-09-07 šeit stāvēja novecojusi instrukcija «salīdzini ar 562».
-- **Pilnais testu skrējiens** — `CHECK_PYTEST_MARKERS="" bash scripts/check.sh`. Dienas `check.sh` kopš 2026-08-01 izlaiž `slow` marķieri, jo tie divi testi iet uz **dzīvo KNAB vietni** — trešās puses nepieejamība nedrīkst apturēt mūsu publicēšanu. Reizi nedēļā tie tomēr jāpalaiž: tie ir vienīgā pārbaude, ka KNAB skrāpis vēl atbilst avota formātam (T12 klase — formāta maiņa, ne noņemšana).
+- **Pilnais testu skrējiens** — `CHECK_PYTEST_WORKERS=0 CHECK_PYTEST_MARKERS="" bash "scripts/check.sh"`. Dienas `check.sh` kopš 2026-08-01 izlaiž `slow` marķieri, jo tie divi testi iet uz **dzīvo KNAB vietni** — trešās puses nepieejamība nedrīkst apturēt mūsu publicēšanu. Reizi nedēļā tie tomēr jāpalaiž: tie ir vienīgā pārbaude, ka KNAB skrāpis vēl atbilst avota formātam (T12 klase — formāta maiņa, ne noņemšana).
 
 ## 5. NEEDS_REVIEW triāža (pievienots 2026-07-16, operatora lēmums)
 

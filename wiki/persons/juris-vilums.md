@@ -4,9 +4,9 @@ party: Apvienotais saraksts
 role: Saeimas deputāts, Nacionālās drošības komisijas priekšsēdētājs
 relationship_type: tracked
 positions: 52
-votes: 7333
+votes: 7452
 contradictions: 0
-mentioned_in: 785
+mentioned_in: 812
 last_active: 2026-12-04
 top_topics:
 - Koalīcija un partijas
@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/valsts-parvalde|Valsts pārvalde]] (13%), [[topics/transports|Transports]] (10%)
-- **30d:** 3 claims, 0.3× bāzes līnija
+- **30d:** 2 claims, 0.2× bāzes līnija
 <!-- /SYNC-AUTO -->

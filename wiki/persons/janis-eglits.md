@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 35
 votes: 1098
 contradictions: 0
-mentioned_in: 96
+mentioned_in: 103
 last_active: 2026-11-03
 top_topics:
 - Sabiedriskie mediji

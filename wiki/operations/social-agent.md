@@ -96,7 +96,7 @@ Top 3 pēc score, hard cap 2 vienas pīlāra draftus.
 
 ```bash
 .venv/Scripts/python.exe -m src.credentials set telegram_bot_token         # Bot API tokens
-.venv/Scripts/python.exe -m src.credentials set telegram_operator_chat_id  # Piem. 619646282
+.venv/Scripts/python.exe -m src.credentials set telegram_operator_chat_id  # tavs čata ID (skaitlis)
 .venv/Scripts/python.exe -m src.credentials set x_atmina_cookies_path      # ceļš uz atminaLV cookies
 
 # Saglabā @atminaLV X/Twitter cookies:

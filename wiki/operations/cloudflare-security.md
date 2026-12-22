@@ -40,7 +40,7 @@ lēmumi un procedūras.
 `assets/_redirects`; `scripts/verify_host.py` 8. pārbaude (`security_txt`)
 prasa 200, `Contact: mailto:` un `Expires` nākotnē.
 
-**Statuss: DZĪVS kopš 2026-09-16** (deploy versija `2264c656`; wrangler augšupielādēja
+**Statuss: DZĪVS kopš 2026-09-16** (wrangler augšupielādēja
 `/.well-known/security.txt` — punktu-katalogs iet līdzi, pieņēmums pierādīts).
 `verify_host` **8/8** caur Cloudflare malu; `/security.txt` → 301 pārbaudīts dzīvi.
 Slazds: šajā mašīnā lokālais resolvers vēl kešo VECO hostu, un nepinēts `verify_host`

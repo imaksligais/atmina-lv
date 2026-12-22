@@ -1,10 +1,10 @@
 ---
 topic: Pensijas
-positions: 137
+positions: 142
 votes: 13312
-politicians: 48
+politicians: 51
 contradictions: 0
-last_activity: '2026-12-10 00:00:00'
+last_activity: '2026-12-16 00:00:00'
 top_politicians:
 - '[[persons/ainars-slesers|Ainārs Šlesers]]'
 - '[[persons/reinis-uzulnieks|Reinis Uzulnieks]]'

@@ -23,17 +23,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.vestnesis import assign_turns, check_speaker_words, sitting_day  # noqa: E402
+from src.vestnesis import assign_turns, check_speaker_words, sitting_day, transcript_doc_sql, TRANSCRIPT_LANE_START  # noqa: E402
 
-TRANSCRIPT_SQL = (
-    "SELECT id, title, content, source_url FROM documents WHERE platform = 'vestnesis' "
-    "AND (title LIKE 'Latvijas Republikas Saeimas%' OR title LIKE 'Latvijas Republikas 1_. Saeimas%') "
-    "AND instr(content, 'Sēdes vadītāj') > 0"
-)
+TRANSCRIPT_SQL = f"SELECT id, title, content, source_url FROM documents d WHERE {transcript_doc_sql('d')}"
 PACK_SPEAKERS, PACK_WORDS = 8, 8000
-# Rindas sākums: pirmā stenogramma, ko vecais ceļš neapstrādāja (141308, ielādēta
-# 2026-10-23). Agrākās 30 apstrādāja pa dokiem; to pāri ir ārpus plāna tvēruma.
-LANE_START = "2026-10-23"
 
 
 def _connect(path: str) -> sqlite3.Connection:
@@ -208,7 +201,7 @@ def main(argv=None) -> int:
     ap.add_argument("--audit-stored", action="store_true")
     ap.add_argument("--link-missing", action="store_true")
     ap.add_argument("--docs", type=int, nargs="*")
-    ap.add_argument("--since", default=LANE_START, help="rindai: documents.scraped_at >= (LV)")
+    ap.add_argument("--since", default=TRANSCRIPT_LANE_START, help="rindai: documents.scraped_at >= (LV)")
     ap.add_argument("--max-speakers", type=int, default=PACK_SPEAKERS)
     ap.add_argument("--max-words", type=int, default=PACK_WORDS)
     ap.add_argument("--rollback", help="--link-missing: rollback SQL ceļš (raksta; --apply prasa commitētu)")

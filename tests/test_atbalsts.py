@@ -52,7 +52,7 @@ def site(tmp_path_factory, render_fixture_db):
             mp.setattr(orch, name, lambda *a, **k: None)
         orch.generate_public_site(
             db_path=db_path, output_dir=str(out),
-            only={"static", "blog", "analizes", "sintezes"},
+            only={"static", "blog", "analizes", "sintezes", "statistika"},
         )
     return out / "atmina"
 

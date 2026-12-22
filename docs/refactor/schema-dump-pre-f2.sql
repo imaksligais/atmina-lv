@@ -153,6 +153,12 @@ CREATE TABLE context_notes (
     expires_at DATE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 , visual_brief_json TEXT);
+CREATE TABLE contradiction_sources (
+    contradiction_id INTEGER NOT NULL REFERENCES contradictions(id) ON DELETE CASCADE,
+    url TEXT NOT NULL,
+    excerpt TEXT NOT NULL,
+    PRIMARY KEY (contradiction_id, url, excerpt)
+);
 CREATE TABLE contradictions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     opponent_id INTEGER REFERENCES tracked_politicians(id),

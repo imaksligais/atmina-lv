@@ -203,6 +203,8 @@ _JUNCTION_INSERT_ALLOWLIST = {
     "scripts/_fix_operator_2026_11_24.py": None,  # INSERT only in its rollback SQL
     "scripts/fix_dati_2026-12-01.py": None,  # INSERT only in its rollback SQL
     "scripts/fix_matcher_2026-12-01.py": None,  # INSERT only in its rollback SQL
+    "scripts/fix_nra_lasi_ari_2026-12-15.py": None,  # INSERT only in its rollback SQL
+    "scripts/fix_matcher_lemumi_2026-12-22.py": None,  # INSERT only in its rollback SQL
     "scripts/audit_dp_readds.py": None,  # writes only its own :memory: copy (audit check 23)
 }
 _INSERT_RE = re.compile(r"INSERT(\s+OR\s+\w+)?\s+INTO\s+document_politicians\b", re.I)

@@ -324,6 +324,11 @@ from src.ingest_rules import (  # noqa: F401 — re-export shim
 )
 
 
+# nra.lv raksta beigas: rinda «Lasi arī:» un līdz 4 citu rakstu virsraksti (331 no 331
+# glabātajiem, 2026-12-15). Garāka rinda vai vairāk rindu nozīmē raksta tekstu — to negriež.
+_READ_ALSO_TAIL = re.compile(r"\n[ \t]*Lasi arī[ \t]*:?[ \t]*(?:\n[^\n]{0,200}){0,6}\s*\Z")
+
+
 def _clean_extracted_text(text: str) -> str | None:
     """Clean trafilatura output: strip cookie banners, navigation, markdown artifacts.
     Returns cleaned text or None if content is junk."""
@@ -351,6 +356,8 @@ def _clean_extracted_text(text: str) -> str | None:
         if not _link_only.match(ln.strip())
         and not (_bullet_link.match(ln.strip()) and len(ln.strip()) < 80)
     )
+
+    text = _READ_ALSO_TAIL.sub("", text)
 
     # Collapse excessive whitespace
     text = re.sub(r"\n{3,}", "\n\n", text).strip()

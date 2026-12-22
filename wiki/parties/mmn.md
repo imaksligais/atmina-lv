@@ -1,7 +1,7 @@
 ---
 party: MMN
 members: 9
-claims: 661
+claims: 699
 program_promises: 25
 contradictions: 1
 votes_par: 4310
@@ -14,8 +14,8 @@ top_politicians:
 - Aleksandrs Kiršteins
 - Edvarts Krusts
 top_topics:
-- Vēlēšanas
 - Koalīcija un partijas
+- Vēlēšanas
 - Budžets un finanses
 - Valsts pārvalde
 - Sociālā politika

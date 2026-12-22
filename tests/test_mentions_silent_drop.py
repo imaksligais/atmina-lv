@@ -148,11 +148,13 @@ def test_timeline_strategy_is_visible_even_when_it_stores(harness):
     """
     calls, monkeypatch = harness
     ids = iter(range(100, 200))
+    monkeypatch.setenv("X_MENTIONS_STRATEGY", "timeline")
     _wire(monkeypatch, [_mention(i) for i in range(4)], 0, "timeline", lambda: next(ids))
 
     social.fetch_all_mentions()
 
     entry = calls["ingest_entry"][-1]
+    assert entry["status"] == "success"  # explicitly requested, no fallback
     note = f"{entry.get('extra') or ''} {entry.get('error') or ''}".lower()
     assert "timeline" in note, (
         "ievākšanas žurnālam jāatzīmē, ka skrējiens gāja pa šaurā seguma ceļu"
@@ -172,6 +174,10 @@ def test_project_account_mentions_are_never_stored(harness):
     social.fetch_all_mentions()
 
     assert inserted == ["https://x.com/kads/status/2"]
+
+    _wire(monkeypatch, [own], 0, "search", lambda: pytest.fail("own tweet stored"))
+    assert not social.fetch_all_mentions(require_complete=True)
+    assert calls["ingest_entry"][-1]["status"] == "success"
 
 
 def test_politicians_retweet_of_project_account_is_never_stored(harness):

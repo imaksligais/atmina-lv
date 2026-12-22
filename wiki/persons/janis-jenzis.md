@@ -3,20 +3,21 @@ name: Jānis Jenzis
 party: Apvienotais saraksts
 role: Saeimas deputāts, Ekonomikas ministrijas parlamentārais sekretārs (no 2026-11-24)
 relationship_type: tracked
-positions: 12
-votes: 112
+positions: 15
+votes: 139
 contradictions: 0
-mentioned_in: 58
-last_active: 2026-12-09
+mentioned_in: 65
+last_active: 2026-12-15
 top_topics:
+- Valsts kapitālsabiedrības
 - Budžets un finanses
 - Ukraina un Krievija
 - Ekonomika un uzņēmējdarbība
 - Korupcija un KNAB
-- Kultūra
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 7 claims
+- **Top tēmas:** [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (27%), [[topics/budzets-un-finanses|Budžets un finanses]] (13%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (13%)
+- **30d:** 10 claims
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 atbalsts), [[persons/kaspars-briskens|Kaspars Briškens]] (1 spriedze)
 <!-- /SYNC-AUTO -->

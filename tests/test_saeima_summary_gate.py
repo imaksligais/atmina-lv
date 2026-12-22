@@ -30,6 +30,9 @@ def db(tmp_path):
         # Lēmuma projekts (/Lm) — sargā `L[pm]` daļu paternā.
         (5, "Lēmuma projekts (340/Lm15)", "2026-09-24", "11:02:00", "u5",
          None, "2026-09-25 00:10:30"),
+        # Deputātu pieprasījums (/P) — līdz 2026-12-21 vārti to neredzēja.
+        (6, "Pieprasījums ministram (3/P15)", "2026-09-24", "11:03:00", "u6",
+         None, "2026-09-25 00:10:40"),
         # Procedurāls balsojums bez likumprojekta numura — nav saucējā.
         (3, "Par darba kārtības grozījumu", "2026-09-24", "11:05:00", "u3",
          None, "2026-09-25 00:11:00"),
@@ -50,8 +53,9 @@ def db(tmp_path):
 def test_gate_sees_votes_stored_after_midnight(db):
     from src.saeima.votes import bill_votes_missing_summary
     checked, missing = bill_votes_missing_summary(db, "2026-09-24")
-    assert checked == 3
-    assert missing == [(2, "Jauns likums (12/Lp15)"), (5, "Lēmuma projekts (340/Lm15)")]
+    assert checked == 4
+    assert missing == [(2, "Jauns likums (12/Lp15)"), (5, "Lēmuma projekts (340/Lm15)"),
+                       (6, "Pieprasījums ministram (3/P15)")]
 
 
 def test_empty_day_has_zero_denominator(db):

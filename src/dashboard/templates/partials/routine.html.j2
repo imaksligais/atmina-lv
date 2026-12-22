@@ -1,4 +1,4 @@
-{# Routine panel — 10 daily steps, status icon + LV label + details.
+{# Routine panel — daily steps, status icon + LV label + details.
 
 Args:
   routine: dict from get_routine_context() — keys: date, all_complete, steps
@@ -15,6 +15,9 @@ Args:
     </span>
   </header>
 
+  {% if routine.next_step %}
+    <p class="mt-3 text-sm font-medium">{{ routine.state_label }} · Turpināt ar soli «{{ routine.steps[routine.next_step].label }}»</p>
+  {% endif %}
   <ol class="mt-4 space-y-2 text-sm">
     {% for key, step in routine.steps.items() %}
     <li class="flex items-start gap-3"
@@ -39,9 +42,17 @@ Args:
       ✓ Rutīna pabeigta
     </p>
   {% else %}
-    {% set pending = routine.steps.values() | rejectattr('status', 'equalto', 'done') | list %}
+    {% set pending = routine.steps.values() | rejectattr('status', 'in', ('done', 'n/a')) | list %}
     <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">
-      {{ pending | length }} solis{% if pending | length != 1 %}/{{ routine.steps | length }}{% endif %} vēl gaida
+      Nepabeigto soļu skaits — {{ pending | length }} no {{ routine.steps | length }}
     </p>
   {% endif %}
+  <details class="mt-4 text-sm">
+    <summary class="cursor-pointer font-medium">Nedēļas darbi · jāpārbauda {{ routine.weekly.values() | selectattr('due') | list | length }}</summary>
+    <ul class="mt-2 space-y-1">
+    {% for item in routine.weekly.values() %}
+      <li>{{ '⚠' if item.due else '✓' }} {{ item.label }} — {{ item.details }}</li>
+    {% endfor %}
+    </ul>
+  </details>
 </section>

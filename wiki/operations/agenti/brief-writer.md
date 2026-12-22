@@ -2,7 +2,7 @@
 
 > Kanoniskais prompts (izpildei): [.claude/agents/brief-writer.md](../../../.claude/agents/brief-writer.md) — šī lapa ir īss apraksts cilvēkiem.
 
-Neitrāls dienas/nedēļas pārskatu ģenerētājs.
+Neitrāls dienas pārskatu ģenerētājs (nedēļas pārskatus raksta [@weekly-brief-writer](weekly-brief-writer.md)).
 
 **Ko dara:** Raksta faktisku politisko pārskatu no DB datiem — kopsavilkums, aktīvākie politiķi, galvenās tēmas, koalīcija vs opozīcija. Tonis kā Reuters ziņu aģentūra.
 

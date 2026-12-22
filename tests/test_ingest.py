@@ -846,6 +846,20 @@ def test_parse_rss_items_passes_title_through():
     assert items[0]["title"] == "Saeima atbalsta budžetu"
 
 
+def test_clean_extracted_text_cuts_read_also_headlines():
+    """nra.lv raksta beigās «Lasi arī:» rinda ar citu rakstu virsrakstiem piesaista
+    nepareizos politiķus (T1; 2026-12-15: 30 no 197 saitēm mēneša rakstos)."""
+    from src.ingest import _clean_extracted_text
+
+    body = "Apgabaltiesa atstāja spēkā spriedumu krāpšanas lietā. " * 4
+    tail = "Lasi arī:\nArmands Ruks skaidro, kāpēc Uzulnieks drīkst sēsties pie stūres\nCits virsraksts"
+    assert _clean_extracted_text(f"{body}\n{tail}") == body.strip()
+    assert _clean_extracted_text(f"{body}\nLasi arī:") == body.strip()
+    # Rindas vidū raksta vidū nav astes: teksts pēc tās paliek.
+    article = f"{body}\nLasi arī:\nVirsraksts\n" + "\n".join([body.strip()] * 3)
+    assert _clean_extracted_text(article) == article
+
+
 # =============================================================================
 # _enrich_rss_items_fulltext — tier-1 RSS lede -> full-text upgrade
 # Regression: LSM/Diena tier-1 RSS ingest stored only the RSS <description>

@@ -1,21 +1,21 @@
 # atmina — Indekss
 
-_Atjaunots: 2026-12-12 16:36:11_
+_Atjaunots: 2026-12-22 03:05:02_
 
 ## Stāvoklis
 
-- **239** politiķi, **14052** pozīcijas + **705567** deputātu balsis Saeimas balsojumos, **40** pretrunas, **167217** dokumenti
+- **239** politiķi, **15167** pozīcijas + **715348** deputātu balsis Saeimas balsojumos, **45** pretrunas, **174981** dokumenti
 - Saucējs: «politiķi» = tikai `relationship_type='tracked'` ieraksti; mediju, žurnālistu un iestāžu sloti nav ieskaitīti
 - **35** tēmas, **33** likumi
-- Pēdējais ingest: 2026-12-11 21:54
-- Media pārklājums: mediāns 15 claims/politiķi, 21/239 bez neviena media claim
-- Nepārskatīts backlog: 3 ziņu raksti
-- Pārskatīti bez claims: 5582 (ceremoniāli/dublikāti — re-extraction var atgūt daļu)
-- Pēdējo 7 dienu media claims: Andris Kulbergs (51), Matīss Žuravļevs (37), Andris Velps (31), Elīna Treija (21), Andrejs Judins (19)
+- Pēdējais ingest: 2026-12-21 20:47
+- Media pārklājums: mediāns 17 claims/politiķi, 18/239 bez neviena media claim
+- Nepārskatīts backlog: 5 ziņu raksti
+- Pārskatīti bez claims: 5805 (ceremoniāli/dublikāti — re-extraction var atgūt daļu)
+- Pēdējo 7 dienu media claims: Andris Kulbergs (53), Matīss Žuravļevs (30), Andris Šuvajevs (30), Elīna Treija (25), Mārtiņš Štāls (22)
 
 ## Struktūra
 
-- [[persons/personas|Politiķi]] — 269 profili, 14001 pozīcijas (tikai aktīvie)
+- [[persons/personas|Politiķi]] — 269 profili, 15116 pozīcijas (tikai aktīvie)
 - [[parties/partijas|Partijas]] — 18 partijas
 - [[topics/temas|Tēmas]] — 35 tēmas
 - [[mediji|Mediji]] — 11 mediju caurskatāmības profili (publiskā vietne `mediji.html`)

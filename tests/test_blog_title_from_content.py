@@ -23,7 +23,7 @@ import tempfile
 from src.render._orchestrator import _make_env
 
 _SCHEMA = """
-CREATE TABLE documents (id INTEGER PRIMARY KEY, scraped_at TEXT, platform TEXT, source_domain TEXT);
+CREATE TABLE documents (id INTEGER PRIMARY KEY, scraped_at TEXT, platform TEXT, source_domain TEXT, title TEXT, content TEXT);
 CREATE TABLE tracked_politicians (id INTEGER PRIMARY KEY, name TEXT, party TEXT, relationship_type TEXT);
 CREATE TABLE claims (id INTEGER PRIMARY KEY, opponent_id INTEGER, document_id INTEGER, topic TEXT,
                      stance TEXT, source_url TEXT, stated_at TEXT,

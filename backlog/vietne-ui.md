@@ -12,13 +12,6 @@ Sadaļa ieviesta 2026-10-17 (`kind: atradums`, `src/render/analyses.py`, `tests/
 
 `context_notes.opponent_id` ir NULL visiem pārskatiem (2026-12-08: 276 no 276), tāpēc wiki grafā tie stāv izolēti (Saites redizaina plāna B3, `cfbe7f9e`). Ceļš caur citēto URL ↔ `claims.source_url` NAV dalībnieku saraksts — raksts nes arī pārskatā neapspriestu politiķu pozīcijas; to neieviest. *Trigeris:* pārskatu glabāšanā parādās strukturēts dalībnieku saraksts (piem. no skeleta). *Rīcība:* tad wiki saites no šī saraksta. *Īpašnieks:* operators.
 
-### [OPEN] Divas izskata kļūdas, atrastas atbalsta lapas darbā (2026-12-10)
-
-- **`assets/style.css:2411` ir lieka `}`** (kopš 2026-08-12, `3cfc4808e`): pārlūks izlaiž nākamo likumu `.post-related-analysis`, tāpēc dienas pārskata bloks «Jaunākais atradums» stāv bez kastes un atstarpes. *Rīcība:* izņemt iekavu un reizē izlemt izskatu — vecajā likumā ir krāsaina sānu svītra.
-- **OG kartītēs latīņu burti un cipari ir Georgia, ne Source Serif 4:** `og_render._font_css()` abus apakšfontus liek vienā `src` sarakstā, un pārlūks ņem tikai pirmo (latin-ext). *Rīcība:* divi `@font-face` ar `unicode-range`; kartīšu hešs fontus neiekļauj, tāpēc visas jāpārzīmē ar roku.
-
-*Trigeris:* nākamais UI darbs. *Īpašnieks:* aģents; jaunais izskats — operatora «jā».
-
 ## Profili / UI
 
 ### [OPEN] Partiju krāsas — atlikums pēc 2026-11-11 (ārpus Saeimas partijas, kontrasts)
@@ -49,12 +42,12 @@ Audits ar 6 pārbaudītājiem, ~240 ekrānuzņēmumi: [`docs/audits/2026-10-27-u
 Pabeigtais darbs — trīs fāzes, sākumlapas pārveide un visi commit heši — pārcelts uz [CHANGELOG arhīvu § 2026-07-04 UI dizaina audits](../wiki/CHANGELOG-arhivs.md) 2026-08-03. Šeit paliek TIKAI atlikums.
 
 - **`#8b8fa3` atlikums veidnē** (Python kodā → `FALLBACK_COLOR` 2026-10-11): tikai `templates/politician.html.j2` `party_color` rezerves vērtība (`--text-muted` žetons `style.css` ir cita lieta); vietu atrod `git grep -n 8b8fa3 -- templates`.
-- **Dizaina parāda paliekas:** font-size/line-height TOKENIZĀCIJA (apzināti atlikta — simtiem deklarāciju, mazs redzamais ieguvums); vēsturiskie breakpointi 480/560/640/700 (dokumentēti pie :root, migrē tikai pieskaroties komponentei); statistika-detail "N ieraksti" lv_plural (curated re-freeze vārti).
-- **A11y paliekas (no 2. fāzes):** nav `aria-label="Galvenā izvēlne"` prasa `_CHROME_SPECS` regex paplašināšanu `<nav class="nav"[^>]*>` (`src/render/_assets.py`, simbols `_CHROME_SPECS`; backward-compatible — vajag operatora svētību frozen-regex maiņai; ieteikums 2026-12-08: jā); statistika canvas sparklines teksta alternatīva (curated); zinas/pretrunas feed-item virsraksti; skip-link + typeahead nav uz curated lapām (nav sgv1.js → plain GET fallback, apzināti pieņemts).
+- **Dizaina parāda paliekas:** font-size/line-height TOKENIZĀCIJA (apzināti atlikta — simtiem deklarāciju, mazs redzamais ieguvums); vēsturiskie breakpointi 480/560/640/700 (dokumentēti pie :root, migrē tikai pieskaroties komponentei).
+- **A11y paliekas (no 2. fāzes):** nav `aria-label="Galvenā izvēlne"` prasa `_CHROME_SPECS` regex paplašināšanu `<nav class="nav"[^>]*>` (`src/render/_assets.py`, simbols `_CHROME_SPECS`; backward-compatible — vajag operatora svētību frozen-regex maiņai; ieteikums 2026-12-08: jā); zinas/pretrunas feed-item virsraksti; skip-link + typeahead nav uz curated lapām (nav sgv1.js → plain GET fallback, apzināti pieņemts).
 - **Statiskā pārbaude 2026-12-08** (izbūvētais koks, 1 477 lapas; bez renderēšanas un pārlūka):
   - 37 publicētajās pretrunu lapās nav `<h1>` (pārējām 1 440, arī atsauktajām, ir) — `templates/pretruna-detail.html.j2`. ~3 rindas.
   - LV formāta paliekas: `%` bez atstarpes `templates/index.html.j2:470,475`, `templates/politician.html.j2:820,831`; taisnās pēdiņas `templates/politician.html.j2:671`; decimālpunkts «≥0.9», «≥0.75» `templates/pozicijas.html.j2:130,135`; SVG «PRETRUNA · 0.62» ar lielajiem burtiem `templates/about.html.j2:205`. S.
-  - 25 lapas nes sākumlapas `meta description` (14 saknes lapas, t. sk. `index.html`, un 11 statistikas curated lapas) — `{% block description %}` ~12 veidnēs + curated. S.
+  - 14 saknes lapas, t. sk. `index.html`, nes sākumlapas `meta description` — `{% block description %}` ~12 veidnēs. S.
   - JetBrains Mono 500 faili baitu ziņā identiski 400 failiem (md5) — `assets/style.css` 500 `@font-face` (≈40., 48. rinda) var norādīt uz 400 failiem; dubultā ielāde pazūd. 2 rindas.
 - **Atlikums no 2026-11-25 pārskata** (`docs/audits/2026-11-25-projekta-un-dizaina-review.md`): `src/render/vietas.py:321` `_politicians()` neizmanto `PUBLIC_PROFILE_WHERE` (S); CDN versijas nav piespraustas (`@4`, `src/render/_common/assets.py:57,82,107`, S); `.brief-hero` `width: 100vw` (`assets/style.css:4589`, S); 11 dublēti `<title>` pāri (23 lapas, piem. `mediji/leta.html` ↔ `politiki/leta.html`, S).
 - **Operatora jautājums:** `blog.html` nesaista neviena lapa, un tie paši 276 pārskati ir `analizes.html`. Ieteikums: izņemt no sitemap, failu paturēt vecajām ārējām saitēm (`_redirects` avots nedrīkst beigties ar `.html`).
@@ -88,6 +81,3 @@ Pirmā kārta izpildīta 2026-09-06 (`2b48c541`; `docs/arhivs/handoffs/HANDOFF-2
 
 Kārta: `docs/plans/archive/2026-10-21-good-css-5-karta.md`, kopsavilkums `docs/audits/2026-10-21-good-css-5/kopsavilkums.md`. Daļa (a) izdarīta 2026-11-23 (mazie mērķi telefonā, tūkstošu atstarpes, likuma lapas atstarpe, `.badge-red` tumšajā; `tests/test_phone_tap_targets.py`). `<title>` datumi jau LV formā (2026-12-08: 276 no 276 pārskatiem), statistikas skaitļi — `lv-LV` (`assets/stv1.js`). Paliek: operatora jautājumi (kopsavilkums § D): lasīšanas platums garajiem rakstiem; multi-select → `popover`, mobilais filtrs → `<details>`, X filtrs telefonā; nedēļas pārskata galvene kā dienas; fontu skala; redzamie ISO datumi 122 lapās (lielākoties `tracked_politicians.role` teksts «(no 2026-11-24)» un publicētu pārskatu proza) — ieteikums: render filtrs tikai `role` laukam, publicētos pārskatus nepārrakstīt. D2 (ziņu/X lapošana) NEceļ — § Ne-darīt. *Trigeris:* operatora atbilde. *Īpašnieks:* operators.
 
-### [OPERATOR] Lapa «Valdība» — ministriju↔tēmu karte (2026-11-18)
-
-Lapa publicēta 2026-11-18 (CHANGELOG 2026-11-18, deploy ecc2c821). Atvērts operatora jautājums: ministriju↔tēmu karte `src/render/valdiba.py` ir aģenta minējums (Iekšlietām pieskaitīta «Aizsardzība un drošība» → arī NATO pozīcijas). Ieteikums (2026-12-08): Iekšlietām atstāt tikai «Imigrācija». *Trigeris:* operatora atbilde vai lasītāja signāls. *Rīcība:* pēc atbildes labot karti, `tests/test_render_valdiba.py`, `--only=valdiba,saeima`. *Īpašnieks:* operators.

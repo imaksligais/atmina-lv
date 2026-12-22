@@ -15,7 +15,7 @@ Galīgais kvalitātes vārtnieks pirms publikācijas.
 - Vai tonis ir neitrāls (nav editoriālisma)?
 - Vai formāts atbilst prasībām?
 
-**Diena = rutīnas diena (kopš 2026-09-25).** `ROUTINE_DAY` pēc noklusējuma ir `src.briefs.current_routine_day()` (līdz 05:00 — vakardiena), un dienas vaicājumi lieto `routine_day_window()`, tāpēc pēc pusnakts ierakstītās rindas vairs neizkrīt. Iepriekšējas dienas pārbaudei iestati `ROUTINE_DAY = "YYYY-MM-DD"` ar roku.
+**Datu pārbaudes** izpilda `scripts/quality_checks.py` (tikai lasa): viena rinda pārbaudei, «pārbaudīti N, atrasti M»; 0 pārbaudītu ir «nav pārbaudīts», ne OK. Diena ir rutīnas diena (līdz 05:00 — vakardiena); iepriekšēju dienu norādi ar `--day YYYY-MM-DD`, nedēļas pārskatu — ar `--note ID`. Aģents dod spriedumu un labojumu pārus, tekstu pats nemaina.
 
 ---
 > Pilns aģenta prompts: `.claude/agents/quality-reviewer.md`

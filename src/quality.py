@@ -6,6 +6,7 @@ context-drift from silently corrupting the database with stripped text
 """
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -306,6 +307,34 @@ def _locate_in_source(
     return None if pos == -1 else pos
 
 
+# Atribūcija aiz citāta komata: «…kapitālu, uzsvēra premjere», «…kopā, trešdien intervijā
+# LTV sacīja ministrs». Pirmajam vārdam jābūt runas verbam vai žurnālista ievadvārdam:
+# «…šonedēļ, jo rīt būs par vēlu, uzsvēra deputāts» ir īsts griezums. Verbs ar «, ka»
+# («daudzi uzskata, ka») turpina domu un nav atribūcija.
+_SPEECH_VERB = (
+    r"(?:sacīj|teic|norādīj|uzsvēr|paud|atzin|skaidroj|paskaidroj|spried|apgalvoj|akcentēj|izteic|pavēstīj|paziņoj"
+    r"|komentēj|pieļāv|atzīmēj|secināj|piebild)(?:a|ās)"
+    r"|norāda|uzsver|pauž|atzīst|skaidro|uzskata|spriež|apgalvo|saka|teikts|nosaka"
+    r"|(?:paud|norādīj|paziņoj|uzsvēr|sacīj)(?:is|usi)"
+)
+_ATTRIBUTION_AFTER_COMMA = re.compile(
+    rf"""^,\s+(?:(?:viņš|viņa|tā)\s+)?(?:
+        (?:{_SPEECH_VERB})\b(?!,)
+      | (?:intervijā|raidījumā|portālam|aģentūrai|žurnālistiem|konferencē|preses|tviterī|šodien|šorīt|vakar|īsi|pēc|šādu)\b
+        (?:[^,\n"“”„]|"[^"\n]*"|[“„][^”“\n]*[”“]){{0,160}}?\b(?:{_SPEECH_VERB})\b(?!,)
+      | (?:pirm|otr|treš|ceturt|piekt|sest|svēt)dien(?:as)?\b
+        (?:[^\n"“”„]|"[^"\n]*"|[“„][^”“\n]*[”“]){{0,160}}?\b(?:{_SPEECH_VERB})\b(?!,)
+    )""",
+    re.VERBOSE | re.IGNORECASE,
+)
+# Teikuma sākums bez iepriekšējā teikuma punkta (tvīti). Slēgts saraksts: jebkurš cits
+# vārds ar lielo burtu var būt īpašvārds teikuma vidū.
+_NEW_SENTENCE = re.compile(
+    r"^\s+(?:Bet|Un|Tāpat|Tas|Tā|Tie|Šis|Šī|Es|Mēs|Mums|Man|Viņš|Viņa|Viņi|Ja|Lai|Kad|Kā|Kāpēc|Vai|Jo|Tāpēc|Tādēļ"
+    r"|Savukārt|Vienlaikus|Turklāt|Tomēr|Tagad|Šodien|Paldies)\b"
+)
+
+
 def quote_end_mismatch(quote: str | None, source: str | None) -> str | None:
     """Source text right after a quote cut mid-utterance, else ``None``.
 
@@ -314,8 +343,10 @@ def quote_end_mismatch(quote: str | None, source: str | None) -> str | None:
     digit, and the same utterance goes on: a letter/digit directly or after a
     space, or after ``,;:`` + space. Not a cut (measured noise, 2026-10-14):
     a dropped final ``.!?…`` (the sentence is complete), the LV direct-speech
-    comma before attribution («tiesā," pauda»), and anything followed by a
-    closing quote mark, line break, dash or end of text.
+    comma before attribution («tiesā," pauda»), attribution straight after the
+    comma without quote marks, a new sentence whose predecessor has no full stop
+    (both 2026-12-22), and anything followed by a closing quote mark, line break,
+    dash or end of text.
     An unlocatable quote returns ``None`` — that is ``cannot_verify``'s job.
     """
     if not quote:
@@ -325,6 +356,8 @@ def quote_end_mismatch(quote: str | None, source: str | None) -> str | None:
     if pos is None or not q[-1].isalnum():
         return None
     rest = source[pos + len(q):]
+    if _ATTRIBUTION_AFTER_COMMA.match(rest) or _NEW_SENTENCE.match(rest):
+        return None
     after = rest.lstrip(".,;:!?…")
     punct = rest[: len(rest) - len(after)]
     if punct[-1:] in tuple(".!?…"):

@@ -507,7 +507,8 @@ def test_parallel_relationships_have_separate_clickable_threads(tmp_path):
                 return [r.left + pt.x, r.top + pt.y];
             }""")
             pg.mouse.click(x, y)
-            assert f"l={link_id}" in pg.url
+            # The browser can report the previous hash just after mouse.click.
+            pg.wait_for_url(f"{path.as_uri()}#l={link_id}")
         b.close()
 
 

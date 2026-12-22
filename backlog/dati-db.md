@@ -22,12 +22,6 @@ Pāreja izpildīta (CHANGELOG 2026-11-03 (5); valdība 2026-11-17: AS+NA `coalit
 - **Pārmērīts 2026-12-08:** alias pārslēdzās 2026-10-22 — `data/jev_cache.db` 245 543 atbildes no `jev-1.13.0` (līdz 10-20) un 188 050 no `jev-1.14.0` (10-22…12-08); vecās 1.13 atbildes joprojām atgriežas zem tās pašas atslēgas.
 - **Ieteiktais noklusējums:** izsaukumos norādīt konkrētu versiju (`jev-1.14.0`), lai nākamā aliasa maiņa vairs nejauc atbildes klusi. Cena: atslēgā ir pieprasītais nosaukums, tāpēc bez lasīšanas rezerves visas ~434 tūkst. kešotās atbildes kļūtu par garām trāpījumiem; rezerve — pieņemt vecās atslēgas rindu, ja tās `model` ir piespraustā versija (1.13.0 atbildes tad prasa no jauna, kad vajag). *Īpašnieks:* operators.
 
-### [OPERATOR] LETA URL satura nomaiņa — vēsturisko title≠content kandidātu triāža (doc 72446 klase)
-
-Koda daļa izpildīta (`src/db.py:318,399-409`: UPDATE zars pārraksta `title` un atiestata `reviewed_at`; doc 72446 `reviewed_at` = NULL, atgriezies rindā). **Paliek:** vēsturiskie kandidāti nav atpakaļejoši laboti. Paraksts `platform='web' AND reviewed_at IS NOT NULL AND scraped_at > reviewed_at` → **209** no 8 610 izvērtētiem web dokiem (2026-09-25; abas kolonnas LV, T17 neattiecas); heiristika «virsraksta 30 zīmes nav pirmajās 600 satura zīmēs» atlasa 59 — neverificēts klasifikators (T18). 08-06 «17 kandidāti» nav reproducējami (vaicājums nav pierakstīts). *Rīcība:* pirms triāžas pierakstīt vaicājumu un izlasīt paraugu; nekad nedzēst uz klasifikatora vārda. *Īpašnieks:* operators. Pierādījumi: `docs/audits/2026-09-25-backlog-triaza/triage_dati-db.md`.
-
-**Pārmērīts 2026-12-08:** tas pats paraksts → joprojām **209** no 12 358 izvērtētiem web dokiem; ar `scraped_at ≥ 2026-08-18` — 0 (koda labojums tur, kopa ir slēgta). Pozīcijas ir tikai **35** no 209 dokiem; heiristika atlasa 58. **Ieteiktais noklusējums:** triāžu sašaurināt līdz 35 dokiem ar pozīcijām — pārējos neviena pozīcija necitē.
-
 ### [DEFERRED] "Aizsardzības industrija" topika splits
 
 Tēmā `Aizsardzība un drošība` **970** pozīcijas (`SELECT COUNT(*) FROM claims WHERE claim_type='position' AND topic='Aizsardzība un drošība'`, 2026-10-21; 09-25 — 810, 06-10 ~409). Industrijas/iepirkumu klasteris (ASCOD, lokalizācija, SAFE iegādes) pēc atslēgvārdu zondes (`industrij|ASCOD|SAFE|iepirkum|lokaliz|ražotn`) pa mēnešiem: 04 — 5, 05 — 11, 06 — 13, 07 — 13, 08 — 7, 09 (līdz 25.) — **19**. Trigeris «turpina augt vēlēšanu sezonā» izskatās izpildīts, bet tā ir zonde, ne lasīta kopa (T18). *Rīcība:* izlasīt septembra 19 rindas; ja klasteris apstiprinās — jauns kanoniskais topiks + aliasi + backfill + tēmas lapa (CHANGELOG 2026-06-10). **Operators 2026-11-09: pagaidām NĒ.** *Trigeris:* lasītāju signāls vai tēma pārsniedz 1 500 pozīciju (**pārmērīts 2026-12-08: 1 193**, tas pats vaicājums). *Īpašnieks:* operators.
@@ -52,7 +46,7 @@ Tēmā `Aizsardzība un drošība` **970** pozīcijas (`SELECT COUNT(*) FROM cla
 
 ### [OPERATOR] 2026-10-20 rutīnas atlikums — Mieriņas un Liepiņas partija
 - **Mieriņa (pid 17)** saka, ka līdz ZZS kongresam lems par dalību partijā (claim 743270) — pēc kongresa pārbaudīt `party` (T6). **Pārmērīts 2026-12-08:** kongress gaidāms janvārī (doc 148074, viņas pašas vārdi); 15. Saeimā balsu nav. `role` «(14. Saeima)» nemainīt (§ Ne-darīt 2026-12-05).
-- **Liepiņa (pid 107)** (no handoffa 06.12.): izstājas no LPV frakcijas, no janvāra — neatkarīga deputāte (doc 176526, claim 762985); partijas maiņu nosauc tikai la.lv (176511). `party` nemainīts. *Trigeris:* pirmie janvāra balsojumi (`saeima_individual_votes.faction`) vai viņas pašas paziņojums par partiju.
+- **Liepiņa (pid 107)** (no handoffa 06.12.): izstājas no LPV frakcijas, no janvāra — neatkarīga deputāte (doc 176526, claim 762985); partijas maiņu nosauc tikai la.lv (176511). `party` kopš 2026-12-14 ir «Bezpartejisks» (pašas iesniegums, doc 181543; `d6cdf30ad`). *Trigeris:* 2027-01-13 viņa sola dibināt jaunu partiju (claim 767507) — tad `party` pārbaudīt vēlreiz.
 
 ### [OPEN] Implicītie stāvokļu automāti — ~38 dzīves cikli bez noteiktām pārejām, 10 ar reālu risku (2026-11-02)
 - **Problēma:** statusi iekodēti kolonnās, NULL laikspiedolos, teksta marķieros un failu esamībā; pārejas izkaisītas un nesargātas. Smagākie: publicēšanas apstiprinājums pārdzīvo pārskata pārrakstīšanu; rutīnas deploy solis skaita arī neizdevušos deploy (viltus «done»); rediģēta raksta ielāde atiestata tikai `reviewed_at`; X kursors zaudē tvītus >20; deaktivēts avots nekad neatkopjas. Pilns saraksts ar `file:line`: [`docs/audits/2026-11-02-implicitie-stavoklu-automati.md`](../docs/audits/2026-11-02-implicitie-stavoklu-automati.md).
@@ -60,11 +54,11 @@ Tēmā `Aizsardzība un drošība` **970** pozīcijas (`SELECT COUNT(*) FROM cla
 - **A1 izpildīts 2026-11-03** (CHANGELOG 2026-11-03 (2)): apstiprinājums nes satura hešu, deploy preflight atsaka pēc labojuma. Atvērts: hero attēla maiņa pēc apstiprināšanas (atsevišķi `brief_images` vārti); rutīnas 11. solis nedēļas un `analizes/` atslēgām (sk. A2).
 - **Rīcība:** nākamais — pārējie audita punkti pēc riska (A3…). *Īpašnieks:* koda darbs.
 
-### [FIX] 162 pozīciju vektori neatbilst pašreizējam tekstam — audita 13. pārbaude tos neredz (2026-12-10)
+### [OPEN] Vektoru audita 13. pārbaude neredz labojumus no `.py` skriptiem (2026-12-10)
 
-Tēma vai nostāja labota bez vektora pārrēķina (eskalācija 8), tāpēc līdzīgo pozīciju meklēšana tās kārto pēc vecā teksta. Nav DB samazināšanas sekas (vektori pirms un pēc baitu precizitātē vienādi).
-- **Mērīts 2026-12-10** pār visām 14 074 ne-balsojumu rindām (`scripts/audit_vector_staleness.py --ids-from <visi id> --sample 0`, ~7 min): baitos atšķiras 1 147, bet 985 no tām ir tikai noapaļošana (kosinuss ≥ 0,9999). Īstas: 61 (0,99–0,9999), 76 (0,95–0,99), 25 (< 0,95). ID: `data/stale_claim_vectors_2026-12-10.ids`.
-- **Kāpēc 13. pārbaude klusē:** kandidātus ņem tikai no `data/fix_*.sql`, ne no `.py` labojumu skriptiem.
-- **Labojums:** rollback ar vecajiem vektoriem → `scripts/reembed_claims.py --ids-from data/stale_claim_vectors_2026-12-10.ids`. Pārbaudei: kandidāti = visas ne-balsojumu rindas, salīdzina pēc kosinusa, ne baitiem.
+Tēma vai nostāja labota bez vektora pārrēķina (eskalācija 8) — līdzīgo pozīciju meklēšana tās kārto pēc vecā teksta. 162 novecojušie vektori pārrēķināti 2026-12-21 (`data/rollback_reembed_stale_vectors_2026-12-21.sql`); pilnā pārmērīšana pār 15 402 ne-balsojumu rindām tajā dienā jaunus neatrada.
+- **Paliek:** 13. pārbaude kandidātus ņem tikai no `data/fix_*.sql`, ne no `.py` labojumu skriptiem, tāpēc tādus klusē.
+- **Rīcība:** kandidāti = visas ne-balsojumu rindas, embedo partijās un salīdzina pēc kosinusa (< 0,9999), ne baitiem. Mērīts 21.12.: ~3,5 min uz CPU, tātad atsevišķa nedēļas pārbaude, ne katrā auditā.
 
 *Trigeris:* nākamā koda sesija. *Īpašnieks:* aģents.
+

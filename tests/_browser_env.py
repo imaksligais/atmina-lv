@@ -77,7 +77,9 @@ def _fulfill_from_disk(route) -> bool:
     if path.is_dir():
         path = path / "index.html"
     if not path.is_file():
-        route.fulfill(status=404, body=b"")
+        # Chrome rejects a navigation with an empty 404 as ERR_HTTP_RESPONSE_CODE_FAILURE.
+        body = b"" if request.method == "HEAD" else b"Not found"
+        route.fulfill(status=404, body=body, content_type="text/plain")
         return True
     content_type = (_CONTENT_TYPES.get(path.suffix.lower())
                     or mimetypes.guess_type(path.name)[0] or "application/octet-stream")
@@ -134,7 +136,14 @@ def _retry_lost_navigation(method, playwright_error):
                 raise
             warnings.warn(f"Page.goto atkārtots pēc zuduša savienojuma: {text.splitlines()[0]}",
                           stacklevel=2)
-            self.wait_for_timeout(300)   # lai beidzas pārlūka kļūdas lapas pāreja
+            # Pārlūks pēc zuduša savienojuma pats pāriet uz kļūdas lapu. Noslogotā datorā 300 ms
+            # nepietika, un šī pāreja pārtrauca atkārtojumu (22.12.), tāpēc gaida pašu pāreju.
+            if "net::ERR_CONNECTION" in text:
+                try:
+                    self.wait_for_url("chrome-error://**", wait_until="commit", timeout=5000)
+                except playwright_error:
+                    pass
+            self.wait_for_timeout(300)
             return method(self, *args, **kwargs)
 
     return wrapper

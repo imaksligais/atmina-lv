@@ -27,8 +27,7 @@ stāv vienā rindā ar čipiem, ir tikpat augsta kā čipi (agrāk 44 px pret 32
 Katra lapa izdrukā saucēju (cik elementu pārbaudīts); 0 kādā gaidītā saimē =
 fikstūra neko nepārbauda → kļūme. Fikstūras: īstais renderētājs uz sintētiskas
 DB (``generate_public_site``), balsojumi — ``test_phone_tap_targets`` paraugs,
-statistikas apakšlapa — iesaldētais ``curated/`` momentuzņēmums (tas tiek
-publicēts, ne veidne).
+statistika — tas pats renderētājs ar ``data/csp.db``.
 """
 from __future__ import annotations
 
@@ -176,10 +175,6 @@ def site(tmp_path_factory):
         )
     out = base / "site" / "atmina"
     _balsojumi(out)
-    # Statistikas apakšlapa: iesaldētais momentuzņēmums, ko būvējums kopē uz vietni.
-    stat = out / "statistika"
-    stat.mkdir(exist_ok=True)
-    shutil.copy(REPO / "curated" / "atmina" / "statistika" / "IBE010.html", stat / "IBE010.html")
     shutil.copytree(REPO / "assets", out / "assets", dirs_exist_ok=True)
     handler = functools.partial(_QuietHandler, directory=str(out))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)

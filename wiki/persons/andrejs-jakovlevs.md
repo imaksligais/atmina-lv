@@ -3,19 +3,19 @@ name: Andrejs Jakovļevs
 party: Suverēnā vara/Jaunlatvieši
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 6
-votes: 96
+positions: 7
+votes: 215
 contradictions: 0
-mentioned_in: 30
-last_active: 2026-11-26
+mentioned_in: 32
+last_active: 2026-12-10
 top_topics:
+- airBaltic
 - Koalīcija un partijas
 - Korupcija un KNAB
 - Rail Baltica
 - Ukraina un Krievija
-- Veselības aprūpe
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 6 claims
+- **30d:** 2 claims
 <!-- /SYNC-AUTO -->

@@ -318,11 +318,11 @@ def test_copy_images_missing_src_is_noop(tmp_path):
     assert _copy_images(tmp_path / "nope", tmp_path / "dest", (".png",)) == 0
 
 
-# ── 4. Curated one-off pages overlay (finanses, statistika) ─────────────────
+# ── 4. Curated one-off pages overlay (finanses, analizes) ───────────────────
 
 def test_copy_curated_overlays_nested_tree(tmp_path):
-    """finanses.html + statistika/* are frozen one-offs copied through verbatim
-    (NOT regenerated). The overlay must preserve the nested statistika/ subdir."""
+    """Frozen one-offs are copied through verbatim (NOT regenerated), nested
+    subdirs included. File names are arbitrary samples."""
     from src.render._orchestrator import _copy_curated
 
     curated = tmp_path / "curated" / "atmina"

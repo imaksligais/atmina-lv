@@ -1,6 +1,6 @@
 # Likumi — Indekss
 
-_Atjaunots: 2026-12-12 16:36:11_
+_Atjaunots: 2026-12-22 03:05:02_
 
 **33** likumi
 

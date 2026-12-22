@@ -20,6 +20,7 @@ from src.vad.fetch import VadClient, SearchResultRow, BASE_URL, declaration_iden
 from src.vad.denylist import VadDenylist, deny_hit, load_denylist
 from src.vad.matcher import candidate_name_pairs, role_matches
 from src.vad.parsing import (
+    norm_declaration_kind,
     ParsedDeclaration, parse_declaration_html,
 )
 
@@ -54,22 +55,6 @@ class StoreResult:
             self.already_present + self.new_inserted + len(self.errors)
             + self.rows_ambiguous + self.rows_duplicate_label
         )
-
-
-def _norm_kind_from_label(declaration_type: str) -> str:
-    """Mirror of src.vad.parsing._norm_kind — applied to search-row label."""
-    t = declaration_type.lower()
-    if "kārtējā gada" in t or "ikgadējā" in t:
-        return "annual"
-    if "darba sākuma" in t:
-        return "start"
-    if "beidzot pildīt" in t:
-        return "end"
-    if "par pirmo gadu" in t:
-        return "post_year_1"
-    if "par otro gadu" in t:
-        return "post_year_2"
-    return "interim"
 
 
 def _year_from_label(declaration_type: str) -> int | None:
@@ -237,7 +222,7 @@ def fetch_for_politician(
         if r.is_legacy and not include_legacy:
             result.rows_skipped_legacy += 1
             continue
-        kind = _norm_kind_from_label(r.declaration_type)
+        kind = norm_declaration_kind(r.declaration_type)
         year = _year_from_label(r.declaration_type)
         # Homonīmu deny-list PIRMS disambig un dedup — bloķētā rinda nedrīkst
         # ne iet cauri filtriem, ne atsvaidzināt esošās rindas vad_uuid.

@@ -175,10 +175,7 @@
   --accent-highlight-hover: #d32f2f;
 
   /* Statistika domain accents */
-  --domain-economy: #90A4AE;
   --domain-social: #B388C7;
-  --domain-prices: var(--orange);
-  --domain-state: var(--green);
 
   /* Elevation + overlays */
   --shadow-overlay: rgba(0,0,0,0.4);
@@ -246,7 +243,6 @@ html[data-theme="light"] {
   --accent-brand-hover: #16213a;
   --accent-highlight-hover: #911616;
 
-  --domain-economy: #46656f;
   --domain-social: #7d4d96;
 
   --shadow-overlay: rgba(63,54,38,0.18);
@@ -2434,22 +2430,16 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   .latest-strip .latest-card:hover .latest-card-title { color: var(--accent-highlight); }
 }
 
-}
-
 /* Krospromo dienas pārskata lapā (2026-08-12): jaunākā tematiskā analīze
    pirms footnav — pārvērš ikdienas atgriezējus analīžu lasītājos. */
 .post-related-analysis {
   display: block;
-  margin: 2rem 0 0.5rem;
-  padding: 1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent-brand);
-  border-radius: 8px;
+  margin-block: 2rem 0;
+  padding-block: 1rem 0;
+  border-block-start: 1px solid var(--border);
   text-decoration: none;
-  transition: border-color 0.15s ease;
 }
-.post-related-analysis:hover { border-color: var(--border-strong); }
+.post-related-analysis:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .post-related-kicker {
   display: block;
   font-family: var(--af-mono);
@@ -7205,9 +7195,6 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
     color: color-mix(in srgb, var(--topic-color, var(--text-muted)) 47%, var(--text));
   }
 }
-html[data-theme="light"] .stat-change.positive,
-html[data-theme="light"] .stat-hero-change.positive,
-html[data-theme="light"] .domain-chip.domain-state { color: #15662e; }
 
 /* ── Uzmanības centrā composite (spec 2026-07-07) ─────────────── */
 /* align-items: start — B slots ir viens vienums, C slots līdz 4, tāpēc
@@ -9955,37 +9942,173 @@ html[data-theme="light"] .slv {
 .vote-sort-label { color: var(--text-muted); }
 /* .vote-sort-btn izskats — .chip (Pamatelementi; klasi pieliek bmv1.js). */
 
-/* ── Statistikas apakšlapas (statistika/<tabula>.html; agrāk inline <style>
-   veidnē un iesaldētajos curated/ momentuzņēmumos). Notikumu filtrs — .chip
-   (Pamatelementi), kategorijas krāsa → --filter-color; domēna birka — tikai
-   attēlošanai, tonis no domēna žetona, ne rgba. ── */
-.stat-event-filter { margin-block-end: 1rem; }
-.stat-event-filter-label {
-  flex: none;
-  margin-inline-end: 0.25rem;
-  font-size: 0.7rem;
+/* ── Statistika (statistika.html + statistika/<tabula>.html) ─────────
+   Pārskats ir viena tabula (.tbl — Pamatelementi); notikumu filtrs — .chip,
+   kategorijas krāsa → --filter-color, tā pati punktam sarakstā un grafikā
+   (stv1.js). Izmaiņām krāsas nav: vietne nevērtē, vai skaitlis ir labs. ── */
+.stat-tbl td { vertical-align: middle; }
+.stat-tbl-group > th {
+  padding-block: 1.5rem 0.4rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-muted);
 }
-.stat-event-chip.cat-crisis     { --filter-color: var(--red); }
-.stat-event-chip.cat-policy     { --filter-color: var(--yellow); }
-.stat-event-chip.cat-elections  { --filter-color: var(--accent); }
-.stat-event-chip.cat-milestone  { --filter-color: var(--green); }
-.stat-event-chip.cat-government { --filter-color: var(--orange); }
-.domain-chip {
-  --domain-c: var(--accent);
-  display: inline-block;
-  padding: 0.2rem 0.55rem;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--domain-c);
-  background: color-mix(in oklch, var(--domain-c) 12%, transparent);
+.stat-tbl > thead + tbody > .stat-tbl-group > th { padding-block-start: 0.9rem; }
+.stat-row { position: relative; }
+.stat-tbl-name { font-weight: 600; }
+.stat-tbl-name a { color: var(--text); text-decoration: none; }
+/* Spiežama ir visa rinda; saite paliek viena. */
+.stat-tbl-name a::after { content: ""; position: absolute; inset: 0; }
+.stat-tbl-name a:focus-visible { outline: none; }
+.stat-row:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.stat-tbl-period { color: var(--text-muted); white-space: nowrap; }
+.stat-tbl-value { font-size: 1.15rem; font-weight: 600; color: var(--text); }
+.stat-tbl-change { color: var(--text-soft); }
+.stat-tbl .stat-tbl-spark { inline-size: 1%; padding-inline: 2rem 2.25rem; white-space: nowrap; }
+.stat-tbl-spark svg { display: block; max-inline-size: none; overflow: visible; }
+.stat-tbl-spark polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
-.domain-chip.domain-economy { --domain-c: var(--domain-economy); }
-.domain-chip.domain-social  { --domain-c: var(--domain-social); }
-.domain-chip.domain-prices  { --domain-c: var(--domain-prices); }
-.domain-chip.domain-state   { --domain-c: var(--domain-state); }
+.stat-tbl-spark circle { fill: var(--accent); }
+/* › ved uz rādītāja lapu. */
+.stat-row > :last-child::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - 4px);
+  inset-inline-end: 0.8rem;
+  inline-size: 7px;
+  block-size: 7px;
+  border: solid var(--text-muted);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+@media (max-width: 900px) {
+  .stat-tbl .stat-tbl-spark { padding-inline: 0.75rem 2rem; }
+  .stat-tbl-spark svg { inline-size: 96px; }
+}
+/* Telefonā katra rinda ir divas rindiņas: nosaukums | vērtība, periods | izmaiņa. */
+@media (max-width: 700px) {
+  .stat-tbl, .stat-tbl > tbody, .stat-tbl-group, .stat-tbl-group > th { display: block; }
+  .stat-tbl > thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stat-tbl-group > th { padding-inline: 0; padding-block: 1.25rem 0.35rem; }
+  .stat-tbl > thead + tbody > .stat-tbl-group > th { padding-block-start: 0; }
+  .stat-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.6rem;
+    padding-inline-end: 1.5rem;
+    border-block-end: 1px solid var(--border-soft);
+  }
+  .stat-row > td { padding: 0; border: 0; inline-size: auto; white-space: normal; }
+  .stat-row > .num { white-space: nowrap; }
+  .stat-row > .stat-tbl-value { grid-area: 1 / 2; font-size: 1.05rem; }
+  .stat-row > .stat-tbl-period { grid-area: 2 / 1; font-size: 0.8125rem; }
+  .stat-row > .stat-tbl-change { grid-area: 2 / 2; font-size: 0.8125rem; }
+  .stat-tbl .stat-tbl-spark { position: static; padding: 0; block-size: 0; }
+  .stat-tbl-spark svg { display: none; }
+  .stat-row > :last-child::after { inset-inline-end: 0.2rem; }
+}
+
+.stat-page > .back-link { margin-block: 1.5rem 1rem; }
+.stat-detail-header { margin-block-end: 1.5rem; }
+.stat-detail-header h1 { margin: 0; font-size: 2.5rem; line-height: 1.1; }
+.stat-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  margin-block: 1.25rem 0.75rem;
+}
+.stat-figure-value {
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-figure-period { color: var(--text-muted); }
+.stat-lead { margin: 0; max-inline-size: 62ch; font-size: 1.0625rem; line-height: 1.5; }
+.stat-note { margin-block: 0.4rem 0; max-inline-size: 70ch; font-size: 0.875rem; color: var(--text-muted); }
+.stat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-block-end: 1rem;
+}
+.stat-controls > .chip-row { min-inline-size: 0; max-inline-size: 100%; }
+.stat-chart-wrap { position: relative; block-size: clamp(280px, 50vh, 440px); }
+.stat-events { margin-block-start: 1.5rem; }
+.stat-events > h2 { margin-block: 0 0.5rem; font-size: 1.125rem; }
+.stat-event-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  column-gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.stat-event-legend-item {
+  --chip-c: var(--filter-color);
+  display: grid;
+  grid-template-columns: 7px 10.5rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: baseline;
+  padding-block: 0.35rem;
+}
+.stat-event-legend-item[hidden], .stat-events[hidden] { display: none; }
+.stat-event-legend-item .date { color: var(--text-muted); }
+.stat-event-legend-item .chip-dot { align-self: center; }
+@media (hover: hover) and (pointer: fine) {
+  .stat-event-legend-item:hover { background: color-mix(in oklch, var(--accent) 7%, transparent); }
+}
+:is(.stat-event-chip, .stat-event-legend-item).cat-crisis     { --filter-color: var(--red); }
+:is(.stat-event-chip, .stat-event-legend-item).cat-policy     { --filter-color: var(--yellow); }
+:is(.stat-event-chip, .stat-event-legend-item).cat-elections  { --filter-color: var(--accent); }
+:is(.stat-event-chip, .stat-event-legend-item).cat-milestone  { --filter-color: var(--green); }
+:is(.stat-event-chip, .stat-event-legend-item).cat-government { --filter-color: var(--orange); }
+/* «Ko saka politiķi»: datums | politiķis | teiktais. Partijas krāsas nav —
+   blakus skaitlim tā lasītos kā vērtējums. */
+.stat-positions { margin-block-start: 2.5rem; }
+.stat-positions > h2 { margin-block: 0 0.5rem; font-size: 1.125rem; }
+.stat-positions-list { margin: 1rem 0 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border-soft); }
+.stat-position {
+  display: grid;
+  grid-template-columns: 6rem 12rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 0.9rem;
+  border-block-end: 1px solid var(--border-soft);
+}
+.stat-position time { font-size: 0.875rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.stat-position p { margin: 0; }
+.stat-position-who a { font-weight: 600; color: var(--text); text-decoration: none; }
+.stat-position-who a:hover { text-decoration: underline; }
+.stat-position-who span { display: block; font-size: 0.875rem; color: var(--text-muted); }
+.stat-position-text { max-inline-size: 70ch; line-height: 1.5; overflow-wrap: break-word; }
+.stat-position-text a { padding-block: 0.4rem; font-size: 0.875rem; white-space: nowrap; color: var(--text-muted); }
+@media (max-width: 700px) {
+  .stat-position { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.4rem; }
+  .stat-position time { grid-area: 1 / 2; }
+  .stat-position-who { grid-area: 1 / 1; }
+  .stat-position-text { grid-column: 1 / -1; }
+}
+.stat-data-table-wrap { margin-block-start: 1.5rem; }
+.stat-data-table { margin-block-start: 0.5rem; max-inline-size: 32rem; }
+.stat-source-note { margin-block: 1.5rem 0; font-size: 0.875rem; color: var(--text-muted); }
+.stat-source-note a { color: inherit; text-decoration: underline; }
+@media (max-width: 600px) {
+  .stat-detail-header h1 { font-size: 2rem; }
+  .stat-figure-value { font-size: 2.5rem; }
+  .stat-event-legend-item { grid-template-columns: 7px minmax(0, 1fr); }
+  .stat-event-legend-item > :last-child { grid-column: 2; }
+}
 
 /* ── Izpētes tāfele (.tf-) ───────────────────────────────────────── */
 main.container:has(> .tf) { max-inline-size: 1660px; }

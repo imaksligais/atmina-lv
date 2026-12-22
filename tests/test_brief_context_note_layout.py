@@ -70,6 +70,19 @@ def test_heading_starting_with_number_keeps_lowercase():
     assert format_context_note(note).startswith("**2027. gada budžets")
 
 
+def test_body_after_prefix_starts_with_capital_letter():
+    # 2026-12-12 korektūra: pēc prefiksa noņemšanas rindkopa sākās ar mazo burtu
+    # (83 no 441 piezīmes ar prefiksu). Zīmolu «airBaltic» nemaina ne tekstā, ne virsrakstā.
+    def body(text: str) -> str:
+        return format_context_note(f"Tendence (2026-12-14, tēma): {text}").split("\n\n", 1)[1]
+
+    assert body("pēc uzbrukuma CSDD.") == "Pēc uzbrukuma CSDD."
+    assert body("«zelta vīzu» strīds.") == "«Zelta vīzu» strīds."
+    assert body("airBaltic plāns.") == "airBaltic plāns."
+    assert body("- Valainis — iebilst.") == "- Valainis — iebilst."
+    assert format_context_note("Tendence (2026-12-14, airBaltic plāns): Ievads.").startswith("**airBaltic plāns**")
+
+
 def test_note_without_prefix_or_list_is_unchanged():
     plain = "Lapsa 12. augustā NBS vadību nosauca par gļēvu ([x.com](https://x.com/a))."
     assert format_context_note(plain) == plain

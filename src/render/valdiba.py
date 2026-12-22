@@ -53,7 +53,7 @@ MINISTRIES: list[tuple[str, str, tuple[str, ...] | None]] = [
     ("Ekonomikas ministrija", "ekonomikas ministr",
      ("Ekonomika un uzņēmējdarbība", "Valsts kapitālsabiedrības")),
     ("Finanšu ministrija", "finanšu ministr", ("Budžets un finanses",)),
-    ("Iekšlietu ministrija", "iekšlietu ministr", ("Imigrācija", "Aizsardzība un drošība")),
+    ("Iekšlietu ministrija", "iekšlietu ministr", ("Imigrācija",)),
     ("Izglītības un zinātnes ministrija", "izglītības un zinātnes ministr", ("Izglītība", "Sports")),
     ("Klimata un enerģētikas ministrija", "klimata un enerģētikas ministr",
      ("Klimats", "Degviela un enerģētika", "Vide")),

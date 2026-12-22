@@ -89,12 +89,10 @@ def section_dataset(db, pols):
     print("## § 1 Datu kopa")
     print(f"- deklarācijas: {n}; politiķi ar deklarācijām (aktīvie): {npol}; gadi {yrs[0]}–{yrs[1]} ({yrs[1]-yrs[0]+1} gadi)")
     print(f"- pa veidiem: {kinds}")
-    # Lapas § 1 grupē pēc etiķetes, ne `declaration_kind` (tas «Beidzot darbu»/«stājoties
-    # amatā» liek zem `interim` — backlog/vad.md [DEFERRED] _norm_kind).
     by_label = dict(db.execute(
         f"""SELECT CASE WHEN declaration_kind='annual' THEN 'ikgadējās'
                         WHEN declaration_kind LIKE 'post_year_%' THEN 'pēc amata atstāšanas'
-                        WHEN declaration_kind='start' OR declaration_type LIKE '%stājoties amatā%' THEN 'stājoties amatā'
+                        WHEN declaration_kind='start' THEN 'stājoties amatā'
                         ELSE 'atstājot amatu' END, COUNT(*)
             FROM vad_declarations WHERE opponent_id IN ({q}) GROUP BY 1""", ids).fetchall())
     print(f"- lapas § 1 grupas: {by_label}")

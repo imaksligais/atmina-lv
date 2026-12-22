@@ -3,11 +3,11 @@ name: Latvijas armija (NBS)
 party: ''
 role: ''
 relationship_type: organization
-positions: 91
+positions: 92
 votes: 0
 contradictions: 0
-mentioned_in: 3171
-last_active: 2026-11-30
+mentioned_in: 3223
+last_active: 2026-12-16
 top_topics:
 - Aizsardzība un drošība
 - Droni
@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (58%), [[topics/droni|Droni]] (30%), [[topics/imigracija|Imigrācija]] (7%)
-- **30d:** 6 claims, 0.4× bāzes līnija
+- **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (58%), [[topics/droni|Droni]] (29%), [[topics/imigracija|Imigrācija]] (7%)
+- **30d:** 3 claims, 0.2× bāzes līnija
 <!-- /SYNC-AUTO -->

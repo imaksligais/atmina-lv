@@ -2,8 +2,8 @@
 
 Every card type (pretruna, landing, profile, partija, tēma) hands over a list
 of ``(out_path, html)`` jobs, where ``html`` is the rendered card WITHOUT
-fonts. A job is skipped when its PNG exists and the sha256 of ``html`` matches
-the single manifest ``<output>/og-hashes.json`` (keyed by the PNG path
+fonts. A job is skipped when its PNG exists and the sha256 of fonts + ``html``
+matches the single manifest ``<output>/og-hashes.json`` (keyed by the PNG path
 relative to ``<output>/atmina``). The manifest lives outside the deploy tree.
 Fonts (Source Serif 4, base64) are injected here, read once per process.
 """
@@ -19,9 +19,15 @@ from pathlib import Path
 from src.render._common.constants import ASSETS_DIR
 from src.render._common.filters import _lv_number
 
-_FONT_FILES = {
-    "normal": ("source-serif-4-normal-latin-ext.woff2", "source-serif-4-normal-latin.woff2"),
-    "italic": ("source-serif-4-italic-latin-ext.woff2", "source-serif-4-italic-latin.woff2"),
+# Katram apakšfontam savs @font-face ar `unicode-range` (kā assets/style.css): vienā `src`
+# sarakstā pārlūks ņem tikai pirmo failu, un pārējie burti paliek rezerves fontā.
+_FONT_RANGES = {
+    "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, "
+             "U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, "
+             "U+FEFF, U+FFFD",
+    "latin-ext": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, "
+                 "U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, "
+                 "U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
 }
 
 
@@ -29,17 +35,15 @@ _FONT_FILES = {
 def _font_css() -> str:
     """@font-face bloks ar base64 fontiem — vienreiz procesā."""
     faces = []
-    for style, files in _FONT_FILES.items():
-        srcs = ", ".join(
-            "url('data:font/woff2;base64,"
-            + base64.b64encode((ASSETS_DIR / "fonts" / f).read_bytes()).decode()
-            + "') format('woff2')"
-            for f in files
-        )
-        faces.append(
-            f"@font-face {{ font-family: 'SS4'; font-style: {style}; "
-            f"font-weight: 200 900; src: {srcs}; }}"
-        )
+    for style in ("normal", "italic"):
+        for subset, unicode_range in _FONT_RANGES.items():
+            path = ASSETS_DIR / "fonts" / f"source-serif-4-{style}-{subset}.woff2"
+            data = base64.b64encode(path.read_bytes()).decode()
+            faces.append(
+                f"@font-face {{ font-family: 'SS4'; font-style: {style}; font-weight: 200 900; "
+                f"src: url('data:font/woff2;base64,{data}') format('woff2'); "
+                f"unicode-range: {unicode_range}; }}"
+            )
     return "<style>" + "\n".join(faces) + "</style>"
 
 
@@ -124,17 +128,17 @@ def render_og_images(jobs: list[tuple[Path, str]], site_dir: Path) -> int:
     """
     manifest_path = site_dir.parent / "og-hashes.json"
     manifest = _load_manifest(manifest_path)
+    fonts = _font_css()
     todo = []
     for out_path, html in jobs:
         key = out_path.relative_to(site_dir).as_posix()
-        digest = hashlib.sha256(html.encode()).hexdigest()
+        digest = hashlib.sha256((fonts + html).encode()).hexdigest()
         if out_path.exists() and manifest.get(key) == digest:
             continue
         todo.append((out_path, html, key, digest))
     if not todo:
         return 0
 
-    fonts = _font_css()
     digests = {out_path: (key, digest) for out_path, _, key, digest in todo}
     done = 0
     try:

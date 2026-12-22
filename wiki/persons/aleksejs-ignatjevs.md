@@ -4,9 +4,9 @@ party: Suverēnā vara/Jaunlatvieši
 role: Saeimas deputāts
 relationship_type: tracked
 positions: 7
-votes: 138
+votes: 170
 contradictions: 0
-mentioned_in: 31
+mentioned_in: 32
 last_active: 2026-11-26
 top_topics:
 - Transports
@@ -17,5 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 5 claims
+- **30d:** 2 claims
 <!-- /SYNC-AUTO -->

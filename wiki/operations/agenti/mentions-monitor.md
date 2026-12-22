@@ -6,7 +6,7 @@ X/Twitter pieminējumu monitors.
 
 **Ko dara:** Monitorē X/Twitter pieminējumus par izsekotajiem politiķiem, apkopo aktivitāti un ģenerē kopsavilkumu.
 
-**Kad izmanto:** Dienas rutīnā pēc `fetch_all_twitter()` un `fetch_all_mentions()`.
+**Kad izmanto:** Pēc pieprasījuma, pēc `fetch_all_twitter()` un `fetch_all_mentions()`. Dienas rutīna to nesauc — ielādi dara `scripts/morning_ingest.py`.
 
 **Ievade:** `fetch_all_mentions()` rezultāti no DB.
 

@@ -52,7 +52,7 @@ Operators 14.11.: 6 tvītu pavedieni ir maz skatīti. Kamēr operators nav izlē
 - Garā tvīta (§ 3a) 1. attēls pēc noklusējuma ir citātu kartīte, ne sepia. Pavedienā (pēc pieprasījuma) — katram satura tvītam unikāls attēls: kartīte vai sepia, 16:9, **bez teksta**, **full-bleed** (2026-07-08): promptā «full-bleed, edge-to-edge, NO border/frame/paper margins»; ja malas tomēr ir — PIL crop ~3 % katrā pusē, ne pārģenerēšana.
 - **Vide LATVISKA** (2026-08-21). Saeima: kompakts gaiša ozolkoka sēžu pusloks koncentriskos lokos, zaļi krēsli, mikrofoni un klēpjdatori (ekrāni tukši), koka paneļi, publikas balkons, paaugstināts prezidijs ar tribīni, Latvijas karogs kreisajā malā, ES karogs pie prezidija, moderni uzvalki. Citur — Rīgas siluets, Latvijas ainava, ne ģenēriska Rietumeiropa vai debesskrāpji.
 - Prompti → `docs/tweet_bank/{PUB_DATE}-thread-prompts.json` (`{"1-slug": "…"}`), ģenerē:
-  `.venv/Scripts/python.exe -m src.graphics.cli thread --date {PUB_DATE} --prompts FILE [--backend codex]` → `output/images/threads/{PUB_DATE}-thread-{key}.png`. Gemini 429 → `--backend codex`.
+  `.venv/Scripts/python.exe -m src.graphics.cli thread --date {PUB_DATE} --prompts FILE --backend codex` → `output/images/threads/{PUB_DATE}-thread-{key}.png` (codex vienmēr, līdz operators to atsauc; 2026-10-12).
 - **Divi komplekti vienā dienā** (nedēļas + dienas): atsevišķi faili `{PUB_DATE}-nedelas-thread-prompts.json` / `-dienas-…` UN atšķirīgas atslēgas `n1-…` / `d1-…` — izvade iet pēc atslēgas, viens komplekts citādi pārraksta otru.
 - Vizuāli pārbaudi katru PNG; halucinēts teksts, kropļotas garumzīmes, sveša vide vai zila nokrāsa → pārģenerē konkrēto.
 - **Datu vizuāļi (diagrammas, shēmas, skaitļu kartītes) — VIENMĒR atmina.lv stilā un pēc `mans-dizains` skill** (operators 2026-10-16: «daudz labāk»; ģenēriska kartīšu tabula noraidīta kā «nesmuka»). Sāc no `src/graphics/templates/izpete-shema.html`: tumšais panelis + krēmkrāsas papīrs, Source Serif 4 + JetBrains Mono, logotips, OKLCH krāsas; krāsas pārbaudi ar `dataviz` validatoru, katrai krāsai blakus vārds. Renderē `.venv/Scripts/python.exe scripts/render_shema.py <in.html> <out.png>` (1600×900, gaida fontus), apskati PNG. Privātpersonu vārdus attēlā nelieto.
@@ -62,7 +62,7 @@ Operators 14.11.: 6 tvītu pavedieni ir maz skatīti. Kamēr operators nav izlē
 
 - **`{PUB_DATE}` = publicēšanas diena** (kad taisi pavedienu), ne pārskata subjekta diena; pārskata URL un plakāts paliek pēc subjekta datuma. Pirms rakstīšanas `ls docs/tweet_bank/{PUB_DATE}-* docs/social/{PUB_DATE}-* output/images/threads/{PUB_DATE}-*`; esošs komplekts NAV tavējais — nepārraksti (2026-08-17).
 - Melnraksts → `docs/tweet_bank/{PUB_DATE}-{dienas|nedelas}-parskats-social.md`: galvene (statuss, stils, tagi, attēli), tvīti, `## Handles (no DB)`, `## Avotu piezīmes` + izlaistais.
-- Operatoram: attēlus iegulsti atbildē ar Markdown un absolūtu ceļu (arī plakātu), virs katra tvīta bloka. NEPOSTĒ pats — publicē tikai operators.
+- Operatoram: tvīti un attēli (arī plakāts) vienā lokālā HTML lapā, attēls virs sava tvīta, un atver to pārlūkā — Markdown attēlu ceļi čatā nerādās. NEPOSTĒ pats — publicē tikai operators.
 
 ## FB posts (ja prasa)
 

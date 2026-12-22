@@ -1,100 +1,66 @@
-"""``src/csp/tables.py`` konfigurācija + ``src/csp/insights.py`` + tas, ko no
-tiem tiešām lasa ``src/render/statistika.py``.
+"""Statistikas lapu aprēķins: ``src/csp/tables.py`` konfigurācija,
+``src/csp/insights.py`` (salīdzinājums ar gadu iepriekš, teikums) un
+``render_statistika`` pār mazu pagaidu ``csp.db``, ieskaitot bloku «Ko saka
+politiķi» (``src/csp/positions.py``).
 
-**Saucējs (plāna 6.1):**
-- ``src/csp/tables.py`` — **4 no 4** moduļa eksportiem (``TABLES``,
-  ``FREQ_PERIODS_PER_YEAR``, ``DOMAIN_COLORS``, ``DASHBOARD_ORDER``). Funkciju
-  modulī nav; segtas arī abas ``format_*`` lambdas visos 10 galdos.
-- ``src/csp/insights.py`` — **1 no 1** publiskās (``generate_insight``) un
-  **3 no 3** privātajām (``_freq_label``, ``_extract_year``, ``_yoy_change``).
-
-Lasīšanas ceļš ir ``src/render/statistika.py:29-30`` imports plus TIEŠI tie trīs
-SQL vaicājumi, ko tas izpilda (``statistika.py:120``, ``:224``, ``:258``). Testi
-tos atkārto burtiski pār pagaidu ``csp.db``, nevis sauc ``generate_statistika``
-— pilnais renderis vilktu Jinja vidi, Chart.js lejupielādi un ``output/`` koku,
-un tad vārti mērītu renderi, ne CSP klasteri.
+Kļūmes, ko šie testi noķer (dzīvajā lapā līdz 2026-12-19): procenti no
+procentiem (inflācija 3,4 → 2,6 % kā «−23,5 %»), procenti no negatīva saldo,
+mēneša vai ceturkšņa salīdzinājums bez sezonas, notikumi, kas pazūd starp
+ceturkšņa punktiem.
 
 **DB: pagaidu** (``tmp_path`` → ``<repo>/.pytest-tmp``). **Tīkls: nav.**
 """
 
 from __future__ import annotations
 
+import json
+import re
+
 import pytest
+import yaml
+from freezegun import freeze_time
 
 from src.csp import db as csp_db
+from src.csp import positions
 from src.csp import sync as csp_sync
-from src.csp.insights import (
-    _extract_year,
-    _freq_label,
-    _yoy_change,
-    generate_insight,
-)
-from src.csp.tables import (
-    DASHBOARD_ORDER,
-    DOMAIN_COLORS,
-    FREQ_PERIODS_PER_YEAR,
-    TABLES,
-)
+from src.csp.insights import compare, period_index, period_name, sentence, yoy_pct
+from src.csp.tables import DASHBOARD_ORDER, FREQ_PERIODS_PER_YEAR, TABLES
 
-# Renderis (src/render/statistika.py) katram galdam pieprasa tieši šīs atslēgas.
-RENDERER_REQUIRED_KEYS = {
-    "path", "label", "domain", "freq", "unit", "history_years", "query",
-    "value_indicator", "topics", "keywords", "trend_direction",
-    "format_value", "format_short",
+NB = "\u00a0"
+REQUIRED_KEYS = {
+    "path", "label", "domain", "group", "freq", "unit", "history_years", "query",
+    "value_indicator", "topics", "keywords", "breakdown", "change", "decimals",
+    "format_value", "note",
 }
-
-# Burtiskie vaicājumi no src/render/statistika.py.
-SQL_SERIES = (
-    "SELECT period, value FROM csp_data WHERE table_id=? AND geo='LV' ORDER BY period"
-)
-SQL_UPDATED = "SELECT csp_updated FROM csp_metadata WHERE table_id=?"
-SQL_META = "SELECT * FROM csp_metadata WHERE table_id=?"
 
 
 # --- tables.py -------------------------------------------------------------
 
 
-def test_dashboard_order_covers_every_table_exactly_once():
-    """Saucējs: 10 galdi. Renderis iterē ``DASHBOARD_ORDER``, ne ``TABLES``.
-
-    Galds, kas ir ``TABLES``, bet nav ``DASHBOARD_ORDER``, tiek sinhronizēts
-    un nekad neparādās — klusa nulle, ne kļūda.
-    """
+def test_dashboard_order_covers_every_table_and_keeps_groups_together():
+    """Galds, kas ir ``TABLES``, bet nav ``DASHBOARD_ORDER``, tiek sinhronizēts
+    un nekad neparādās; izjaukta grupa tabulā dotu to pašu virsrakstu divreiz."""
     assert len(DASHBOARD_ORDER) == len(set(DASHBOARD_ORDER)) == len(TABLES) == 10
     assert set(DASHBOARD_ORDER) == set(TABLES)
+    groups = [TABLES[t]["group"] for t in DASHBOARD_ORDER]
+    switches = sum(a != b for a, b in zip(groups, groups[1:], strict=False))
+    assert switches == len(set(groups)) - 1
 
 
-def test_every_table_carries_every_key_the_renderer_reads():
+def test_every_table_is_complete_and_formats_any_value():
     for table_id, cfg in TABLES.items():
-        missing = RENDERER_REQUIRED_KEYS - set(cfg)
+        missing = REQUIRED_KEYS - set(cfg)
         assert not missing, f"{table_id} trūkst: {sorted(missing)}"
-
-
-def test_every_freq_resolves_in_freq_periods_per_year():
-    """Nezināms ``freq`` uzsprāgtu ``_build_query_with_time`` ar KeyError."""
-    for table_id, cfg in TABLES.items():
         assert cfg["freq"] in FREQ_PERIODS_PER_YEAR, table_id
-
-
-def test_every_domain_has_a_color():
-    """Trūkstoša krāsa renderī izietu kā tukšs stils, ne kā kļūda."""
-    domains = {cfg["domain"] for cfg in TABLES.values()}
-    assert domains <= set(DOMAIN_COLORS)
-    assert domains == {"economy", "social", "prices", "state"}
-
-
-def test_format_lambdas_survive_negative_zero_and_large_values():
-    """Renderis sauc abas formatētājas pār dzīvām vērtībām bez try/except."""
-    for table_id, cfg in TABLES.items():
         for value in (-1234.5, 0.0, 0.1, 1_500_000.0):
             assert isinstance(cfg["format_value"](value), str), (table_id, value)
-            assert isinstance(cfg["format_short"](value), str), (table_id, value)
 
 
-def test_trend_direction_values_are_the_three_insights_accepts():
-    assert {cfg["trend_direction"] for cfg in TABLES.values()} <= {
-        "higher_is_better", "lower_is_better", "neutral",
-    }
+def test_percent_indicators_are_never_compared_in_percent():
+    """Procenti no procentiem ir tieši tā kļūda, kas stāvēja dzīvajā lapā."""
+    percent = [t for t, cfg in TABLES.items() if "%" in cfg["unit"]]
+    assert len(percent) == 5
+    assert {TABLES[t]["change"] for t in percent} == {"pp"}
 
 
 def test_configured_topics_are_pinned_including_the_one_that_is_not_canonical():
@@ -131,187 +97,223 @@ def test_configured_topics_are_pinned_including_the_one_that_is_not_canonical():
 # --- insights.py -----------------------------------------------------------
 
 
-def test_generate_insight_needs_at_least_two_points():
-    assert generate_insight([]) == ""
-    assert generate_insight([("2026M01", 1.0)]) == ""
-
-
-def test_generate_insight_reports_an_upward_streak_and_the_record_high():
-    values = [(f"2021M0{i}", float(i)) for i in range(1, 7)]
-    assert generate_insight(values) == "aug 5 mēn. pēc kārtas. augstākais kopš 2021"
-
-
-def test_generate_insight_reports_a_downward_streak_and_the_record_low():
-    periods = [f"2021M0{i}" for i in range(1, 7)]
-    values = list(zip(periods, [6.0, 5.0, 4.0, 3.0, 2.0, 1.0], strict=True))
-    assert generate_insight(values) == "sarūk 5 mēn. pēc kārtas. zemākais kopš 2021"
-
-
-@pytest.mark.parametrize("periods,expect_word", [
-    (["2021Q1", "2021Q2", "2021Q3", "2021Q4", "2022Q1"], "cet."),
-    (["2019", "2020", "2021", "2022", "2023"], "g."),
+@pytest.mark.parametrize("table_id,before,now,expect", [
+    ("PCI021m", 3.4, 2.6, f"\u22120,8{NB}procentpunkti"),
+    ("NVA011m", 4.7, 4.6, f"\u22120,1{NB}procentpunkts"),
+    ("NNI030", 33.0, 34.0, f"+1{NB}procentpunkts"),
+    ("VFV050", 45.723, 46.172, f"+0,5{NB}procentpunkti"),   # 46,2 − 45,7, ne 0,449
+    ("KRE020m", -7.9, -7.2, f"+0,7{NB}punkti"),
+    ("DSV010m", 1806.0, 1878.0, f"+4,0{NB}%"),
+    ("IRS010m", 1847.8, 1826.8, f"\u221221{NB}000{NB}cilvēku"),
+    ("IBE010", -4236.0, -1291.0, f"+2{NB}945{NB}cilvēki"),
+    ("PCI021m", 2.6, 2.6, "bez izmaiņām"),
 ])
-def test_generate_insight_frequency_label_comes_from_the_FIRST_period(periods, expect_word):
-    """``_freq_label(values[0][0])`` — pirmais, ne pēdējais periods.
-
-    Jauktā sērijā (gada vēsture + mēneša aste) etiķete nāktu no vēstures gala.
-    """
-    values = list(zip(periods, [1.0, 2.0, 3.0, 4.0, 5.0], strict=True))
-    assert expect_word in generate_insight(values)
+def test_change_against_a_year_ago_uses_the_right_unit(table_id, before, now, expect):
+    """Iepriekšējais mēnesis (99) apzināti cits: salīdzina ar gadu, ne ar to."""
+    values = [("2025M11", before), ("2026M10", 99.0), ("2026M11", now)]
+    assert compare(values, TABLES[table_id])["text"] == expect
 
 
-def test_generate_insight_falls_back_to_year_over_year_when_no_streak_or_record():
-    values = [
-        ("2024M01", 100.0), ("2024M02", 90.0), ("2024M03", 120.0),
-        ("2024M04", 95.0), ("2025M01", 50.0), ("2025M02", 130.0),
-        ("2025M03", 105.0),
-    ]
-    assert generate_insight(values) == "\u221212,5\u00a0% g/g"
+def test_no_comparison_without_the_same_period_a_year_ago():
+    assert compare([("2025M10", 1.0), ("2026M11", 2.0)], TABLES["PCI021m"]) is None
 
 
-@pytest.mark.parametrize("last,expect", [(5.0, "nemainās"), (6.0, "pieaug"), (4.0, "sarūk")])
-def test_generate_insight_last_resort_direction(last, expect):
-    """Divi punkti, nav g/g pāra → vienkāršs virziens."""
-    assert generate_insight([("2026M05", 5.0), ("2026M06", last)]) == expect
+def test_yoy_pct_turns_gdp_levels_into_growth():
+    levels = [("2024Q3", 100.0), ("2024Q4", 200.0), ("2025Q3", 102.0), ("2025Q4", 190.0)]
+    assert yoy_pct(levels) == [("2025Q3", pytest.approx(2.0)), ("2025Q4", pytest.approx(-5.0))]
 
 
-def test_generate_insight_joins_clauses_with_a_dot_that_also_ends_an_abbreviation():
-    """Raksturojums: izvadi NEDRĪKST dalīt pēc ``". "``.
-
-    Savienotājs ir ``". "``, bet biežuma etiķete pati beidzas ar punktu
-    (``mēn.`` / ``cet.`` / ``g.``), tāpēc "aug 5 mēn. pēc kārtas. augstākais
-    kopš 2021" pēc ``". "`` sadalās TRĪS daļās, ne divās. Klauzulu vairāk par
-    divām būt nevar — ``generate_insight`` pievieno maksimums divas (g/g zars
-    darbojas tikai ``if not parts``), tāpēc ``parts[:2]`` griezums nekad
-    nenostrādā. Vārts te ir tieši pret to, ka kāds lasītājs sāktu skaitīt
-    klauzulas pēc punkta.
-    """
-    values = [(f"2021M0{i}", float(i)) for i in range(1, 7)]
-    out = generate_insight(values)
-    assert out.count(". ") == 2                      # divas klauzulas, trīs punkti
-    assert out.split(". ") == ["aug 5 mēn", "pēc kārtas", "augstākais kopš 2021"]
-
-
-def test_generate_insight_ignores_the_direction_argument():
-    """``direction`` ir pieņemts, bet NElietots (``# noqa: ARG001``).
-
-    Renderis padod ``cfg['trend_direction']`` katrā izsaukumā, tāpēc ir viegli
-    noticēt, ka tas kaut ko maina. Nemaina.
-    """
-    values = [(f"2021M0{i}", float(i)) for i in range(1, 7)]
-    base = generate_insight(values)
-    assert generate_insight(values, "lower_is_better") == base
-    assert generate_insight(values, "higher_is_better") == base
-    assert generate_insight(values, "neutral") == base
-
-
-@pytest.mark.parametrize("period,expect", [
-    ("2026M01", "mēn."), ("2026Q1", "cet."), ("2026", "g."),
+@pytest.mark.parametrize("period,nominative,locative", [
+    ("2026M11", "2026. gada novembris", "2026. gada novembrī"),
+    ("2026Q3", "2026. gada 3. ceturksnis", "2026. gada 3. ceturksnī"),
+    ("2025", "2025. gads", "2025. gadā"),
 ])
-def test_freq_label(period, expect):
-    assert _freq_label(period) == expect
+def test_period_names(period, nominative, locative):
+    assert period_name(period) == nominative
+    assert period_name(period, locative=True) == locative
 
 
-def test_extract_year_takes_the_first_four_chars():
-    assert _extract_year("2025M01") == _extract_year("2025Q1") == _extract_year("2025") == "2025"
+@pytest.mark.parametrize("period", ["2026-11", "2026M13", "2026Q5", "nezināms"])
+def test_an_unknown_period_format_names_itself(period):
+    """T12: CSP formāta maiņa jāredz uzreiz, ne kā nepareiza laika ass."""
+    with pytest.raises(ValueError, match=re.escape(repr(period))):
+        period_index(period)
 
 
-def test_yoy_change_matches_the_same_quarter_last_year():
-    assert _yoy_change([("2025Q2", 200.0), ("2026Q2", 220.0)]) == pytest.approx(10.0)
+@pytest.mark.parametrize("table_id,period,ago,before,now,expect", [
+    ("PCI021m", "2026M11", "2025M11", 3.8, 3.5,
+     f"2026. gada novembrī patēriņa cenas bija par 3,5{NB}% augstākas nekā pirms gada. "
+     f"Gadu iepriekš inflācija bija 3,8{NB}%."),
+    ("PCI021m", "2026M11", "2025M11", 0.0, -0.5,
+     f"2026. gada novembrī patēriņa cenas bija par 0,5{NB}% zemākas nekā pirms gada. "
+     f"Gadu iepriekš inflācija bija 0,0{NB}%."),
+    ("ISP010c", "2026Q3", "2025Q3", -1.2, 2.2,
+     f"2026. gada 3. ceturksnī ekonomika bija par 2,2{NB}% lielāka nekā pirms gada. "
+     f"Gadu iepriekš kritums bija 1,2{NB}%."),
+    ("NVA011m", "2026M11", "2025M11", 4.7, 4.6,
+     f"2026. gada novembrī reģistrētais bezdarbs bija 4,6{NB}%, "
+     f"par 0,1{NB}procentpunktu zemāks nekā pirms gada."),
+    ("NVA011m", "2026M11", "2025M11", 4.6, 4.6,
+     f"2026. gada novembrī reģistrētais bezdarbs bija 4,6{NB}%, tikpat, cik pirms gada."),
+    ("IBE010", "2025", "2024", -4236.0, -1291.0,
+     f"2025. gadā no Latvijas izbrauca par 1{NB}291{NB}cilvēku vairāk, nekā iebrauca. "
+     f"Gadu iepriekš no Latvijas izbrauca par 4{NB}236{NB}cilvēkiem vairāk, nekā iebrauca."),
+    ("IBE010", "2025", "2024", -3.0, 22028.0,
+     f"2025. gadā Latvijā iebrauca par 22{NB}028{NB}cilvēkiem vairāk, nekā izbrauca. "
+     f"Gadu iepriekš no Latvijas izbrauca par 3{NB}cilvēkiem vairāk, nekā iebrauca."),
+])
+def test_sentence_reads_as_latvian(table_id, period, ago, before, now, expect):
+    assert sentence(table_id, [(ago, before), (period, now)], TABLES[table_id]) == expect
 
 
-def test_yoy_change_is_none_when_the_prior_period_is_zero_or_absent():
-    assert _yoy_change([("2025M06", 0.0), ("2026M06", 5.0)]) is None   # dalīšana ar 0
-    assert _yoy_change([("2024M06", 5.0), ("2026M06", 7.0)]) is None   # nav pāra
-
-
-def test_yoy_change_raises_on_a_non_numeric_annual_period():
-    """ATRADUMS, pinēts kā raksturojums — NAV apstiprinājums, ka tā ir pareizi.
-
-    ``_yoy_change`` sargā M un Q zarus ar regex un atgriež ``None``, ja tie
-    nesakrīt, bet GADA zars dara kailu ``int(latest_period)``. Negaidīta perioda
-    etiķete no CSP (T12 klase: "formāta maiņa, ne noņemšana") uzspridzina visu
-    ``generate_statistika`` renderi ar ``ValueError``, nevis degradējas.
-    Labojums pieder ``src/csp/insights.py`` (ārpus šī testa autora tvēruma);
-    kad tas notiks, šis tests jāapgriež uz ``is None``.
-    """
-    with pytest.raises(ValueError):
-        _yoy_change([("nezināms", 1.0), ("arī-nezināms", 2.0)])
-
-
-# --- renderer read path over a tiny csp.db --------------------------------
+# --- render_statistika pār pagaidu csp.db -----------------------------------
 
 
 @pytest.fixture
-def tiny_csp_db(tmp_path):
-    """``csp.db`` ar diviem galdiem: viens ar datiem, viens tukšs."""
+def small_site(tmp_path, monkeypatch):
+    """Trīs rādītāji; pārējie septiņi bez datiem."""
+    from src.render._orchestrator import _make_env
+    from src.render.statistika import render_statistika
+
     conn = csp_db.init_db(str(tmp_path / "csp.db"))
     csp_sync.populate_metadata_and_topics(conn)
-    csp_sync.upsert_rows(conn, "NVA011m", "M", [
-        {"period": p, "value": v, "breakdown": "_total_"}
-        for p, v in [("2026M03", 6.4), ("2026M04", 6.2), ("2026M05", 6.0)]
-    ])
-    conn.execute(
-        "UPDATE csp_metadata SET csp_updated=?, last_sync=? WHERE table_id='NVA011m'",
-        ("2026-08-28T07:00:00Z", "2026-08-28T09:00:00+00:00"),
-    )
-    conn.commit()
-    yield conn
+
+    def put(table_id, breakdown, values):
+        csp_sync.upsert_rows(conn, table_id, TABLES[table_id]["freq"], [
+            {"period": p, "value": v, "breakdown": breakdown} for p, v in values])
+
+    put("DSV010m", "GRS", [("2025M11", 1800.0), ("2026M11", 1890.0)])
+    put("DSV010m", "NET", [("2025M11", 1300.0), ("2026M11", 1400.0)])
+    put("VFV050", "TOTAL", [("2024", 18796.0), ("2025", 20153.0)])
+    put("VFV050", "GD_PC_GDP", [("2024", 45.7), ("2025", 46.2)])
+    put("IRS010m", "_total_", [("2008M07", 2190.0), ("2008M10", 2180.0), ("2009M01", 2160.0)])
     conn.close()
+    events = tmp_path / "events.yaml"
+    events.write_text('events:\n  - {date: "2008-09-15", label: "Krīze starp punktiem", category: crisis}\n',
+                      encoding="utf-8")
+    claims, verdicts = _position_cases()
+    monkeypatch.setattr(positions, "VERDICTS_PATH", tmp_path / "verdicts.yaml")
+    positions.VERDICTS_PATH.write_text(yaml.safe_dump(verdicts, allow_unicode=True), encoding="utf-8")
+    site = tmp_path / "atmina"
+    with freeze_time("2026-12-19 12:00:00"):
+        render_statistika(_make_env(), site, claims, tmp_path / "csp.db", events)
+    return site
 
 
-def test_renderer_series_query_returns_ordered_period_value_pairs(tiny_csp_db):
-    rows = tiny_csp_db.execute(SQL_SERIES, ("NVA011m",)).fetchall()
-    assert [(r[0], r[1]) for r in rows] == [
-        ("2026M03", 6.4), ("2026M04", 6.2), ("2026M05", 6.0),
-    ]
+def _position_cases():
+    """Valsts parādam lapā drīkst nonākt tikai piecas jaunākās «rāda»."""
+    claims, verdicts = [], {"VFV050": {}, "DSV010m": {}}
+
+    def add(table, who, day, stance, rada=True, reviewed=None, **extra):
+        cid = len(claims) + 1
+        claims.append({
+            "id": cid, "opponent_id": who, "politician_name": f"Politiķis {who}", "slug": f"p{who}",
+            "party": "Partija", "relationship_type": "tracked", "speaker_id": None,
+            "review_status": None, "source_url": f"https://example.com/{cid}",
+            "source_domain": "example.com", "date_iso": day, "stance": stance, **extra})
+        if rada is not None:
+            verdicts[table][cid] = {"rada": rada, "hash": positions.stance_hash(reviewed or stance),
+                                    "iemesls": "tests"}
+
+    debt = "Uzskata, ka valsts parāds jāsamazina"
+    add("VFV050", 1, "2026-12-01", f"{debt} (rāda: 1)")
+    add("VFV050", 1, "2026-11-01", f"{debt} (vecāka no tā paša politiķa)")
+    add("VFV050", 2, "2026-12-03", f"{debt} (rāda: 2)")
+    add("VFV050", 3, "2026-06-01", f"{debt} (rāda: 3)")
+    add("VFV050", 9, "2026-05-01", f"{debt} (rāda: 4)")
+    add("VFV050", 10, "2026-04-01", f"{debt} (rāda: 5)")
+    add("VFV050", 11, "2026-03-01", f"{debt} (sestā)")
+    add("VFV050", 12, "2026-12-14", f"{debt} (gaida pārbaudi)", review_status="needs_review")
+    add("VFV050", 13, "2026-12-15", f"{debt} (teicis cits)", speaker_id=99)
+    add("VFV050", 4, "2026-12-10", f"{debt} (noraidīta)", rada=False)
+    add("VFV050", 5, "2026-12-11", f"{debt} (nepārskatīta)", rada=None)
+    add("VFV050", 6, "2026-12-12", f"{debt} (pēc pārskatīšanas labota)", reviewed=debt)
+    add("VFV050", 7, "2025-12-01", f"{debt} (vecāka par gadu)")
+    add("VFV050", 8, "2026-12-13", f"{debt} (iestāde)", relationship_type="organization")
+    # Divas apstiprinātas: par maz, algas lapā bloka nav.
+    add("DSV010m", 1, "2026-12-01", "Vērtē, ka vidējā alga aug")
+    add("DSV010m", 2, "2026-12-01", "Vērtē, ka vidējā alga ir zema")
+    return claims, verdicts
 
 
-def test_renderer_skips_a_table_with_no_rows(tiny_csp_db):
-    """``if not rows: continue`` — konfigurēts, bet nesinhronizēts galds
-    vienkārši pazūd no dashboard. Klusa izlaišana pēc dizaina; pinēts, lai
-    neviens to nesajauktu ar renderēšanas kļūdu."""
-    assert tiny_csp_db.execute(SQL_SERIES, ("PCI021m",)).fetchall() == []
+def _cells(site):
+    bs4 = pytest.importorskip("bs4")
+    soup = bs4.BeautifulSoup((site / "statistika.html").read_text(encoding="utf-8"), "html.parser")
+    return {r.select_one("a").text: (r.select_one(".stat-tbl-value").text, r.select_one(".stat-tbl-change").text)
+            for r in soup.select(".stat-row")}
 
 
-def test_renderer_metadata_queries_return_what_the_template_needs(tiny_csp_db):
-    updated = tiny_csp_db.execute(SQL_UPDATED, ("NVA011m",)).fetchone()
-    assert (updated[0] or "")[:10] == "2026-08-28"
-
-    meta = dict(tiny_csp_db.execute(SQL_META, ("NVA011m",)).fetchone())
-    assert {"table_id", "label_lv", "domain", "freq", "unit",
-            "last_sync", "csp_updated"} <= set(meta)
-    assert meta["label_lv"] == TABLES["NVA011m"]["label"]
-
-
-def test_renderer_end_to_end_slice_produces_a_card(tiny_csp_db):
-    """Tas pats aprēķins, ko dara ``statistika.py`` katrai kartītei."""
-    cfg = TABLES["NVA011m"]
-    rows = [{"period": r[0], "value": r[1]}
-            for r in tiny_csp_db.execute(SQL_SERIES, ("NVA011m",))]
-    latest, prev = rows[-1], rows[-2]
-    values_tuples = [(r["period"], r["value"]) for r in rows if r["value"] is not None]
-
-    assert cfg["format_short"](latest["value"]) == "6,0\u00a0%"
-    assert latest["value"] - prev["value"] == pytest.approx(-0.2)
-    assert generate_insight(values_tuples, cfg["trend_direction"]) == "sarūk"
+def test_overview_shows_only_the_configured_series(small_site):
+    """Neto alga un parāds eiro ir tajā pašā ``table_id``; sajauktas sērijas
+    dotu GRS↔NET starpību laika izmaiņas vietā."""
+    assert _cells(small_site) == {
+        "Vidējā bruto alga": (f"1{NB}890{NB}€", f"+5,0{NB}%"),
+        "Valsts parāds": (f"46,2{NB}% no IKP", f"+0,5{NB}procentpunkti"),
+        "Iedzīvotāju skaits": (f"2{NB}160{NB}000", "—"),
+    }
 
 
-def test_renderer_series_query_does_not_filter_breakdown(tiny_csp_db):
-    """ATRADUMS, pinēts kā raksturojums.
+def test_chart_axis_is_even_and_keeps_events_between_points(small_site):
+    """Iedzīvotāju skaits līdz 2011. gadam ir pa ceturkšņiem: ass agrāk saspieda
+    šos gadus, un 2008. gada septembra notikums pazuda."""
+    html = (small_site / "statistika" / "IRS010m.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r'id="stat-detail">(.*?)</script>', html, re.S)[1])
+    assert len(data["periods"]) == 7 and data["values"].count(None) == 4
+    assert data["events"] == [{"period": "2008M09", "text": "Krīze starp punktiem",
+                               "category": "crisis", "y": 2190000.0}]
 
-    ``csp_data`` PK ietver ``breakdown``, bet renderis vaicā TIKAI pēc
-    ``table_id`` + ``geo``. Ja kāds galds kādreiz sinhronizētu vairāk nekā vienu
-    breakdown (3D atbilde, sk. ``tests/fixtures/csp_jsonstat2_3d.json``),
-    ``rows[-1]`` un ``rows[-2]`` salīdzinātu DAŽĀDAS sērijas viena perioda
-    ietvaros, un "izmaiņa" būtu GRS↔NET starpība, ne laika izmaiņa. Šodien to
-    novērš tikai tas, ka katra ``TABLES`` konfigurācija fiksē breakdown
-    dimensiju savā ``query`` (piem. DSV010m: ``GRS_NET`` → ``["GRS"]``) — tas ir
-    konvencijas, ne koda, vārts.
-    """
-    csp_sync.upsert_rows(tiny_csp_db, "NVA011m", "M", [
-        {"period": "2026M05", "value": 4.0, "breakdown": "NET"},
-    ])
-    rows = tiny_csp_db.execute(SQL_SERIES, ("NVA011m",)).fetchall()
-    assert len(rows) == 4
-    assert [r[0] for r in rows[-2:]] == ["2026M05", "2026M05"]
+
+def test_politician_block_shows_only_reviewed_positions(small_site):
+    """Vārdu likums viens pats rādīja arī pozīcijas, kas nav par rādītāju;
+    nepārskatīta vai pēc pārskatīšanas labota pozīcija lapā nonākt nedrīkst."""
+    bs4 = pytest.importorskip("bs4")
+
+    def page(table_id):
+        html = (small_site / "statistika" / f"{table_id}.html").read_text(encoding="utf-8")
+        return bs4.BeautifulSoup(html, "html.parser")
+
+    rows = page("VFV050").select(".stat-position")
+    assert [re.search(r"\((.*)\)", r.select_one(".stat-position-text").text)[1] for r in rows] == [
+        "rāda: 2", "rāda: 1", "rāda: 3", "rāda: 4", "rāda: 5"]
+    first = rows[0]
+    assert first.time.text == "03.12.2026"
+    assert [a["href"] for a in first.select("a")] == ["../politiki/p2.html", "https://example.com/3"]
+    assert "Partija" in first.select_one(".stat-position-who").text
+    for table_id in ("DSV010m", "IRS010m"):
+        assert not page(table_id).select(".stat-positions"), table_id
+
+
+def test_review_script_writes_all_decisions_or_none(tmp_path, monkeypatch, capsys):
+    """Kļūdains vai dublēts ieraksts nedrīkst klusi pazust starp pareizajiem, un
+    «jā» nedrīkst attiekties uz tekstu, kas mainīts pēc izvērtēšanas."""
+    from scripts import statistika_pozicijas as review
+    from src.db import init_db
+
+    claims, _ = _position_cases()
+    monkeypatch.setattr(review, "_fetch_claims", lambda db: claims)
+    store = tmp_path / "verdicts.yaml"
+    store.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(positions, "VERDICTS_PATH", store)
+    db = tmp_path / "x.db"
+    init_db(str(db))
+    decisions = tmp_path / "lemumi.yaml"
+
+    def apply(text):
+        decisions.write_text(text, encoding="utf-8")
+        with freeze_time("2026-12-19 12:00:00"):
+            return review.main(["--db", str(db), "--apply", str(decisions)])
+
+    h = {c["id"]: positions.stance_hash(c["stance"]) for c in claims}
+    good = f'VFV050:\n  1: [jā, "{h[1]}", "par parādu"]\n  4: [nē, "{h[4]}", "par citu"]\n'
+    for bad, named in ((f'  999: [jā, "{h[1]}", "nav tādas"]', "VFV050 999"),
+                       (f'  2: [varbūt, "{h[2]}", "?"]', "VFV050 2"),
+                       ('  3: [jā, "00000000", "vecs teksts"]', "VFV050 3"),
+                       (f'  1: [nē, "{h[1]}", "dublēts"]', "atkārtojas: 1")):
+        assert apply(f"{good}{bad}\n") == 1
+        assert named in capsys.readouterr().err
+        assert store.read_text(encoding="utf-8") == "{}"
+
+    assert apply(good) == 0
+    saved = positions.load_verdicts()["VFV050"]
+    assert {i: v["rada"] for i, v in saved.items()} == {1: True, 4: False}
+    assert f"  3 {h[3]} ·" in capsys.readouterr().out

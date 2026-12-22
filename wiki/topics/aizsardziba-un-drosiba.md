@@ -1,10 +1,10 @@
 ---
 topic: Aizsardzība un drošība
-positions: 1225
+positions: 1265
 votes: 44813
-politicians: 127
+politicians: 128
 contradictions: 1
-last_activity: '2026-12-11 00:00:00'
+last_activity: '2026-12-21 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/edgars-rinkevics|Edgars Rinkēvičs]]'

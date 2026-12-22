@@ -46,10 +46,8 @@ def _emit_json(payload: bytes, dest: Path) -> Path:
 def _download_chart_js(dest: Path) -> None:
     """Download Chart.js from CDN.
 
-    Used by `generate_public_site` (index page chart) AND
-    `generate_statistika` (CSP dashboard charts). Promoted to `_common`
-    so the F3d statistika.py module does not have to back-import from
-    the orchestrator (cycle).
+    Called by `generate_public_site`; used by the index page chart and
+    the statistika charts.
     """
     try:
         import httpx
@@ -73,8 +71,7 @@ def _download_chart_js(dest: Path) -> None:
 def _download_annotation_plugin(dest: Path) -> None:
     """Download chartjs-plugin-annotation from CDN.
 
-    Used by `generate_public_site` AND `generate_statistika` — same
-    rationale as `_download_chart_js`.
+    Called by `generate_public_site`; used by the statistika charts.
     """
     try:
         import httpx

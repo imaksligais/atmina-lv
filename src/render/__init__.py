@@ -35,4 +35,3 @@ from src.render._orchestrator import (  # noqa: F401  re-exported for public con
     _generate_sitemap,
     generate_public_site,
 )
-from src.render.statistika import generate_statistika  # noqa: F401  re-exported

@@ -7,7 +7,7 @@ relationship_type: tracked
 positions: 6
 votes: 8222
 contradictions: 0
-mentioned_in: 58
+mentioned_in: 85
 last_active: 2026-11-07
 top_topics:
 - Izglītība

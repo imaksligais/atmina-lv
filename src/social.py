@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 
 import src.db as _db_mod
@@ -338,72 +339,118 @@ def _prioritize_accounts(accounts: list[dict]) -> list[dict]:
 
 
 def fetch_all_twitter() -> dict[int, list[dict]]:
-    """Fetch tweets for ALL active Twitter accounts. Called during daily routine."""
-    reset_replies_flag()  # re-enable replies endpoint in case prior session disabled it
+    """Fetch tweets for all active Twitter accounts. Preserve partial batches before failing."""
+    return _fetch_profiles(retry=False)
+
+
+def retry_failed_profiles() -> dict[int, list[dict]]:
+    """Explicit, current routine day only. Never fall back to a full fetch."""
+    return _fetch_profiles(retry=True)
+
+
+def _fetch_profiles(*, retry: bool) -> dict[int, list[dict]]:
+    from src.briefs import current_routine_day, routine_day_window
+
     db = _db_mod.get_db()
-    accounts = db.execute(
-        "SELECT id, opponent_id, handle, last_post_id FROM social_accounts WHERE platform = 'twitter' AND active = TRUE"
-    ).fetchall()
-    db.close()
+    try:
+        accounts = db.execute(
+            "SELECT id, opponent_id, handle, last_post_id FROM social_accounts "
+            "WHERE platform = 'twitter' AND active = TRUE"
+        ).fetchall()
+        total = len(accounts)
+        roster = sorted((a["id"], a["opponent_id"], a["handle"]) for a in accounts)
+        roster_hash = hashlib.sha256(json.dumps(roster).encode("utf-8")).hexdigest()
+        window = routine_day_window(current_routine_day())
+        if retry:
+            last = _db_mod.latest_profile_report(db, window)
+            if not last or last["status"] not in ("failure", "partial"):
+                raise ValueError("Šajā rutīnas dienā nav atkārtoti ielādējamu X profilu.")
+            previous = json.loads(last["details"] or "{}")
+            handles = set(previous.get("failed_handles", []))
+            accounts = [a for a in accounts if a["handle"] in handles]
+            if not handles or {a["handle"] for a in accounts} != handles or previous.get("roster") != roster_hash:
+                raise ValueError("Trūkst kļūmju saraksta vai X kontu saraksts ir mainījies.")
+    finally:
+        db.close()
 
     if not accounts:
         log_action("social_fetch_all", status="skipped", error_message="No active Twitter accounts")
-        return {}
+        raise RuntimeError("Nav aktīvu X profilu.")
 
+    reset_replies_flag()
     account_dicts = _prioritize_accounts([dict(a) for a in accounts])
-
+    details = {"accounts": len(accounts), "total": total, "retry": retry, "roster": roster_hash}
+    if retry:
+        details["base_id"] = last["id"]
+    pending = {a["handle"] for a in account_dicts}
+    total_stored = 0
     try:
         results = asyncio.run(fetch_all_x_accounts(account_dicts))
-    except Exception as e:
-        log_action("social_fetch_all", status="failure", error_message=f"X batch fetch error: {e}")
+        pending = {a["handle"] for a in account_dicts if a["opponent_id"] in results}
+        pending.update(results.failed_handles)
+        for opponent_id, tweets in results.items():
+            total_stored += len(_store_tweets(tweets, opponent_id))
+            for acc in account_dicts:
+                if acc["opponent_id"] != opponent_id:
+                    continue
+                own_path = f"/{acc['handle']}/".lower()
+                own = [t for t in tweets if own_path in t.get("source_url", "").lower()]
+                if own:
+                    _update_cursor(acc["id"], _next_cursor(own, acc["last_post_id"]))
+                if acc["handle"] not in results.failed_handles:
+                    pending.discard(acc["handle"])
+        if retry:
+            # Relay posts enter the extraction queue only after the backstop.
+            from src.matcher import link_politicians_to_documents
+            link_politicians_to_documents(days=2)
+    except Exception as exc:
+        # A failed backstop needs another pass even if all tweets were stored.
+        log_action("social_fetch_all", status="failure", error_message=str(exc),
+                   details={**details, "stored": total_stored,
+                            "failed_handles": sorted(pending or {a["handle"] for a in accounts})})
         raise
 
-    # Store all tweets and update cursors
-    total_stored = 0
-    for opponent_id, tweets in results.items():
-        stored = _store_tweets(tweets, opponent_id)
-        total_stored += len(stored)
-
-        # Find the account(s) for this opponent and update cursor
-        for acc in account_dicts:
-            if acc["opponent_id"] == opponent_id:
-                # X adresē rokturis ir ar konta lielajiem burtiem (MaratQasem),
-                # DB tas var būt ar mazajiem (maratqasem).
-                own_path = f"/{acc['handle']}/".lower()
-                handle_tweets = [t for t in tweets if own_path in t.get("source_url", "").lower()]
-                if handle_tweets:
-                    _update_cursor(acc["id"], _next_cursor(handle_tweets, acc["last_post_id"]))
-
+    if retry:
+        db = _db_mod.get_db()
+        try:
+            latest = _db_mod.latest_profile_report(db, routine_day_window(current_routine_day()))
+            if not latest or latest["id"] != details["base_id"]:
+                raise RuntimeError("Atkārtojuma laikā mainījās rutīnas diena vai X profilu atskaite.")
+        finally:
+            db.close()
     all_fetched = [t for tweets in results.values() for t in tweets]
+    failed = results.failed_handles
+    status = "success" if not failed else "partial" if len(failed) < total or all_fetched else "failure"
+    coverage = f"X profili pilnībā pārbaudīti: {total - len(failed)}/{total}"
+    print(coverage)
     log_action(
-        "social_fetch_all",
-        status="success",
-        details={"accounts": len(account_dicts), "stored": total_stored,
+        "social_fetch_all", status=status,
+        details={**details, "stored": total_stored, "failed_handles": failed,
                  "fetched": len(all_fetched), **_context_counts(all_fetched),
                  "foreign_parents_skipped": _x_scraper.last_batch_foreign_skipped,
                  "replies_before_floor": _x_scraper.last_batch_before_floor},
     )
-    # Saglabātie, ne ielādētie: dublikāti (content_hash) un īsie tvīti ir
-    # izlaisti, un žurnālam tas jāredz (klusā panākuma klase, kā X/Mentions).
-    total_fetched = sum(len(tweets) for tweets in results.values())
     append_ingest_entry(
         source_name="X/Twitter",
         source_tier=0,
         documents_added=total_stored,
-        documents_skipped=total_fetched - total_stored,
-        status="success",
-        extra=f"{len(results)} politiķi",
+        documents_skipped=len(all_fetched) - total_stored,
+        status=status,
+        extra=coverage,
     )
+    if failed:
+        raise RuntimeError(f"{coverage}. Nepilnīgi pārbaudīti: " + ", ".join(failed))
     return results
 
 
-def fetch_all_mentions() -> list[dict]:
+def fetch_all_mentions(*, require_complete: bool = False) -> list[dict]:
     """Fetch X/Twitter mentions for all active tracked politicians.
 
     Builds handle_to_pid mapping from social_accounts, calls fetch_mentions(),
     stores results as documents with platform='x_mention' and politician junction links.
 
-    Returns list of stored mention dicts.
+    Returns stored mentions. The routine requires a successful step and raises
+    after recording incomplete results, without undoing stored mentions.
     """
     db = _db_mod.get_db()
     accounts = db.execute(
@@ -413,6 +460,9 @@ def fetch_all_mentions() -> list[dict]:
 
     if not accounts:
         log_action("mentions_fetch", status="skipped", error_message="No active Twitter accounts")
+        append_ingest_entry(source_name="X/Mentions", status="skipped", error="Nav aktīvu X kontu")
+        if require_complete:
+            raise RuntimeError("Nav aktīvu X kontu")
         return []
 
     # Build handle -> politician_id mapping
@@ -431,9 +481,12 @@ def fetch_all_mentions() -> list[dict]:
             error_message=f"Mentions fetch error: {e}",
             details={"strategy": x_mentions.last_run_strategy},
         )
+        append_ingest_entry(source_name="X/Mentions", status="failure",
+                            error="X pieminējumu ielāde pārtrūka")
         raise
 
     strategy = x_mentions.last_run_strategy
+    raw_n = len(mentions)
 
     # 2026-09-25: the project's own account (@AtminaLV) tags the people it
     # summarises, so its threads come back through this path as "mentions" —
@@ -447,17 +500,6 @@ def fetch_all_mentions() -> list[dict]:
         if not is_project_account_url(m.get("source_url"))
         and not is_project_account_retweet(m.get("text"))
     ]
-
-    # All queries failed — log as failure, not success
-    total_queries = len(handle_to_pid)  # one timeline fetch per politician
-    if query_errors > 0 and len(mentions) == 0:
-        log_action(
-            "mentions_fetch",
-            status="failure",
-            error_message=f"All {query_errors}/{total_queries} queries failed (API errors)",
-            details={"fetched": 0, "stored": 0, "errors": query_errors, "strategy": strategy},
-        )
-        return []
 
     # Store each mention as a document
     stored = []
@@ -502,7 +544,11 @@ def fetch_all_mentions() -> list[dict]:
     # abi ar errors 0 un statusu „success", un 0 mention_target junction rindām.
     fetched_n, stored_n = len(mentions), len(stored)
     error_msg = None
-    if fetched_n and not stored_n:
+    if not raw_n and not query_errors:
+        status = "failure"
+        error_msg = (f"X pieminējumi ({strategy}): tukša atbilde pirms filtrēšanas "
+                     f"(kontu skaits — {len(handle_to_pid)}). Pārbaudi avotu.")
+    elif fetched_n and not stored_n:
         status = "failure"
         error_msg = (
             f"{fetched_n} pieminējumi atnesti, 0 saglabāti (stratēģija: {strategy}) — "
@@ -510,7 +556,10 @@ def fetch_all_mentions() -> list[dict]:
             "ievāktie izsekoto politiķu tvīti, kurus content_hash dedup noraida"
         )
     elif query_errors:
-        status = "partial"
+        # Errors can include retries or batches. Account count is not a denominator.
+        status = "partial" if stored_n else "failure"
+        error_msg = (f"X pieminējumi ({strategy}): kļūdu skaits {query_errors}, "
+                     f"iegūti {fetched_n}, saglabāti {stored_n}")
     else:
         status = "success"
 
@@ -520,6 +569,8 @@ def fetch_all_mentions() -> list[dict]:
     # jābūt redzamam pašam par sevi, arī tad, kad kaut kas tika saglabāts.
     coverage_note = None
     if strategy == "timeline":
+        if status == "success" and x_mentions._resolve_strategy(None) == "search":
+            status = "partial"  # automatic fallback missed the requested public search
         coverage_note = (
             "stratēģija timeline — šaurs segums: tikai izsekoto autoru savstarpējie "
             "pieminējumi, publiskā saruna par politiķiem netiek meklēta"
@@ -545,4 +596,6 @@ def fetch_all_mentions() -> list[dict]:
         error=error_msg,
         extra=coverage_note,
     )
+    if require_complete and status != "success":
+        raise RuntimeError(error_msg or coverage_note)
     return stored

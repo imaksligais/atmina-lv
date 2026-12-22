@@ -1,6 +1,6 @@
 """Morning ingest pipeline: RSS + X timelines + mentions + Vestnesis.
 
-Runs all four steps sequentially with simple timing telemetry.
+Runs all five steps sequentially with simple timing telemetry.
 Skips claim extraction by design (afternoon-only per project decision).
 """
 import argparse
@@ -58,10 +58,16 @@ def main(argv: list[str] | None = None) -> int:
     """
     # Argumenti PIRMS jebkura soļa: bez argparse `--help` palaida īstu ielādi
     # (22.10., 31.10.). Nezināms arguments → izejas kods 2, nekas nesākas.
-    argparse.ArgumentParser(
-        description="Rīta ielāde: RSS, X profili, X pieminējumi, Vēstnesis, "
-        "piesaistes backstop. Argumentu nav — palaid bez tiem.",
-    ).parse_args([] if argv is None else argv)
+    parser = argparse.ArgumentParser(
+        description="Ielāde: ziņas, X profili, X pieminējumi, Vēstnesis un dokumentu piesaiste.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("--retry-x-profiles", action="store_true",
+                        help="Atkārtoti pārbaudīt tikai šīs rutīnas dienas izlaistos X profilus.")
+    args = parser.parse_args([] if argv is None else argv)
+    if args.retry_x_profiles:
+        from src.social import retry_failed_profiles
+        return 0 if step("retry_failed_profiles", retry_failed_profiles) else 1
 
     # Žurnālam saucējs: kurā veto režīmā šis ingests strādāja (shadow / off / enforce).
     print(f"=== TypeSafe veto mode: {os.environ['ATMINA_TYPESAFE_VETO']} ===", flush=True)
@@ -69,7 +75,13 @@ def main(argv: list[str] | None = None) -> int:
     # Step 1: RSS / web ingest
     def s1():
         from src.ingest import ingest_all
-        return ingest_all()
+        results = ingest_all()
+        if not results:
+            raise RuntimeError("RSS ielāde neatgrieza neviena avota rezultātu.")
+        failed = [r["source"] for r in results if r["status"] == "failure"]
+        if failed:
+            raise RuntimeError("Neizdevās ielādēt: " + ", ".join(failed))
+        return results
 
     # Step 2: X timelines
     def s2():
@@ -79,15 +91,12 @@ def main(argv: list[str] | None = None) -> int:
     # Step 3: X mentions
     def s3():
         from src.social import fetch_all_mentions
-        return fetch_all_mentions()
+        return fetch_all_mentions(require_complete=True)
 
     # Step 4: Latvijas Vēstnesis (subprocess — separate script)
     def s4():
-        py = Path(".venv/Scripts/python.exe")
-        if not py.exists():
-            py = Path("python")
         result = subprocess.run(
-            [str(py), "scripts/ingest_vestnesis.py"],
+            [sys.executable, str(Path(__file__).resolve().with_name("ingest_vestnesis.py"))],
             capture_output=True,
             text=True,
             encoding="utf-8",

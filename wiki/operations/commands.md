@@ -32,6 +32,17 @@ bash scripts/check.sh                     # Refactor safety net: ruff + pytest +
 
 > **HTML/live satura zondes raksti Python pusē, ne ar PowerShell `-match`.** `Get-Content -Raw` un `Invoke-WebRequest ... -match` uz šīs mašīnas dekodē UTF-8 kā ANSI, tāpēc KATRA latviskā zonde krīt (diakritika sabojāta), kamēr ASCII zonde tajā pašā izsaukumā trāpa — iznākums izskatās kā „saturs daļēji trūkst", nevis kā kodējuma kļūda. 2026-08-16 tas lika nolasīt jau publicētu sintēzi kā novecojušu un uzsākt lieku deploy izmeklēšanu. Zondei lieto `.venv/Scripts/python.exe` ar `io.open(..., encoding="utf-8")` vai `urllib` + `.decode("utf-8")`.
 
+## Rutīnas palīgskripti
+
+```bash
+.venv/Scripts/python.exe scripts/vote_candidates.py --hunt               # 3. soļa sagatave visiem dienas balsotājiem
+.venv/Scripts/python.exe scripts/store_day_notes.py F.json [--apply]     # 5.–6. solis: piezīmes un spriedzes no viena faila (bez --apply tikai pārbauda)
+.venv/Scripts/python.exe scripts/check_brief_images.py [--day D] [--live]   # pārskata attēla varianti deploy kokā un dzīvajā vietnē
+.venv/Scripts/python.exe scripts/quality_checks.py --day D [--note ID]   # korektora mehāniskās pārbaudes
+```
+
+Kad kuru palaist: [dienas-rutina.md](../../.claude/commands/dienas-rutina.md).
+
 ## Statiskās vietnes ģenerēšana
 
 ```bash
@@ -47,7 +58,7 @@ Pilns render ~3 min (169 s pēc 2026-05-29 `idx_claims_document_id` fix; agrāk 
 Šauram lapu apjomam izmanto **`.venv/Scripts/python.exe -m src.render --only=DOMAIN1,DOMAIN2`** — fetcē visus DB datus, bet izsauc tikai uzskaitītos `render_X` blokus. Ietaupa lielāko daļu no ~3 min pilnā render (lēnākie posmi: `render_links` ~46 s + `render_politicians` ~60 s), kad maini tikai dažas lapas.
 
 ```bash
-.venv/Scripts/python.exe -m src.render --list-domains    # 19 valid domain names
+.venv/Scripts/python.exe -m src.render --list-domains    # visi derīgie domēni
 .venv/Scripts/python.exe -m src.render --only=DOMAIN,...
 .venv/Scripts/python.exe -m src.render                    # bez --only = pilns render
 ```
@@ -56,7 +67,7 @@ Pilns render ~3 min (169 s pēc 2026-05-29 `idx_claims_document_id` fix; agrāk 
 
 | Izmaiņa | `--only=` argumenti | Cena |
 |---|---|---|
-| Jauns daily_brief / weekly_brief saglabāts | `dashboard,blog,static` | ~35s |
+| Jauns dienas vai nedēļas pārskats | pilnais dienas saraksts, nekad šaurāk — [dienas-rutina.md](../../.claude/commands/dienas-rutina.md) § Renders un deploy | vismaz ~2 min |
 | `parties.coalition_status` flip | `partijas,personas,balsojumi,pretrunas,pozicijas,dashboard` | ~1 min |
 | Jauna sintēze vai analīze saglabāta | `sintezes,analizes,dashboard` | ~30s |
 | Tikai jauni Saeimas balsojumi | `balsojumi,bills` (jauni balsojumi maina likumprojektu posmus; `scripts/render_balsojumi_only.py` `likumprojekti.html` neatsvaidzina) | ~15-30s |
@@ -67,9 +78,9 @@ Pilns render ~3 min (169 s pēc 2026-05-29 `idx_claims_document_id` fix; agrāk 
 
 > **RSS `feed.xml` (kopš 2026-11-24)** atjaunojas `blog`, `dashboard`, `static` un (kopš 2026-11-25) `analizes` domēnā (`src/render/feed.py`; `analizes` tāpēc ielādē arī pārskatus, ~12 s) — tātad katra augšējā recepte ar kādu no tiem. Ieraksti nāk no tiem pašiem sarakstiem kā lapas, tāpēc pārskats bez `publish_approvals` rindas un «Atradums» ar `draft: true` plūsmā nenonāk (T15).
 
-> **Saeimas sēdes ielāde paplašina rendera tvērumu — `dashboard,blog,static` NEPIETIEK (2026-09-10).** `process_vote_snapshot()` upserto arī `saeima_bills`, un `static` domēns ieliek sitemapā `likumprojekti/<slug>.html` rindas KATRAM likumprojektam — bet pašas lapas renderē `bills` domēns. Ja tajā pašā dienā ir bijusi sēdes ielāde un renderē tikai pārskata recepti, sitemaps norāda uz lapām, kuru kokā nav: 2026-09-10 tas bija **40 salauztas atsauces** (52 jauni likumprojekti), un `deploy.sh` preflight `check_output.py` deploy pareizi atteica ar `ERROR: built tree has broken references`. Tas ir vārts, kas nostrādāja, ne kļūda — bet tā ir arī vienīgā vieta, kur to pamana, tāpēc pēc sēdes ielādes renderē `bills,balsojumi,likumi,static` PIRMS pārskata recepti (vai vienkārši abus kopā). Pēc labojuma: 1001 lapa, 53 289 atsauces, sitemaps 1000/1000 atrisinās.
+> **Pēc Saeimas sēdes ielādes dienas sarakstam pievieno `bills,balsojumi,likumi`.** Ielāde papildina `saeima_bills`, un `static` ieliek sitemapā rindu katram likumprojektam, bet pašas lapas renderē `bills`. Bez tā sitemaps norāda uz lapām, kuru kokā nav, un `check_output.py` deploy aptur (2026-09-10: 40 salauztas atsauces).
 
-> **`static` ir jāiet līdzi katram dienas renderim (2026-08-01).** `about.html` skaitļus (politiķi / dokumenti / spriedzes) un `sitemap.xml` ģenerē TIKAI `static` domēns, tāpēc `dashboard,blog` recepte tos atstāja novecojušus starp pilnajiem renderiem: 08-01 audits atrada `about.html` no 07-29 ar `191 politiķi / 63 064 dokumenti / 156 spriedzes`, kamēr DB bija 193 / 65 290 / 161, un `sitemap.xml` bez trim pēdējiem pārskatiem un diviem jaunajiem profiliem. Tā ir nepareiza informācija tieši tajā lapā, ko pirmreizējs apmeklētājs lasa, lai izlemtu, vai platformai ticēt. Cena ~5 s — nav iemesla to izlaist.
+> **`static` iet līdzi katram dienas renderim:** `about.html` skaitļus un `sitemap.xml` ģenerē tikai šis domēns (~5 s).
 
 > **`personas` ≠ `politiki` — un nepareizā izvēle iziet ar EXIT=0 (2026-08-23).** `personas` renderē tikai **indeksa** lapu; individuālos profilus (`output/atmina/politiki/*.html`) renderē `politiki`. `--only=personas` izvades rindā godīgi raksta `politiki/: 0 politician profile pages` un atgriež 0 — tātad profila labojums «izrenderēts», bet lapas nav mainītas. Skaties izvades rindu, ne izejas kodu: `politiki/: N politician profile pages` ar N=0 pēc profilu labojuma ir nepareizs tvērums, ne veiksme. Tā pati loģika `partijas` (indekss + partiju lapas kopā, tur dalījuma nav).
 
@@ -87,30 +98,11 @@ CLI implementācija un `KNOWN_DOMAINS` saraksts: `src/render/__main__.py` + `src
 .venv/Scripts/python.exe serve.py     # http://127.0.0.1:8080
 ```
 
-Operatora dashboard — 5 paneliišas (brief / rutīna / X slot health / A/B stratēģija / ekstrakcijas backlog) + aktivitātes timeline. Localhost only (bind cietkods uz 127.0.0.1). Pilns runbook: [atmina-ops.md](atmina-ops.md).
+Operatora dashboard — paneļi (brief / rutīna / X slot health / A/B stratēģija / ekstrakcijas backlog) + aktivitātes timeline. Localhost only (bind cietkods uz 127.0.0.1). Pilns runbook: [atmina-ops.md](atmina-ops.md).
 
 ## Publicēšana uz Cloudflare (kopš 2026-09-16)
 
-```bash
-bash scripts/deploy.sh --dry-run --no-delete   # Sausais reiss: preflight vārti + failu skaits, wrangler netiek saukts
-bash scripts/deploy.sh --no-delete             # Faktiskais deploy — VIENMĒR pilns output/atmina/ koks (--no-delete ir no-op, runbooki to raksta)
-.venv/Scripts/python.exe scripts/verify_host.py --base https://atmina.lv   # 9 dzīvās pārbaudes ar denominatoru
-```
-
-Pilns runbook: [deploy.md](deploy.md) § Cloudflare (token, wrangler versija, domēni panelī).
-
-**Publicēšanas atļauja (T15 vārti).** Deploy preflight prasa katrai `blog/` pārskata lapai divus faktus: apstiprinātu attēlu DB **un** eksplicītu operatora atļauju. Atļauju ieraksta pēc korektūras, PIRMS rendera — renders pārskatu bez atļaujas rindas kokā neliek (`src.briefs.is_brief_published`, kopš 2026-10-26):
-
-```bash
-.venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18            # dienas pārskats
-.venv/Scripts/python.exe scripts/approve_publish.py nedela-2026-08-10     # nedēļas pārskats
-.venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18 --revoke   # atsaukt
-.venv/Scripts/python.exe scripts/approve_publish.py --list                # pēdējie 10
-```
-
-Atslēga ir blog lapas slugs (fails bez `.html`), tāpēc atļauja pārdzīvo brief pārģenerēšanu ar jaunu id, bet ne satura maiņu: labojums pēc apstiprināšanas → apstiprini vēlreiz; citādi deploy preflight atsaka (2026-11-03). Bez rindas pārskata kokā nav (ne lapas, ne attēlu, ne ieraksta sarakstos un sitemap), un deploy iziet veiksmīgi, tikai bez tā. `scripts/check_output.py --publish-gate-only` ir otrā aizsardzība: ja kokā tomēr ir pārskata lapa bez rindas vai bez apstiprināta attēla, tas atgriež 1 un deploy apstājas — vārts pret melnraksta aizbraukšanu (2026-08-09 incidents), nevis formalitāte. Renderētā HTML korektūrai pirms atļaujas: `--drafts` ar atsevišķu `--output` ([deploy.md](deploy.md)).
-
-Pilns runbook: [deploy.md](deploy.md).
+Sausais reiss, publicēšanas atļauja (`scripts/approve_publish.py`), deploy un dzīvā pārbaude: [deploy.md](deploy.md). Tikai ar operatora atļauju.
 
 ## Social agent (X/Twitter draftu plūsma)
 
@@ -134,7 +126,7 @@ Kanoniskais attēlu rīks — aizstāj per-dienas vienreizējos skriptus (vecie 
 .venv/Scripts/python.exe -m src.graphics.cli thread --date 2026-06-06 --prompts thread.json [--backend codex]
 ```
 
-**Dzinējs (kopš 2026-10-10):** abām apakškomandām `--backend gemini|codex`; bez karoga izšķir vides mainīgais `ATMINA_IMAGE_BACKEND`, tad `gemini`. `codex` palaiž `codex exec` (gpt-image), raksta `image_audit` rindu ar `model='codex-gpt-image'`, `cost_usd=0` un izlaiž Gemini `budget_check()`. Nezināms nosaukums vidē → kļūda, ne klusa atkāpšanās uz Gemini.
+**Operatora lēmums 2026-10-12: līdz atsaukšanai vienmēr `--backend codex`.** Dzinējs (kopš 2026-10-10): abām apakškomandām `--backend gemini|codex`; bez karoga izšķir vides mainīgais `ATMINA_IMAGE_BACKEND`, tad `gemini`. `codex` palaiž `codex exec` (gpt-image), raksta `image_audit` rindu ar `model='codex-gpt-image'`, `cost_usd=0` un izlaiž Gemini `budget_check()`. Nezināms nosaukums vidē → kļūda, ne klusa atkāpšanās uz Gemini.
 
 `thread.json` = `{"1-lead": "metaforas prompts...", "2-valdiba": "..."}` → `output/images/threads/{date}-thread-{suffix}.png`. `brief --metaphor` pārraksta ģenērisko `visual_map` (house-style `metaphor_hint`). Pēc brief: review PNG → `approve_image` → korektūra + `approve_publish.py` → narrow render → `deploy.sh --no-delete`.
 
@@ -149,27 +141,28 @@ Kanoniskais attēlu rīks — aizstāj per-dienas vienreizējos skriptus (vecie 
 .venv/Scripts/python.exe -m src.csp --apply      # raksta data/csp.db
 ```
 
-`data/csp.db` baro `statistika` render domēnu (`src/render/statistika.py`). Sausais palaidiens nokopē bāzi uz pagaidu failu, fetčo īsti no CSP PxWeb API un ziņo, cik rindu katrā tabulā būtu pēc atsvaidzinājuma — izsekoto bināro failu neaiztiekot. **`--apply` ir datu mutācija:** `data/csp.db` ir git-izsekots binārs, dati iesaldēti kopš 2026-04-14, tāpēc pirmais reālais atsvaidzinājums dod lielu diffu, kas aiziet arī publiskajā spogulī — vispirms sausais palaidiens, tad operatora lēmums. Pirmais sausais palaidiens 2026-09-07: 10/10 tabulu, 1 489 fetčotas rindas, `csp_data` 1 481 → 1 509 (+28). Pirmais `--apply` 2026-09-06 vakarā — tie paši skaitļi.
+`data/csp.db` baro `statistika` render domēnu (`src/render/statistika.py`). Sausais palaidiens nokopē bāzi uz pagaidu failu, fetčo īsti no CSP PxWeb API un ziņo, cik rindu katrā tabulā būtu pēc atsvaidzinājuma — izsekoto bināro failu neaiztiekot. **`--apply` ir datu mutācija:** `data/csp.db` ir git-izsekots binārs, kas aiziet arī publiskajā spogulī — vispirms sausais palaidiens, tad operatora lēmums. CSP mēneša datus atjauno katru mēnesi, tāpēc bez regulāra `--apply` lapa noveco; `print_routine` rinda «Statistikas lapa» nosauc rādītājus, kam CSP ir jaunāki dati (`src/csp/freshness.py`, tikai lasa).
 
-**`--apply` viens pats live neko nemaina — statistikas lapas deploy iet no `curated/atmina/` momentuzņēmuma** (`_copy_curated()` overlay; pilns renders svaigo izvadi PĀRRAKSTA ar veco). Pēc katra `--apply`:
+**Pēc katra `--apply`** (lapas renderē parastajā plūsmā kopš 2026-12-19; iesaldētu kopiju `curated/` vairs nav):
 
 ```bash
-.venv/Scripts/python.exe -c "from src.render.statistika import generate_statistika; generate_statistika()"   # raksta output/atmina/statistika*
-cp output/atmina/statistika.html curated/atmina/ && cp output/atmina/statistika/*.html curated/atmina/statistika/
+.venv/Scripts/python.exe scripts/make_statistika_og.py       # assets/statistika-og.png no svaigajiem datiem (citādi OG kartīte noveco)
+.venv/Scripts/python.exe -m src.render --only=statistika     # lapas + assets/ kopija
 REGEN=1 .venv/Scripts/python.exe -m pytest tests/test_render_chars.py -q -k pozicijas     # statistika bāzlīnija ir render_baseline_misc.json
-.venv/Scripts/python.exe -m pytest tests/test_render_chars.py tests/test_no_inline_js.py tests/test_csp_external_hosts.py -q
-bash scripts/deploy.sh --no-delete
+.venv/Scripts/python.exe -m pytest tests/test_render_chars.py tests/test_csp_readpath.py -q
+bash scripts/deploy.sh --no-delete                           # tikai ar operatora atļauju
 ```
 
-Pārbaude: `curl -s https://atmina.lv/statistika.html | md5sum` == `md5sum output/atmina/statistika.html` (2026-09-06: sakrita, 11 faili).
+Pārbaude: `curl -s https://atmina.lv/statistika.html | md5sum` == `md5sum output/atmina/statistika.html`.
 
-**OG attēls statistikas lapai (kopš 2026-09-08).** `statistika.html` nes savu OG kartīti, nevis vietnes vispārīgo `og-atmina.png`. To ģenerē no DZĪVAJIEM `csp.db` datiem, tāpēc pēc katra `--apply` tā noveco:
+**Bloks «Ko saka politiķi»** rādītāju lapās rāda tikai pārskatītas pozīcijas (operatora lēmums 2026-12-19; kritērijs — `src/csp/positions.py`, lēmumi ar iemeslu — `data/statistika_pozicijas.yaml`). Nepārskatīta vai pēc pārskatīšanas labota pozīcija lapā nenonāk; renders izdrukā, cik tādu ir.
 
 ```bash
-.venv/Scripts/python.exe scripts/make_statistika_og.py       # raksta assets/statistika-og.png
+.venv/Scripts/python.exe scripts/statistika_pozicijas.py                                  # nepārskatītie kandidāti
+.venv/Scripts/python.exe scripts/statistika_pozicijas.py --apply .scratch/lemumi.yaml     # ieraksta lēmumus (formāts — skripta galvā)
 ```
 
-**Secība ir svarīga, un to viegli sajaukt.** `--only=<jebkas>` palaiž `_copy_curated()`, kas `output/atmina/statistika.html` PĀRRAKSTA ar `curated/` kopiju — tāpēc `generate_statistika()` jāsauc PĒC pēdējā `src.render` palaidiena, ne pirms. Pareizā secība: (1) `make_statistika_og.py`; (2) `-m src.render --only=static` (nokopē `assets/` uz izvadi); (3) `generate_statistika()`; (4) kopija uz `curated/`; (5) baseline REGEN un vārti; (6) deploy. 2026-09-08 šī secība tika sajaukta — attēls aizgāja live, bet lapa palika ar veco `og:title`, un vajadzēja otru kārtu.
+Lapas atjauno domēni `statistika` un `pozicijas`.
 
 ## Pārklājuma audits (read-only)
 
@@ -188,6 +181,17 @@ Uzskaita tracked politiķus bez kanāla, caur ko pozīcijas/pretrunas varētu pa
 ```
 
 Vēstnesis JL, VID amatpersonu deklarācijas un Saeimas aktivitāte (amati, debašu runātāji, jautājumi; nedēļas rutīna, palaid fonā ~15 min) — visi manuāli, idempotenti. Saeimas skriptu sauc kā moduli (`-m`), ar ceļu tas krīt ar `No module named 'src'`. Detaļas: [operacijas.md](operacijas.md).
+
+## Saeimas sēdes ielāde
+
+```bash
+D=.scratch/saeima-YYYY-MM-DD
+.venv/Scripts/python.exe scripts/ingest_saeima_session.py fetch --date YYYY-MM-DD --dir $D  # sēdes dienā, var atkārtot; izeja 2 = nepilnīgi
+.venv/Scripts/python.exe scripts/ingest_saeima_session.py store --dir $D                    # tikai pārbauda; STOP saraksts un $D/plan.txt
+.venv/Scripts/python.exe scripts/ingest_saeima_session.py store --dir $D --apply            # glabā; pilnai sēdei > 6 min, palaid fonā
+```
+
+Kopsavilkumus (`$D/summaries.json`) raksta `@saeima-tracker`; faila lauki un izejas kodi ir skripta docstring. Citai DB: `--db <ceļš>`.
 
 ## Saeimas pilnīguma audits un robu ielāde
 
@@ -235,21 +239,7 @@ Vēsture un 2025. gada rezultāti: [CHANGELOG](../CHANGELOG.md), atlikušais dar
 
 ### 3. Kopsavilkumi + stance pārģenerēšana
 
-```bash
-# Aizpilda NULL saeima_votes.summary no melnrakstiem + pārģenerē saeima_vote claim stances
-.venv/Scripts/python.exe scripts/apply_saeima_summaries_2026-09-02.py \
-    --regen-sessions 2026-07-23,2026-08-20                                  # sausā palaide
-.venv/Scripts/python.exe scripts/apply_saeima_summaries_2026-09-02.py --apply \
-    --regen-sessions 2026-07-23,2026-08-20 \
-    --rollback-out data/rollback_saeima_summaries_0723_0820_2026-09-02.sql
-
-# Tikai stance pārģenerēšana tur, kur summary jau ierakstīts (melnrakstus nelasa)
-.venv/Scripts/python.exe scripts/apply_saeima_summaries_2026-09-02.py --apply --no-drafts \
-    --regen-sessions 2026-08-20 \
-    --rollback-out data/rollback_saeima_stance_0820_2026-09-02b.sql
-```
-
-Melnraksti nāk no `data/saeima_summaries_drafts_2026-09-02/summaries_*.json`; skripts ir to vienīgais rakstītājs. Vārti pirms rakstīšanas: `summary` tiešām NULL, teksts neatkārto `motif`, nesatur cita balsojuma iznākuma frāzi, iziet diakritiku validāciju. Raksta tikai `saeima_votes.summary` un `claims.stance` — `bill_id` / `current_stage` netiek aiztikti (inv #12), un **pārembedošanas nav**, jo `saeima_vote` claims kopš 2026-08-21 verdikta vektoru nenes. `--rollback-out` jābūt unikālam katram palaidienam: ja fails jau eksistē, skripts apstājas, nevis pārraksta drošības tīklu. Rollback arhīvus drīkst turēt saspiestus — `data/rollback_*.sql.gz` kopš 2026-09-02 ir izņemti no `.gitignore`.
+`scripts/apply_saeima_summaries_2026-09-02.py` aizpilda tukšos `saeima_votes.summary` no melnrakstiem (`--drafts-glob`) un pārģenerē `saeima_vote` stance (`--regen-sessions <datumi>`, bez melnrakstiem — `--no-drafts`); bez `--apply` — sausā palaide, vārti aprakstīti skripta galvā. `--rollback-out` katram palaidienam ir unikāls: ja fails jau eksistē, skripts apstājas. Rollback failus drīkst glabāt saspiestus (`data/rollback_*.sql.gz` git redz).
 
 ## Diagnostika
 
@@ -262,20 +252,14 @@ Skat. [twikit-notes.md](twikit-notes.md) par patch arhitektūru un 2026-04-29 Se
 
 ## Video ingest
 
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest fetch <url|path> [--slug NAME]
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest finalize <slug>
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest status <slug>
-```
-
-Pilns 4-fāzu runbook: [operacijas.md § Video ingest](operacijas.md).
+Komandas un 4 fāzes: [video-setup.md](video-setup.md) § 5.
 
 ## Partiju tests (`content/partiju-tests/`)
 
 ```bash
 .venv/Scripts/python.exe scripts/partiju_tests_draft.py            # T1: kandidāt-apgalvojumu melnraksts no DB (tikai lasa)
 .venv/Scripts/python.exe scripts/partiju_tests_validate.py         # T3: kodejums.json ↔ jautajumi.yaml ↔ DB; exit 1 pie kļūdas, drukā saucēju
-.venv/Scripts/python.exe scripts/render_partiju_tests.py           # T5: melnraksts content/partiju-tests/partiju-tests.draft.html
+.venv/Scripts/python.exe scripts/render_partiju_tests.py           # T5: lokāls melnraksts (gitignorēts)
 .venv/Scripts/python.exe scripts/render_partiju_tests.py --publish # uz curated/atmina/analizes/ — TIKAI ar operatora atļauju; vienlaikus noņem `draft: true` kartītē
 ```
 

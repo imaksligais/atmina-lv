@@ -20,7 +20,11 @@ pytestmark = pytest.mark.usefixtures("support_gate_off")
 SOURCE = (
     "Valdība apsver sankcijas. \"Sankcijas ir vajadzīgas. Nosakot tās, mēs "
     "riskējam, ka uzņēmumi var vērsties pret mums tiesā,\" pauda valdības "
-    "vadītājs."
+    "vadītājs.\n"
+    "Robeža ir jāsargā visiem kopā, trešdien intervijā Latvijas Radio raidījumā "
+    "\"Krustpunktā\" sacīja ministrs.\n"
+    "Lēmums jāpieņem šonedēļ, jo rīt būs par vēlu, uzsvēra deputāts.\n"
+    "Līdzekļi tiek atvēlēti arī turpmāk Tāpat kopīgi plānosim remontu Latvijas skolās."
 )
 QUOTE = "Nosakot tās, mēs riskējam, ka uzņēmumi var vērsties pret mums tiesā"
 
@@ -61,18 +65,26 @@ def db_path(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("quote", "flagged"),
+    ("quote", "cut"),
     [
         # Teikums nogriezts: avotā seko « tiesā,"».
-        (QUOTE.removesuffix(" tiesā"), True),
+        (QUOTE.removesuffix(" tiesā"), ' tiesā,"'),
         # Tiešās runas komats pirms atribūcijas («tiesā," pauda») — nav kļūda.
-        (QUOTE, False),
+        (QUOTE, None),
         # Pilns teikums bez beigu punkta, avotā seko nākamais — nekaitīgs.
-        ("Sankcijas ir vajadzīgas", False),
+        ("Sankcijas ir vajadzīgas", None),
+        # Netiešā runa bez pēdiņām: aiz komata ir žurnālista atribūcija (2026-12-22).
+        ("Robeža ir jāsargā visiem kopā", None),
+        # Aiz komata turpinās pats runātājs; vēlāka atribūcija griezumu neattaisno.
+        ("Lēmums jāpieņem šonedēļ", ", jo rīt"),
+        # Tvīta teikums bez punkta: nākamais sākas ar lielo burtu.
+        ("Līdzekļi tiek atvēlēti arī turpmāk", None),
+        # Lielais burts īpašvārdā nav jauns teikums.
+        ("Tāpat kopīgi plānosim remontu", " Latvijas skolās"),
     ],
 )
 def test_quote_cut_mid_utterance_is_reported_not_blocked(
-    db_path, quote, flagged
+    db_path, quote, cut
 ):
     result = save_analysis(
         pid=1, analysis_date="2026-10-14", sentiment=0.0, topics=["Ārpolitika"],
@@ -96,11 +108,11 @@ def test_quote_cut_mid_utterance_is_reported_not_blocked(
         assert db.execute("SELECT COUNT(*) FROM claims").fetchone()[0] == 1
     finally:
         db.close()
-    if flagged:
+    if cut:
         assert len(cuts) == 1, result["failures"]
         assert cuts[0]["claim_id"] == result["claim_ids"][0]
         assert cuts[0]["document_id"] == 1
-        assert cuts[0]["detail"].startswith(' tiesā,"')
+        assert cuts[0]["detail"].startswith(cut)
         assert result["status"] == "partial"
     else:
         assert cuts == [], result["failures"]

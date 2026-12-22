@@ -12,7 +12,3 @@ top_topics:
 - Koalīcija un partijas
 - Vēlēšanas
 ---
-
-<!-- SYNC-AUTO -->
-- **30d:** 2 claims
-<!-- /SYNC-AUTO -->

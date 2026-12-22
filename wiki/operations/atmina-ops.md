@@ -11,7 +11,7 @@
 
 Atver `http://127.0.0.1:8080`. Servera bind ir cietkods uz `127.0.0.1` — nedrīkst atvērt LAN/internet. Bez auth (localhost only).
 
-## Paneliišas
+## Paneļi
 
 | Panelis | Avots | Atjauno |
 |---|---|---|
@@ -20,7 +20,7 @@ Atver `http://127.0.0.1:8080`. Servera bind ir cietkods uz `127.0.0.1` — nedr�
 | **X cookie pool** | live probe 4 endpoints × 5 slots | 60s cache; force-refresh poga (`R`) |
 | **X_MENTIONS stratēģija** | `logs` (mentions_fetch + guardrail) | katra page load |
 | **Ekstrakcijas rinda** | `documents.reviewed_at IS NULL` | 30s cache |
-| **Aktivitāte** | UNION (logs + brief_images + context_notes + analyses) | 30s HTMX poll |
+| **Aktivitāte** | UNION (logs + brief_images + context_notes + analyses); rāda arī `saeima_summary_missing` (balsojums bez kopsavilkuma) | 30s HTMX poll |
 
 **Klaviatūras saīsnes:**
 
@@ -42,7 +42,7 @@ Saīsnes neuztver, kad raksti `<input>`/`<textarea>` (lai netraucētu reject rea
 | `POST /api/image/<id>/reject` | Noraidīt poga (modal ar reason) | `brief_images.approved=2`, `error_message=<reason>`; toast warning |
 | `POST /api/slots/refresh` | `↻ Pārbaudīt` poga vai `R` | Live probe 5 slots × 4 endpoints; toast ar healthy count |
 | `GET /api/deploy/confirm` | `🚀 Deploy` poga vai `D` | Atver modal ar pēdējā deploy laiku |
-| `POST /api/deploy` | Modal "Apstiprināt" | `bash scripts/deploy.sh --no-delete` 300 s timeout; toast success/failure/timeout |
+| `POST /api/deploy` | Modal "Apstiprināt" | `bash scripts/deploy.sh --no-delete` 600 s timeout; toast success/failure/timeout |
 
 **Poga augšupielādē VISU lokālo koku.** Tā palaiž `deploy.sh`, kas kopš 2026-09-16 (Cloudflare) vienmēr sūta pilnu `output/atmina/`; `--no-delete` ir no-op. Tas, kā nav kokā, pēc deploy nav arī live, tāpēc pirms spiešanas kokam jābūt pilnam — šaurais renders citu domēnu lapas atstāj vietā, bet ar roku izdzēsts fails pazūd arī no vietnes ([deploy.md](deploy.md)).
 
@@ -55,7 +55,7 @@ Visi POST endpoints atgriež HTMX-friendly response — panel HTML body + `HX-Tr
 
 Banner ir aizverams uz sesijas garumu (Alpine.js x-data + sessionStorage). Reload — atjaunojas, ja vēl ir aktīvi pending items.
 
-**Footer:** image budžeta strīpa (`$iztērēts / $griesti (N%)` formāts, summē brief_images.cost_usd pašreizējam kalendārajam mēnesim, soft cap = `src/dashboard/views/pending.py::IMAGE_BUDGET_USD_PER_MONTH` — atsevišķa konstante, ne `budget_check()` lietotā `src/graphics/config.py::MONTHLY_BUDGET_USD`), build SHA (`git rev-parse --short HEAD`), "nākamais" mini-list (Telegram brief / social drafts laika dārvas).
+**Footer:** image budžeta strīpa (`$iztērēts / $griesti (N%)` formāts, griesti = `src/graphics/config.py::MONTHLY_BUDGET_USD`, tie paši, ko lieto `budget_check()`; iztērēto summē tikai no `brief_images.cost_usd` par kalendāro mēnesi, tāpēc pavedienu un sintēžu attēlu izmaksas te neparādās — pilnā summa ir `image_audit`), build SHA (`git rev-parse --short HEAD`), "nākamais" mini-list (Telegram brief / social drafts laika dārvas).
 
 ## Vides mainīgie
 

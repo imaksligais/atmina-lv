@@ -3,11 +3,11 @@ name: Viesturs Vitovskis
 party: Apvienotais saraksts
 role: Tieslietu ministrs
 relationship_type: tracked
-positions: 15
+positions: 18
 votes: 14
 contradictions: 0
-mentioned_in: 99
-last_active: 2026-12-10
+mentioned_in: 109
+last_active: 2026-12-17
 top_topics:
 - Tieslietas
 - Valsts pārvalde
@@ -17,5 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 7 claims
+- **30d:** 10 claims
 <!-- /SYNC-AUTO -->

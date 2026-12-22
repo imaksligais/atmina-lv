@@ -1,0 +1,879 @@
+# Bloks «Ko saka politiķi» statistikas lapās: pārskatītie kandidāti.
+# Raksta scripts/statistika_pozicijas.py; kritērijs — src/csp/positions.py.
+DSV010m:
+  14354:
+    hash: 5c9eddb1
+    iemesls: par ģimeņu izdevumiem; vidējā alga ir mērs
+    rada: false
+  18198:
+    hash: da53f2a8
+    iemesls: par minimālo algu; vidējā alga ir mērs
+    rada: false
+  20707:
+    hash: 4d75e0ff
+    iemesls: vidējās algas salīdzinājums ar Igauniju
+    rada: true
+  527831:
+    hash: 2bfcb094
+    iemesls: par pedagogu algām
+    rada: false
+  532092:
+    hash: 966fd9e2
+    iemesls: par nodokļiem; vidējā alga ir mērs
+    rada: false
+  532585:
+    hash: a855b394
+    iemesls: par pabalstiem; vidējā alga ir mērs
+    rada: false
+  689264:
+    hash: 0616597d
+    iemesls: par nodokļiem; vidējā alga ir mērs
+    rada: false
+  689592:
+    hash: f2cea7ec
+    iemesls: par pensiju indeksāciju
+    rada: false
+  689780:
+    hash: 6f520979
+    iemesls: par ministra algu
+    rada: false
+  690520:
+    hash: b90b0b51
+    iemesls: par amatpersonu algām
+    rada: false
+  703938:
+    hash: 931036ce
+    iemesls: par amatpersonu algām
+    rada: false
+  709039:
+    hash: a750b163
+    iemesls: vidējās algas salīdzinājums ar Igauniju
+    rada: true
+  709111:
+    hash: 644dcfb3
+    iemesls: par pedagogu algām
+    rada: false
+  717761:
+    hash: 0a4405d7
+    iemesls: algu pieauguma temps Latvijā
+    rada: true
+  717889:
+    hash: c834e9f4
+    iemesls: par deputātu kompensācijām
+    rada: false
+  717900:
+    hash: c1a32ea8
+    iemesls: par parādu; vidējā alga ir mērs
+    rada: false
+  724745:
+    hash: 3a40a679
+    iemesls: vidējās algas atšķirība Vidzemē
+    rada: true
+  725066:
+    hash: 9e407bc5
+    iemesls: par mediķu algām
+    rada: false
+  725075:
+    hash: 73a46115
+    iemesls: par mediķu algām
+    rada: false
+  737803:
+    hash: 22bb2825
+    iemesls: par ārstu algām; vidējā alga ir mērs
+    rada: false
+  753377:
+    hash: 8ccaad96
+    iemesls: par deputātu kompensācijām
+    rada: false
+  754634:
+    hash: a9f59e95
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754647:
+    hash: 57ddd82e
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  756045:
+    hash: 524a38c6
+    iemesls: par pedagogu algām
+    rada: false
+  756155:
+    hash: 47fcced5
+    iemesls: par pedagogu algām
+    rada: false
+  756207:
+    hash: 0cf26e43
+    iemesls: par pedagogu algām
+    rada: false
+  758706:
+    hash: '73297368'
+    iemesls: algu kāpuma cēlonis privātajā sektorā
+    rada: true
+  758786:
+    hash: 5080a5e8
+    iemesls: par algu iesaldēšanu
+    rada: false
+  758826:
+    hash: 2cd0ea7a
+    iemesls: par amatpersonu algu iesaldēšanu
+    rada: false
+  762785:
+    hash: 73fefa93
+    iemesls: par minimālo algu
+    rada: false
+  762898:
+    hash: 5668d192
+    iemesls: par pabalstiem; vidējā alga ir mērs
+    rada: false
+  767178:
+    hash: 30e3c248
+    iemesls: par kultūras nozares algām; vidējā alga ir mērs
+    rada: false
+  767553:
+    hash: '20336080'
+    iemesls: par vienas nozares aplokšņu algām
+    rada: false
+  778192:
+    hash: 7d678e53
+    iemesls: par zemākajām algām kultūras nozarē, ne par vidējo algu valstī
+    rada: false
+IBE010:
+  7070:
+    hash: 1bd4b503
+    iemesls: par Rosļikovu
+    rada: false
+  11108:
+    hash: c50910ad
+    iemesls: par uzņēmējiem Vidzemē
+    rada: false
+  11121:
+    hash: b3a3d7d5
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  18058:
+    hash: 2fc828d1
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  521133:
+    hash: 886525c4
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  527863:
+    hash: 359e85f0
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  532249:
+    hash: 71202e3c
+    iemesls: migrācijas saldo
+    rada: true
+  532394:
+    hash: 280c1f84
+    iemesls: migrācijas saldo
+    rada: true
+  548309:
+    hash: 38c3930b
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  548458:
+    hash: 186070f2
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  704329:
+    hash: b38b1d15
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  706131:
+    hash: 6697b7bd
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  709264:
+    hash: 2d542621
+    iemesls: par ceļotājiem Nepālā
+    rada: false
+  717970:
+    hash: bdf1866b
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  730476:
+    hash: 7e8488ab
+    iemesls: par publisko pakalpojumu finansējumu
+    rada: false
+  730933:
+    hash: 1250f7f0
+    iemesls: par reģionu attīstības finansējumu
+    rada: false
+  737839:
+    hash: 9bc48701
+    iemesls: aizbraukušo atgriešana
+    rada: true
+  737937:
+    hash: 2342c56b
+    iemesls: par ģeneratoriem
+    rada: false
+  747731:
+    hash: 770a6da3
+    iemesls: par balsošanu ārzemēs
+    rada: false
+  755974:
+    hash: cf60098f
+    iemesls: emigrācijas cēloņi
+    rada: true
+  758512:
+    hash: 732c65a5
+    iemesls: par ieceļotājiem, ne par migrācijas saldo
+    rada: false
+  767407:
+    hash: 7e94b2d7
+    iemesls: par diasporas iesaisti kopumā
+    rada: false
+  767808:
+    hash: d33744df
+    iemesls: par izteikumiem par tautiešiem
+    rada: false
+  778025:
+    hash: 1c585899
+    iemesls: aizbraukušo atgriešana
+    rada: true
+IKP010:
+  276:
+    hash: 60d9aa93
+    iemesls: atpalicība no Baltijas kaimiņiem
+    rada: true
+  286:
+    hash: 37a28787
+    iemesls: atpalicība no Baltijas kaimiņiem
+    rada: true
+  689422:
+    hash: 188b37e1
+    iemesls: kā dubultot IKP uz iedzīvotāju
+    rada: true
+  709039:
+    hash: a750b163
+    iemesls: salīdzinājums ar Igauniju
+    rada: true
+  767446:
+    hash: c13123f4
+    iemesls: IKP uz iedzīvotāju mērķis
+    rada: true
+IRS010m:
+  10985:
+    hash: 3a116a62
+    iemesls: iedzīvotāju skaita prognoze
+    rada: true
+  18012:
+    hash: fe086557
+    iemesls: par budžeta ieņēmumiem
+    rada: false
+  18269:
+    hash: 26aa3eda
+    iemesls: kā saglabāt iedzīvotāju skaitu
+    rada: true
+  532250:
+    hash: a21aab91
+    iemesls: iedzīvotāju skaita izmaiņas
+    rada: true
+  532251:
+    hash: 22c3e534
+    iemesls: iedzīvotāju skaita izmaiņas
+    rada: true
+  548139:
+    hash: 8245731c
+    iemesls: iedzīvotāju skaita izmaiņas
+    rada: true
+  548140:
+    hash: ef6e4512
+    iemesls: iedzīvotāju skaita izmaiņas
+    rada: true
+  689529:
+    hash: 45c39fdb
+    iemesls: par ārstu skaitu
+    rada: false
+  689633:
+    hash: 8a2db002
+    iemesls: par vēlēšanu sistēmu
+    rada: false
+  704243:
+    hash: a09e1185
+    iemesls: iedzīvotāju skaita krituma apturēšana Latgalē
+    rada: true
+  706110:
+    hash: 97ce5ed7
+    iemesls: par imigrantu kvotām
+    rada: false
+  709100:
+    hash: 0f9e0b6b
+    iemesls: par darbvietām valsts pārvaldē
+    rada: false
+  709166:
+    hash: 6ed774dd
+    iemesls: par darbvietām publiskajā sektorā
+    rada: false
+  709244:
+    hash: 4075afd8
+    iemesls: par Latgales attīstību kopumā
+    rada: false
+  710887:
+    hash: 6fb980a1
+    iemesls: par valsts pārvaldi
+    rada: false
+  716047:
+    hash: 625a9af4
+    iemesls: par ministrijas likvidēšanu
+    rada: false
+  724752:
+    hash: 332d450e
+    iemesls: par darbaspēka kvotām; iedzīvotāju skaits ir mērs
+    rada: false
+  725064:
+    hash: 00560943
+    iemesls: iedzīvotāju skaita krituma cēloņi
+    rada: true
+  747487:
+    hash: 97316e6d
+    iemesls: par Palestīnu
+    rada: false
+  756036:
+    hash: b08ab898
+    iemesls: vai iedzīvotāju skaitam jāaug
+    rada: true
+  756082:
+    hash: 4a63e6dc
+    iemesls: iedzīvotāju skaits kā attīstības nosacījums
+    rada: true
+  758062:
+    hash: 7f71d902
+    iemesls: par ierēdņu skaitu; iedzīvotāju skaits ir fons
+    rada: false
+  767886:
+    hash: fe4c585a
+    iemesls: par nodokļu atvieglojumu ģimenēm
+    rada: false
+ISP010c:
+  20746:
+    hash: 309727f6
+    iemesls: kas veido IKP pieaugumu
+    rada: true
+  521023:
+    hash: 39d39f99
+    iemesls: IKP pieaugums ceturksnī
+    rada: true
+  532372:
+    hash: 22b9fe14
+    iemesls: izaugsmes mērķis
+    rada: true
+  555662:
+    hash: 3a7f0317
+    iemesls: kā panākt reālā IKP pieaugumu
+    rada: true
+  689715:
+    hash: 11c65253
+    iemesls: par Argentīnu
+    rada: false
+  704304:
+    hash: 8a64da5f
+    iemesls: izaugsmes temps un cēlonis
+    rada: true
+  710981:
+    hash: ea85ae53
+    iemesls: izaugsmes temps
+    rada: true
+  717819:
+    hash: b0ad534f
+    iemesls: par budžeta deficītu
+    rada: false
+  753536:
+    hash: d12fbab4
+    iemesls: izaugsmes temps un cēlonis
+    rada: true
+  753561:
+    hash: 1d4bfa49
+    iemesls: par valsts finanšu plānu
+    rada: false
+  753645:
+    hash: 69e1e8c2
+    iemesls: par nodokļiem
+    rada: false
+  754650:
+    hash: 7ee8ee66
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754697:
+    hash: 4bb3ef56
+    iemesls: izaugsmes mērķis
+    rada: true
+  758395:
+    hash: fbda77c8
+    iemesls: par valdības taupības plānu
+    rada: false
+  758591:
+    hash: 1592e307
+    iemesls: par «airBaltic»
+    rada: false
+  767355:
+    hash: 5fa47ece
+    iemesls: IKP pieauguma mērķis
+    rada: true
+NNI030:
+  11137:
+    hash: d9d9c111
+    iemesls: par sociālismu
+    rada: false
+  532234:
+    hash: 788e6d42
+    iemesls: par ES budžetu
+    rada: false
+  532429:
+    hash: 78f1f0c7
+    iemesls: nodokļu atvieglojuma ietekme uz nevienlīdzību ģimenēm ar bērniem
+    rada: true
+  532488:
+    hash: 9b71ff08
+    iemesls: par Goda ģimenes apliecību
+    rada: false
+  710935:
+    hash: 54627c81
+    iemesls: par ģimeņu atbalstu
+    rada: false
+  724950:
+    hash: d652350c
+    iemesls: ienākumu nevienlīdzības līmenis
+    rada: true
+  725026:
+    hash: 22ef507b
+    iemesls: pabalstu ietekme uz Džini koeficientu
+    rada: true
+  729737:
+    hash: 574c4d9a
+    iemesls: par veselības aprūpi
+    rada: false
+  729912:
+    hash: d2e238fe
+    iemesls: par koalīcijas veidošanu
+    rada: false
+  743199:
+    hash: bea33b84
+    iemesls: par grautiņiem
+    rada: false
+  753847:
+    hash: afdacb24
+    iemesls: neapliekamā minimuma ietekme uz nevienlīdzību
+    rada: true
+  756340:
+    hash: a2066153
+    iemesls: nodokļu atvieglojuma ietekme uz nevienlīdzību ģimenēm ar bērniem
+    rada: true
+  758398:
+    hash: 722f32e6
+    iemesls: par «zelta vīzām»
+    rada: false
+  758414:
+    hash: d047e92c
+    iemesls: nodokļu politikas ietekme uz nevienlīdzību
+    rada: true
+  758476:
+    hash: bb6999ec
+    iemesls: par uzturlīdzekļiem
+    rada: false
+  758682:
+    hash: 19aee9f1
+    iemesls: par algām valsts pārvaldē
+    rada: false
+  767536:
+    hash: 82263ab8
+    iemesls: par Rīgas pakalpojumu plānošanu
+    rada: false
+  767627:
+    hash: 200a427a
+    iemesls: kas mazina ienākumu nevienlīdzību
+    rada: true
+  767639:
+    hash: 8b52cc8b
+    iemesls: kas palielinātu nevienlīdzību sabiedrībā
+    rada: true
+  767712:
+    hash: d008ff56
+    iemesls: nodokļu politikas ietekme uz nevienlīdzību ģimenēm ar bērniem
+    rada: true
+  767794:
+    hash: 26dae21b
+    iemesls: par ES budžetu
+    rada: false
+  767795:
+    hash: 194a9feb
+    iemesls: par lauksaimnieku maksājumiem ES
+    rada: false
+  767832:
+    hash: af9abc1f
+    iemesls: kas mazina ienākumu nevienlīdzību
+    rada: true
+  767888:
+    hash: b9eab2c3
+    iemesls: nodokļu atvieglojuma ietekme uz nevienlīdzību ģimenēm ar bērniem
+    rada: true
+  777865:
+    hash: 6a0fbf9a
+    iemesls: kas mazina ienākumu nevienlīdzību
+    rada: true
+  777895:
+    hash: 0f5e5ebf
+    iemesls: par algām valsts pārvaldē
+    rada: false
+  777953:
+    hash: 3f79c2cb
+    iemesls: Džini koeficienta izmaiņas un cēlonis
+    rada: true
+  778000:
+    hash: 293c9311
+    iemesls: pabalstu ietekme uz ienākumu nevienlīdzību ģimenēm ar bērniem
+    rada: true
+NVA011m:
+  14453:
+    hash: f3f03365
+    iemesls: par bezdarbnieku pabalstiem
+    rada: false
+  689418:
+    hash: add4593c
+    iemesls: par imigrāciju; bezdarbs ir arguments
+    rada: false
+  703881:
+    hash: 3466fba3
+    iemesls: par vēlēšanu sistēmu
+    rada: false
+  709250:
+    hash: 3a9d5797
+    iemesls: par imigrāciju; bezdarbs ir arguments
+    rada: false
+  710855:
+    hash: aa54e99c
+    iemesls: bezdarba līmenis un kam jāpalīdz
+    rada: true
+  724745:
+    hash: 3a40a679
+    iemesls: par algām reģionos; bezdarbs pieminēts
+    rada: false
+  730374:
+    hash: '53380594'
+    iemesls: par mācību pārvaldību
+    rada: false
+  737848:
+    hash: fdfec86d
+    iemesls: par senioru nodarbinātību; bezdarbs ir fons
+    rada: false
+  743310:
+    hash: db1408e3
+    iemesls: par pensiju stāžu
+    rada: false
+  753824:
+    hash: d191b257
+    iemesls: vērtē bezdarba līmeni
+    rada: true
+  756208:
+    hash: fab73d23
+    iemesls: vērtē bezdarba līmeni
+    rada: true
+  758664:
+    hash: c0be5ba8
+    iemesls: par Spāniju
+    rada: false
+  762891:
+    hash: 2c0d81ed
+    iemesls: par izglītību mūža garumā
+    rada: false
+  767049:
+    hash: 4f40fb81
+    iemesls: par sociālā atbalsta nosacījumiem; bezdarbs pieminēts
+    rada: false
+  767376:
+    hash: bf305a89
+    iemesls: par Krieviju
+    rada: false
+  767711:
+    hash: d4c956a3
+    iemesls: par aizbraukušo atgriešanos; bezdarbnieki pieminēti
+    rada: false
+PCI021m:
+  19:
+    hash: 7cbdb8dc
+    iemesls: enerģijas cenas kā inflācijas cēlonis
+    rada: true
+  11041:
+    hash: 9a11a2e7
+    iemesls: augstākas inflācijas scenārijs
+    rada: true
+  11267:
+    hash: 7c727b42
+    iemesls: par pensiju 2. līmeni
+    rada: false
+  17824:
+    hash: '12636416'
+    iemesls: par ekonomikas politikas skolām
+    rada: false
+  20803:
+    hash: fc6dba3f
+    iemesls: par centrālās bankas neatkarību
+    rada: false
+  527666:
+    hash: f4c06efe
+    iemesls: par tautsaimniecības stagnāciju
+    rada: false
+  532198:
+    hash: 626d37ed
+    iemesls: akcīzes likmes ietekme uz inflāciju
+    rada: true
+  532237:
+    hash: b29ebc15
+    iemesls: par sadarbību ar ASV
+    rada: false
+  532372:
+    hash: 22b9fe14
+    iemesls: par ekonomikas izaugsmi
+    rada: false
+  547850:
+    hash: 36f6a8c1
+    iemesls: par ģimenes pabalstiem
+    rada: false
+  547867:
+    hash: 32acf1c5
+    iemesls: PVN ietekme uz patēriņa cenām
+    rada: true
+  548054:
+    hash: 5a19cf9b
+    iemesls: par ierēdņu skaitu
+    rada: false
+  548124:
+    hash: 996f06d1
+    iemesls: PVN ietekme uz patēriņa cenām
+    rada: true
+  555663:
+    hash: 09fa1497
+    iemesls: par publiskajiem pakalpojumiem
+    rada: false
+  555668:
+    hash: 9e99f0b3
+    iemesls: par nodokļiem pārtikas ražotājiem
+    rada: false
+  555669:
+    hash: 8e582ff6
+    iemesls: uzņēmumu maksājumu ietekme uz cenu līmeni
+    rada: true
+  555806:
+    hash: 3855e820
+    iemesls: par «Rail Baltica» termiņiem
+    rada: false
+  615899:
+    hash: af837ce1
+    iemesls: PVN samazinājuma ietekme uz inflāciju
+    rada: true
+  689487:
+    hash: 437b42ef
+    iemesls: inflācijas izmaiņas un cēloņi
+    rada: true
+  689592:
+    hash: f2cea7ec
+    iemesls: par pensiju indeksāciju
+    rada: false
+  690539:
+    hash: 5816ad4d
+    iemesls: par zāļu cenu reformu
+    rada: false
+  706126:
+    hash: 5553fcc6
+    iemesls: par eirozonu un Lietuvu
+    rada: false
+  709198:
+    hash: '55684166'
+    iemesls: inflācijas izmaiņas un cēloņi
+    rada: true
+  710556:
+    hash: 699c19fe
+    iemesls: par budžeta deficītu
+    rada: false
+  717819:
+    hash: b0ad534f
+    iemesls: par budžeta deficītu
+    rada: false
+  717910:
+    hash: e90d3b80
+    iemesls: inflācijas ietekme uz izaugsmi
+    rada: true
+  730783:
+    hash: a843a9c3
+    iemesls: vai Latvija var ietekmēt inflāciju
+    rada: true
+  754635:
+    hash: 18b4c05a
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754637:
+    hash: a2b0f6b9
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754644:
+    hash: 929d95d6
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754645:
+    hash: 8bc1e755
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754646:
+    hash: 84c602e8
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754647:
+    hash: 57ddd82e
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754649:
+    hash: 7d1dcf2a
+    iemesls: runā cita amata vārdā (bankas ekonomists)
+    rada: false
+  754680:
+    hash: 0aa70fb5
+    iemesls: par ministru atlasi
+    rada: false
+  755943:
+    hash: 5278c3f2
+    iemesls: par algu palielināšanu; inflācija ir fons
+    rada: false
+  756278:
+    hash: 821f5160
+    iemesls: par atzīmēm augstskolās
+    rada: false
+  758176:
+    hash: '52600456'
+    iemesls: par eirozonas centrālajām bankām
+    rada: false
+  758497:
+    hash: 7a9f658a
+    iemesls: par ģimenes pabalstiem; inflācija ir fons
+    rada: false
+  758706:
+    hash: '73297368'
+    iemesls: publiskā sektora algas kā inflācijas cēlonis
+    rada: true
+  758786:
+    hash: 5080a5e8
+    iemesls: par algu iesaldēšanu; inflācija ir fons
+    rada: false
+  767204:
+    hash: 0078853d
+    iemesls: akcīzes atlaides beigas kā inflācijas cēlonis
+    rada: true
+  768011:
+    hash: eb03c644
+    iemesls: par pasaules ekonomiku
+    rada: false
+VFV050:
+  18:
+    hash: 9eb1ad1b
+    iemesls: parāda apkalpošanas izmaksas
+    rada: true
+  96:
+    hash: 5233af21
+    iemesls: par demogrāfiju un imigrāciju
+    rada: false
+  14509:
+    hash: 4a6e3963
+    iemesls: iecerētais parāda pieaugums
+    rada: true
+  18256:
+    hash: e13991be
+    iemesls: parāda pieaugums un atbildība par to
+    rada: true
+  20699:
+    hash: b0b20895
+    iemesls: kas palielinās parādu
+    rada: true
+  521947:
+    hash: 3ca262a2
+    iemesls: vai parāda līmenis ļauj aizņemties
+    rada: true
+  532421:
+    hash: a03510ce
+    iemesls: parāda līmenis un atbildība par to
+    rada: true
+  548055:
+    hash: 04275f36
+    iemesls: parāda prognoze
+    rada: true
+  689633:
+    hash: 8a2db002
+    iemesls: par vēlēšanu sistēmu
+    rada: false
+  704078:
+    hash: 440451a7
+    iemesls: parāda izmaiņas
+    rada: true
+  709039:
+    hash: a750b163
+    iemesls: par atpalicību no Igaunijas
+    rada: false
+  710551:
+    hash: c39f5003
+    iemesls: mērķis samazināt parādu
+    rada: true
+  710556:
+    hash: 699c19fe
+    iemesls: par budžeta deficītu
+    rada: false
+  717724:
+    hash: '78152636'
+    iemesls: par budžeta deficītu
+    rada: false
+  725064:
+    hash: 00560943
+    iemesls: par iedzīvotāju skaita kritumu
+    rada: false
+  725072:
+    hash: e8e64f02
+    iemesls: par budžeta izdevumiem
+    rada: false
+  730163:
+    hash: 6fb4def0
+    iemesls: parāda līmenis un procenti
+    rada: true
+  730266:
+    hash: 17dcf302
+    iemesls: 'cits mērījums: kopējais ārējais parāds'
+    rada: false
+  753317:
+    hash: 0ce359bd
+    iemesls: parāda līmenis un sekas
+    rada: true
+  754562:
+    hash: '20044040'
+    iemesls: par partiju strīdu
+    rada: false
+  754603:
+    hash: 1641f662
+    iemesls: par Grieķiju
+    rada: false
+  754626:
+    hash: 802a3bb0
+    iemesls: parāda līmenis pret citām valstīm
+    rada: true
+  756018:
+    hash: 2e7cb1f9
+    iemesls: kas tiek ieskaitīts valsts parādā
+    rada: true
+  756116:
+    hash: '69066015'
+    iemesls: parāda pieauguma sekas
+    rada: true
+  756176:
+    hash: b60ec4b6
+    iemesls: parāds minēts par ES kopumā; par Latviju — budžeta deficīts
+    rada: false
+  758184:
+    hash: 0cfe9047
+    iemesls: par partijas kļūdām
+    rada: false
+  758226:
+    hash: fa4359d2
+    iemesls: kas palielinās valsts parādu
+    rada: true
+  778092:
+    hash: 22182b06
+    iemesls: valsts parāda līmenis un kā to mazināt
+    rada: true

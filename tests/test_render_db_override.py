@@ -62,3 +62,5 @@ def test_render_helpers_read_the_db_passed_to_generate_public_site(tmp_path, mon
 
     assert seen.get("short") == "KTPX", f"īsvārds nav no kopijas: {seen.get('short')!r}"
     assert dbmod.DB_PATH == live_before, "DB_PATH pēc rendera nav atjaunots"
+    # Rutīnas šaurajam renderam jāatjauno arī bloks «Ko saka politiķi».
+    assert (tmp_path / "site" / "atmina" / "statistika" / "VFV050.html").exists()

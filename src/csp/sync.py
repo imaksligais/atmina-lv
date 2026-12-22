@@ -41,9 +41,12 @@ def populate_metadata_and_topics(conn: sqlite3.Connection) -> None:
     """Populate csp_metadata and topic_links from TABLES config."""
     for table_id, cfg in TABLES.items():
         conn.execute(
-            """INSERT OR REPLACE INTO csp_metadata
-               (table_id, label_lv, domain, freq, unit)
-               VALUES (?, ?, ?, ?, ?)""",
+            # Ne REPLACE: tas nodzēstu last_sync/csp_updated, un tabula, kuras
+            # ielāde pēc tam neizdodas, lapā paliktu bez datuma.
+            """INSERT INTO csp_metadata (table_id, label_lv, domain, freq, unit)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(table_id) DO UPDATE SET label_lv=excluded.label_lv,
+                   domain=excluded.domain, freq=excluded.freq, unit=excluded.unit""",
             (table_id, cfg["label"], cfg["domain"], cfg["freq"], cfg["unit"]),
         )
         for topic in cfg["topics"]:
@@ -85,6 +88,15 @@ def sync_table(conn: sqlite3.Connection, table_id: str) -> int:
     rows = parse_jsonstat2(data)
     filtered = [r for r in rows if r["indicator"] == target]
     count += upsert_rows(conn, table_id, cfg["freq"], filtered)
+
+    # Papildu sērijas no tās pašas tabulas. Savs breakdown: parsētājs to ņem no
+    # pirmās dimensijas, un divas sērijas ar vienu kodu pārrakstītu viena otru.
+    # Kļūme šeit nokrīt uz sync_all — daļēji atsvaidzināta tabula skaitās neizdevusies.
+    for extra in cfg.get("extra", []):
+        extra_data = fetch_table(cfg["path"], _build_query_with_time({**cfg, "query": extra["query"]}))
+        extra_rows = [{**r, "breakdown": extra["breakdown"]}
+                      for r in parse_jsonstat2(extra_data) if r["indicator"] == target]
+        count += upsert_rows(conn, table_id, cfg["freq"], extra_rows)
 
     # Update metadata sync timestamp
     csp_updated = data.get("updated", "")

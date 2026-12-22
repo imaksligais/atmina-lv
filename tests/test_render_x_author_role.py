@@ -46,6 +46,30 @@ def _seed(db_path):
     return db
 
 
+def test_x_warns_for_incomplete_mentions_in_either_week(tmp_path, monkeypatch):
+    from datetime import datetime
+    from src.render._orchestrator import _make_env
+    from src.render.x import render_x
+
+    db = _seed(str(tmp_path / "t.db"))
+    monkeypatch.setattr("src.render.x.now_lv_dt", lambda: datetime(2026, 12, 12, 12))
+    env = _make_env()
+    for ts, status, strategy, warn in [
+        ("2026-11-28 11:59:59", "failure", "search", False),
+        ("2026-12-09 19:00:00", "success", "search", False),
+        ("2026-11-29 21:00:00", "partial", "search", True),
+        ("2026-12-11 20:00:00", "failure", "timeline", True),
+        ("2026-12-11 20:00:00", "success", "timeline", True),
+    ]:
+        db.execute("DELETE FROM logs")
+        db.execute("INSERT INTO logs(timestamp, action, status, details) "
+                   "VALUES (?, 'mentions_fetch', ?, json_object('strategy', ?))", (ts, status, strategy))
+        render_x(env, db, tmp_path)
+        html = (tmp_path / "x.html").read_text(encoding="utf-8")
+        assert ("Pieminējumu dati ir nepilnīgi" in html) == warn, ts
+    db.close()
+
+
 def test_feed_shows_tweet_once_under_its_author(tmp_path):
     """Viens dokuments ar divām junction rindām → tieši viens plūsmas ieraksts."""
     db = _seed(str(tmp_path / "t.db"))

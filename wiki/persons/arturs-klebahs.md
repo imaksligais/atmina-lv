@@ -3,19 +3,20 @@ name: Artūrs Klēbahs
 party: Suverēnā vara/Jaunlatvieši
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 7
-votes: 139
+positions: 10
+votes: 145
 contradictions: 0
-mentioned_in: 54
-last_active: 2026-11-26
+mentioned_in: 57
+last_active: 2026-12-10
 top_topics:
 - Aizsardzība un drošība
+- Sociālā politika
+- airBaltic
 - Imigrācija
 - Koalīcija un partijas
-- NVO un pilsoniskā sabiedrība
-- Veselības aprūpe
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 6 claims
+- **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (20%), [[topics/sociala-politika|Sociālā politika]] (20%), [[topics/airbaltic|airBaltic]] (20%)
+- **30d:** 4 claims
 <!-- /SYNC-AUTO -->

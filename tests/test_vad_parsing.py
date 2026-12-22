@@ -2,13 +2,27 @@ from pathlib import Path
 
 import pytest
 
-from src.vad.parsing import parse_declaration_html, ALLOWED_CURRENCIES
+from src.vad.parsing import parse_declaration_html, ALLOWED_CURRENCIES, norm_declaration_kind
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "vad"
 
 
 def _load_fixture(name: str) -> str:
     return (FIXTURE_DIR / f"{name}.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("label", "kind"), [
+    ("Kārtējā gada deklarācija - par 2024. gadu", "annual"),
+    ("Darba sākuma deklarācija - 2026. gada 03. novembrī", "start"),
+    ("Deklarācija, kuru iesniedz, stājoties amatā - 2012. gada 12. aprīlī", "start"),
+    ("Deklarācija, kuru iesniedz, beidzot pildīt amata pienākumus", "end"),
+    ("Beidzot darbu - 2024. gada 01. jūlijā", "end"),
+    # «Beidzot darbu» pirms gada pārbaudes padarītu šo par `end`.
+    ("Beidzot darbu - par pirmo gadu - no 2024. gada 08. marta līdz 2025. gada 07. martam", "post_year_1"),
+    ("Beidzot darbu - par otro gadu - no 2025. gada 08. marta līdz 2026. gada 07. martam", "post_year_2"),
+])
+def test_vid_label_maps_to_kind(label, kind):
+    assert norm_declaration_kind(label) == kind
 
 
 def test_parse_slesers_2024_header():

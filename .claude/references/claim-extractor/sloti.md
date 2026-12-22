@@ -41,6 +41,8 @@ Ja izteikumu pauž parlamentārais sekretārs, padomnieks, preses sekretārs vai
 
 **Paraksts zem iestādes dokumenta nav runas akts** (operators 2026-11-03). Ja ziņa apraksta ministrijas informatīvo ziņojumu, rīkojumu vai vēstuli «ar ministra parakstu», bet ministrs pats nerunā, tā ir iestādes darbība, ne viņa pozīcija: `empty_doc_ids` ar iemeslu. Ja viņš to pats komentē (citāts, intervija, tvīts), ekstraktē komentāru. Piemērs: doc 108505 (Švinka, ceļa zīmes).
 
+**Izņēmums — premjera misijas vēstule ministram** (operators 2026-12-16). Tā ir paša Ministru prezidenta politisks uzdevums ministram, ne iestādes dokuments, tāpēc tās saturu glabā kā viņa `position` arī tad, ja rakstā viņš pats nerunā: stance sākas ar «… ministram adresētajā misijas vēstulē uzdod …», `quote=null`, confidence ap 0.6, viena pozīcija tēmā, ±5 dienu dublikātu pārbaude pret jau glabātajām (767284–767288, 767355–767363, 767503, 767504). Premjera rīkojums vai rezolūcija bez viņa vārdiem joprojām nav pozīcija (#767571).
+
 ## Komisijas balss Saeimas stenogrammā
 
 Runa pēc pieteikuma «… komisijas vārdā» ir komisijas ziņojums (ko komisija atbalstīja, termiņi, priekšlikumu numuri), **nav** runātāja pozīcija (operatora «jā» 2026-11-30, `docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md`). Izņēmums ir fragments, kurā ziņotājs skaidri saka savu vai frakcijas viedokli («man arī personīgi …», «frakcijas vārdā») — tā daļa ir viņa pozīcija. Zvērests un procedūras replikas (pateicība, termiņi, «Paldies») ir tukši. Paketē runa ar `committee_voice: true` ir jau atzīmēta. Procedūra — `stenogrammas.md`.

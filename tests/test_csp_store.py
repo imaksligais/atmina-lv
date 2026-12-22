@@ -227,6 +227,22 @@ def test_sync_table_filters_rows_by_the_configured_value_indicator(conn, monkeyp
     assert 99.0 not in vals
 
 
+def test_sync_table_keeps_an_extra_series_apart(conn, monkeypatch):
+    """IKP kopā un IKP uz iedzīvotāju CSP atbildē abiem ir kods ``CP``: bez sava
+    ``breakdown`` otrā sērija pārrakstītu pirmo."""
+    payload = json.loads((FIXTURES / "csp_jsonstat2_2d.json").read_text(encoding="utf-8"))
+    per_capita = {**payload, "value": [1.0, 2.0, 3.0, None]}
+
+    def fake_fetch(path, query):
+        return per_capita if "IKP0101" in json.dumps(query) else payload
+
+    monkeypatch.setattr(csp_sync, "fetch_table", fake_fetch)
+    csp_sync.populate_metadata_and_topics(conn)
+    assert csp_sync.sync_table(conn, "IKP010") == 6
+    stored = dict(conn.execute("SELECT breakdown, SUM(value) FROM csp_data GROUP BY breakdown").fetchall())
+    assert stored["per_capita"] == 6.0 and len(stored) == 2
+
+
 def test_sync_table_records_last_sync_and_csp_updated(conn, monkeypatch):
     payload = json.loads((FIXTURES / "csp_jsonstat2_2d.json").read_text(encoding="utf-8"))
     monkeypatch.setattr(csp_sync, "fetch_table", lambda path, query: payload)
@@ -238,6 +254,11 @@ def test_sync_table_records_last_sync_and_csp_updated(conn, monkeypatch):
     ).fetchone()
     assert row["csp_updated"] == "2026-08-28T07:00:00Z"
     assert row["last_sync"] and row["last_sync"].endswith("+00:00")
+
+    # Nākamā reize, kad CSP neatbild: vecie dati paliek, tāpēc paliek arī datums.
+    csp_sync.populate_metadata_and_topics(conn)
+    assert conn.execute("SELECT csp_updated FROM csp_metadata WHERE table_id='PCI021m'"
+                        ).fetchone()[0] == "2026-08-28T07:00:00Z"
 
 
 def test_sync_table_archive_failure_does_not_lose_the_current_fetch(conn, monkeypatch):

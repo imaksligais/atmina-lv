@@ -6,6 +6,51 @@
 
 Skaitlis bez vaicājuma nav skaitlis: ja ieraksts nes skaitli, tajā pašā rindā stāv arī tā izcelsme.
 
+## 2026-12-22 — 21 operatora lēmums: stenogrammas rutīnā, VAD paterni, pretrunas #13 un #34
+- **Stenogrammas (D fāze):** rutīnas solis 2e (`src/routine.py::_check_transcripts`); sēdes pozīcijas dienas pārskata skeletā nonāk tikai sēdes dienā, nekad apstrādes dienā (`src/briefs.py::_NOT_TRANSCRIPT_SQL`, `tests/test_transcripts.py`). Simulācija ar 10.12. sēdi: 71 pozīcija pirms, 0 pēc, citas nezūd.
+- **VAD paterni:** 11 iestāžu paterni pārcelti uz `vad_negative_patterns`; `negative_patterns` ir tikai ziņu vārdabrāļiem. `declaration_kind` kartējums ir viens: `norm_declaration_kind()`.
+- **Pretrunas:** #13 atsaukta — vispārīga retorika nav izteikums par balsojuma jautājumu; #34 pazemināta uz `minor_shift`.
+- **Iesniedzēji:** titania rakstību («Valsts Prezidents», komati) pielīdzina `canonical_submitter()`; statusi un pierādījumi — `docs/arhivs/handoffs/HANDOFF-2026-12-22-lemumi.md`.
+
+## 2026-12-19 — Statistikas lapas: salīdzinājums ar gadu iepriekš, bez vērtējuma krāsām
+- Katrs rādītājs salīdzināts ar to pašu periodu gadu iepriekš; mērvienību nosaka `cfg["change"]` (`src/csp/tables.py`): procentu rādītājiem — procentpunkti, saldo — punkti. Iemesls: lapā stāvēja «−23,5 %» inflācijai, kas nokrita no 3,4 % uz 2,6 %. Zaļais un sarkanais izņemts: vietne nevērtē, vai skaitlis ir labs.
+- IKP pieaugums ir salīdzināmajās cenās, valsts parāds — % no IKP, «Uzņēmēju konfidence» ir tikai rūpniecība, tāpēc pārsaukta. Lapa lasa vienu `breakdown`; papildu sērijas ir `cfg["extra"]`.
+- Grafikos ir visas valdības un Saeimas vēlēšanas sērijas laikā vai nevienas — daļējs saraksts piedēvētu līkni nosauktajām (`data/events.yaml`, avoti turpat).
+- Dati paši neatjaunojas (operatora lēmums par ieplānotu ielādi paliek): rutīnas statuss tikai pasaka, kuriem rādītājiem CSP ir jaunāki dati (`src/csp/freshness.py`); `--apply` un deploy ar operatora «jā».
+
+## 2026-12-19 (2) — Statistikas lapās bloks «Ko saka politiķi»; lapas vairs nav iesaldētas
+- Vārdu likums tikai atrod kandidātus, lapā iet tikai pārskatītie (operatora lēmums). Iemesls: no 43 pozīcijām, ko likums rādītu viens pats, neatkarīgs pārbaudītājs par rādītāju skaidri atzina 19. Kritērijs — `src/csp/positions.py`; lēmumi ar iemeslu — `data/statistika_pozicijas.yaml`; nepārskatītos rāda `scripts/statistika_pozicijas.py`.
+- Līdz 5 jaunākajām gada laikā, viena no politiķa, mazāk par 3 → bloka nav. Stance maiņa atver pozīciju pārskatīšanai no jauna (hešs).
+- `curated/atmina/statistika*` izņemts: pozīcijas mainās katru dienu, tāpēc lapas renderē domēni `statistika` un `pozicijas`.
+
+## 2026-12-18 (2) — 03.12. un 10.12. stenogrammas apstrādātas; #92 un #94 publicētas
+- 106 runātāju pāri, 130 pozīcijas (`claims` ar `document_id IN (179461, 179972, 185758)` un `id >= 777830`). Dienas pārskatā neviena: 10.12. ir 8 dienas vecs, logs ir 7. Jo ātrāk pēc sēdes stenogrammu apstrādā, jo lielāks plūdu risks — pirms pārskata pārbaudi skeletu.
+- Pretrunas #92 (Vītols) un #94 (Tavars) publicētas ar operatora izvēli (`scripts/_publish_contradictions_92_94_2026-12-18.py`, deploy `6c2cc3e5`); #93 (Melnis) paliek `confirmed=0`.
+
+## 2026-12-18 — Pārbalsotie balsojumi glabājas; #90 un #91 publicētas
+- 17.12. trūka divu pārbalsoto pirmo mēģinājumu (darba kārtībā 164, DB 162); ielādēti pēc precedenta 6954 ar `result=NULL` (`data/rollback_revotes_2026-12-17.sql`). Dzīvās sēdes paritāti atkārto pret `nr=` darba kārtību (`backlog/saeima.md`).
+- `fix_parentid_vote_urls.py` nelabo `contradiction_sources.url`; pēc labojuma pārbaudi to tabulu atsevišķi.
+- `Valdis Kārkliņš` → `_FULL_NAME_ONLY` (`src/matcher.py`; operators «noņem kailo Kārkliņš»): kailo uzvārdu matcher pats pievieno, tāpēc `name_forms` izņemšana neko nedotu. Simulācija (`.scratch/parentid-2026-12-18/karklins_sim.py`): no 38 saitēm zūd 0, 10 vārdabrāļu doki vairs nesaistās; `eval_matcher_collisions.py` vārti izturēti.
+- Pretrunas #90 un #91 (Šuvajevs) publicētas ar operatora «Ok, jā» (`scripts/_publish_contradictions_90_91_2026-12-18.py`, deploy `b31774b8`).
+
+## 2026-12-16 — Misijas vēstule ministram ir premjera pozīcija (operatora lēmums)
+- Izņēmums 2026-11-03 noteikumam «paraksts zem iestādes dokumenta nav runas akts»: 16 pozīcijas no 11.–14.12. paliek, jaunas glabā. Rīkojums bez paša vārdiem joprojām nav pozīcija. `.claude/references/claim-extractor/sloti.md`.
+- Pretruna #88 (Kulbergs, «Telia» daļas) publicēta un aizstāj #86, kas paliek `confirmed=0`; abas kopā nepublicēt.
+
+## 2026-12-15 — nra.lv «Lasi arī:» astes vairs neglabā
+- Ielāde nogriež raksta beigu rindu «Lasi arī:» un līdz sešām rindām aiz tās (`src/ingest.py::_READ_ALSO_TAIL`): svešo rakstu virsraksti piesaistīja politiķus, par kuriem raksts nav (T1).
+- Glabātie dati: 331 doks ar asti, 328 nogriezti (3 bez astes sakrīt ar tvnet kopiju, `content_hash` ir UNIQUE), dzēsta 31 saite, nevienai nebija pozīcijas (`scripts/fix_nra_lasi_ari_2026-12-15.py`, rollback `48ab1c4e5`, pārbaudīts uz DB kopijas).
+- `format_context_note()`: teksts pēc «Tendence (…):» sākas ar lielo burtu, «airBaltic» virsrakstā paliek ar mazo. Jau formatētos pārskatos glabātais teksts nemainās.
+
+## 2026-12-13 — Rutīnas atsākšana un avoti
+- Nepilnīga X profila ielāde vairs nedod pilnu segumu. `--retry-x-profiles` atkārto izlaistos kontus un piesaisti (`tests/test_morning_ingest.py`).
+- `scripts/routine_status.py` sasaista korektūru ar pārskata versiju un rāda nākamo soli. Nedēļas darbi ir atgādinājumi. `retweet_author` un `check_brief_draft.py` dod norādes pārbaudei.
+- `contradiction_sources` saglabā ārpus abu pozīciju avotiem citētos fragmentus atkārtotai pārbaudei. Apstiprinātai pretrunai lapā pievieno avota saiti.
+
+## 2026-12-12 (6) — Dienas rutīnas pārbaudes
+- X pieminējumu ielādē tukša atbilde pirms filtrēšanas ir kļūme, automātiska pāreja uz sekoto kontu ierakstiem ir daļējs rezultāts. Abi redzami kopsavilkumā un žurnālā. X lapā pie nedēļas salīdzinājuma ir brīdinājums arī tad, ja kādā no abām nedēļām pārbaudīti tikai sekoto kontu ieraksti (`tests/test_morning_ingest.py`, `tests/test_render_x_author_role.py`).
+- `src/routine.py` 2. solis un operatora panelis ievēro plkst. 05.00 robežu. Solis 2d pirms dienas pārskata apstiprināšanas pārbauda katras jaunās pozīcijas ID pret neatkarīgā vērtētāja atskaitēm, arī pēc vēlākas pozīciju pievienošanas (`tests/test_routine.py`).
+
 ## 2026-12-12 (5) — Wiki partiju skaitļi tikai aktīvajiem biedriem; `wiki/` pārģenerēta (operatora «jā»)
 - **Lēmums:** partijas lapā un `partijas.md` pozīcijas, pretrunas, Par/Pret/Atturas, populārākie politiķi un tēmas attiecas uz tiem pašiem aktīvajiem profiliem (`relationship_type != 'inactive'`), kurus rāda biedru saraksts. Balsis ir pašreizējo biedru individuālās balsis visā periodā, ne frakcijas nostāja balsojuma dienā (T6). Tests `test_party_biedri_list_stays_in_sync`.
 - Saglabātai tēmas lapai bez `claims` metadatus pārrēķina uz nulli, tekstu neaiztiek. `CLAUDE.md` 11. punkts: viens X konts ir parastais gadījums, izņēmumi `BACKLOG.md` § Ne-darīt.

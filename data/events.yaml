@@ -21,7 +21,7 @@ events:
 
   # ── Krīzes (visi grafiki) ─────────────────────────────────
   - date: "2008-09-15"
-    label: "Lehman / globālā finanšu krīze"
+    label: "Globālā finanšu krīze"
     category: crisis
     tables: all
 
@@ -35,8 +35,10 @@ events:
     category: crisis
     tables: all
 
-  - date: "2020-03-13"
-    label: "COVID ārkārtas stāvoklis"
+  # MK rīkojums Nr. 103, 2020-03-12 (likumi.lv/ta/id/313191). «Ārkārtas stāvoklis»
+  # ir cits režīms, un tas netika izsludināts.
+  - date: "2020-03-12"
+    label: "Covid-19 ārkārtējā situācija"
     category: crisis
     tables: all
 
@@ -77,47 +79,52 @@ events:
 
   # ── Minimālā alga (tikai algu grafiks) ────────────────────
   - date: "2014-01-01"
-    label: "Minimālā alga €320"
+    label: "Minimālā alga 320 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2015-01-01"
-    label: "Minimālā alga €360"
+    label: "Minimālā alga 360 €"
+    category: policy
+    tables: [DSV010m]
+
+  - date: "2016-01-01"
+    label: "Minimālā alga 370 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2017-01-01"
-    label: "Minimālā alga €380"
+    label: "Minimālā alga 380 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2018-01-01"
-    label: "Minimālā alga €430"
+    label: "Minimālā alga 430 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2021-01-01"
-    label: "Minimālā alga €500"
+    label: "Minimālā alga 500 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2023-01-01"
-    label: "Minimālā alga €620"
+    label: "Minimālā alga 620 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2024-01-01"
-    label: "Minimālā alga €700"
+    label: "Minimālā alga 700 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2025-01-01"
-    label: "Minimālā alga €740"
+    label: "Minimālā alga 740 €"
     category: policy
     tables: [DSV010m]
 
   - date: "2026-01-01"
-    label: "Minimālā alga €780"
+    label: "Minimālā alga 780 €"
     category: policy
     tables: [DSV010m]
 
@@ -127,17 +134,52 @@ events:
   # NB: DSV010m rāda BRUTO algu, ko ienākuma nodoklis nekustina — šeit tas ir
   # konteksts lasītājam, ne cēlonis līknei. Nevienlīdzības grafikam tas ir tiešs.
   - date: "2025-01-01"
-    label: "Darbaspēka nodokļu reforma (neapliekamais minimums €510)"
+    label: "Darbaspēka nodokļu reforma (neapliekamais minimums 510 €)"
     category: policy
     tables: [DSV010m, NNI030]
 
   # ── Infrastruktūra (tikai IKP + parāds) ───────────────────
-  - date: "2019-05-15"
-    label: "Rail Baltica būvdarbu sākums"
+  # Rīgas Centrālās stacijas būvdarbu sākums 2020-11-23 (en.wikipedia.org «Rail
+  # Baltica»; lv.wikipedia.org: Latvijā «2020. gada rudenī»). Līdz 2026-12-19 te
+  # stāvēja 2019-05-15, ko neviens avots neapstiprina.
+  - date: "2020-11-23"
+    label: "Rail Baltica būvdarbu sākums Latvijā"
     category: milestone
     tables: [IKP010, ISP010c, VFV050, KRE020m]
 
   # ── Vēlēšanas (visi) ──────────────────────────────────────
+  # 7.–12. Saeima: lv.wikipedia.org «Saeimas vēlēšanas», rezultātu tabula
+  # (skatīts 2026-12-19).
+  - date: "1998-10-03"
+    label: "7. Saeimas vēlēšanas"
+    category: elections
+    tables: all
+
+  - date: "2002-10-05"
+    label: "8. Saeimas vēlēšanas"
+    category: elections
+    tables: all
+
+  - date: "2006-10-07"
+    label: "9. Saeimas vēlēšanas"
+    category: elections
+    tables: all
+
+  - date: "2010-10-02"
+    label: "10. Saeimas vēlēšanas"
+    category: elections
+    tables: all
+
+  - date: "2011-09-17"
+    label: "11. Saeimas vēlēšanas (ārkārtas)"
+    category: elections
+    tables: all
+
+  - date: "2014-10-04"
+    label: "12. Saeimas vēlēšanas"
+    category: elections
+    tables: all
+
   - date: "2018-10-06"
     label: "13. Saeimas vēlēšanas"
     category: elections
@@ -153,7 +195,102 @@ events:
     category: elections
     tables: all
 
-  # ── Valdība ───────────────────────────────────────────────
+  # ── Valdības ──────────────────────────────────────────────
+  # VISAS valdības grafiku laikā (no 1997), nevis dažas: daļējs saraksts liktu
+  # domāt, ka līkne pieder tikai nosauktajām. Datums = darba sākums (Saeimas
+  # uzticības balsojuma diena). No 2022-12-14 — mūsu saeima_votes (5623, 4411,
+  # 5754, 8649); agrākās — lv.wikipedia.org «Latvijas Republikas Ministru
+  # prezidentu uzskaitījums» (skatīts 2026-12-19).
+  - date: "1997-02-13"
+    label: "Šķēles otrā valdība"
+    category: government
+    tables: all
+
+  - date: "1997-08-07"
+    label: "Krasta valdība"
+    category: government
+    tables: all
+
+  - date: "1998-11-26"
+    label: "Krištopana valdība"
+    category: government
+    tables: all
+
+  - date: "1999-07-16"
+    label: "Šķēles trešā valdība"
+    category: government
+    tables: all
+
+  - date: "2000-05-05"
+    label: "Bērziņa valdība"
+    category: government
+    tables: all
+
+  - date: "2002-11-07"
+    label: "Repšes valdība"
+    category: government
+    tables: all
+
+  - date: "2004-03-09"
+    label: "Emša valdība"
+    category: government
+    tables: all
+
+  - date: "2004-12-02"
+    label: "Kalvīša pirmā valdība"
+    category: government
+    tables: all
+
+  - date: "2006-11-07"
+    label: "Kalvīša otrā valdība"
+    category: government
+    tables: all
+
+  - date: "2007-12-20"
+    label: "Godmaņa otrā valdība"
+    category: government
+    tables: all
+
+  - date: "2009-03-12"
+    label: "Dombrovska pirmā valdība"
+    category: government
+    tables: all
+
+  - date: "2010-11-03"
+    label: "Dombrovska otrā valdība"
+    category: government
+    tables: all
+
+  - date: "2011-10-25"
+    label: "Dombrovska trešā valdība"
+    category: government
+    tables: all
+
+  - date: "2014-01-22"
+    label: "Straujumas pirmā valdība"
+    category: government
+    tables: all
+
+  - date: "2014-11-05"
+    label: "Straujumas otrā valdība"
+    category: government
+    tables: all
+
+  - date: "2016-02-11"
+    label: "Kučinska valdība"
+    category: government
+    tables: all
+
+  - date: "2019-01-23"
+    label: "Kariņa pirmā valdība"
+    category: government
+    tables: all
+
+  - date: "2022-12-14"
+    label: "Kariņa otrā valdība"
+    category: government
+    tables: all
+
   - date: "2023-09-15"
     label: "Siliņas valdība"
     category: government
@@ -162,6 +299,11 @@ events:
   # Saeima izteica uzticību 2026-05-28 plkst. 17:20 (66 par : 25 pret : 0 atturas),
   # balsojums saeima_votes id pēc motīva "Uzticības izteikšana Ministru kabinetam".
   - date: "2026-05-28"
-    label: "Kulberga valdība"
+    label: "Kulberga pirmā valdība"
+    category: government
+    tables: all
+
+  - date: "2026-11-17"
+    label: "Kulberga otrā valdība"
     category: government
     tables: all

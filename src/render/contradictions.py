@@ -99,8 +99,14 @@ def _keep_digging_for_contradiction(
 
 def _fetch_contradictions(db: sqlite3.Connection) -> list[dict[str, Any]]:
     """Shared enriched rows plus vote text used only by contradiction OG cards."""
+    from urllib.parse import urlsplit
+
+    from src.contradiction_check import extra_sources_for
+
     results = fetch_contradictions(db)
     for d in results:
+        urls = dict.fromkeys(e["url"] for e in extra_sources_for(db, d["id"]))
+        d["context_links"] = [{"url": url, "domain": urlsplit(url).hostname} for url in urls]
         # Pēc hronoloģiskās maiņas enrich iekšienē — puses jau ir galīgās.
         # Balsi meklē balsojuma claim politiķim, ne pretrunas `opponent_id`:
         # partijas pretrunā (scripts/partiju_pretrunas.py) tie atšķiras.
@@ -233,7 +239,7 @@ def _og_card_context(c: dict[str, Any]) -> dict[str, Any]:
         "old_is_quote": old_is_quote,
         "new_is_quote": new_is_quote,
         # Garāks teksts → mazāks burts, lai ietilpst 1200×630.
-        "q_size": 37 if longest <= 115 else 31 if longest <= 170 else 27,
+        "q_size": 34 if longest <= 115 else 29 if longest <= 170 else 25,
         "url": f"atmina.lv/pretrunas/{c['id']}",
     }
 

@@ -3,17 +3,17 @@ name: Leontijs Morozs
 party: Suverēnā vara/Jaunlatvieši
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 5
-votes: 139
+positions: 9
+votes: 254
 contradictions: 0
-mentioned_in: 34
-last_active: 2026-11-26
+mentioned_in: 39
+last_active: 2026-12-10
 top_topics:
 - Budžets un finanses
-- Koalīcija un partijas
-- Ukraina un Krievija
-- Valsts kapitālsabiedrības
 - airBaltic
+- Klimats
+- Koalīcija un partijas
+- Sociālā politika
 ---
 
 <!-- SYNC-AUTO -->

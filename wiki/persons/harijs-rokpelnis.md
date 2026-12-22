@@ -3,20 +3,21 @@ name: Harijs Rokpelnis
 party: Zaļo un Zemnieku savienība
 role: Saeimas deputāts (14. Saeima), bijušais ZZS frakcijas vadītājs
 relationship_type: tracked
-positions: 66
+positions: 70
 votes: 8341
 contradictions: 0
-mentioned_in: 368
-last_active: 2026-10-31
+mentioned_in: 375
+last_active: 2026-12-19
 top_topics:
 - Koalīcija un partijas
 - airBaltic
 - Degviela un enerģētika
 - Valsts pārvalde
-- Aizsardzība un drošība
+- Budžets un finanses
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (18%), [[topics/airbaltic|airBaltic]] (17%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (14%)
-- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze), [[persons/atis-svinka|Atis Švinka]] (1 uzbrukums)
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (17%), [[topics/airbaltic|airBaltic]] (16%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (13%)
+- **30d:** 4 claims, 0.5× bāzes līnija
+- **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (2 spriedzes), [[persons/atis-svinka|Atis Švinka]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

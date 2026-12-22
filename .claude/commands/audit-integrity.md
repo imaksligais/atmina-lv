@@ -54,7 +54,7 @@ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/audit_integrity.py --json         
 
 - One triage table — the script's lines: `N · nosaukums · checked=… flagged=… (sagaidāms …)` + example ids. **Every row carries its denominator**; a green without one is worse than no check (check 7 once scanned a directory holding one file).
 - For each non-empty class: a paste-ready BACKLOG.md block in the house `[OPEN]/[FIX] + apraksts + operatora review` style.
-- Log the run: `db.log_action(action='integrity_audit', details=<the --json payload summary>)` — the script itself never writes.
+- Log the run: `db.log_action(action='integrity_audit', details=<the --json payload summary including scope and exit>)` — the script itself never writes.
 
 ## Guardrails
 

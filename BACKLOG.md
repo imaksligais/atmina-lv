@@ -64,6 +64,7 @@ Atvērtie tehniskā parāda + iezīmētie darbi, kas nav vēl pabeigti. Pārcelt
 
 - **pid=27 (Bordāns) `x_handle IS NULL` ir APZINĀTS — nekaro un neaizpildi** (2026-08-25). `inactive`, profila lapas nav. `/audit-integrity` 2. pārbaudes bāzlīnija `111 | 1 | 1`: NULL zara `1` ir šī rinda (`0` = kāds to «salaboja»), otrs `1` ir pid=62 Svirskis.
 - **pid=62 (Svirskis) DIVAS `social_accounts` rindas ir APZINĀTAS — nedeaktivē `realNepareizais`** (operators 2026-07-16; CHANGELOG 2026-09-07 (2)). 2. pārbaudes (c) zars nefiltrē `active`, tāpēc karogs paliktu, bet `src/social.py` apturētu dzīvu kanālu (pārklāšanās ar `@ESvirskis` = 0).
+- **Ceriņa (pid 203) `party` = «Apvienotais saraksts» PALIEK (2026-12-18).** Lauks rāda sarakstu, no kura viņš kandidēja; paša teiktais 17.12. X («Ar AS man nav nekādas saistības. Tik cik kandidēju no viņu saraksta.») to apstiprina, biedra statusa avota nav. `Bezpartejisks` tikai ar avotu (seeding.md § Bezpartejiskie); `data/rollback_cerins_notes_2026-12-18.sql`.
 - **Uzulnieka (pid 159) `party` = `Bezpartejisks` kopš 2026-10-01 (operators; izslēgts no ZZS, `data/fix_uzulnieks_party_2026-10-01.sql`).** 2026-09-15 lēmums «paliek ZZS» vairs nav spēkā; neatgriezt uz ZZS bez jauna fakta.
 - **Konteksta piezīmes #557 (09-08) un #569 (09-10) ar «tarifs apstiprināts» PALIEK kā vēsture — operators 2026-09-15.** Pārskati #562/#570 laboti (CHANGELOG 2026-09-14 (1)); piezīmes ir append-only (inv. #8).
 - **Reddit melnraksti `docs/social/2026-09-07-nedelas-parskats-reddit-atminalv.md` un `docs/social/2026-09-08-rlatvia-progress-un-jautajumi.md` NEPOSTĒ — operators 2026-09-15.** Biežuma noteikums (`operacijas.md`) + kopsavilkuma žanrs.
@@ -153,6 +154,19 @@ _Pievienots 2026-12-07 (docs kārtošana; bij. § Atliktais 65 un `backlog/saeim
 - **SubQ (Snap, Savant) ieviešanu NEpiedāvāt; paketi 1D neatkārtot** (mērījums slēgts 2026-12-03). Snap neuzvarēja Jev 1.14 (CHANGELOG 2026-12-02 (3)); Savant pa paketēm sakrīt ar Opus 243/301, bet pārbaudītais zelts ir viens gadījums (#70) — nepietiek ne ieviešanai, ne jaunam tēriņam (CHANGELOG 2026-12-03). Projekta subaģenti paliek Opus; 443 pāru slānis — tikai pēc operatora jautājuma. Atskaite ārpus repo: `E:/typesafe/subq_out/ATSKAITE-2026-12-02.md`.
 - **Aizupieša (pid 39) `party` paliek MMN — nelabot** (2026-09-15): publiska iebilde ar datiem pret `@partijaMMN` (Krusta video) ir iekšpartejiska, ne partijas maiņa (T6 te neattiecas). **Latkovska (pid 114) jaunais X konts** deva tikai 2024. gada RT — konts, iespējams, neaktīvs; tukša plūsma nav ielādes defekts.
 
+_Pievienots 2026-12-15 (13.12. handoff jautājums):_
+
+- **«(Saeimas kārtības ruļļa 39.p. kārtībā)» balsojumi kā «1.lasījums» NAV kļūda — neatver.** Saeima tajos lemj par iepriekšējās Saeimas likumprojekta izskatīšanas turpināšanu, bet Kārtības ruļļa 39. panta otrā daļa pārņemto projektu uzskata par pieņemtu pirmajā lasījumā; tā marķē arī titania. Pārmērīts: 41 balsojums 15. Saeimā un 36 — 14. Saeimā; nevienam no 36 pēc tam nav cita 1. lasījuma. Pārskatos «1. lasījumā atbalstīja» paliek; jaunā tekstā precīzāk ir «nolēma turpināt izskatīt».
+
+_Pievienots 2026-12-22 (operators: «vari darīt 1.–21. kā ieteikts»; `docs/arhivs/handoffs/HANDOFF-2026-12-22-lemumi.md`):_
+
+- **Paralēlas Saeimas ielādes un `morning_ingest.py` daļēja rakstīšana — PIEŅEMTS risks, kodu nemainīt.** Kļūda ir skaļa, atkārtojums idempotents, un `audit_integrity.py` 14. pārbaude to noķer (08.12.: 8 016 balsojumi, 0 neatbilstību). Jauns fakts: neatbilstība, ko 14. pārbaude nenoķer.
+- **«Atraduma» par pilsonību avotu arhivēšana Wayback — SLĒGTA.** Pierādījums ir 33 lokālās kopijas ar SHA-256 (`docs/audits/2026-11-01-pilsoniba/`).
+- **83/Lp15 iesniedzējs DB («Ministru kabinets») — NEMAINĪT** (operators 18.12.), kaut titania darba kārtībā ir «Valsts Prezidents».
+- **21.12. pārskata (1006) teikums par «neapstrādātas koksnes eksportam» — NEpārpublicēt.** Likme attiecas tikai uz realizāciju ārpus ES un EEZ; jaunā tekstā to nosauc.
+- **Raksti ar nomainītu saturu (LETA URL klase) — SLĒGTS.** Kopa ir slēgta (209 doki, kopš 2026-08-18 neviena jauna); visas 48 pozīcijas 35 dokos joprojām balstās uz pašreizējo tekstu (`docs/audits/2026-12-22-kopsavilkumi/leta35_rez.json`). Pārējos 174 dokus neviena pozīcija necitē — netriāžēt.
+- **pid 81 (Daģis) Jelgavas paterns PALIEK `negative_patterns`** (ziņās aiztur Jelgavas mēru); pārējie 11 VAD paterni kopš 2026-12-22 ir `vad_negative_patterns`.
+
 ## Atliktais pēc 2026-09-06 verdiktiem
 
 Bijusī § Operatora verdikti. 2026-09-06 verdikti (52 lēmumi) izpildīti 2026-09-07: rindu statusi — [`docs/verdikti-2026-09-06.md`](docs/verdikti-2026-09-06.md), pēdas — `wiki/CHANGELOG.md` `## 2026-09-07 (1)`–`(9)`. Rindu numuri ir verdikta numuri; uz tiem atsaucas kods un tēmu faili.
@@ -175,7 +189,8 @@ Bijusī § Operatora verdikti. 2026-09-06 verdikti (52 lēmumi) izpildīti 2026-
 
 **Infra stāvoklis:**
 
-- **X pūls 2026-12-09: konti `2.json` un `3.json` BLOĶĒTI** (AccountLocked — operatoram jāatbloķē x.com/account/access); probe: 3/5 dod laika joslas, `mentions_fetch_guardrail` 2/5 → pieminējumi tikai daļēji (99 pret ~250). Skrāpis kopš `e0009dd88` bloķētu slotu izlaiž, nevis zaudē kontu. Agrāk:
+- **X pūls 2026-12-12: strādā 4 no 5 slotiem.** `2.json` un `3.json` atjaunoti (jauni `auth_token` + `ct0`, zonde abiem 4/4); **`1.json` konts apturēts** (`AccountSuspended` jau pie `get_user`) — operatora lēmums: pārsūdzēt vai no konta atteikties. Diagnostika: [twikit-notes.md § 2026-12-12](wiki/operations/twikit-notes.md). Agrāk:
+- **X pūls 2026-12-09:** konti `2.json` un `3.json` bija bloķēti (atbloķēti 12-12), pieminējumi tikai daļēji (99 pret ~250). Skrāpis kopš `e0009dd88` izmēģina nākamo slotu. Arī pēc tā konti mēdza izkrist. Tagad nepilnīga laika josla vai atbildes dod kļūmi un izlaisto kontu sarakstu (`scripts/morning_ingest.py --retry-x-profiles`). Agrāk:
 - **X pūls NAV vesels (2026-11-30):** slots 0 pieminējumos dod 404, slotam 1 meklēšana bloķēta konta līmenī (jauns `ct0` nepalīdzēja; `487d9f724`) — vajag jaunus sīkfailus vai kontu (operators); `fetch_mentions` partijas pārceļ uz citiem slotiem. Pēdējā pilnā zonde 20/20 bija 2026-09-07, pirms `69cd8e6c` (10-19, pūla maiņa); 2026-11-13 nostrādāja `mentions_fetch_guardrail`. Lēmums par `search` pārplānošanu paliek operatoram. `get_pool().status()` tam neder (svaigā procesā vienmēr 5/5); pārbaude ir `scripts/probe_x_cookies.py`.
 
 **Jauni operatora punkti no 2026-09-07 stāvokļa apskata (3 Opus aģenti, read-only; CHANGELOG «2026-09-07 (13)»):**
@@ -188,19 +203,18 @@ _Detalizētie ieraksti dzīvo tēmas failos `backlog/*.md` (sadale 2026-08-19). 
 
 > **Indeksa forma (2026-09-05): rinda ir tēmas faila `### ` virsraksts VERBATIM** — statusa tags un teksts abi. Agrāk rindas bija pārrakstīti kopsavilkumi, un tas ražoja divus driftus, ko skaitītājs pēc uzbūves neredzēja: `[DEFERRED]` indeksā pret `[SLĒGTS 2026-08-20]` failā, un trīs pārrakstīti nosaukumi. Kopš šī datuma `tests/test_backlog_index_sync.py` salīdzina **skaitu UN pilnu virsrakstu** (tags + teksts) katram ierakstam (tikai tagu kopš 2026-09-05, pilnu virsrakstu kopš 2026-09-25 — tagu salīdzinājums palaida garām 5/86 aizdreifējušus virsrakstus); pārrakstīts kopsavilkums indeksā tagad nokrīt kā tests. Ja gribi indeksā citu tekstu, maini virsrakstu tēmas failā.
 
-**[`backlog/saeima.md`](backlog/saeima.md)** — 9 ieraksti:
+**[`backlog/saeima.md`](backlog/saeima.md)** — 8 ieraksti:
 - **[DEFERRED]** `saeima_votes.parent_vote_id` — priekšlikuma balsojuma sasaiste ar bāzes balsojumu
 - **[DEFERRED]** Komisiju balsojumu ievilkšana — jauns datu avots (operatora lēmums 2026-08-20)
 - **[OPEN]** Komisiju priekšlikumu tabulas netiek ievāktas — deputātu iesniegtie grozījumi nav redzami
-- **[FIX]** Saeimas ielādes sīkumi — paralēlas ielādes daļēja rakstīšana (c), iestāžu iesniedzēji (j)
+- **[FIX]** Saeimas ielādes sīkumi — kolektīvo iesniegumu polaritāte (m), dzīvās lapas pārbaudes (g)–(i)
 - **[OPEN]** Dzīvās sēdes apakšpunktu balsojumi — automātiskā paritāte (`--tech`) ieviesta 2026-11-10; dzīvā sēdē 20.11. krīt (ID ar domuzīmēm)
-- **[OPEN]** «Atradums» par pilsonību ar Saeimas balsojumu — PUBLICĒTS 2026-11-01 (deploy b2035f72); atlikusi arhivēšana
 - **[OPEN]** Saeimas balsojumu tēmas — klasifikācija pa dokumentiem, 34. tēma «Saeimas darbs», partiju pārrakstīšana (2026-10-21)
 - **[OPEN]** Jaunu sēžu `parentID=` balsojumu saites kļūst tukšas — sēdes dienā pastāvīgās nav, labo pēc tam (2026-11-04)
 - **[DEFERRED]** Vienam likumprojektam vairākas `document_nr` formas vai NULL — normalizēts 2026-11-16, atlikums (a)–(d)
 
 **[`backlog/agenti-pipeline.md`](backlog/agenti-pipeline.md)** — 10 ieraksti:
-- **[OPEN]** Aģentu promptu optimizācija pēc claim-extractor v4 — audit-integrity → skripts, quality-reviewer uz RUBRIKA
+- **[OPEN]** Aģentu promptu optimizācija — 2026-12-21 kārta ieviesta; atlikums: pirmie īstie skrējieni un Saeimas ielādes skripts
 - **[DEFERRED]** Stance-fidelity atlikums: matcher neskenē `title`; tvnet maksas ievadi nav atšķirami (2026-11-10)
 - **[OPEN]** Medību pēdas @contradiction-hunter (07-25 adversārā pārbaude + 08-03 ekstrakcija)
 - **[OPEN]** Krossavota/divvalodu dublikāti — `possible_duplicate` tīkls kopš 2026-09-24; pārmērīts 2026-12-04, atvērta tikai aklā zona ārpus ±5 d loga
@@ -211,7 +225,7 @@ _Detalizētie ieraksti dzīvo tēmas failos `backlog/*.md` (sadale 2026-08-19). 
 - **[OPEN]** Pretrunu meklēšana pēc 2026-11-13 — nākamais slānis, Jev solis rutīnā, solījumu saraksts
 - **[OPEN]** Puntulis: #615925 (2026-07-30) pret gaidāmo lēmumu par Nacionālā teātra direktoru (2026-12-01)
 
-**[`backlog/matcher.md`](backlog/matcher.md)** — 8 ieraksti:
+**[`backlog/matcher.md`](backlog/matcher.md)** — 7 ieraksti:
 - **[OPEN]** Stale junction atlikums — 52 rindas bez vārda tekstā, 28 vēlākas piesaistes; twitter un x_mention nav auditēti (2026-11-10)
 - **[OPEN]** Releja kanāla dokuments ar citā plūsmā piesaistītu autoru (`subject`) netiek pārbaudīts pieminējumu meklēšanā
 - **[OPERATOR]** Junction lomas apgrieztas pārstāstos — `mentioned` runātājs nesasniedz rindu
@@ -219,18 +233,16 @@ _Detalizētie ieraksti dzīvo tēmas failos `backlog/*.md` (sadale 2026-08-19). 
 - **[OPEN]** T1 locījumu kolīziju klase (2026-08 gadījumi)
 - **[OPERATOR]** Lūša ≤4 zīmju forma (T1) — Toms Lūsis (pid 174) `inactive`, bet formas atvasina automātiski
 - **[OPEN]** Citētā runātāja joslas atlikums — bezpersonisko atribūciju veto kandidāts
-- **[OPERATOR]** Četri VAD vajadzībām iesēti `negative_patterns` paterni aizliedz ziņas — pārcelt uz `vad_negative_patterns` (2026-11-10)
 
-**[`backlog/dati-db.md`](backlog/dati-db.md)** — 9 ieraksti:
+**[`backlog/dati-db.md`](backlog/dati-db.md)** — 8 ieraksti:
 - **[OPERATOR]** 15. Saeima — atlikums pēc valdības apstiprināšanas: Personu lapas rail, Štāla un Siliņas T6 (2026-10-04)
 - **[OPERATOR]** Jev keša atslēga jaucē `jev-latest`, ne atbildējušo modeli — jaukums notiek kopš aliasa maiņas 2026-10-22 (2026-10-17)
-- **[OPERATOR]** LETA URL satura nomaiņa — vēsturisko title≠content kandidātu triāža (doc 72446 klase)
 - **[DEFERRED]** "Aizsardzības industrija" topika splits
 - **[OPEN]** LSM slug dreifs — 60 raksta ID ar divām `documents` rindām (51 slugs, 9 `utm`)
 - **[OPERATOR]** 2026-09-25 profila bio un NEEDS_REVIEW triāžas atlikumi — Zalāna radiosakaru deklarācijas (3)
 - **[OPERATOR]** 2026-10-20 rutīnas atlikums — Mieriņas un Liepiņas partija
 - **[OPEN]** Implicītie stāvokļu automāti — ~38 dzīves cikli bez noteiktām pārejām, 10 ar reālu risku (2026-11-02)
-- **[FIX]** 162 pozīciju vektori neatbilst pašreizējam tekstam — audita 13. pārbaude tos neredz (2026-12-10)
+- **[OPEN]** Vektoru audita 13. pārbaude neredz labojumus no `.py` skriptiem (2026-12-10)
 
 **[`backlog/avoti.md`](backlog/avoti.md)** — 7 ieraksti:
 - **[OPEN]** Vēsturisko dokumentu backlogi atsevišķai sweep sesijai
@@ -241,15 +253,13 @@ _Detalizētie ieraksti dzīvo tēmas failos `backlog/*.md` (sadale 2026-08-19). 
 - **[OPEN]** Ingest atnes releja tvītu, bet ne rakstu, uz kuru tas rāda (2026-11-06)
 - **[DEFERRED]** Video ingest — pirmais reālais ievākums (Kola LTV intervija) + diarizācijas crosstalk sanity-check
 
-**[`backlog/vad.md`](backlog/vad.md)** — 3 ieraksti:
+**[`backlog/vad.md`](backlog/vad.md)** — 2 ieraksti:
 - **[OPEN]** VAD: 15. Saeimas «stājoties amatā» deklarācijas + dry-run saucējs
 - **[DAĻĒJI SLĒGTS 2026-08-21]** NVO maksājumi × VAD deklarācijas — JOIN atkārtots; parsera robi aizvērti; paliek operatora triāža
-- **[DEFERRED]** VAD: `_norm_kind` «stājoties amatā» / «Beidzot darbu» → `interim`; kartējums dublēts
 
-**[`backlog/vietne-ui.md`](backlog/vietne-ui.md)** — 12 ieraksti:
+**[`backlog/vietne-ui.md`](backlog/vietne-ui.md)** — 10 ieraksti:
 - **[OPERATOR]** Nākamie «Atradumi» — Toca deklarācijas un tiesas lieta par policijas izpostītu dārzu (sadaļa kopš 2026-10-17)
 - **[DEFERRED]** Wiki pārskati grafā izolēti — pārskatiem nav strukturēta dalībnieku saraksta (2026-10-18)
-- **[OPEN]** Divas izskata kļūdas, atrastas atbalsta lapas darbā (2026-12-10)
 - **[OPEN]** Partiju krāsas — atlikums pēc 2026-11-11 (ārpus Saeimas partijas, kontrasts)
 - **[OPEN]** Sava vizuālā identitāte — unikāls fonts (2026-10-08, zema prioritāte)
 - **[OPEN]** Tēmu ikonas — live kopš 2026-11-23 (`51d58620`); atlikums: profila saraksts
@@ -258,15 +268,13 @@ _Detalizētie ieraksti dzīvo tēmas failos `backlog/*.md` (sadale 2026-08-19). 
 - **[OPEN]** Profilu UI parāds — sintēzes ports, Bloks 3, UX tier 3
 - **[DEFERRED]** Tēmu direktorija un tēmas lapa — 2. kārta (meklēšana, kārtošana, jautājumu salīdzinājums)
 - **[OPEN]** good-css 5. kārtas atlikums — operatora jautājumi (2026-10-21)
-- **[OPERATOR]** Lapa «Valdība» — ministriju↔tēmu karte (2026-11-18)
 
-**[`backlog/repo-higiena.md`](backlog/repo-higiena.md)** — 9 ieraksti:
+**[`backlog/repo-higiena.md`](backlog/repo-higiena.md)** — 8 ieraksti:
 - **[OPEN]** Testu vide pēc 2026-10-29 iekāršanās labojuma — atlikušais (2026-10-29)
 - **[OPEN]** «Kurš un kas redzams vietnē» — noteikums ~90 vietās bez īpašnieka; paplašināt `src/scope.py` (2026-10-11)
 - **[FIX]** Koda sīkumi no handoffiem 09-25…10-13 — divu pulksteņu daļa izlabota 2026-10-18 (2026-10-11)
 - **[OPEN]** Svaigā klonā nav parauga DB — `check.sh` jaunam līdzautoram krīt (2026-10-11)
 - **[OPEN]** 2026-11-07 koda pārskata atlikums — drošība, atkarības, mirušais kods (2026-11-07)
-- **[FIX]** Nestabils tests `test_goto_retries_once_and_a_truly_broken_page_still_fails` (2026-12-05)
 - **[OPEN]** Fable pārskats 2026-12-10 — vietnes teksti, divi mērījumi (2026-12-10)
 - **[OPERATOR]** DMARC `p=quarantine` → `p=reject` (atļauts kopš 2026-11-03)
 - **[OPERATOR]** Ārējā DB kopija nekad nav atstājusi šo datoru — vajag mērķi ārpus tā (2026-12-08)

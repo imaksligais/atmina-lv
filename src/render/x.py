@@ -157,6 +157,17 @@ def _fetch_x_data(db: sqlite3.Connection) -> dict[str, Any]:
     }
 
     # V1: top mentioned politicians last 7 days (with trend vs prior 7d)
+    now = now_lv_dt()
+    cutoff_7d = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
+    cutoff_14d = (now - timedelta(days=14)).strftime("%Y-%m-%d %H:%M:%S")
+    # A successful timeline scan still excludes authors outside the tracked accounts.
+    metrics["mentions_incomplete"] = db.execute("""
+        SELECT 1 FROM logs
+        WHERE action = 'mentions_fetch' AND timestamp > ? AND timestamp <= ?
+          AND (status != 'success'
+               OR CASE WHEN json_valid(details) THEN json_extract(details, '$.strategy') END = 'timeline')
+        LIMIT 1
+    """, (cutoff_14d, now.strftime("%Y-%m-%d %H:%M:%S"))).fetchone() is not None
     this_week = {
         r["politician_id"]: r["n"]
         for r in db.execute("""
@@ -167,7 +178,7 @@ def _fetch_x_data(db: sqlite3.Connection) -> dict[str, Any]:
               AND dp.role = 'mention_target'
               AND d.scraped_at > ?
             GROUP BY dp.politician_id
-        """, ((now_lv_dt() - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S"),)).fetchall()
+        """, (cutoff_7d,)).fetchall()
     }
     prev_week = {
         r["politician_id"]: r["n"]
@@ -180,10 +191,7 @@ def _fetch_x_data(db: sqlite3.Connection) -> dict[str, Any]:
               AND d.scraped_at > ?
               AND d.scraped_at <= ?
             GROUP BY dp.politician_id
-        """, (
-            (now_lv_dt() - timedelta(days=14)).strftime("%Y-%m-%d %H:%M:%S"),
-            (now_lv_dt() - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S"),
-        )).fetchall()
+        """, (cutoff_14d, cutoff_7d)).fetchall()
     }
     top_mentioned = []
     if this_week:
@@ -215,7 +223,6 @@ def _fetch_x_data(db: sqlite3.Connection) -> dict[str, Any]:
                 break
 
     # V1: trending topics last 7 days — claims.topic counts on X documents
-    cutoff_7d = (now_lv_dt() - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
     topic_rows = db.execute("""
         SELECT c.topic,
                COUNT(DISTINCT d.id) AS n,

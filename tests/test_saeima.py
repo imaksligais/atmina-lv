@@ -884,6 +884,14 @@ class TestExtractAgendaResultLabels:
         )
         assert registration not in labels
 
+    def test_revoted_item_gives_label_to_the_newest_vote(self):
+        """Titania saites kārto no jaunākās; citādi «Likums» dabūtu pārbalsotais mēģinājums."""
+        from src.saeima import extract_agenda_result_labels
+
+        first_attempt = 'addVotesLink("0D2D0F288010446BC2258E3D003FA686","' + "A" * 32 + '","0","0","0");'
+        labels = extract_agenda_result_labels(self.AGENDA + first_attempt)
+        assert labels == extract_agenda_result_labels(self.AGENDA)
+
     def test_empty_agenda_yields_empty_map(self):
         from src.saeima import extract_agenda_result_labels
 

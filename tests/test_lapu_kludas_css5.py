@@ -226,54 +226,53 @@ def test_frozen_analyses_follow_site_dark_theme_on_light_os(tmp_path):
 
 # ── Statistika ──────────────────────────────────────────────────────────
 
-CARDS_INSIDE = """() => {
-  const grid = document.querySelector('.stat-card-grid').getBoundingClientRect();
-  const cards = [...document.querySelectorAll('.stat-card')];
-  return {n: cards.length, gridRight: grid.right, vw: innerWidth,
-          over: cards.map(c => c.getBoundingClientRect().right)
-                     .filter(r => r > grid.right + 1 || r > innerWidth)};
+ROWS_INSIDE = """() => {
+  const rows = [...document.querySelectorAll('.stat-row')];
+  const seen = e => e.getBoundingClientRect().width > 0;
+  return {n: rows.length, doc: document.documentElement.scrollWidth, vw: innerWidth,
+          low: rows.filter(r => r.getBoundingClientRect().height < 44).length,
+          over: rows.flatMap(r => [...r.children]).filter(seen)
+                    .filter(c => c.getBoundingClientRect().right > innerWidth).length};
 }"""
 
 
-def _statistika_from_generator(tmp_path) -> Path:
-    """Ģeneratora veidne (`src/render/statistika.py` → statistika.html.j2) ar
-    tādu pašu kartīšu formu kā dzīvajā lapā — nākamā pārģenerēšana."""
-    import json
-    out = _site(tmp_path / "gen")
-    cards = [{"table_id": f"T{i}", "domain": "ekonomika", "label": f"Rādītājs {i}",
-              "formatted_value": "€1 946", "change": 1.2, "change_positive": True,
-              "formatted_change": "+1,2 %", "insight": "Ilgtermiņa tendence aug.",
-              "csp_updated_short": "2026-10-01", "index": i,
-              "sparkline_labels": [str(y) for y in range(2000, 2026)],
-              "sparkline_values": list(range(26))} for i in range(8)]
-    html = _env().get_template("statistika.html.j2").render(
-        cards=cards, last_updated="2026-10-01",
-        cards_json=json.dumps([{k: v for k, v in c.items() if k != "change_positive"}
-                               for c in cards], ensure_ascii=False))
-    page = out / "statistika.html"
-    page.write_text(html, encoding="utf-8")
-    return page
-
-
-def test_statistika_cards_stay_inside_the_page(tmp_path):
-    """A6: `repeat(4, 1fr)` = `minmax(auto, 1fr)` → kanvas min-content 342 px
-    izstiepa režģi līdz 1 416 px 1152 px konteinerā; 4. kolonna aiz ekrāna
-    (`html { overflow-x: clip }` to slēpa). Gan dzīvā `curated/` lapa, gan
-    ģeneratora veidne."""
-    pages = [_curated_site(tmp_path) / "statistika.html", _statistika_from_generator(tmp_path)]
+def test_statistika_rows_stay_inside_the_page(rendered_site):
+    """A6: 4. kolonna stāvēja aiz ekrāna, un `html { overflow-x: clip }` to slēpa.
+    Kopš 2026-12-19 pārskats ir tabula; telefonā rindas kļūst par režģi."""
     with sync_api.sync_playwright() as pw:
         browser = _browser(pw)
-        for page_path in pages:
-            for width in (1280, 1440, 900, 640):
-                ctx = _context(browser, width)
-                page = ctx.new_page()
-                page.goto(page_path.as_uri())
-                page.wait_for_timeout(200)  # stv1.js uzzīmē sīkgrafikus
-                g = page.evaluate(CARDS_INSIDE)
-                assert g["n"] >= 4, g
-                assert not g["over"], f"{page_path.parent.name} {width}px: kartītes aiz malas {g}"
-                ctx.close()
+        for width in (1280, 900, 640, 390, 320):
+            ctx = _context(browser, width)
+            page = ctx.new_page()
+            page.goto((rendered_site / "statistika.html").as_uri())
+            g = page.evaluate(ROWS_INSIDE)
+            assert g["n"] == 10, g
+            assert g["doc"] <= g["vw"] and not g["over"] and not g["low"], f"{width}px: {g}"
+            ctx.close()
         browser.close()
+
+
+def test_statistika_chart_controls_filter_the_event_list(rendered_site):
+    """Perioda un notikumu pogas maina to pašu sarakstu, ko rāda grafiks."""
+    shown = "document.querySelectorAll('.stat-event-legend-item:not([hidden])').length"
+    with sync_api.sync_playwright() as pw:
+        browser = _browser(pw)
+        ctx = _context(browser, 1280)
+        page = ctx.new_page()
+        # rendered_site Chart.js ir tukšs fails: šeit pārbauda pogas, ne zīmējumu.
+        ctx.add_init_script("window.Chart = function () { this.options = {plugins: {annotation: {}}};"
+                            " this.destroy = this.update = () => {}; };")
+        page.goto((rendered_site / "statistika" / "PCI021m.html").as_uri())
+        ten_years = page.evaluate(shown)
+        page.click('[data-years="0"]')
+        everything = page.evaluate(shown)
+        page.click('[data-cat="government"]')
+        without = page.evaluate(shown)
+        total = page.evaluate("document.querySelectorAll('.stat-event-legend-item.cat-government').length")
+        ctx.close()
+        browser.close()
+    assert 0 < ten_years < everything, (ten_years, everything)
+    assert total > 10 and without == everything - total
 
 
 # ── Nedēļas pārskats ────────────────────────────────────────────────────

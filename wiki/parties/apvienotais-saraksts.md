@@ -1,12 +1,12 @@
 ---
 party: Apvienotais saraksts
 members: 55
-claims: 2780
+claims: 3007
 program_promises: 23
-contradictions: 13
-votes_par: 70129
-votes_pret: 13337
-votes_atturas: 5983
+contradictions: 16
+votes_par: 72314
+votes_pret: 14814
+votes_atturas: 6464
 top_politicians:
 - Andris Kulbergs
 - Guntars Vītols
@@ -14,8 +14,8 @@ top_politicians:
 - Māris Kučinskis
 - Edgars Tavars
 top_topics:
-- Budžets un finanses
 - Valsts pārvalde
+- Budžets un finanses
 - Koalīcija un partijas
 - Aizsardzība un drošība
 - Ukraina un Krievija

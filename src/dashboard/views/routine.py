@@ -10,7 +10,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from src.db import now_lv_dt, today_lv
+from src.briefs import current_routine_day
+from src.db import now_lv_dt
 from src.routine import check_routine
 
 _STATUS_ICONS = {
@@ -29,15 +30,19 @@ _STEP_LABELS = {
     "ingest": "Ielāde",
     "analysis": "Pozīciju analīze",
     "backlog": "Veci neizskatīti pāri",
+    "transcripts": "Saeimas stenogrammas",
+    "stance": "Pozīciju neatkarīgā pārbaude",
     "contradictions": "Pretrunu pārbaude",
     "devils_advocate": "Devils-advocate",
     "tensions": "Spriedzes",
     "tendences": "Konteksta piezīmes",
     "daily_brief": "Dienas pārskats",
-    "featured_image": "Featured image",
+    "featured_image": "Pārskata attēls",
     "wiki_sync": "Wiki sync",
     "generate": "Statiskā vietne",
-    "deploy": "Deploy",
+    "deploy": "Vietnes publicēšana",
+    "quality": "Korektūra un testi",
+    "approval": "Publicēšanas atļauja",
 }
 
 
@@ -54,7 +59,7 @@ def get_routine_context(
     """Return routine status augmented with display metadata.
 
     Args:
-        date: ISO date. Defaults to today's LV date.
+        date: ISO date. Defaults to the LV routine day (05:00 boundary).
         db_path: Optional override for tests.
         now: Optional LV-time datetime override for morning-window logic.
 
@@ -62,10 +67,10 @@ def get_routine_context(
         dict with keys: date, all_complete, steps. Each step has the
         original status/details plus `label` (LV) and `icon` (glyph).
     """
-    if date is None:
-        date = today_lv().isoformat()
     if now is None:
         now = _default_now()
+    if date is None:
+        date = current_routine_day(now)
 
     result = check_routine(date, db_path=db_path, now=now)
 

@@ -1,13 +1,13 @@
 ---
 name: Ivars Ijabs
 party: Latvijas attīstībai
-role: EP deputāts, Renew Europe VP
+role: EP deputāts, Renew Europe VP, «Latvijas attīstībai» līdzpriekšsēdētājs
 relationship_type: tracked
-positions: 37
+positions: 38
 votes: 0
 contradictions: 0
-mentioned_in: 424
-last_active: 2026-12-11
+mentioned_in: 438
+last_active: 2026-12-12
 top_topics:
 - Ukraina un Krievija
 - Ārpolitika
@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (24%), [[topics/arpolitika|Ārpolitika]] (19%), [[topics/es-politika|ES politika]] (11%)
-- **30d:** 6 claims, 1.0× bāzes līnija
+- **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (24%), [[topics/arpolitika|Ārpolitika]] (18%), [[topics/es-politika|ES politika]] (11%)
+- **30d:** 5 claims, 0.9× bāzes līnija
 <!-- /SYNC-AUTO -->

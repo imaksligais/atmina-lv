@@ -1,259 +1,226 @@
-/* stv1.js — Statistikas lapu klienta loģika (CSP-drošs ārējais skripts).
+/* stv1.js — statistikas rādītāja lapas grafiks (CSP-drošs ārējais skripts).
  *
- * Viens fails apkalpo abas statistikas lapas; atzaru izvēlas pēc tā, kurš
- * JSON datu bloks atrodas dokumentā:
- *   #stat-cards  → paneļa (dashboard) mini-grafiki (sparklines)
- *   #stat-detail → detaļu lapas galvenais grafiks + notikumu anotācijas
- * Abas atkarīgas no Chart.js (assets/chart.min.js), kas ielādēts sinhroni
- * PIRMS šī skripta (tāpēc DOMContentLoaded uz init pietiek).
+ * Lasa #stat-detail JSON: vienmērīga laika ass (trūkstošs periods = null),
+ * gatavi LV teksti tooltipam un notikumi. Pārskata lapai (statistika.html)
+ * skripts nav vajadzīgs — tās mazie grafiki ir SVG pašā HTML.
+ * Atkarīgs no Chart.js (assets/chart.min.js), kas ielādēts sinhroni PIRMS šī
+ * skripta (tāpēc DOMContentLoaded uz init pietiek).
  */
 (function () {
   'use strict';
+
+  var detailEl = document.getElementById('stat-detail');
+  if (!detailEl) return;
+
+  var DATA = JSON.parse(detailEl.textContent);
+  var EVENTS = DATA.events;
+  var PHONE = window.matchMedia('(max-width: 600px)');
 
   var cssVar = function (n) {
     return getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   };
 
-  // LV skaitļu pieraksts asīm un tooltipiem: «−40 000», «5,1» (tūkstošus
-  // atdala atstarpe, decimāldaļu — komats; tas pats, ko Python _lv_number).
+  // LV skaitļu pieraksts asij: «−40 000», «5,1» (kā Python _lv_number).
+  // toLocaleString('lv-LV') četrciparu skaitļus negrupē, tāpēc ar roku.
   var lvNum = function (v) {
-    return Number(v).toLocaleString('lv-LV', {maximumFractionDigits: 2})
-      .replace('-', '\u2212');
-  };
-  var tooltipLabel = function (item) {
-    var name = item.dataset.label;
-    return (name ? name + ': ' : '') + lvNum(item.parsed.y);
+    var parts = String(Math.abs(Math.round(v * 100) / 100)).split('.');
+    var whole = parts[0].replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+    return (v < 0 ? '\u2212' : '') + whole + (parts[1] ? ',' + parts[1] : '');
   };
 
-  // ── Paneļa (dashboard) mini-grafiki ──────────────────────────────
-  var cardsEl = document.getElementById('stat-cards');
-  if (cardsEl) {
-    var CARDS_DATA = JSON.parse(cardsEl.textContent);
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var sparkInstances = [];
+  var chart = null;
+  var activeCategories = new Set(EVENTS.map(function (e) { return e.category; }));
+  var highlighted = null;
+  var start = 0; // redzamā perioda pirmais indekss
 
-    var makeSpark = function (card) {
-      var canvas = document.getElementById('spark-' + card.table_id);
-      if (!canvas || !card.sparkline_values.length) return null;
-      var ctx = canvas.getContext('2d');
-      var DOMAIN_COLORS = {
-        economy: cssVar('--domain-economy'), social: cssVar('--domain-social'),
-        prices: cssVar('--domain-prices'), state: cssVar('--domain-state'),
-      };
-      var color = DOMAIN_COLORS[card.domain] || DOMAIN_COLORS.economy;
-      var gradient = ctx.createLinearGradient(0, 0, 0, 56);
-      gradient.addColorStop(0, color + '33');
-      gradient.addColorStop(1, 'transparent');
-      return new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: card.sparkline_labels,
-          datasets: [{
-            data: card.sparkline_values,
-            borderColor: color, backgroundColor: gradient,
-            borderWidth: 1.75, fill: true, tension: 0.35,
-            pointRadius: 0, pointHoverRadius: 3, pointBackgroundColor: color,
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: {display: false},
-            tooltip: {
-              enabled: true,
-              backgroundColor: cssVar('--tooltip-bg'),
-              titleColor: cssVar('--text'), bodyColor: cssVar('--text'),
-              borderColor: cssVar('--tooltip-border'), borderWidth: 1,
-              cornerRadius: 6, displayColors: false, padding: 8,
-              callbacks: {label: tooltipLabel},
-            },
-          },
-          scales: { x: {display: false}, y: {display: false} },
-          interaction: {intersect: false, mode: 'index'},
-          animation: reduce ? false : {duration: 600, delay: card.index * 60},
-        }
-      });
+  var buttons = document.querySelectorAll('.stat-range-btn');
+  var chips = document.querySelectorAll('.stat-event-chip');
+  var items = document.querySelectorAll('.stat-event-legend-item');
+
+  EVENTS.forEach(function (e) { e.index = DATA.periods.indexOf(e.period); });
+
+  var inRange = function (e) { return e.index >= start; };
+  var isShown = function (e) { return inRange(e) && activeCategories.has(e.category); };
+
+  var startFor = function (years) {
+    return years ? Math.max(0, DATA.periods.length - 1 - years * DATA.per_year) : 0;
+  };
+
+  var buildAnnotations = function () {
+    var colors = {
+      crisis: cssVar('--red'), policy: cssVar('--yellow'), elections: cssVar('--accent'),
+      milestone: cssVar('--green'), government: cssVar('--orange'),
     };
-
-    var buildSparks = function () {
-      CARDS_DATA.forEach(function (card) {
-        var chart = makeSpark(card);
-        if (chart) sparkInstances.push(chart);
-      });
-    };
-
-    document.addEventListener('DOMContentLoaded', buildSparks);
-    document.addEventListener('atmina:themechange', function () {
-      while (sparkInstances.length) sparkInstances.pop().destroy();
-      buildSparks();
+    // Žetoni ir #rrggbb, tāpēc caurspīdīgumu pieliek ar diviem cipariem galā.
+    var border = cssVar('--bg');
+    var out = {};
+    // Vairāku veidu notikumi vienā punktā (gada datos — viss gads): punkts ir
+    // neitrāls, citādi virsējais izskatītos pēc vienīgā.
+    var kinds = {};
+    EVENTS.filter(isShown).forEach(function (e) {
+      (kinds[e.index] = kinds[e.index] || new Set()).add(e.category);
     });
-  }
-
-  // ── Detaļu lapas grafiks + notikumu anotācijas ───────────────────
-  var detailEl = document.getElementById('stat-detail');
-  if (detailEl) {
-    var payload = JSON.parse(detailEl.textContent);
-    var DATA = payload.chart;
-    var EVENTS = payload.events;
-    var DOMAIN = payload.domain;
-
-    var chartInstance = null;
-    var activeCategories = new Set(EVENTS.map(function (e) { return e.category; }));
-    var highlightedEventIdx = null;
-
-    var buildAnnotations = function () {
-      var CATEGORY_COLORS = {
-        crisis: '#C62828', policy: cssVar('--yellow'),
-        elections: cssVar('--accent'), milestone: cssVar('--green'), government: cssVar('--orange'),
+    EVENTS.forEach(function (evt, i) {
+      if (!isShown(evt)) return;
+      var on = highlighted === i;
+      var dim = highlighted !== null && !on;
+      var x = evt.index - start;
+      out['line' + i] = {
+        type: 'line', xMin: x, xMax: x, borderColor: colors[evt.category] + (on ? 'C0' : dim ? '15' : '40'),
+        borderWidth: on ? 1.5 : 1, borderDash: [3, 3],
       };
-      var pointBorder = cssVar('--bg');
-      var annotations = {};
-      var labelToIdx = new Map();
-      DATA.labels.forEach(function (l, i) { labelToIdx.set(l, i); });
-      EVENTS.forEach(function (evt, i) {
-        if (!activeCategories.has(evt.category)) return;
-        var idx = labelToIdx.get(evt.label);
-        if (idx === undefined) return;
-        var yVal = DATA.values[idx];
-        if (yVal === null || yVal === undefined) return;
-        var isHighlighted = highlightedEventIdx === i;
-        var isDimmed = highlightedEventIdx !== null && !isHighlighted;
-        annotations['line' + i] = {
-          type: 'line', xMin: evt.label, xMax: evt.label,
-          borderColor: CATEGORY_COLORS[evt.category] + (isHighlighted ? 'C0' : (isDimmed ? '15' : '40')),
-          borderWidth: isHighlighted ? 1.5 : 1, borderDash: [3, 3],
-        };
-        annotations['pt' + i] = {
-          type: 'point', xValue: evt.label, yValue: yVal,
-          radius: isHighlighted ? 8 : 5,
-          backgroundColor: CATEGORY_COLORS[evt.category] + (isDimmed ? '40' : ''),
-          borderColor: pointBorder, borderWidth: 2,
-        };
-      });
-      return annotations;
-    };
-
-    var eventsAtLabel = function (label) {
-      return EVENTS.filter(function (e) {
-        return e.label === label && activeCategories.has(e.category);
-      });
-    };
-
-    var render = function () {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var DOMAIN_COLORS = {
-        economy: cssVar('--domain-economy'), social: cssVar('--domain-social'),
-        prices: cssVar('--domain-prices'), state: cssVar('--domain-state'),
+      out['pt' + i] = {
+        type: 'point', xValue: x, yValue: evt.y, radius: on ? 8 : 5,
+        backgroundColor: (!on && kinds[evt.index].size > 1 ? cssVar('--text-muted') : colors[evt.category])
+          + (dim ? '40' : ''),
+        borderColor: border, borderWidth: 2,
       };
-      var color = DOMAIN_COLORS[DOMAIN] || DOMAIN_COLORS.economy;
-      var ctx = document.getElementById('main-chart').getContext('2d');
-      var gradient = ctx.createLinearGradient(0, 0, 0, 440);
-      gradient.addColorStop(0, color + '2E');
-      gradient.addColorStop(1, 'transparent');
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: DATA.labels,
-          datasets: [{
-            label: DATA.label, data: DATA.values,
-            borderColor: color, backgroundColor: gradient,
-            borderWidth: 2, fill: true, tension: 0.25,
-            pointRadius: DATA.values.length > 60 ? 0 : 2.5,
-            pointHoverRadius: 5, pointBackgroundColor: color,
-            pointBorderColor: cssVar('--bg'), pointBorderWidth: 1,
-            clip: false,
-          }]
+    });
+    return out;
+  };
+
+  var render = function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var color = cssVar('--accent');
+    var periods = DATA.periods.slice(start);
+    var sparse = DATA.per_year === 1;
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('main-chart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: DATA.names.slice(start),
+        datasets: [{
+          data: DATA.values.slice(start), spanGaps: true,
+          borderColor: color, borderWidth: 2, fill: false, tension: 0,
+          pointRadius: sparse ? 2.5 : 0, pointHoverRadius: 5, pointBackgroundColor: color,
+          pointBorderColor: cssVar('--bg'), pointBorderWidth: 1, clip: false,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        // Labā atkāpe, lai pēdējais punkts nav nogriezts pie malas.
+        layout: {padding: {right: 12, top: 8}},
+        plugins: {
+          legend: {display: false},
+          // clip:false — pēdējā gada notikuma punkts pie labās malas
+          // netiek nogriezts uz pusēm.
+          annotation: {clip: false, annotations: buildAnnotations()},
+          tooltip: {
+            backgroundColor: cssVar('--tooltip-bg'),
+            titleColor: cssVar('--text'), bodyColor: cssVar('--text'),
+            footerColor: cssVar('--text-soft'),
+            borderColor: cssVar('--tooltip-border'), borderWidth: 1,
+            cornerRadius: 6, padding: 12, displayColors: false,
+            titleFont: {weight: '600', size: 12}, bodyFont: {size: 14},
+            footerFont: {size: 12, weight: '400'}, footerMarginTop: 8,
+            callbacks: {
+              label: function (item) { return DATA.texts[item.dataIndex + start]; },
+              footer: function (found) {
+                if (!found.length) return '';
+                return EVENTS.filter(function (e) {
+                  return isShown(e) && e.index === found[0].dataIndex + start;
+                }).map(function (e) { return e.text; });
+              },
+            },
+          },
         },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          // Labā atkāpe, lai pēdējais punkts nav nogriezts pie malas.
-          layout: {padding: {right: 12}},
-          plugins: {
-            legend: {display: false},
-            // clip:false — pēdējā gada notikuma punkts pie labās malas
-            // netiek nogriezts uz pusēm.
-            annotation: {clip: false, annotations: buildAnnotations()},
-            tooltip: {
-              backgroundColor: cssVar('--tooltip-bg'),
-              titleColor: cssVar('--text'), bodyColor: cssVar('--text'),
-              footerColor: cssVar('--text-soft'),
-              borderColor: cssVar('--tooltip-border'), borderWidth: 1,
-              cornerRadius: 6, padding: 12, displayColors: false,
-              titleFont: {weight: '600', size: 12},
-              bodyFont: {size: 13},
-              footerFont: {size: 11, weight: '400', style: 'italic'},
-              footerMarginTop: 8,
-              callbacks: {
-                label: tooltipLabel,
-                footer: function (items) {
-                  if (!items.length) return '';
-                  var matching = eventsAtLabel(items[0].label);
-                  if (!matching.length) return '';
-                  return matching.map(function (e) { return '● ' + e.text; });
-                },
+        scales: {
+          x: {
+            ticks: {
+              color: cssVar('--text-muted'), font: {size: 12}, maxRotation: 0,
+              autoSkip: false, padding: 8,
+              // Tikai gadi, pie katra gada pirmā perioda; ik pēc 1/2/5 gadiem.
+              callback: function (value) {
+                var p = periods[value];
+                if (!/^\d{4}(M01|Q1)?$/.test(p)) return null;
+                var years = periods.length / DATA.per_year;
+                var room = PHONE.matches ? 6 : 13;
+                var step = years <= room ? 1 : years <= room * 2 ? 2 : 5;
+                var year = Number(p.slice(0, 4));
+                return year % step === 0 ? String(year) : null;
               },
             },
+            grid: {display: false},
+            border: {color: cssVar('--chart-axis')},
           },
-          scales: {
-            x: {
-              // Bez rotācijas + atkāpe: pagriezta pirmā etiķete uzdūrās
-              // y ass apakšējai vērtībai (telefonā «2000» pret «-40,000»).
-              ticks: {
-                color: cssVar('--text-muted'), maxTicksLimit: 12, font: {size: 11},
-                maxRotation: 0, autoSkip: true, autoSkipPadding: 12, padding: 8,
+          y: {
+            ticks: {color: cssVar('--text-muted'), font: {size: 12}, maxTicksLimit: 7, callback: lvNum},
+            grid: {
+              drawTicks: false,
+              // Nulles līnija redzama: tur virziens maina nozīmi.
+              color: function (ctx) {
+                return ctx.tick && ctx.tick.value === 0 ? cssVar('--border-strong') : cssVar('--chart-grid');
               },
-              grid: {color: cssVar('--chart-grid'), drawTicks: false},
-              border: {color: cssVar('--chart-axis')},
             },
-            y: {
-              ticks: {color: cssVar('--text-muted'), font: {size: 11}, callback: lvNum},
-              grid: {color: cssVar('--chart-grid'), drawTicks: false},
-              border: {display: false},
-            },
+            border: {display: false},
           },
-          interaction: {intersect: false, mode: 'index'},
-          animation: reduce ? false : {duration: 800},
-        }
-      });
-    };
+        },
+        interaction: {intersect: false, mode: 'index'},
+        animation: reduce ? false : {duration: 300},
+      },
+    });
+  };
 
-    var toggleCategory = function (cat) {
-      if (activeCategories.has(cat)) activeCategories.delete(cat);
-      else activeCategories.add(cat);
-      document.querySelectorAll('.stat-event-chip').forEach(function (chip) {
-        var on = activeCategories.has(chip.dataset.cat);
-        chip.classList.toggle('active', on);
-        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      document.querySelectorAll('.stat-event-legend-item').forEach(function (item) {
-        item.classList.toggle('hidden', !activeCategories.has(item.dataset.cat));
-      });
-      if (chartInstance) {
-        chartInstance.options.plugins.annotation.annotations = buildAnnotations();
-        chartInstance.update('none');
-      }
-    };
+  // Saraksts un skaitļi čipos rāda tikai to, kas ir redzamajā periodā.
+  var syncEvents = function () {
+    items.forEach(function (item) {
+      item.hidden = !isShown(EVENTS[parseInt(item.dataset.evtIdx, 10)]);
+    });
+    chips.forEach(function (chip) {
+      var cat = chip.dataset.cat;
+      var n = EVENTS.filter(function (e) { return e.category === cat && inRange(e); }).length;
+      chip.querySelector('.chip-n').textContent = String(n);
+      chip.hidden = n === 0;
+    });
+    var section = document.querySelector('.stat-events');
+    if (section) section.hidden = !EVENTS.some(isShown);
+  };
 
-    var setHighlight = function (idx) {
-      if (highlightedEventIdx === idx) return;
-      highlightedEventIdx = idx;
-      if (!chartInstance) return;
-      chartInstance.options.plugins.annotation.annotations = buildAnnotations();
-      chartInstance.update('none');
-    };
+  var redrawEvents = function () {
+    if (!chart) return;
+    chart.options.plugins.annotation.annotations = buildAnnotations();
+    chart.update('none');
+  };
 
-    document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('.stat-event-chip').forEach(function (chip) {
-        chip.addEventListener('click', function () { toggleCategory(chip.dataset.cat); });
+  var highlight = function (idx) {
+    if (highlighted === idx) return;
+    highlighted = idx;
+    redrawEvents();
+  };
+
+  buttons.forEach(function (btn) {
+    if (btn.getAttribute('aria-pressed') === 'true') start = startFor(Number(btn.dataset.years));
+    btn.addEventListener('click', function () {
+      buttons.forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
-      document.querySelectorAll('.stat-event-legend-item').forEach(function (item) {
-        var idx = parseInt(item.dataset.evtIdx, 10);
-        item.addEventListener('mouseenter', function () { item.classList.add('hovered'); setHighlight(idx); });
-        item.addEventListener('mouseleave', function () { item.classList.remove('hovered'); setHighlight(null); });
-      });
+      start = startFor(Number(btn.dataset.years));
+      syncEvents();
       render();
     });
-    document.addEventListener('atmina:themechange', render);
-  }
+  });
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var cat = chip.dataset.cat;
+      var on = !activeCategories.has(cat);
+      if (on) activeCategories.add(cat); else activeCategories.delete(cat);
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      syncEvents();
+      redrawEvents();
+    });
+  });
+
+  items.forEach(function (item) {
+    var idx = parseInt(item.dataset.evtIdx, 10);
+    item.addEventListener('mouseenter', function () { highlight(idx); });
+    item.addEventListener('mouseleave', function () { highlight(null); });
+  });
+
+  var init = function () { syncEvents(); render(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  document.addEventListener('atmina:themechange', render);
 })();

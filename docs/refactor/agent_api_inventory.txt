@@ -121,10 +121,10 @@ Public + tests/agent-imported simboli (28 kopā), eksponēti caur `src/saeima/__
 Aģentu prompti un skripti (`@saeima-tracker`, `scripts/backfill_*.py`) turpina importēt **caur `from src.saeima import …`** — paketes __init__.py ir publiskais līgums.
 
 ### src.render (post-F3g, **kanoniskais publiskais ceļš**)
-`generate_public_site`, `generate_statistika`. Re-eksportēti no `src/render/__init__.py` (kanonisks) un `src/generate.py` (legacy shim).
+`generate_public_site`. Re-eksportēts no `src/render/__init__.py` (kanonisks) un `src/generate.py` (legacy shim).
 
 ### src.generate (Fāze 3 paveikta — re-export shim aktīvs)
-`generate_public_site`, `generate_statistika` (publiskais līgums). Plašs shim: ~85 papildu simboli no `src.render._common` + 15 sub-page moduļiem (visi pārvietotie privātie `_fetch_*`/`_render_og_cards`/`_enrich_*`/`_bill_slug`/`_get_last_activity`/`_get_law_titles`/`_fetch_x_data`/`_fetch_tensions`/`_fetch_graph_data`/`_fetch_blog_posts`/`_fetch_stats`/`_load_wiki_profile`/`_load_analyses`/`_load_syntheses`/`_map_syntheses_to_politicians`/`PZV1_TOPIC_COLORS`/`PARTY_COLORS`/...) — sk. nākamo § par detalizētu sub-modulu sadali.
+`generate_public_site` (publiskais līgums). Plašs shim: ~85 papildu simboli no `src.render._common` + 15 sub-page moduļiem (visi pārvietotie privātie `_fetch_*`/`_render_og_cards`/`_enrich_*`/`_bill_slug`/`_get_last_activity`/`_get_law_titles`/`_fetch_x_data`/`_fetch_tensions`/`_fetch_graph_data`/`_fetch_blog_posts`/`_fetch_stats`/`_load_wiki_profile`/`_load_analyses`/`_load_syntheses`/`_map_syntheses_to_politicians`/`PZV1_TOPIC_COLORS`/`PARTY_COLORS`/...) — sk. nākamo § par detalizētu sub-modulu sadali.
 
 ### src.render.* — 17 moduļi (post-F3g, 2026-04-30)
 
@@ -155,7 +155,7 @@ Aģentu prompti un skripti (`@saeima-tracker`, `scripts/backfill_*.py`) turpina 
 
 **`src.render.news`** (depends on _common): `_fetch_news`, `render_news(env, db, atmina_dir)` (self-contained). F3d. Emits zinas.html.
 
-**`src.render.statistika`** (depends on _common, `src.csp.tables`, `src.csp.insights`): `generate_statistika(output_dir, csp_db_path, events_path)` STANDALONE entrypoint (NOT in generate_public_site flow). 4 `_CSP_*` constants + 7 nested helper closures. F3d. Emits statistika.html + 10 statistika/<table_id>.html.
+**`src.render.statistika`** (depends on _common, `src.csp.tables`, `src.csp.insights`, `src.csp.positions`): `render_statistika(env, atmina_dir, claims, csp_db_path, events_path)`, domēni `statistika` un `pozicijas` (kopš 2026-12-19). 4 `_CSP_*` constants + 7 nested helper closures. F3d. Emits statistika.html + 10 statistika/<table_id>.html.
 
 **`src.render.bills`** (depends on _common, `src.saeima` lazy `load_laws_index`): `_LAW_TITLES_CACHE`, `_get_law_titles`, `_fetch_bills`, `_fetch_bill_detail`, `_generate_bill_pages`, `render_bills(env, db, atmina_dir) -> int`. F3e (PR #10). Emits ~151 likumprojekti/<slug>.html.
 
@@ -177,7 +177,7 @@ Aģentu prompti un skripti (`@saeima-tracker`, `scripts/backfill_*.py`) turpina 
 
 **`src.render.dashboard`** (depends on _common, `src.db.{today_lv, CLEAN_START_DATE}`): `_fetch_stats`, `_sparkline_svg`, `_fetch_hero_v2_data`, `_fetch_trends_data`, `render_dashboard(env, db, atmina_dir, stats, contradictions, votes, blog_posts, syntheses, analyses, trends_data, context_notes, days_until)`. F3f.1 (PR #16). Emits index.html + analizes.html (combined index — bundled with index hero per orchestrator design).
 
-**`src.render.__init__`** (post-F3g): re-eksportē `generate_public_site`, `_generate_sitemap`, `_generate_og_image` no `_orchestrator`, plus `generate_statistika` no `statistika`. Kanoniskais publiskais ceļš: `from src.render import generate_public_site`.
+**`src.render.__init__`** (post-F3g): re-eksportē `generate_public_site`, `_generate_sitemap`, `_generate_og_image` no `_orchestrator`. Kanoniskais publiskais ceļš: `from src.render import generate_public_site`.
 
 ### src.routine
 `print_routine`

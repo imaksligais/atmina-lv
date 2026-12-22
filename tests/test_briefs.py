@@ -106,7 +106,8 @@ def briefs_db():
             scraped_at TEXT,
             platform TEXT,
             source_domain TEXT,
-            source_url TEXT
+            source_url TEXT,
+            title TEXT, content TEXT
         );
         CREATE TABLE tracked_politicians (
             id INTEGER PRIMARY KEY,
@@ -207,7 +208,7 @@ def empty_briefs_db():
     os.close(fd)
     db = sqlite3.connect(path)
     db.executescript("""
-        CREATE TABLE documents (id INTEGER PRIMARY KEY, scraped_at TEXT, platform TEXT, source_domain TEXT, source_url TEXT);
+        CREATE TABLE documents (id INTEGER PRIMARY KEY, scraped_at TEXT, platform TEXT, source_domain TEXT, source_url TEXT, title TEXT, content TEXT);
         CREATE TABLE tracked_politicians (id INTEGER PRIMARY KEY, name TEXT, party TEXT, relationship_type TEXT);
         CREATE TABLE claims (id INTEGER PRIMARY KEY, opponent_id INTEGER, document_id INTEGER, topic TEXT, stance TEXT, source_url TEXT, stated_at TEXT, created_at TEXT, salience REAL, claim_type TEXT NOT NULL DEFAULT 'position', review_status TEXT);
         CREATE TABLE contradictions (id INTEGER PRIMARY KEY, opponent_id INTEGER, claim_old_id INTEGER, claim_new_id INTEGER, topic TEXT, severity TEXT, summary TEXT, detected_at TEXT, confirmed INTEGER DEFAULT 1, withdrawn_at TEXT, headline TEXT);
@@ -1520,3 +1521,66 @@ def test_needs_review_position_is_left_out_of_the_weekly_skeleton(tmp_path):
     assert "Neskaidra pozīcija" not in brief          # needs_review
     assert "positions=2 " in brief                    # WEEKLY_STATS
     assert "**Pārbaudes Politiķis** (JV) — 2 (jauns)" in brief  # Kas kustējās
+
+
+def test_draft_check_compares_linked_prose_and_table_to_sources(tmp_path, monkeypatch, capsys):
+    from scripts import check_brief_draft
+    from src import db
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "draft.db"))
+    db.init_db()
+    conn = db.get_db()
+    url = "https://pmo.ee/article"
+    conn.execute("INSERT INTO documents (id, content, content_hash, source_url, source_domain) "
+                 "VALUES (1, 'Tet plāno ieguldīt 52 miljonus eiro.', 'h', ?, 'tvnet.lv')", (url,))
+    conn.execute("INSERT INTO tracked_politicians (id, name) VALUES (1, 'Testa Persona')")
+    conn.execute("INSERT INTO claims(opponent_id, document_id, topic, stance, stated_at, source_url) "
+                 "VALUES (1, 1, 'NATO', 'Plāno ieguldīt.', '2026-12-11', ?)", (url,))
+    conn.commit()
+    conn.close()
+    draft = tmp_path / "draft.md"
+    content = (f"TET sola «ieguldīt 25 miljonus eiro» [lsm.lv]({url}).\n"
+               f"| A | Tet plāno ieguldīt 52 miljonus. | [tvnet.lv]({url}) |\n"
+               + "vārds " * 31 + ".\n## Vizuālais brief\n" + "vārds " * 35)
+    draft.write_text(content, encoding="utf-8")
+    assert check_brief_draft.main(["--file", str(draft), "--day", "2026-12-12"]) == 0
+    out = capsys.readouterr().out
+    for kind in ("citāts", "skaitlis", "rakstība", "avots", "datums", "garums"):
+        assert f"[{kind}]" in out, kind
+    assert "2. rinda" not in out and "5. rinda" not in out
+    assert draft.read_text(encoding="utf-8") == content
+
+
+def test_draft_check_skips_dates_and_stance_cells_but_flags_present_tense(tmp_path, monkeypatch, capsys):
+    """Kļūmes: (1) «18. decembrī» ziņots kā skaitlis, kura avotā nav; (2) skeleta stance
+    šūna ziņota kā rakstītāja citāts; (3) agrāks izteikums tagadnē paliek nepamanīts,
+    ja rindkopā ir datums (05.12.2026: četri tādi teikumi, laboti 2.–3. kārtā)."""
+    from scripts import check_brief_draft
+    from src import db
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "draft.db"))
+    db.init_db()
+    conn = db.get_db()
+    old, new = "https://x.com/a/status/1", "https://x.com/a/status/2"
+    stance = "Kritizē «lielo afēru»."
+    conn.execute("INSERT INTO tracked_politicians (id, name) VALUES (1, 'Testa Persona')")
+    for i, (url, day) in enumerate(((old, "2026-12-18"), (new, "2026-12-20")), 1):
+        conn.execute("INSERT INTO documents (id, content, content_hash, source_url) VALUES (?, 'Lielā afēra.', ?, ?)",
+                     (i, f"h{i}", url))
+        conn.execute("INSERT INTO claims(opponent_id, document_id, topic, stance, stated_at, source_url) "
+                     "VALUES (1, ?, 'NATO', ?, ?, ?)", (i, stance, day, url))
+    conn.commit()
+    conn.close()
+    draft = tmp_path / "draft.md"
+    draft.write_text(f"Persona 18. decembrī raksta, ka tā ir afēra ([x.com]({old})).\n"
+                     f"Persona 18. decembrī rakstīja, ka tā ir afēra ([x.com]({old})).\n"
+                     f"Persona raksta, ka tā ir afēra ([x.com]({new})).\n"
+                     f"| Persona | P | {stance} | [x.com]({old}) |\n"
+                     f"| Persona | P | Mūsu «lielo afēru» un 77. | [x.com]({old}) |\n", encoding="utf-8")
+    dump = tmp_path / "avoti.txt"
+    assert check_brief_draft.main(["--file", str(draft), "--day", "2026-12-20", "--sources", str(dump)]) == 0
+    text = dump.read_text(encoding="utf-8")
+    assert text.count("===== ") == 3 and text.count("Lielā afēra.") == 2, "katra prozas rinda; katrs avots vienreiz"
+    flags = [ln.split(" rinda ")[0] + ln[ln.index("["):ln.index("]") + 1]
+             for ln in capsys.readouterr().out.splitlines() if " rinda [" in ln]
+    assert flags == ["1.[tagadne]", "5.[citāts]", "5.[skaitlis]"]

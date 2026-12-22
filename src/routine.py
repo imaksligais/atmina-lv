@@ -20,7 +20,7 @@ _OUTPUT_INDEX_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspat
 # routine reporter must surface 'waiting' (operator UX) rather than 'missing'
 # (false-alarm backlog). See `project_daily_routine_timing` memory for the
 # rationale.
-_AFTERNOON_ONLY_STEPS = ("analysis", "daily_brief")
+_AFTERNOON_ONLY_STEPS = ("analysis", "transcripts", "daily_brief")
 _MORNING_WINDOW_HOUR = 15  # local LV hour; before this, deferred steps wait
 
 # Solis «backlog»: cik vecu (pid, doc) `subject` pāru drīkst palikt neizskatītiem,
@@ -28,6 +28,83 @@ _MORNING_WINDOW_HOUR = 15  # local LV hour; before this, deferred steps wait
 # sweep (docs/audits/2026-10-05-backlog-sweep/); 20 ≈ divu dienu 12-doku limita
 # atlikums. Lasa izsaukuma brīdī (moduļa globālais mainīgais), lai testi to var pārrakstīt.
 STALE_PAIRS_MAX = 20
+# Solis «transcripts»: cik dienu atpakaļ statuss meklē neizlasītu stenogrammu. Bez loga
+# katra paneļa ielāde pārlasītu visas sēdes (~0,06 s katra); plānotājam loga nav.
+TRANSCRIPT_WINDOW_DAYS = 60
+STANCE_CHECK_DIR = Path(__file__).resolve().parents[1] / ".scratch" / "stance-check"
+
+
+WEEKLY_TASKS = {
+    "deep_check": "Padziļināta pretrunu pārbaude",
+    "integrity_audit": "Datu integritātes audits",
+    "saeima_vote_audit": "Saeimas balsojumu audits",
+    "weekly_checks": "Pilnā testu kopa ar lēnajiem testiem",
+    "db_backup": "Rezerves kopija",
+}
+STATE_LABELS = {"done": "Pabeigts", "waiting": "Gaida", "blocked": "Bloķēts", "n/a": "Nav darba"}
+
+
+def weekly_status(db, now: datetime) -> dict:
+    """Only recorded runs count. Weekly reminders never block today's work."""
+    weekly = {}
+    for key, label in WEEKLY_TASKS.items():
+        row = db.execute(
+            """SELECT timestamp, status, details FROM logs WHERE action=?
+               AND (action!='integrity_audit' OR CASE WHEN json_valid(details)
+                    THEN json_extract(details, '$.scope')='all' ELSE 0 END)
+               ORDER BY id DESC LIMIT 1""", (key,),
+        ).fetchone()
+        last = row["timestamp"] if row else None
+        due = not row or row["status"] != "success" or (now.date() - datetime.fromisoformat(last).date()).days >= 7
+        details = "Izpilde nav reģistrēta"
+        if row:
+            details = last[:10] + (" · izpildīts" if row["status"] == "success" else " · kļūme")
+            try:
+                meta = json.loads(row["details"] or "{}")
+                if "checked" in meta and "findings" in meta:
+                    details += f" · pārbaudīts {meta['checked']}, atradumi {meta['findings']}"
+                if key == "integrity_audit" and meta.get("exit"):
+                    if meta["exit"] == 1:
+                        details += " · ir atradumi"
+                    else:
+                        details = last[:10] + " · nav derīga pārbaudes rezultāta"
+                        due = True
+            except (TypeError, ValueError, AttributeError):
+                details += " · nederīga atskaite"
+                due = True
+        weekly[key] = {"label": label, "last": last, "details": details, "due": due}
+    return weekly
+
+
+def _editorial_steps(db, day: str) -> tuple[dict, dict]:
+    from src.briefs import publish_content_hash
+
+    digest = publish_content_hash(db, day)
+    if not digest:
+        return ({"status": "n/a", "details": "Nav melnraksta"}, {"status": "n/a", "details": "Nav pārskata"})
+    approval = db.execute("SELECT content_sha256 FROM publish_approvals WHERE subject_key=?", (day,)).fetchone()
+    approved = bool(approval and approval[0] == digest)
+    decision = {"status": "done" if approved else "waiting",
+                "details": "Pārskats apstiprināts" if approved else "Vajadzīga operatora atļauja šai versijai"}
+    row = db.execute(
+        """SELECT status, details FROM logs WHERE action='routine_review'
+           AND CASE WHEN json_valid(details) THEN json_extract(details, '$.day') END=? ORDER BY id DESC LIMIT 1""", (day,),
+    ).fetchone()
+    if row:
+        meta = json.loads(row["details"])
+        if meta["sha256"] != digest:
+            quality = {"status": "stale", "details": "Pārskats mainīts pēc korektūras"}
+        else:
+            passed = row["status"] == "success"
+            quality = {"status": "done" if passed else "partial",
+                       "details": f"{'PASS' if passed else 'BLOCKED'} · atradumi {meta['rounds']} · "
+                                  f"izturēti testi {meta['tests_passed']}"}
+    elif approved and day < "2026-12-13":
+        quality = {"status": "n/a", "details": "Apstiprināts pirms korektūras žurnāla ieviešanas"}
+    else:
+        quality = {"status": "missing", "details": "Jāreģistrē korektūras un testu rezultāti"}
+    quality["sha256"] = digest
+    return quality, decision
 
 
 def check_routine(
@@ -56,22 +133,27 @@ def check_routine(
     steps["ingest"] = _check_ingest(db, target_date)
     steps["analysis"] = _check_analysis(db, target_date)
     steps["backlog"] = _check_stale_backlog(db, target_date)
+    steps["transcripts"] = _check_transcripts(db, target_date)
+    steps["stance"] = check_stance_coverage(db, target_date)
     steps["contradictions"] = _check_contradictions(db, target_date)
     steps["devils_advocate"] = _check_devils_advocate(db, target_date)
     steps["tensions"] = _check_tensions(db, target_date)
     steps["tendences"] = _check_tendences(db, target_date)
     steps["daily_brief"] = _check_daily_brief(db, target_date)
-    steps["featured_image"] = _check_featured_image(db, target_date)
     steps["wiki_sync"] = _check_wiki_sync(db, target_date)
+    steps["quality"], approval = _editorial_steps(db, target_date)
+    steps["featured_image"] = _check_featured_image(db, target_date)
+    steps["approval"] = approval
     steps["generate"] = _check_generate(db, target_date)
     steps["deploy"] = _check_deploy(db, target_date)
 
+    current = now if now is not None else now_lv_dt()
+    weekly = weekly_status(db, current)
     db.close()
 
     # Morning-window post-process. Only flip steps that are 'missing' for
     # today's date — never downgrade 'done'/'partial', never alter past-day
     # audits (operator might run check_routine on a backfill date long after).
-    current = now if now is not None else now_lv_dt()
     is_today = target_date == current.date().isoformat()
     if is_today and current.hour < _MORNING_WINDOW_HOUR:
         for key in _AFTERNOON_ONLY_STEPS:
@@ -88,11 +170,18 @@ def check_routine(
     # nothing and each used to report ✓, so a dead day produced a wall of green
     # and "10/10" (cf. 2026-07-29 outage, and 08-02 where the morning chain
     # never ran). See CLAUDE.md § "A gate that cannot fail is not evidence".
-    all_complete = all(s["status"] in ("done", "n/a") for s in steps.values())
-
+    for step in steps.values():
+        status = step["status"]
+        step["state"] = status if status in STATE_LABELS else "blocked"
+    next_step = next((k for k, s in steps.items() if s["state"] in ("blocked", "waiting")), None)
+    state = steps[next_step]["state"] if next_step else "done"
     return {
         "date": target_date,
-        "all_complete": all_complete,
+        "state": state,
+        "state_label": STATE_LABELS[state],
+        "next_step": next_step,
+        "weekly": weekly,
+        "all_complete": next_step is None,
         "steps": steps,
     }
 
@@ -205,18 +294,18 @@ def _check_generate(db, target_date: str) -> dict:
         return {"status": "missing", "details": "output/atmina/index.html nav atrasts"}
 
     mtime = datetime.fromtimestamp(os.path.getmtime(_OUTPUT_INDEX_PATH))
-    mtime_date = mtime.strftime("%Y-%m-%d")
+    from src.briefs import routine_day_window
+    start, _ = routine_day_window(target_date)
+    if mtime < datetime.fromisoformat(start):
+        return {"status": "stale", "details": f"Vietne ģenerēta {mtime:%d.%m. %H:%M}, pirms rutīnas dienas"}
 
     stale_data = _stale_data_page(db)
     if stale_data:
         return {"status": "stale", "details": stale_data}
 
-    if mtime_date == target_date:
-        return {"status": "done", "details": f"Statiskā vietne ģenerēta {mtime.strftime('%H:%M')}"}
-
     latest_row = db.execute(
         """SELECT MAX(ts) as latest FROM (
-               SELECT MAX(created_at) as ts FROM analyses
+               SELECT MAX(datetime(a.created_at, 'localtime')) as ts FROM analyses a
                UNION ALL
                SELECT MAX(created_at) as ts FROM context_notes
                UNION ALL
@@ -225,7 +314,7 @@ def _check_generate(db, target_date: str) -> dict:
     ).fetchone()
 
     if not latest_row or not latest_row["latest"]:
-        return {"status": "n/a", "details": "Nav datu, salīdzinājumam"}
+        return {"status": "done", "details": f"Vietne ģenerēta {mtime:%d.%m. %H:%M}"}
 
     latest_data = datetime.fromisoformat(latest_row["latest"])
     if mtime >= latest_data:
@@ -399,6 +488,8 @@ def print_routine(target_date: str | None = None) -> dict:
         "ingest": "1. Iel\u0101de (ingest)",
         "analysis": "2. Poz\u012bciju anal\u012bze",
         "backlog": "2b. Veci neizskat\u012bti p\u0101ri",
+        "transcripts": "2e. Saeimas stenogrammas",
+        "stance": "2d. Pozīciju neatkarīgā pārbaude",
         "contradictions": "3. Pretrunu p\u0101rbaude",
         "devils_advocate": "4. Devils-advocate p\u0101rskats",
         "tensions": "5. Spriedžu re\u0123istr\u0113\u0161ana",
@@ -408,6 +499,8 @@ def print_routine(target_date: str | None = None) -> dict:
         "wiki_sync": "9. Wiki sync",
         "generate": "10. Statisk\u0101s vietnes \u0123ener\u0113\u0161ana",
         "deploy": "11. Deploy",
+        "quality": "Korektūra un testi",
+        "approval": "Publicēšanas atļauja",
     }
 
     # Count 'n/a' separately in the header. "10/10 zaļi" has been reported
@@ -415,7 +508,7 @@ def print_routine(target_date: str | None = None) -> dict:
     # reads as a fuller day than it was — and on a day the ingest silently
     # fails, EVERY downstream step has nothing to do.
     na = [k for k, v in result["steps"].items() if v["status"] == "n/a"]
-    na_tail = f", {len(na)} soļiem nebija ko darīt" if na else ""
+    na_tail = f", soļi bez darba — {len(na)}" if na else ""
     if result["all_complete"]:
         print(f"✓ RUTĪNA PABEIGTA — {target_date}{na_tail}")
     else:
@@ -423,14 +516,23 @@ def print_routine(target_date: str | None = None) -> dict:
             k for k, v in result["steps"].items() if v["status"] not in ("done", "n/a")
         ]
         print(
-            f"⚠ RUTĪNA NEPILNĪGA — {len(missing)} soļi nav pabeigti "
+            f"⚠ RUTĪNA NEPILNĪGA — nepabeigto soļu skaits {len(missing)} "
             f"({target_date}{na_tail}):"
         )
 
+    if result.get("next_step"):
+        print(f"  {result['state_label']} — turpināt ar soli «{step_labels[result['next_step']]}»")
     for key, step in result["steps"].items():
         icon = status_icons.get(step["status"], "?")
         label = step_labels.get(key, key)
         print(f"  {icon} {label} \u2014 {step['details']}")
+
+    if result.get("weekly"):
+        print("\nNedēļas darbi")
+        for key, task in result["weekly"].items():
+            if key == "db_backup":
+                continue  # Below, with age and the exact backup command.
+            print(f"  {'⚠' if task['due'] else '✓'} {task['label']} — {task['details']}")
 
     # needs_review poz\u012bcijas dienas log\u0101 \u2014 skelets t\u0101s izlai\u017e (src.briefs).
     try:
@@ -453,6 +555,14 @@ def print_routine(target_date: str | None = None) -> dict:
             _bdb.close()
     except Exception as e:
         print(f"  \u26a0 \u0100r\u0113j\u0101 DB kopija: K\u013b\u016aDA \u2014 {type(e).__name__}: {e}")
+
+    # Tikai šeit, ne check_routine(): tas iet tīklā (~1 s), un operatora panelis
+    # check_routine() sauc katrā lapas ielādē. Statusu tas nemaina.
+    try:
+        from src.csp.freshness import freshness_line
+        print(f"  {freshness_line()}")
+    except Exception as e:
+        print(f"  ⚠ Statistikas lapa: CSP pārbaude neizdevās — {type(e).__name__}: {e}")
 
     # Ekstrakcijas sadal\u012bjuma pl\u0101ns (src/extraction_plan.py) \u2014 tikai p\u0113cpusdien\u0101
     # un tikai tad, ja anal\u012bzes solis nav pabeigts; pabeigta diena paliek klusa.
@@ -668,24 +778,56 @@ def _check_ingest(db, target_date: str) -> dict:
         window,
     ).fetchone()
     count = row["cnt"] if row else 0
-    docs = f"{count} jauni dokumenti"
+    docs = f"jauno dokumentu skaits — {count}"
+
+    # A legacy 5/5 could coexist with a failed mentions fetch (11.12.2026).
+    mentions = db.execute(
+        "SELECT id, status, CASE WHEN json_valid(details) THEN json_extract(details, '$.strategy') END "
+        "AS strategy FROM logs WHERE action = 'mentions_fetch' AND timestamp >= ? AND timestamp < ? "
+        "ORDER BY id DESC LIMIT 1", window,
+    ).fetchone()
+    if mentions and mentions["strategy"] == "timeline":
+        docs += ". Pārbaudīti tikai sekoto X kontu ieraksti"
 
     summary = db.execute(
-        "SELECT status, details FROM logs "
+        "SELECT id, status, details FROM logs "
         "WHERE action = 'morning_ingest' AND timestamp >= ? AND timestamp < ? "
         "ORDER BY id DESC LIMIT 1",
         window,
     ).fetchone()
+    if mentions and mentions["status"] != "success":
+        state = {"partial": "daļēji iegūti", "skipped": "izlaisti"}.get(mentions["status"], "nav iegūti")
+        docs += f". X pieminējumi {state}"
+    from src.db import latest_profile_report
+    profiles = latest_profile_report(db, window)
+    if profiles:
+        try:
+            meta = json.loads(profiles["details"] or "{}")
+            total = meta.get("total")
+            if total and "failed_handles" in meta:
+                missed = meta["failed_handles"]
+                docs += f". X profili pārbaudīti: {total - len(missed)}/{total}"
+                if missed:
+                    docs += ". Jāpārbauda atkārtoti: " + ", ".join(missed)
+            elif profiles["status"] != "success":
+                docs += ". X profilu ielāde nepilnīga"
+        except (ValueError, TypeError, AttributeError):
+            return {"status": "partial", "details": f"Nederīga X profilu atskaite, {docs}"}
+    social = {"fetch_all_twitter": profiles, "fetch_all_mentions": mentions}
+    if any(row and row["status"] != "success" for row in social.values()):
+        return {"status": "partial", "details": f"Ielāde nepilnīga, {docs}"}
     if summary is not None:
         if summary["status"] == "success":
             return {"status": "done", "details": f"rīta ķēde 5/5, {docs}"}
         detail = ""
         try:
             failed = (json.loads(summary["details"] or "{}") or {}).get("failed") or []
+            if failed and all(social.get(k) and social[k]["id"] > summary["id"] for k in failed):
+                return {"status": "done", "details": f"X dati ielādēti atkārtoti, {docs}"}
             if failed:
                 detail = " — krita: " + ", ".join(failed)
-        except (ValueError, TypeError):
-            pass
+        except (ValueError, TypeError, AttributeError):
+            detail = " — nederīga atskaite"
         return {
             "status": "partial",
             "details": f"rīta ķēde NEPILNĪGA{detail}; {docs}",
@@ -713,6 +855,8 @@ def _check_ingest(db, target_date: str) -> dict:
             "status": "partial",
             "details": f"nav palaists: {', '.join(missing)}; {docs}",
         }
+    if mentions and mentions["status"] != "success":
+        return {"status": "partial", "details": docs}
     return {"status": "done", "details": f"{docs} (manuālais ceļš, bez kopsavilkuma)"}
 
 
@@ -730,15 +874,18 @@ def _check_analysis(db, target_date: str) -> dict:
     # not here, and since a relay entity has a subject document on 26 of any 30
     # days, step 2 could essentially never report green again. A status that
     # can never be green is as useless as a gate that can never fail.
+    from src.briefs import routine_day_window
+
+    window = routine_day_window(target_date)
     politicians_with_docs = db.execute(
         f"""SELECT DISTINCT dp.politician_id AS opponent_id, tp.name
            FROM documents d
            JOIN document_politicians dp ON dp.document_id = d.id AND dp.role = 'subject'
            JOIN tracked_politicians tp ON tp.id = dp.politician_id
-           WHERE DATE(d.scraped_at) = ?
+           WHERE d.scraped_at >= ? AND d.scraped_at < ?
              AND d.platform != 'vestnesis'
              AND {queue_politician_sql()}""",
-        (target_date,),
+        window,
     ).fetchall()
 
     if not politicians_with_docs:
@@ -774,13 +921,11 @@ def _check_analysis(db, target_date: str) -> dict:
     analyzed_count = 0
     for p in politicians_with_docs:
         pid = p["opponent_id"]
-        # analyses.created_at is UTC (DEFAULT CURRENT_TIMESTAMP), so 'localtime'
-        # is CORRECT here — unlike documents.scraped_at / claims.created_at /
-        # context_notes.created_at, which are LV (now_lv()) and must NOT carry it.
         analysis_row = db.execute(
             "SELECT MAX(created_at) AS max_ca FROM analyses "
-            "WHERE opponent_id = ? AND DATE(created_at, 'localtime') = ?",
-            (pid, target_date),
+            "WHERE opponent_id = ? AND datetime(created_at, 'localtime') >= ? "
+            "AND datetime(created_at, 'localtime') < ?",
+            (pid, *window),
         ).fetchone()
         max_ca = analysis_row["max_ca"] if analysis_row else None
         if max_ca:
@@ -796,12 +941,12 @@ def _check_analysis(db, target_date: str) -> dict:
                 """SELECT 1 FROM documents d
                    JOIN document_politicians dp ON dp.document_id = d.id AND dp.role = 'subject'
                    WHERE dp.politician_id = ?
-                     AND DATE(d.scraped_at) = ?
+                     AND d.scraped_at >= ? AND d.scraped_at < ?
                      AND d.platform != 'vestnesis'
                      AND d.reviewed_at IS NULL
                      AND d.scraped_at > ?
                    LIMIT 1""",
-                (pid, target_date, max_ca_lv),
+                (pid, *window, max_ca_lv),
             ).fetchone()
             if has_late_doc:
                 pending_names.append(p["name"])
@@ -812,11 +957,11 @@ def _check_analysis(db, target_date: str) -> dict:
             """SELECT 1 FROM documents d
                JOIN document_politicians dp ON dp.document_id = d.id AND dp.role = 'subject'
                WHERE dp.politician_id = ?
-                 AND DATE(d.scraped_at) = ?
+                 AND d.scraped_at >= ? AND d.scraped_at < ?
                  AND d.platform != 'vestnesis'
                  AND d.reviewed_at IS NULL
                LIMIT 1""",
-            (pid, target_date),
+            (pid, *window),
         ).fetchone()
         if has_unreviewed:
             pending_names.append(p["name"])
@@ -830,6 +975,51 @@ def _check_analysis(db, target_date: str) -> dict:
     if analyzed_count == 0:
         return {"status": "missing", "details": f"0/{total} analizēti, trūkst: {', '.join(pending_names)}"}
     return {"status": "partial", "details": f"{analyzed_count}/{total} analizēti, trūkst: {', '.join(pending_names)}"}
+
+
+def check_stance_coverage(db, day: str) -> dict:
+    """Compare final position IDs with 2d reports, including late/backdated additions."""
+    from src.briefs import routine_day_window
+
+    expected = {r[0] for r in db.execute(
+        "SELECT id FROM claims WHERE claim_type='position' AND created_at >= ? AND created_at < ?",
+        routine_day_window(day),
+    )}
+    if not expected:
+        return {"status": "n/a", "details": "Nav jaunu pozīciju"}
+
+    checked = set()
+    invalid = []
+    grades = {"A_WITHDRAW", "B_REWRITE", "C_LANGUAGE", "D_OK", "U_UNVERIFIABLE"}
+    for path in sorted(STANCE_CHECK_DIR.glob(f"{day}*.json")):
+        if path.stem != day and not path.stem.startswith(f"{day}-"):
+            continue
+        if path.stem.startswith(f"{day}-fixes"):
+            continue  # Correction lists share the date prefix but are not reviews.
+        try:
+            rows = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            invalid.append(path.name)
+            continue
+        if not isinstance(rows, list) or not all(
+            isinstance(row, dict) and type(row.get("id")) is int
+            and isinstance(row.get("grade"), str) and row["grade"] in grades
+            and isinstance(row.get("why"), str) and row["why"].strip()
+            for row in rows
+        ):
+            invalid.append(path.name)
+            continue
+        checked.update(row["id"] for row in rows)
+
+    missing = expected - checked
+    count = len(expected) - len(missing)
+    details = f"Pārbaudīto pozīciju skaits — {count}/{len(expected)}"
+    if missing:
+        details += "; trūkst ID " + ", ".join(map(str, sorted(missing)))
+    if invalid:
+        details += "; nederīgas atskaites: " + ", ".join(invalid)
+    status = "done" if not (missing or invalid) else ("partial" if count else "missing")
+    return {"status": status, "details": details}
 
 
 # Vēstneša akti, kas nav sludinājumu klase. Prefikss, nevis satura meklējums:
@@ -853,17 +1043,9 @@ def vestnesis_acts_for(db, target_date: str) -> dict:
     vadības sēdes protokols» ar septiņiem valdības uzliktiem termiņiem —
     tās dienas pārskata galvenā tēma, `reviewed_at IS NULL`, neizlasīts.
 
-    Dienas robeža ir ``DATE(scraped_at)``, tāpat kā 2. solim. Piecu rītu
-    logs (`src.briefs.routine_day_window`) attiecas TIKAI uz rutīnas paša
-    rakstītām rindām, kam nav cita zīmoga kā ieraksta brīdis — `political_tensions`,
-    `context_notes`, `contradictions`, 3. soļa pozīciju skaits — un uz
-    ielādes uzskaiti: 1. soļa žurnālu un dokumentu skaitu, arī pārskata
-    «DIENAS STATS» (ielāde, kas beidzas 00:11, ir vakardienas darbs;
-    CLAUDE.md § A ROUTINE day is not a calendar day). Dokumentu ATLASE
-    (2. solis, šis saraksts) paliek pie kalendārās `scraped_at` dienas. Vēstneša ingest
-    strukturāli pienāk vēlu vakarā (32 no 34 augusta palaidieniem pēc 15:00,
-    08-26 — 23:38), tātad akts un tā diena ir viena un tā pati `scraped_at`
-    diena; 05:00 logs to pārbīdītu uz nākamo.
+    Šis informatīvais Vēstneša saraksts paliek pie ielādes kalendāra dienas.
+    Rutīnas 1. un 2. solis izmanto plkst. 05.00 robežu. Vēstneša dokumenti
+    2. soļa analīzes rindā neietilpst.
 
     Saucējs (`total`) atgriežas vienmēr, arī tad, kad `acts` ir tukšs: bez tā
     «nav aktu» un «nebija neviena Vēstneša doka» izskatītos vienādi.
@@ -948,6 +1130,22 @@ def _check_stale_backlog(db, target_date: str) -> dict:
     if n <= STALE_PAIRS_MAX:
         return {"status": "done", "details": details}
     return {"status": "partial", "details": f"{details} — scripts/plan_stale_sweep.py"}
+
+
+def _check_transcripts(db, target_date: str) -> dict:
+    """Solis «transcripts»: ielādēta Saeimas stenogramma, kuras runātāji nav izlasīti."""
+    from datetime import date, timedelta
+
+    from src.vestnesis import pending_transcripts
+
+    since = (date.fromisoformat(target_date) - timedelta(days=TRANSCRIPT_WINDOW_DAYS)).isoformat()
+    docs = pending_transcripts(db, since)
+    if not docs:
+        return {"status": "n/a", "details": f"Nav neizlasītu stenogrammu ({TRANSCRIPT_WINDOW_DAYS} dienu logs)"}
+    parts = [f"{d['sitting_day']} (dok. {d['document_id']}): gaida {len(d['pending'])}"
+             + (f", bez saites {len(d['missing'])}" if d["missing"] else "") for d in docs]
+    return {"status": "partial" if any(d["done"] for d in docs) else "missing",
+            "details": "; ".join(parts) + " — scripts/plan_transcripts.py"}
 
 
 def _log_details_date(details: str | None) -> str | None:
@@ -1394,11 +1592,9 @@ def _check_daily_brief(db, target_date: str) -> dict:
 def _check_featured_image(db, target_date: str) -> dict:
     """Check whether today's daily_brief has an approved featured image.
 
-    Decouples from _check_daily_brief: if no brief exists we return 'done'
-    (not this step's concern — step 7 flags it). If the brief lacks a
-    visual_brief_json block we surface that as 'partial' so brief-writer
-    can be retried. If the block exists but no approved=1 image row is
-    present, the step is 'missing' and @graphics-designer must run.
+    No draft means 'n/a'. A missing visual brief needs revision. Distinguish
+    an image awaiting the operator from an absent or failed image, so that
+    resuming a routine does not trigger redundant image generation.
     """
     briefs = _daily_briefs_for(db, target_date)
     if not briefs:
@@ -1422,7 +1618,10 @@ def _check_featured_image(db, target_date: str) -> dict:
     if approved is not None:
         return {"status": "done", "details": f"Featured image apstiprināts (brief {brief_id})"}
 
+    if db.execute("SELECT 1 FROM brief_images WHERE note_id=? AND approved=0 AND image_path != '' "
+                  "AND COALESCE(error_message, '')='' LIMIT 1", (brief_id,)).fetchone():
+        return {"status": "waiting", "details": "Attēls gaida operatora apstiprinājumu"}
     return {
         "status": "missing",
-        "details": f"Brief {brief_id} gaida featured image — izsauc @graphics-designer",
+        "details": f"Pārskatam {brief_id} trūkst attēla — izsauc @graphics-designer",
     }

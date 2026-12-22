@@ -9,12 +9,18 @@ darījumi, parādi, aizdevumi, ģimene + sec 12 pension flags).
 
 ## Tipisks cikls (mēneša rutīna)
 
-1. Palaiž full sweep:
+**Vispirms triāža, tad ielāde.** `scripts/vad_resweep_dryrun.py [--pids 1,2]` (neko neraksta) rāda `new` rindas, bet tas **nav ielādes saraksts**: pilna vārda meklēšana atdod visus vārdabrāļus, un lielākajai daļai politiķu `vad_disambig` filtra nav (2026-10-08: 113 no 166 `new` bija svešas, 15 neskaidras).
+
+- Katru `new` rindu salīdzini ar politiķa karjeru. Neskaidrām rindām ģimenes, amatu un NĪ parakstu no VID detaļām dod `scripts/vad_peek.py --pids` (tikai lasa).
+- Svešās ieraksti `data/vad_denylist.json` ar `identity` [etiķete, iestāde, amats] — tikai ar operatora apstiprinājumu. Ieraksts tikai ar uuid klusi zaudē spēku, jo uuid mainās.
+- Ielādē tikai izvērtētos: `scripts/ingest_vad_declarations.py --pids 1,2` (`--pids` ņem arī `inactive` politiķus, bez tā — tikai sekotos).
+
+1. Ielāde (visi sekotie; pēc triāžas — ar `--pids`):
    ```bash
-   PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe scripts/ingest_vad_declarations.py
+   PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe scripts/ingest_vad_declarations.py [--politician X] [--pids 1,2] [--limit N] [--dry-run]
    ```
-2. Apjēga: ~28 min steady-state (152 politiķi × 10s search + ~2 jauni detail × 3s).
-   Peak aprīlis-maijs: ~33 min. Initial backfill (visu deklarāciju ielāde): ~48 min.
+2. Laiks: vismaz ~40 min (239 sekoti politiķi 2026-12-21 × 10 s meklēšana), plus 3 s
+   katrai jaunai deklarācijai. Visvairāk jaunu ir aprīlī un maijā (deklarācijas par iepriekšējo gadu).
 3. Output: per-politiķis rinda ar `new=N present=N skip_role=N skip_legacy=N skip_denylist=N errs=N`.
 4. Pārbauda log entry `wiki/log-ingest/<gads-mēnesis>.md`.
 5. Re-render publisko vietu — standarts ir šaurais renders, pilnais tikai release/baseline:
@@ -39,11 +45,12 @@ Pirms pirmā sweep:
 
 ## Idempotence
 
-UNIQUE atslēga = dabīgais identifikators `(opponent_id, declaration_kind, declaration_year, submitted_at, position_title)` (skat. spec § 4.1, § 7) — bezgada rindas tā NEsargā (SQLite NULL ir atšķirīgi). Ielādes dedup kopš 2026-10-08 ir `src.vad.fetch.declaration_identity()` (etiķete + amats + iestāde) — noteikums: [operacijas.md](operacijas.md) § VID deklarācijas.
+**Deklarācijas identitāte = VID etiķete (vārds vārdā, atstarpes saspiestas, lielos un mazos burtus nešķir) + amats + iestāde** (tukša glabātā iestāde der kā atbilstība). Vienīgā definīcija: `src.vad.fetch.declaration_identity()`. Nekad neveido atslēgu no laukiem, kas dažiem veidiem ir NULL (gads).
 
-`vad_uuid` rotē per-call (anti-scrape session-bound nonce — F11 atklājums spec § 15.1). NESALIETOJAMS idempotencei. Glabājas tikai audit/debug priekš (latest seen value, refresh ar katru sweep).
-
-Pre-fetch dedup: orchestrator pārbauda DB pa `(kind, year, position_title)` no search-row label PIRMS detail fetch. Ja jau eksistē — refresh `vad_uuid`, SKIP detail fetch (saglabā VID throttle).
+- Shēmas `UNIQUE(opponent_id, declaration_kind, declaration_year, submitted_at, position_title)` bezgada rindas NEsargā: SQLite NULL vērtības uzskata par atšķirīgām.
+- `vad_uuid` mainās katrā pieprasījumā, tāpēc idempotencei neder; glabājas tikai auditam (pēdējā redzētā vērtība).
+- Pirms detaļu ielādes kods meklē identitāti DB: ja tā jau ir, atjauno tikai `vad_uuid` un detaļas neielādē.
+- Izdrukā `ambiguous` un `dup_label` ir rindas, kuras NETIKA glabātas — pārskati tās ar roku.
 
 ## Failure modes
 

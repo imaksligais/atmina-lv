@@ -271,9 +271,14 @@ def _tech_points(page_html: str) -> list[str]:
 
 
 def tech_dkp_url(base: str, unid: str, level: int = 1, actual: bool = False) -> str:
-    """The URL titania's own JS opens for «DKP izskatīšanas gaita»."""
+    """The URL titania's own JS opens for «DKP izskatīšanas gaita».
+
+    `&actual=1` only with the live page's GUID: on a live sitting titania answers
+    a 32-hex UNID + `&actual=1` with an empty page (measured 2026-12-10, 12-17).
+    """
+    live_guid = actual and not re.fullmatch(r"[0-9A-Fa-f]{32}", unid)
     return (f"{base}/getTechDKP?OpenAgent&dkp={unid}&tLevel={level}"
-            + ("&actual=1" if actual else ""))
+            + ("&actual=1" if live_guid else ""))
 
 
 def collect_agenda_votes(agenda_html: str, base: str = SAEIMA_BASE, *, fetch,

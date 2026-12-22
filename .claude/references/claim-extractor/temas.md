@@ -36,7 +36,7 @@ Ja izteikuma instruments (robežpunkts, likums, budžeta rinda) un tā pamatojum
 ## Tēma neiederas — `NEEDS_REVIEW`
 
 1. Jaunu tēmu neizdomā.
-2. Izvēlies labāko no 34.
+2. Izvēlies labāko no 35.
 3. `reasoning` sāc ar `NEEDS_REVIEW:` un paskaidro, kāpēc tēma nav skaidra un ko izvēlējies.
 
 ## Marķieris — tu to raksti, bet nekad neaizver

@@ -89,6 +89,7 @@ from src.render.politicians import _fetch_politicians, render_politicians
 from src.render.positions import _fetch_claims, render_positions
 from src.render.saeima import render_saeima
 from src.render.search_index import render_search_index
+from src.render.statistika import render_statistika
 from src.render.syntheses import _load_syntheses, _map_syntheses_to_politicians, render_syntheses
 from src.render.tensions import _fetch_tensions, render_tensions
 from src.render.valdiba import VALDIBA_PUBLISHED, render_valdiba
@@ -139,6 +140,7 @@ KNOWN_DOMAINS = frozenset({
     "spriedzes",    # spriedzes.html (political tensions)
     "valdiba",      # valdiba.html (Ministru kabinets + pozīcijas nozarē)
     "saites",       # saites.html (force-graph)
+    "statistika",   # statistika.html + statistika/<tabula>.html (arī ar pozicijas)
     "blog",         # blog.html + blog/<slug>.html (daily + weekly briefs)
     "analizes",     # analizes/<slug>.html (thematic)
     "sintezes",     # sintezes/<slug>.html
@@ -440,7 +442,7 @@ def _generate_public_site(
     )
     logger.info("Copied %d synthesis images", synthesis_copied)
 
-    # Curated one-off pages (finanses, statistika) — frozen CONTENT, NOT
+    # Curated one-off pages (finanses, analizes/*) — frozen CONTENT, NOT
     # regenerated, copied from the git-tracked curated/atmina/ overlay so a
     # clean rebuild + rsync --delete deploy preserves them. Their <nav> chrome
     # is re-synced from base.html.j2 at copy time (see _copy_curated) so the
@@ -553,6 +555,11 @@ def _generate_public_site(
     # pozicijas (claims changed). Sub-second emit; no _heavy_fetch_plan use.
     if _want("dashboard") or _want("pozicijas"):
         render_search_index(db, atmina_dir)
+
+    # 3aa. Statistika — arī ar `pozicijas`: rādītāju lapās ir bloks «Ko saka
+    # politiķi», un rutīnas šaurais renders citādi to atstātu vecu.
+    if _want("statistika") or _want("pozicijas"):
+        render_statistika(env, atmina_dir, claims)
 
     # 3b. Tēmas — topic destination pages (directory + per-topic detail).
     # syntheses pre-loaded above feeds the per-topic "Saistītās sintēzes" block.
@@ -746,7 +753,7 @@ def _generate_public_site(
         9, politician_count,
     )
     print(f"Generated site in {output}")
-    print("  atmina/: index, pozicijas, pretrunas, personas, partijas, zinas, X, analizes, finanses, spriedzes, saites")
+    print("  atmina/: index, pozicijas, pretrunas, personas, partijas, zinas, X, analizes, finanses, spriedzes, saites, statistika")
     print(f"  politiki/: {politician_count} politician profile pages")
     print("  partijas/: party index + individual party pages")
     print(f"  mediji/: {len(outlets)} media outlet pages")

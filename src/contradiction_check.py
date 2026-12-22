@@ -21,6 +21,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlsplit
 
 from src.party_contradictions import is_procedural
 from src.saeima.petitions import is_petition_decision_vote
@@ -28,6 +29,43 @@ from src.support import norm, unverbatim_quotes
 
 ERROR = "KĻŪDA"
 CHECK = "PĀRBAUDI"
+
+def validate_extra_sources(sources: list[dict] | None) -> None:
+    if sources is None:
+        return
+    if not isinstance(sources, list):
+        raise ValueError("Papildu avoti jānorāda sarakstā.")
+    from ipaddress import ip_address
+    seen = set()
+    for source in sources:
+        if not isinstance(source, dict) or set(source) != {"url", "text"}:
+            raise ValueError("Papildu avotam jānorāda url un text.")
+        url, text = source["url"], source["text"]
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("Papildu avotam trūkst citāta.")
+        if not isinstance(url, str) or re.search(r'[\s\\<>"]', url):
+            raise ValueError("Nederīga papildu avota saite.")
+        parts = urlsplit(url)
+        host = (parts.hostname or "").rstrip(".")
+        try:
+            public = ip_address(host).is_global
+        except ValueError:
+            public = "." in host and not host.endswith((".localhost", ".local", ".internal"))
+        if parts.scheme not in ("http", "https") or not public or parts.username is not None:
+            raise ValueError("Papildu avotam vajag publisku HTTP vai HTTPS saiti.")
+        if (url, text) in seen:
+            raise ValueError("Papildu avots ar šo pašu citātu atkārtojas.")
+        seen.add((url, text))
+
+
+def extra_sources_for(db: sqlite3.Connection, cid: int) -> list[dict[str, str]]:
+    """Read pre-migration databases too, before their first init_db()."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='contradiction_sources'").fetchone():
+        return []
+    return [{"url": url, "text": text} for url, text in db.execute(
+        "SELECT url, excerpt FROM contradiction_sources WHERE contradiction_id=? ORDER BY rowid", (cid,)
+    )]
+
 
 _CAST = ("Par", "Pret", "Atturas")
 _BALLOT_WORDS = ("Par", "Pret", "Atturas", "Nebalsoja")

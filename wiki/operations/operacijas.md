@@ -1,12 +1,12 @@
 # Operācijas — Indekss
 
-_Atjaunots: 2026-12-07_
+_Atjaunots: 2026-12-21_
 
 ## Rutīnas
 
 | Rutīna                                | Biežums      | Apraksts                                                                     |
 | ------------------------------------- | ------------ | ---------------------------------------------------------------------------- |
-| [Dienas rutīna](../../.claude/commands/dienas-rutina.md) (`/dienas-rutina`) | Katru dienu  | 11 soļi (+ 2b veci pāri): ingest → analīze → pretrunas → brief → featured image → publikācija → deploy |
+| [Dienas rutīna](../../.claude/commands/dienas-rutina.md) (`/dienas-rutina`) | Katru dienu  | 11 soļi (+ 2b veci pāri, 2d pozīciju pārbaude): ingest → analīze → pretrunas → brief → featured image → publikācija → deploy |
 | [Nedēļas rutīna](weekly-routine.md)   | Reizi nedēļā | `/deep-check` pretrunu medības, nedēļas pārskats, Saeimas sesijas, auditi |
 
 ## Prasmes (`.claude/commands/` + `.claude/workflows/`)
@@ -50,7 +50,7 @@ Publiskais spogulis **izslēdz** redakcionālos melnrakstus un iekšējos dokume
 | [Avotu framing](source-framing.md) | Mediju avotu perspektīvu profili (LETA, LSM, NRA, Delfi, TVNet) |
 | [KNAB ceļvedis](knab-guide.md) | KNAB finansu skrēpera komandas un tabulas |
 | [Satura pipeline](content-pipeline.md) | Statiskās lapas ģenerēšana, content/ direktorija, frontmatter |
-| [Deploy](deploy.md) | `output/atmina/` publicēšana uz Cloudflare Workers (`wrangler`, pilns koks; kopš 2026-09-16) + vecā hostinga sadaļa rezervē + politiķa deaktivācijas checklist |
+| [Deploy](deploy.md) | `output/atmina/` publicēšana uz Cloudflare Workers (`wrangler`, pilns koks; kopš 2026-09-16) + politiķa deaktivācijas checklist |
 | [DB momentuzņēmumi](db-snapshots.md) | `data/` DB kopiju glabāšanas (retention) noteikumi — kuras paturēt, kuras dzēst |
 | [Cloudflare drošība](cloudflare-security.md) | Security Insights triāža (15 ieraksti, 2026-09-16) + ārējā drošības testa triāža (7 atradumi, 2026-10-20) — SPF/DMARC paneļa soļi, `security.txt`, Bot Fight Mode izmēģinājuma procedūra, „ko nekad" saraksts |
 | [UI konvencijas](ui-conventions.md) | Tēmu/chrome/layout noteikumi + Playwright verifikācijas slazdi (light default, --party-color, curated re-freeze) |
@@ -60,31 +60,14 @@ Publiskais spogulis **izslēdz** redakcionālos melnrakstus un iekšējos dokume
 | [Saeima bills](saeima-bills.md) | Likumprojektu posmu modelis, `append_bill_stage()`, `base_law_slug` saistība |
 | [Wiki rīki](wiki-tools.md) | Analīzes funkciju API reference |
 | [twikit patches](twikit-notes.md) | X/Twitter lib patches — reinstall kārtība, symptomi |
-| [Video setup](video-setup.md) | Video ingest pipeline vienreizējais setup (ffmpeg, HF token, pyannote) |
-| [atmina ops](atmina-ops.md) | Operatora dashboard `.venv/Scripts/python.exe serve.py` — paneliišas, troubleshooting, env mainīgie |
+| [Video setup](video-setup.md) | Video ingest: uzstādīšana (ffmpeg, HF token, pyannote) un 4 fāžu plūsma |
+| [atmina ops](atmina-ops.md) | Operatora dashboard `.venv/Scripts/python.exe serve.py` — paneļi, troubleshooting, env mainīgie |
 | [Portabilitāte](portability.md) | Ja izpildītājs NAV Claude Code — kā lasīt skills/aģentu promptus, kas iekodēts kodā vs konvencijā, LV vārtu brīdinājums, dry-run pirmajam braucienam |
 | [Devin CLI (SWE-2)](devin.md) | Ārējs apakšaģents koda uzdevumiem — `--prompt-file` (ne `-p "$(cat)"`), tiesību režīmu tabula, DB momentuzņēmums pirms `dangerous`, un kāpēc aģenta atskaites skaitļi jāpārmēra pašam |
 
 ## Aģenti
 
-Pilns saraksts ar lomām, plūsmām un noteikumiem: [[operations/agenti/agenti|Aģenti — Indekss]]
-
-Īsais saraksts:
-
-| Aģents | Apraksts |
-|---|---|
-| [@brief-writer](agenti/brief-writer.md) | Dienas pārskatu ģenerēšana |
-| [@weekly-brief-writer](agenti/weekly-brief-writer.md) | Nedēļas pārskatu ģenerēšana (atsevišķs formāts) |
-| [@claim-extractor](agenti/claim-extractor.md) | Pozīciju ekstrakcija no dokumentiem |
-| @stance-checker (`.claude/agents/stance-checker.md`) | Neatkarīga dienas pozīciju pārbaude pret avotu (rutīnas solis 2d) |
-| [@contradiction-hunter](agenti/contradiction-hunter.md) | Retorika↔balsojums un pozīciju maiņas detektēšana |
-| [@devils-advocate](agenti/devils-advocate.md) | Adversariālā pretrunu verifikācija |
-| [@graphics-designer](agenti/graphics-designer.md) | Featured-image ģenerēšana (cilvēka apstiprinājums) |
-| [@mentions-monitor](agenti/mentions-monitor.md) | X/Twitter pieminējumu monitorings |
-| [@outlet-researcher](agenti/outlet-researcher.md) | Mediju caurskatāmības faktu izpēte (pēc pieprasījuma) |
-| [@quality-reviewer](agenti/quality-reviewer.md) | Kvalitātes pārbaude pirms publikācijas |
-| [@saeima-tracker](agenti/saeima-tracker.md) | Saeimas balsojumu izsekošana |
-| [@video-extractor](agenti/video-extractor.md) | Video debašu pozīciju ekstrakcija (per-speaker pass, atribūcijas stop-gate) |
+Saraksts ar lomām, plūsmām un noteikumiem: [[operations/agenti/agenti|Aģenti — Indekss]].
 
 ## Ārpus rutīnas: ingest pa soļiem un atsevišķs tvīts
 
@@ -133,131 +116,30 @@ Trīs oficiāli avoti papildus balsojumiem; profila Saeimas cilnē bloki «Amati
 
 ## VID amatpersonu deklarācijas (manuāla, mēneša cikls)
 
-Pilns runbook: [vad-declarations.md](vad-declarations.md). Manuāls ielādes skripts:
-
-```bash
-.venv/Scripts/python.exe scripts/ingest_vad_declarations.py [--politician X] [--limit N] [--dry-run]
-```
-
-**VAD deklarācijas identitāte = VID etiķete (verbatim, atstarpes saspiestas, reģistru neņem vērā) + amats + iestāde (tukša glabātā iestāde der kā atbilstība); nekad neveido atslēgu no laukiem, kas dažiem veidiem ir NULL (gads).** Vienīgā definīcija: `src.vad.fetch.declaration_identity()`. `vad_uuid` rotē katrā pieprasījumā, tāpēc idempotencei neder. Shēmas `UNIQUE(…, declaration_year, submitted_at, …)` bezgada rindas NEsargā: SQLite NULL vērtības UNIQUE uzskata par atšķirīgām. Ielāde izdrukā `ambiguous`/`dup_label` — tās ir rindas, kuras netika glabātas, un tās jāpārskata ar roku. Mērījums bez rakstīšanas: `scripts/vad_resweep_dryrun.py [--pids 1,2]`. Palaiž **reizi mēnesī** (peak aprīlis-maijs, kad publicē par iepriekšējo gadu). **Dry-run `new` nav ielādes saraksts:** pilna vārda meklēšana atdod visus vārdabrāļus, un lielākajai daļai politiķu `vad_disambig` filtra nav (2026-10-08: 113 no 166 `new` bija svešas, 15 neskaidras). Katru `new` rindu salīdzina ar politiķa karjeru; svešās — `data/vad_denylist.json` ar `identity` [etiķete, iestāde, amats] (uuid rotē, tikai-uuid ieraksts klusi mirst); neskaidrām rindām ģimenes/amatu/NĪ parakstu no VID detaļām dod `scripts/vad_peek.py --pids` (tikai lasa); ielādē ar `scripts/ingest_vad_declarations.py --pids` tikai triāžētos (`--pids` ņem arī `inactive` politiķus, bez tā — tikai sekotos). Apjēga ~28 min steady-state, ~48 min initial backfill.
+Palaiž reizi mēnesī. Komandas, deklarācijas identitātes noteikums un vārdabrāļu pārbaude pirms ielādes: [vad-declarations.md](vad-declarations.md).
 
 ## Video ingest (manuāla plūsma)
 
-> **Statuss:** ceļš pārbaudīts, bet **produkcijā nekad nav izmantots** — `SELECT COUNT(*) FROM documents WHERE platform='video'` = **0**. Ko tas ir izgājis: vienu E2E testu 2026-07-22 (2 minūšu klips ar karstu pārrunāšanos; pyannote 4.x community-1 + AiLab LV ASR, bez Docker), kurā `@video-extractor` atribūcijas stop-gate korekti neļāva neko saglabāt; testa dokuments pēc tam dzēsts. Tātad vārti ir pierādīti, laimīgais ceļš nav. Zināmā robeža, ko tests atklāja: diarizācija uz karstas pārrunāšanās jauc runātāju robežas — pirmajam īstajam ingestam izvēlies mierīgu interviju, nevis debašu klipu (sk. CLAUDE.md Data Contract #13 un BACKLOG § Video ingest).
+Latviešu video debašu un interviju pārveide pozīcijās; produkcijā nekad nav izmantota. Uzstādīšana, 4 fāzes un zināmā diarizācijas robeža: [video-setup.md](video-setup.md).
 
-Latviešu video debašu un interviju pārveide pozīcijās. Manuāla — operators vai Claude palaiž skriptus, video URL/fails tiek iedots ar roku.
+## Retrofetch backlog
 
-**Vienreizējais setup:** [wiki/operations/video-setup.md](video-setup.md) (ffmpeg, HF token, pyannote licences).
+Robi politiķu publiskajā retorikā pirms izsekošanas sākuma. P2 un P3 ir pabeigti ([CHANGELOG arhīvs](../CHANGELOG-arhivs.md) 2026-05-26 un 2026-05-27); atvērts ir tikai P4.
 
-### 4-fāzu plūsma
-
-**1. Fetch (lēni: ASR uz CPU ~2.3× reāllaiks; GPU opt-in ar `VIDEO_INGEST_DEVICE=cuda`, sk. video-setup.md §3)**
-
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest fetch <url|path> [--slug NAME]
-```
-
-Lejupielādē video, ekstrahē audio, transkripē ar Whisper, diarizē ar pyannote, izveido `.scratch/videos/<slug>/` ar `transcript.json`, `diarized.json`, `samples/speaker-{A..N}.mp3`, `suggested_speakers.json`.
-
-**2. Speaker mapping (manuāli)**
-
-Apskati `.scratch/videos/<slug>/suggested_speakers.json`. Ja confidence < 0.7 kādam speakerim, klausies attiecīgo `samples/speaker-X.mp3` un atjauno mapingu. Saglabā kā `speakers.json`.
-
-> **Uzmanies (2026-07-22 mācība):** balss paraugu apstiprināšana nesargā no diarizācijas robežu kļūdām — karstā pārrunāšanās (crosstalk) runātāju A/B robežas var asiņot abos virzienos, un tad atsevišķi transkripta bloki satur NEPAREIZĀ runātāja tekstu, lai gan mapings ir pareizs. Pirms finalize caurskati `aligned.json` saturiski: pirmās personas ministra frāzes zem `@host` (vai "Jūs sakāt…" zem politiķa) = stop, labo vai izvēlies citu avotu. `@video-extractor` šādus gadījumus noķers un apturēs, bet lētāk ir pamanīt pirms DB rakstīšanas.
-
-Formāts:
-```json
-{
-  "A": {"pid": 3, "handle": "SlesersAinars", "confidence": 0.95, "evidence": "self-introduction"},
-  "B": {"pid": null, "handle": "host", "confidence": 0.8, "evidence": "TV vadītājs"}
-}
-```
-
-**3. Finalize (<1s)**
-
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest finalize <slug>
-```
-
-Validē speakers.json, raksta `documents` rindu ar `platform='video'`, `document_politicians` junctions. Idempotents.
-
-**4. Claim ekstrakcija (Claude sesijā)**
-
-```python
-Agent(
-    description="extract video claims",
-    subagent_type="video-extractor",
-    prompt=f"Extract claims for slug={slug}",
-)
-```
-
-Vai pārbaudei:
-
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest extract-claims <slug>
-# (printē instrukciju)
-```
-
-### Stāvokļa pārbaude
-
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest status <slug>
-```
-
-Iespējamie stāvokļi: `FETCHING`, `TRANSCRIBED`, `DIARIZED`, `MAPPED`, `FINALIZED`. Pēc `FINALIZED` — apskatāms DB ar `platform='video'`.
-
-### Tipiskā plūsmas laika tabula (1h debašu video, GTX 1060)
-
-| Solis | Laiks |
-|-------|-------|
-| Download | 1-3 min (atkarīgi no tīkla) |
-| Whisper transkripcija | 30-60 min |
-| pyannote diarizācija | 2-3 min |
-| Heuristikas + sample export | < 1 min |
-| Operatora speaker mapping | 5-10 min |
-| Finalize | < 1s |
-| @video-extractor | 2-5 min |
-| **Kopā** | **~50-90 min** |
-
-## Retrofetch backlog *(2026-05-26, P3 atjaunots 2026-06-08)*
-
-> _Skaitļi šajā sadaļā ir 2026-06-08 mērījums (`saeima_votes` 5783 rindas, 2022-11-01 → 2026-06-04) un kopš tā nav atjaunoti; 2026-11-07 tabulā bija 8 528 rindas (`SELECT COUNT(*) FROM saeima_votes`). Pirms citē — pārmēri._
-
-Deep-research auditi atklāj substrāta robus tracked politiķu pirms-tracking publiskajā retorikā. Šie ir kandidāti dediķētam sprintam, kas paplašina rhetoric-vs-vote audita iespējas.
-
-> **Balsojumu korpusa pilnīgumu pārbaudi, nevis pieņem — nevienā virzienā.** Šeit līdz 2026-08-01 stāvēja apgalvojums, ka 2022-11 → 2026 ir „jau pilnībā ielādēti"; to nomainīja 2026-07-25 parity mērījums („2025. gadam trūkst 996 no 2006"). **2026-08-09 pārmērīts: 2025. gada robs ir aizpildīts** — `saeima_votes` 2025. gadam ir **2006** rindas (sakrīt ar darba kārtības skaitli), un motīvu klase, kas toreiz bija tukša, tagad ir apdzīvota (`Par priekšlikumu%` — **641**, ne 0). Abi iepriekšējie apgalvojumi bija patiesi savā brīdī un nepatiesi vēlāk, tāpēc **šajā rindkopā skaitlim vienmēr jānāk ar datumu un vaicājumu**.
->
-> Kas paliek atvērts: `BACKLOG.md` § Saeima tur 10 sēdes, kas nav auditētas nevienu reizi, un 2026. gada audits joprojām ir bloķēts uz manifesta robu, tāpēc tā „0 sesiju" nav tīrs gads (T8).
->
-> Praktiskās sekas: „X nekad nav balsojis par Y" nav izsakāms no šī korpusa, un faktu par kādas frakcijas balsojumu vēsturi jāpārbauda pret darba kārtību, ne tikai pret DB.
-
-| Prioritāte | Mērķis | Effort | Yield | Iemesls |
-|---|---|---|---|---|
-| ~~P2~~ / ~~P3~~ | DONE — Vitenberga 2020-2022 retrofetch (9 claims, 0 publicējamu pretrunu; DA REJECT visiem kandidātiem) un pilnais saeima_votes 2022-11→2026 backfill (5783 votes / 513k indiv.) | — | — | Vēsture ar pilnām detaļām: CHANGELOG §2026-05-26 / §2026-05-27. Dzīvais atlikums ir tikai P4. |
-| **P4** | Citi pirms-tracking politiķi + "tumšās zonas" deputāti (balsojumi izsekoti, bet 0 analyses + 0 position claim + 0 X feed) | varies | Profila enrichments; atver pretrunu medījumu deputātiem, kuriem šobrīd to strukturāli nevar | Tracked politiķiem ar `created_at > 2026-03-01` substrāts ir plāns; punktveida retrofetch pirms-tracking publiskās komunikācijas atver hunter sesijas. Konkrētie deputāti — palaid `scripts/coverage_report.py` (read-only: tumšās zonas deputāti + bez-X-feed + stale-pol; sk. [commands.md](commands.md)). |
-
-**P2 izpildei** — custom skripts `scripts/retrofetch_<politiķis>_<period>.py` ar LETA aģentūras + pmo.ee + Latvijas Vēstnesis arhīvu mērķi. Manuāli triāžēt 50-100 dok. → linkot junction → `@claim-extractor` → `@contradiction-hunter` → `@devils-advocate`. Veidot wiki/synthesis lapas vēsturiskajai trajektorijai.
-
-**P3 izpildei** — paplašināt `@saeima-tracker` ar `--date-range` parametru un iterēt pār vēsturisko logu. Sk. `src/saeima/votes.py` un `src/saeima/parsing.py` jau strādā ar gada parametru. Pievērst uzmanību matcher false-links uz vēsturiskām politiķu vārdiem (deputātu rotācija starp Saeimām + tagad-inactive politiķi).
+- **P4 — politiķi, kuru izsekošana sākta nesen, un «tumšās zonas» deputāti** (balsojumi ir, bet nav ne analīžu, ne pozīciju, ne X plūsmas, tāpēc pretruna nevar rasties). Konkrētos vārdus izdrukā `scripts/coverage_report.py` ([commands.md](commands.md) § Pārklājuma audits).
+- **No balsojumu korpusa nevar secināt, ka kaut kā nav bijis.** «X nekad nav balsojis par Y» no DB nav pierādāms, un apgalvojumu par frakcijas balsojumu vēsturi pārbauda pret darba kārtību, ne tikai pret DB. Skaitli par korpusa pilnīgumu raksti tikai kopā ar datumu un vaicājumu.
 
 ### Automatizētā plūsma (`historic-contradictions` workflow)
 
-P2/P4 manuālo retrofetch ciklu (atrašana → ingest → claims → pretrunas) tagad var palaist kā vienu Workflow, kas atkārto P2 izpildes soļus paralēli mazam politiķu komplektam.
+Viens Workflow izpilda visu ciklu (atrašana → ingest → claims → pretrunas) paralēli nelielai politiķu kopai.
 
 - **Palaišana:** Workflow rīks → `historic-contradictions`, `args = { politicians: ["Vārds Uzvārds", …], since: "2020-01-01", until: "2022-12-31", perPolitician: 12, seedUrls?: {vārds: [url, …]} }`. Katrs politiķis iet neatkarīgi caur discover → ingest → extract → contradict.
 - **Avots:** tikai WebSearch discovery (atmina pati arhīvu/meklēšanas ingestu nelieto). `seedUrls` pievieno zināmus URL bez meklēšanas.
-- **Atsevišķu URL ingest (manuāli):** `.venv/Scripts/python.exe scripts/ingest_url.py --manifest <items.jsonl>` (rindas `{"url": "...", "politician_id": N}`) vai `--url <URL> --politician-id N`. Iestata vēsturisko `published_at`, dedup pret esošajiem dokumentiem, linkē politiķus. Aizstāj iepriekšējo `retrofetch_<politiķis>.py` šablonu (idempotents, drošs atkārtotai palaišanai). **Ierobežojums (pierakstīts 2026-08-16): šis ceļš NEKAD nepārlādē jau esošu URL.** `ingest_one()` vispirms pārbauda `documents.source_url` un uz sakritības atgriež `already_present`, pat neizsaucot fetch (`scripts/ingest_url.py::ingest_one`) — pārlādes karoga nav. Tātad "palaid `ingest_url.py` pa `source_url`, lai atsvaidzinātu apcirptu rakstu" **nav izpildāms plāns**, lai gan tas izklausās pēc dabiskā risinājuma un tieši tādā formā vienu gadu stāvēja BACKLOG-ā (nra.lv interviju klase, atmesta 2026-08-16). Ja dokuments tiešām jāpārlādē, ceļš ir `src.db.insert_document()` ar svaigi nofetčotu tekstu — tas ir URL-first un atjauno rindu uz vietas (sk. CLAUDE.md § Schema invariants par `scraped_at` mainīgumu un tā sekām uz claims). **Pirms to dari, izmēri, vai pārlāde vispār kaut ko dod:** nofetčo ar to pašu ceļu un salīdzini garumu ar glabāto — 2026-08-16 zonde pār trim "kandidātiem" deva delta +0 zīmes visiem, jo saturs avotā vienkārši nav.
+- **Atsevišķu URL ingest (manuāli):** `.venv/Scripts/python.exe scripts/ingest_url.py --manifest <items.jsonl>` (rindas `{"url": "...", "politician_id": N}`) vai `--url <URL> --politician-id N`. Iestata vēsturisko `published_at`, dedup pret esošajiem dokumentiem, linkē politiķus. Idempotents, drošs atkārtotai palaišanai. **Ierobežojums: šis ceļš nekad nepārlādē jau esošu URL** — `ingest_one()` uz sakritības atgriež `already_present`, pat nenolasot lapu. Dokumentu pārlādē ar `src.db.insert_document()` un svaigi nolasītu tekstu: tas atjauno rindu uz vietas (sekas — CLAUDE.md § Schema invariants par `scraped_at`). Vispirms izmēri, vai pārlāde kaut ko dod: salīdzini svaigā teksta garumu ar glabāto (2026-08-16 trim nra.lv kandidātiem starpība bija 0 zīmju).
 - **Vēsturiskā precizitāte:** claims `stated_at` = raksta `published_at` (NE šodiena) — citādi claim tiek datēts uz ielādes brīdi un pozīciju-maiņas-laikā pretrunu signāls sabrūk.
 - **Iznākums:** pretrunu survivors → `confirmed=0` (nepublicēti). Operators pārskata, `UPDATE confirmed=1` paturamos, tad šaurs render: `.venv/Scripts/python.exe -m src.render --only=pretrunas` → `deploy.sh --no-delete`. Workflow pati nerenderē un nedeploy — tas paliek operatoram.
-- **Raža mainās:** ministriem/frakciju vadītājiem ir bagāta vēsturiskā pārklāšanās; X-only / oportūnistiskiem kritiķiem bieži nav. "0 rakstu" ir derīgs iznākums — neizdomā atradumus (ROI ~1/2700; sk. P2 Vitenberga piemēru augšā).
+- **Raža mainās:** ministriem/frakciju vadītājiem ir bagāta vēsturiskā pārklāšanās; X-only / oportūnistiskiem kritiķiem bieži nav. "0 rakstu" ir derīgs iznākums — neizdomā atradumus (ROI ~1/2700).
 
 ## Saeima skrāpēšana — klusās kļūdas
 
-Četri zināmi paterni, kur `@saeima-tracker` var **klusi** noklust (darbs neizdodas bez kļūdas signāla). Pilnais runbooks: [.claude/agents/saeima-tracker.md](../../.claude/agents/saeima-tracker.md).
-
-1. **Divi vote-URL paterni.** Vecās sēdes dod statiskas `./0/HEX32?OpenDocument` saites; jaunās DK sēdes iegulst balsojumu ID JavaScriptā `addVotesLink("DKP","VOTE",…)` **bez statiskas saites**. Skrāpē ABUS un ņem savienojumu. 2026-06-04 sēde (70 balsojumi) tika palaista garām, jo tika pārbaudīts tikai pirmais.
-2. **"0 balsojumu pie notikušas sēdes" = STOP, ne "tukša diena".** Ja Step 2.B savienojums ir tukšs, bet darba kārtībā ir likumprojekti/balsojumi → aptur un ziņo operatoram. Tukšs rezultāts = skrāpēšanas paterna kļūda, nevis ka balsojumu nebija.
-3. **Match-rate pārbaude.** Visiem ~100 deputātiem jāsametčojas; ja `politician_id IS NULL` daudziem, pārbaudi `tracked_politicians.name_forms` (sk. arī substring-fallback kolīziju risku, piem. Seržants).
-4. **Novecojis sēžu manifests.** Audits redz tikai manifesta ģenerēšanas brīdī zināmās sēdes — pārbaudi `generated_at` pirms palaišanas ([commands.md](commands.md)).
-
-`saeima_summary_missing` brīdinājums (balsojums bez kopsavilkuma, Step 3.5 izlaists) tagad parādās operatora dashboard aktivitātes lentē (`.venv/Scripts/python.exe serve.py`).
+Balsojumu URL paterni (četri; ņem savienojumu): `scripts/p3_backfill_year_urllib.py::_page_vote_urls`. «0 balsojumu = STOP» un nesasaistītie deputāti: [saeima-tracker.md](../../.claude/agents/saeima-tracker.md) § Failure modes; manifesta svaigums: [saeima-ingest.md](../../.claude/commands/saeima-ingest.md) § audit mode; CLAUDE.md T8.

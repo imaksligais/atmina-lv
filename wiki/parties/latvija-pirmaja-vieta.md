@@ -1,22 +1,22 @@
 ---
 party: Latvija Pirmajā Vietā
-members: 24
-claims: 959
+members: 23
+claims: 992
 program_promises: 23
 contradictions: 3
-votes_par: 52462
-votes_pret: 12524
-votes_atturas: 192
+votes_par: 47679
+votes_pret: 11507
+votes_atturas: 177
 top_politicians:
 - Ainārs Šlesers
 - Ēriks Stendzenieks
 - Māris Mežals
 - Kristaps Krištopans
-- Linda Liepiņa
+- Edmunds Zivtiņš
 top_topics:
 - Koalīcija un partijas
-- airBaltic
 - Sociālā politika
+- airBaltic
 - Imigrācija
 - Valsts pārvalde
 ---
@@ -37,7 +37,6 @@ top_topics:
 - [[persons/jevgenija-safraneka|Jevgēnija Šafraneka]]
 - [[persons/jelena-klavina|Jeļena Kļaviņa]]
 - [[persons/kristaps-kristopans|Kristaps Krištopans]]
-- [[persons/linda-liepina|Linda Liepiņa]]
 - [[persons/maija-armaneva|Maija Armaņeva]]
 - [[persons/marcis-jencitis|Mārcis Jencītis]]
 - [[persons/maris-mezals|Māris Mežals]]

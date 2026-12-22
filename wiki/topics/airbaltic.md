@@ -1,10 +1,10 @@
 ---
 topic: airBaltic
-positions: 429
+positions: 439
 votes: 2255
-politicians: 84
+politicians: 85
 contradictions: 1
-last_activity: '2026-12-11 00:00:00'
+last_activity: '2026-12-18 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/guntars-vitols|Guntars Vītols]]'

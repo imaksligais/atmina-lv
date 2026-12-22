@@ -11,9 +11,8 @@ Kāpēc no csp.db, ne statisks fails: skaitļi kartē noveco. Pēc katra
 
     .venv/Scripts/python.exe scripts/make_statistika_og.py
 
-Raksta `assets/statistika-og.png`. `generate_public_site()` kopē visu `assets/`
-uz `output/atmina/assets/`, bet `generate_statistika()` to NEDARA — pēc šī
-skripta izpildes kopē failu rokā vai palaid pilno renderu (sk. commands.md).
+Raksta `assets/statistika-og.png`; nākamais `src.render` palaidiens to nokopē uz
+`output/atmina/assets/` (sk. commands.md).
 """
 from __future__ import annotations
 
@@ -26,7 +25,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from src.csp.insights import yoy_pct  # noqa: E402
 from src.csp.tables import TABLES  # noqa: E402
+from src.render._common import lv_date  # noqa: E402
 
 CSP_DB = ROOT / "data" / "csp.db"
 FONTS_DIR = ROOT / "assets" / "fonts"
@@ -47,19 +48,19 @@ BG = "#0d1014"
 TEXT = "#e2e4e9"
 MUTED = "#8b8fa3"
 HIGHLIGHT = "#B71C1C"
-DOMAIN = {
-    "economy": "#90A4AE",
-    "social": "#B388C7",
-    "prices": "#f97316",
-    "state": "#22c55e",
-}
+# Viena krāsa visiem: zaļš vai sarkans skaitlis izskatītos pēc vērtējuma.
+COLOR = "#90A4AE"
 ORDER = ["NVA011m", "PCI021m", "DSV010m", "IRS010m", "VFV050",
          "IKP010", "ISP010c", "KRE020m", "IBE010", "NNI030"]
 
 
 def series(db, table_id):
-    return [r[0] for r in db.execute(
-        "SELECT value FROM csp_data WHERE table_id=? ORDER BY period", (table_id,))]
+    """Tā pati sērija, ko rāda lapa (``breakdown`` + ``derive``)."""
+    cfg = TABLES[table_id]
+    rows = db.execute(
+        "SELECT period, value FROM csp_data WHERE table_id=? AND breakdown=? ORDER BY period",
+        (table_id, cfg["breakdown"])).fetchall()
+    return [v for _, v in (yoy_pct(rows) if cfg.get("derive") == "yoy_pct" else rows)]
 
 
 def sparkline(vals, w=190, h=42):
@@ -124,13 +125,13 @@ h1{{font-size:52px;font-weight:500;letter-spacing:-.02em;margin:14px 0 6px}}
 <h1>Latvijas ekonomiskā realitāte</h1>
 <div class="sub">Desmit rādītāji no Centrālās statistikas pārvaldes, sasaistīti ar politiskajiem notikumiem</div>
 <div class="grid">{tiles}</div>
-<div class="foot"><span>Līdz 30 gadu vēsture · notikumi uz līknes</span><span>Atjaunots <b>{updated}</b></span></div>
+<div class="foot"><span>Vēsture līdz 30 gadiem · notikumi grafikos</span><span>Dati atjaunoti <b>{updated}</b></span></div>
 <div class="bar"></div>"""
 
 
 def main() -> int:
     db = sqlite3.connect(CSP_DB)
-    updated = db.execute("SELECT MAX(DATE(last_sync)) FROM csp_metadata").fetchone()[0]
+    updated = db.execute("SELECT MAX(DATE(csp_updated)) FROM csp_metadata").fetchone()[0]
     cards = []
     for tid in ORDER:
         cfg = TABLES[tid]
@@ -138,17 +139,20 @@ def main() -> int:
         if not vals:
             print(f"IZLAISTS {tid}: nav datu")
             continue
+        value, label = cfg["format_value"](vals[-1]), cfg["label"]
+        if value.endswith(" no IKP"):  # flīzē neietilpst vienā rindā
+            value, label = value.removesuffix(" no IKP"), f"{label}, % no IKP"
         cards.append({
-            "label": cfg["label"],
-            "value": cfg["format_short"](vals[-1]),
-            "color": DOMAIN.get(cfg["domain"], "#90A4AE"),
+            "label": label,
+            "value": value,
+            "color": COLOR,
             "spark": sparkline(vals),
         })
     db.close()
     if len(cards) != len(ORDER):
         print(f"BRĪDINĀJUMS: gaidītas {len(ORDER)} kartītes, sanāca {len(cards)}")
 
-    html = build_html(cards, updated)
+    html = build_html(cards, lv_date(updated))
     with sync_playwright() as p:
         b = p.chromium.launch()
         page = b.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1)

@@ -6,7 +6,7 @@ argument-hint: "<politician names | 'recent' | topic scope>"
 
 # Deep check — pretrunu padziļināta pārbaude
 
-> **Pass/fail kritēriji pretrunām — [`wiki/operations/quality-bars.md`](../../wiki/operations/quality-bars.md). Izlasi PIRMS glabāšanas/publicēšanas, ne pēc.** CLAUDE.md § Quality Bars sauc šo failu par kanonisko nesēju; līdz 2026-08-09 uz to saistīja 1 no 17 nesējiem.
+> **Pass/fail kritēriji pretrunām — [`wiki/operations/quality-bars.md`](../../wiki/operations/quality-bars.md). Izlasi PIRMS glabāšanas/publicēšanas, ne pēc.**
 
 Run a high-recall, high-precision contradiction pass over the requested scope (`$ARGUMENTS`; default = politicians with claims in the last ~7 days).
 
@@ -25,11 +25,13 @@ Embeddings cluster by **topic**, not by contradiction — so similarity threshol
    - **`stale-pol`** scope — active politicians with ≥5 position claims whose contradiction check has never found anything OR is >60 days stale: `from src.coverage import stale_pol_politicians; stale_pol_politicians()` (ņem db_path STRING vai None → noklusētā DB; NEpadod sqlite3.Connection). Proxy for "last checked" = `MAX(contradictions.detected_at)` per politician (NULL = never found one), so it **overcounts** politicians checked-but-clean (yield is ~1/2700, so most never store a contradiction). This is the periodic coverage-hygiene target, parallel to the `recent` daily scope. It is **broad** (~79 as of 2026-06-08) — run in waves of 4-5 (highest position-claim count first), never all at once.
 2. **Fan out `@contradiction-hunter`** — run it as **~4 parallel sub-agents** across the politician set (clean contexts, wide coverage). Each returns structured contradiction *candidates* at threshold **0.80**. The Hunter is prone to **cherry-picking** historic reversals out of context — treat its output as candidates, never as verified.
 
+   **Before dispatch, prepare the vote shortlist** for every deputy: `.venv/Scripts/python.exe scripts/vote_candidates.py <pid> --claims <pozīciju id> --top 40` — reading order for rhetoric-vs-vote (`contradiction-hunter.md` Step 1). Run it yourself, one at a time; hunters must not run it in parallel. Give each hunter its group name and a `.scratch/hunt-<darbs>-<datums>/` folder for `rejected-<grupa>.json`.
+
    **Model pin — pass it explicitly.** The `model: opus` frontmatter pin does **not** reach a plain `agentType: 'general-purpose'` call, and sub-agents must never inherit a Mythos-tier session model (CLAUDE.md § Standing Decisions, 2026-07-21). Dispatching via `Workflow`/`agent()` → pass `model: 'opus'` on every call (the three `.claude/workflows/*.js` files already do); dispatching a named project agent via `Agent` → the frontmatter pin covers you.
 3. **Filter through `@devils-advocate`** — every candidate goes to `@devils-advocate`, which attacks it to strip false positives: procedural/whip context, journalist paraphrase mistaken for a stance, and combinable (non-contradictory) positions. A coalition-discipline vote (>80 % of the faction voted the same way) is not stripped: its severity is capped at `minor_shift` with the faction vote in `[Konteksts: …]`, unless the politician openly opposed their party on this issue; reject it only when the speaker has no words of their own on the same issue (`wiki/operations/quality-bars.md` § Pretruna). Only survivors proceed.
-   **Balsojumu īsais saraksts:** deputātiem pirms mednieka `.venv/Scripts/python.exe scripts/vote_candidates.py <pid> --claims <pozīciju id> --top 40` — lasīšanas secība retorikai pret balsojumu (`contradiction-hunter.md` Step 1).
    **Faktu pārbaude pirms glabāšanas:** `.venv/Scripts/python.exe scripts/check_contradiction.py --draft <fails>` katram kandidātam; `KĻŪDA` aptur, faktu lapu lasa `@devils-advocate` (`quality-bars.md` § Pretruna).
 4. **Store survivors** — `src.tools.store_contradiction(..., reviewed=True, headline=…)` (severity ∈ `direct_contradiction` / `reversal` / `minor_shift`; `speaker_scope` defaults `first_party`). **Defaults to `confirmed=0` — UNPUBLISHED.** The operator manually `UPDATE confirmed=1` per contradiction to publish; do not auto-confirm.
+5. **Trace** — also at zero findings: `src.routine.log_hunt_trace(claim_ids=…, politician_ids=…, found=…, day='deep-check-YYYY-MM-DD', rejected_dir=…, groups=[…])`. Without `day=` it would mark the daily routine's step 3 as done. Put a pid in `politician_ids` only if the hunter's report has its vote numbers.
 
 ## Guardrails
 

@@ -185,11 +185,17 @@ def _norm_year(text: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-def _norm_kind(declaration_type: str) -> str:
+def norm_declaration_kind(declaration_type: str) -> str:
+    """VID etiķete → `declaration_kind`. Vienīgais kartējums: lapas galvene un meklēšanas rinda.
+
+    VID vienu un to pašu veidu sauc divējādi: «Darba sākuma» / «iesniedz, stājoties amatā»
+    un «beidzot pildīt» / «Beidzot darbu». «Beidzot darbu - par pirmo gadu» ir post_year,
+    tāpēc gadu pēc amata pārbauda pirms «beidzot darbu».
+    """
     t = declaration_type.lower()
     if "kārtējā gada" in t or "ikgadējā" in t:
         return "annual"
-    if "darba sākuma" in t:
+    if "darba sākuma" in t or "stājoties amatā" in t:
         return "start"
     if "beidzot pildīt" in t:
         return "end"
@@ -197,6 +203,8 @@ def _norm_kind(declaration_type: str) -> str:
         return "post_year_1"
     if "par otro gadu" in t:
         return "post_year_2"
+    if "beidzot darbu" in t:
+        return "end"
     return "interim"
 
 
@@ -241,7 +249,7 @@ def _parse_header(soup: BeautifulSoup) -> VadHeader:
         raise ValueError(f"nepilnīgs header: {fields!r}")
     return VadHeader(
         declaration_type=decl_type,
-        declaration_kind=_norm_kind(decl_type),
+        declaration_kind=norm_declaration_kind(decl_type),
         declaration_year=_norm_year(decl_type),
         full_name=full_name,
         institution=institution,

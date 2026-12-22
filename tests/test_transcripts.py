@@ -199,3 +199,44 @@ def test_save_analysis_accepts_only_the_speakers_own_words(tdb):
         claim(WEB, "Mājokļi", "Atbalsta īres reformu.", "šis teksts rakstā nav atrodams", None)])
     assert len(web["claim_ids"]) == 1 and [f["type"] for f in web["failures"]] == ["support_not_in_source"]
     assert stamped(JUDINS, WEB)
+
+
+def test_routine_step_and_late_sitting_stays_out_of_the_day_brief(tdb):
+    """D fāze (2026-12-22). Krīt, ja jauna stenogramma rutīnas statusā nav redzama vai
+    solis paliek zaļš, kamēr runātājs gaida; ja apstrādes dienas pārskatā (vai lapas
+    saitē uz to) nonāk vecās sēdes pozīcija; ja kopā ar to pazūd preses pozīcija."""
+    from src.briefs import brief_day_politician_ids, generate_daily_brief
+    from src.routine import check_routine
+
+    def step(day="2026-10-23"):
+        return check_routine(day, db_path=tdb)["steps"]["transcripts"]
+
+    first = step()
+    # 4 gaida; Inesei un Irmai nav saites (--link-missing).
+    assert first["status"] == "missing" and f"dok. {DOC}" in first["details"], first
+    assert "gaida 4" in first["details"] and "bez saites 2" in first["details"], first
+
+    db = get_db(tdb)
+    db.execute("UPDATE document_politicians SET extracted_at='2026-10-23 15:00:00' WHERE document_id=? AND politician_id=?",
+               (DOC, JUDINS))
+    db.commit()
+    assert step()["status"] == "partial"
+    db.execute("UPDATE document_politicians SET extracted_at='2026-10-23 15:00:00' WHERE document_id=?", (DOC,))
+    db.commit()
+    assert step()["status"] == "partial", "speakers without a junction row are still unread"
+    db.executemany("INSERT INTO document_politicians (document_id, politician_id, role, extracted_at) "
+                   "VALUES (?, ?, 'subject', '2026-10-23 15:00:00')", [(DOC, INESE), (DOC, IRMA)])
+    # Sēde 15.10., apstrādāta 20.10. — 7 dienu logā.
+    db.executemany(
+        "INSERT INTO claims (opponent_id, document_id, topic, stance, source_url, stated_at, created_at, confidence, salience) "
+        "VALUES (?, ?, ?, ?, ?, '2026-10-15 00:00:00', '2026-10-20 16:00:00', 0.8, 0.9)",
+        [(ZIV_EDM, DOC, "Tieslietas", "Tribīnē iebilst pret īres grozījumiem.", URL),
+         (JUDINS, WEB, "Tieslietas", "Presē atbalsta īres grozījumus.", "https://www.lsm.lv/raksts/x1")])
+    db.commit()
+    assert step()["status"] == "n/a"
+
+    brief = generate_daily_brief(tdb, "2026-10-20")
+    assert "Presē atbalsta" in brief and "Tribīnē iebilst" not in brief
+    assert "Tribīnē iebilst" in generate_daily_brief(tdb, "2026-10-15")
+    assert brief_day_politician_ids(db)["2026-10-20"] == {JUDINS}
+    db.close()

@@ -1,11 +1,11 @@
 ---
 party: Kopā Latvijai
 members: 2
-claims: 32
+claims: 33
 program_promises: 0
 contradictions: 0
-votes_par: 80
-votes_pret: 20
+votes_par: 138
+votes_pret: 33
 votes_atturas: 0
 top_politicians:
 - Jānis Tutins

@@ -4,9 +4,9 @@ party: Kopā Latvijai
 role: Saeimas deputāts (15. Saeima), bijušais Rēzeknes mērs
 relationship_type: tracked
 positions: 14
-votes: 129
+votes: 247
 contradictions: 0
-mentioned_in: 182
+mentioned_in: 194
 last_active: 2026-11-26
 top_topics:
 - Pašvaldības

@@ -371,7 +371,7 @@ def render_fixture_db(tmp_path_factory):
 def rendered_site(tmp_path_factory, _stable_assets_version, render_fixture_db):
     from freezegun import freeze_time
 
-    from src.render import generate_public_site, generate_statistika
+    from src.render import generate_public_site
     from _pytest.monkeypatch import MonkeyPatch
 
     # Hermetic: the render path downloads chart.js + the annotation plugin
@@ -383,14 +383,17 @@ def rendered_site(tmp_path_factory, _stable_assets_version, render_fixture_db):
         Path(dest).write_text("/* test asset stub */", encoding="utf-8")
 
     mpatch = MonkeyPatch()
-    for mod in ("src.render._orchestrator", "src.render.statistika"):
-        import importlib
-        m = importlib.import_module(mod)
-        mpatch.setattr(m, "_download_chart_js", _fake_download)
-        if hasattr(m, "_download_annotation_plugin"):
-            mpatch.setattr(m, "_download_annotation_plugin", _fake_download)
-        if hasattr(m, "_download_d3"):
-            mpatch.setattr(m, "_download_d3", _fake_download)
+    import src.render._orchestrator as _orch
+    for name in ("_download_chart_js", "_download_annotation_plugin", "_download_d3"):
+        mpatch.setattr(_orch, name, _fake_download)
+
+    # Statistikas bloks «Ko saka politiķi»: fiksēti lēmumi par fixture DB
+    # pozīcijām, lai katra rutīnas pārskatīšana nepārbīda baseline.
+    import src.csp.positions as _stat_positions
+    mpatch.setattr(
+        _stat_positions, "VERDICTS_PATH",
+        Path(__file__).parent / "fixtures" / "statistika_pozicijas.yaml",
+    )
 
     # CVK vēlēšanu rezultāti (partijas.html bloks): fiksēta fixture kopija, lai
     # baseline nemainās ar katru scripts/fetch_cvk_results.py palaišanu.
@@ -455,11 +458,6 @@ def rendered_site(tmp_path_factory, _stable_assets_version, render_fixture_db):
     try:
         with freeze_time(FREEZE_INSTANT):
             generate_public_site(db_path=render_fixture_db, output_dir=str(out))
-            # Statistika reads a SEPARATE CSP/events store (signature is
-            # output_dir, csp_db_path, events_path), NOT the main atmina DB — no
-            # statistika baseline was among the drifting char tests. Left on
-            # defaults; wrapped in freeze_time only for any timestamp it emits.
-            generate_statistika(output_dir=str(out))
     finally:
         mpatch.undo()
     return out / "atmina"

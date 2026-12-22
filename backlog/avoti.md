@@ -30,7 +30,7 @@ Sargs (`src/soft_404.py`) un skripts (`scripts/backfill_truncated_docs.py`) darb
 
 ### [DEFERRED] diena.lv RSS ievāc saistīto virsrakstu sānjoslu → viltus `subject` (doc 87866)
 
-Doc 87866 ir laika prognozes raksts; Rinkēviča vārds tajā ir tikai navigācijas blokā ar saistītajiem virsrakstiem (`instr(content,'Rinkēvič')` = 720), bet junction rinda ir `subject`, un `match_politicians` to atjaunotu (pārbaudīts 2026-09-25). Tā nav namesake kolīzija (`negative_patterns` neder) — korpusā ir par daudz, ne par maz. *Trigeris:* otrā instance. *Rīcība:* `_clean_extracted_text` / trafilatura robežu pastiprināšana, ne matcher; rindas dzēšana ar rollback. *Īpašnieks:* operators. Pārcelts no `matcher.md` 2026-08-15 (b).
+Doc 87866 ir laika prognozes raksts; Rinkēviča vārds tajā ir tikai navigācijas blokā ar saistītajiem virsrakstiem (`instr(content,'Rinkēvič')` = 720), bet junction rinda ir `subject`, un `match_politicians` to atjaunotu (pārbaudīts 2026-09-25). **nra.lv tā pati klase izlabota 2026-12-15** («Lasi arī:» aste, `src/ingest.py::_READ_ALSO_TAIL`); diena.lv sānjosla paliek. Tā nav namesake kolīzija (`negative_patterns` neder) — korpusā ir par daudz, ne par maz. *Trigeris:* otrā instance. *Rīcība:* `_clean_extracted_text` / trafilatura robežu pastiprināšana, ne matcher; rindas dzēšana ar rollback. *Īpašnieks:* operators. Pārcelts no `matcher.md` 2026-08-15 (b).
 
 ### [OPEN] Saeimas stenogrammas (Vēstnesis) — regulāra precīzu citātu un pozīciju ieguve (operatora lēmums 2026-10-30)
 
@@ -40,13 +40,16 @@ Doc 87866 ir laika prognozes raksts; Rinkēviča vārds tajā ir tikai navigāci
 - **Ieteiktā forma (operators piekrita 2026-10-30):** kods sadala stenogrammu pa runātājiem (sēdes vadītāja «Vārds deputātam …» robežas); aģents saņem tikai savu runātāju fragmentus, 6–8 runātāji vienā aģentā → ~4–5 aģenti uz sēdi (~1 sēde nedēļā), nevis viens aģents uz pāri.
 - **Plāns:** [`docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md`](../docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md) (2026-11-30; fāzes A–D, katrai operatora «jā»).
 - **Pārmērīts 2026-12-09:** no 109 gaidošajiem Vēstneša pāriem (`stale_extraction_pairs(db, '2026-12-07')`) Saeimas sēdes ir tikai 3 (155940, 155941, 167892), viens ir MK protokols, pārējie — akti (pilsonība, rīkojumi, īpašumi); D fāze tos neatbrīvo — tās vērtība ir nākamās sēdes (~1 nedēļā).
-- **Stāvoklis:** A–C fāze izpildīta 2026-11-30 (`wiki/CHANGELOG-arhivs-2026-11.md` 2026-11-30); atlikusi D fāze — `docs/audits/2026-11-30-stenogrammas-bc.md`. A fāzes iznākums: plāna § «A fāzes iznākums (2026-11-30)».
-- **Īpašnieks:** operators (D fāzes «jā»), tad koda darbs.
+- **18.12.:** 03.12. (doki 179461, 179972) un 10.12. (185758) sēdes apstrādātas ar roku palaistām plāna paketēm: 106/106 pāri, 14 aģenti, 130 pozīcijas; dienas pārskatā neviena neienāca.
+- **D fāze ieviesta 2026-12-22:** rutīnas solis 2e (`src/routine.py::_check_transcripts`, `/dienas-rutina` § 2e); sēdes pozīcijas apstrādes dienas pārskata skeletā nenonāk (`src/briefs.py::_NOT_TRANSCRIPT_SQL`, `tests/test_transcripts.py`). Īstā sēdē vēl nav darbināts: 17.12. stenogramma gaidāma ~25.12.
+- **Paliek:** pirmais īstais skrējiens; sākumlapas 28 dienu līkne (`src/render/dashboard.py::_fetch_hero_v2_data`) stenogrammas skaita apstrādes dienā; ziņotāja turpinājuma rindām bez etiķetes `committee_voice` nepārnesas (`docs/audits/2026-11-30-stenogrammas-bc.md` § Kods).
+- **Īpašnieks:** nākamā rutīna (skrējiens), koda darbs (pārējais).
 
 ### [OPEN] X citētā un atbildētā tvīta konteksts — atpakaļaizpilde 153 dokiem (plāna 7. solis)
 
 - **Stāvoklis:** konteksta glabāšana ieviesta 2026-11-10 (CHANGELOG 2026-11-10 (3), `documents.context_json`); vecajiem dokumentiem konteksta nav.
 - **Rīcība:** `docs/plans/2026-11-10-citetais-tvits.md` 7. solis — vispirms 3 ID zonde, ziņot «aizpildīti N no 153»; izmanto X kontu. Plašākais kandidātu loks: `replies_before_floor` = 2142.
+- **(15.12.) Ielāde palaiž garām pašu politiķu tvītus:** atbilžu ceļš ņem 10 jaunākās (`fetch_user_replies(limit=10)`, `src/x_scraper.py::fetch_all_x_accounts`), un vienā dienā aktīvam rakstītājam ar to nepietiek. Pieci tvīti bija redzami tikai kā konteksts vai RT (Stendzenieks, Štāls, Treija, Krastiņa, Gorkšs); četri ielādēti ar roku (183104–183107) un visi četri deva pozīciju. *Mērījums (15.12., tvīti kopš 01.12.):* kontekstā redzami 93 izsekotu politiķu tvīti, 14 no tiem nav DB, 9 ir ≥50 zīmes gari (tātad glabājami); četri šodien ielādētie jau ieskaitīti kā esoši. Lētākais risinājums: pēc ielādes tādus ID paņemt ar `fetch_tweets_by_ids()`; tā neprot apiet apturētu kontu (`AccountSuspended` → tukšs rezultāts), atšķirībā no laika joslas ceļa.
 - **Īpašnieks:** orķestrators, kad operators saka.
 
 ### [OPEN] Ingest atnes releja tvītu, bet ne rakstu, uz kuru tas rāda (2026-11-06)

@@ -35,7 +35,9 @@ CREATE TABLE claims (id INTEGER PRIMARY KEY, opponent_id INTEGER, document_id IN
     claim_type TEXT DEFAULT 'position', review_status TEXT, review_status_at TEXT,
     confidence REAL);
 CREATE TABLE documents (id INTEGER PRIMARY KEY, content TEXT, platform TEXT, source_url TEXT,
-    scraped_at TEXT, word_count INTEGER, reviewed_at TEXT);
+    scraped_at TEXT, word_count INTEGER, reviewed_at TEXT,
+            title TEXT
+        );
 CREATE TABLE document_politicians (document_id INTEGER, politician_id INTEGER, role TEXT);
 CREATE TABLE brief_images (id INTEGER PRIMARY KEY, note_id INTEGER, image_path TEXT, approved INTEGER);
 CREATE TABLE context_notes (id INTEGER PRIMARY KEY, topic TEXT, note_type TEXT, created_at TEXT);

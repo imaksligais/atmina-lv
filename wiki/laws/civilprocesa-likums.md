@@ -34,7 +34,7 @@ Civilprocesa likums regulē civilo tiesvedību Latvijā. Katrai fiziskajai un ju
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
-| [76/Lp15](/likumprojekti/76-lp15.html) | Grozījumi Civilprocesa likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | procesā | 10.12.2026 |
+| [76/Lp15](/likumprojekti/76-lp15.html) | Grozījumi Civilprocesa likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 17.12.2026 |
 | [1233/Lp14](/likumprojekti/1233-lp14.html) | Grozījumi Civilprocesa likumā | 2. lasījums (procesā) | 24.09.2026 |
 | [1392/Lp14](/likumprojekti/1392-lp14.html) | Grozījumi Civilprocesa likumā | 3. lasījums (pieņemts) | 24.09.2026 |
 | [1198/Lp14](/likumprojekti/1198-lp14.html) | Grozījumi Civilprocesa likumā | 3. lasījums (pieņemts) | 05.07.2026 |

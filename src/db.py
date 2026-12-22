@@ -1296,6 +1296,17 @@ def store_claim(
             db.close()
 
 
+def store_contradiction_sources(db: sqlite3.Connection, cid: int, sources: list[dict]) -> None:
+    """Store supporting passages in the caller's transaction, including for legacy rows."""
+    from src.contradiction_check import validate_extra_sources
+
+    validate_extra_sources(sources)
+    db.executemany(
+        "INSERT INTO contradiction_sources (contradiction_id, url, excerpt) VALUES (?, ?, ?)",
+        [(cid, e["url"], e["text"]) for e in sources],
+    )
+
+
 def store_contradiction(
     opponent_id: int,
     old_claim_id: int,
@@ -1343,31 +1354,35 @@ def store_contradiction(
         headline=headline,
         party_id=party_id,
     )
-    db = get_db(db_path)
-    if party_id is None:
-        from src.contradiction_check import ERROR, problems_for  # vēlīns imports: modulis lasa src.saeima
+    from src.contradiction_check import ERROR, problems_for, validate_extra_sources
 
-        problems = problems_for(db, c.opponent_id, c.claim_old_id, c.claim_new_id, c.summary, c.headline, extra_sources)
-        errors = [str(p) for p in problems if p.level == ERROR]
-        if fact_check is not None:
-            fact_check.extend(str(p) for p in problems if p.level != ERROR)
-        if errors:
-            db.close()
-            raise ValueError(
-                "pretrunas faktu pārbaude (scripts/check_contradiction.py --draft): " + " | ".join(errors)
-            )
-    db.execute(
-        """INSERT INTO contradictions (opponent_id, claim_old_id, claim_new_id,
-           topic, summary, severity, salience, detected_at, reviewed, headline,
-           party_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (c.opponent_id, c.claim_old_id, c.claim_new_id, c.topic, c.summary,
-         c.severity, c.salience, now_lv(), int(reviewed), c.headline, c.party_id),
-    )
-    cid = db.execute("SELECT last_insert_rowid()").fetchone()[0]
-    db.commit()
-    db.close()
-    return cid
+    validate_extra_sources(extra_sources)
+    db = get_db(db_path)
+    try:
+        if party_id is None:
+            problems = problems_for(db, c.opponent_id, c.claim_old_id, c.claim_new_id, c.summary, c.headline, extra_sources)
+            errors = [str(p) for p in problems if p.level == ERROR]
+            if fact_check is not None:
+                fact_check.extend(str(p) for p in problems if p.level != ERROR)
+            if errors:
+                raise ValueError(
+                    "pretrunas faktu pārbaude (scripts/check_contradiction.py --draft): " + " | ".join(errors)
+                )
+        db.execute(
+            """INSERT INTO contradictions (opponent_id, claim_old_id, claim_new_id,
+               topic, summary, severity, salience, detected_at, reviewed, headline,
+               party_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (c.opponent_id, c.claim_old_id, c.claim_new_id, c.topic, c.summary,
+             c.severity, c.salience, now_lv(), int(reviewed), c.headline, c.party_id),
+        )
+        cid = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+        if extra_sources:
+            store_contradiction_sources(db, cid, extra_sources)
+        db.commit()
+        return cid
+    finally:
+        db.close()
 
 
 def withdraw_contradiction(
@@ -1568,6 +1583,19 @@ def log_action(
     )
     db.commit()
     db.close()
+
+
+def latest_profile_report(db: sqlite3.Connection, window: tuple[str, str]) -> sqlite3.Row | None:
+    """A retry can only supersede the exact report that supplied its handles."""
+    last = None
+    for row in db.execute(
+        "SELECT id, status, details, CASE WHEN json_valid(details) THEN json_extract(details,'$.retry') END AS retry, "
+        "CASE WHEN json_valid(details) THEN json_extract(details,'$.base_id') END AS base_id "
+        "FROM logs WHERE action='social_fetch_all' AND timestamp>=? AND timestamp<? ORDER BY id", window,
+    ):
+        if not row["retry"] or (last and row["base_id"] == last["id"]):
+            last = row
+    return last
 
 
 def get_last_log(

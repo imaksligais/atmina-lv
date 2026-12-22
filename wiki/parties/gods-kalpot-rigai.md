@@ -1,7 +1,7 @@
 ---
 party: Gods kalpot Rīgai
 members: 1
-claims: 63
+claims: 64
 program_promises: 0
 contradictions: 0
 votes_par: 3876

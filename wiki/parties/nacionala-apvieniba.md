@@ -1,12 +1,12 @@
 ---
 party: Nacionālā apvienība
 members: 23
-claims: 1960
+claims: 2140
 program_promises: 23
-contradictions: 3
-votes_par: 57491
-votes_pret: 10264
-votes_atturas: 2657
+contradictions: 4
+votes_par: 57936
+votes_pret: 10570
+votes_atturas: 2723
 top_politicians:
 - Jānis Dombrava
 - Ansis Pūpols
@@ -16,8 +16,8 @@ top_politicians:
 top_topics:
 - Imigrācija
 - Aizsardzība un drošība
-- Ukraina un Krievija
 - Koalīcija un partijas
+- Ukraina un Krievija
 - Sociālā politika
 ---
 

@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (17%), [[topics/mezsaimnieciba|Mežsaimniecība]] (16%), [[topics/korupcija-un-knab|Korupcija un KNAB]] (13%)
-- **30d:** 2 claims, 0.4× bāzes līnija
+- **30d:** 2 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (2 uzbrukumi), [[persons/viesturs-kleinbergs|Viesturs Kleinbergs]] (1 spriedze), [[persons/rihards-kozlovskis|Rihards Kozlovskis]] (1 spriedze)
 <!-- /SYNC-AUTO -->

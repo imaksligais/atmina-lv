@@ -16,6 +16,8 @@ PROMPTS = sorted({
     *ROOT.glob(".claude/references/**/*.md"),
     *(p for p in ROOT.glob(".claude/workflows/**/*")
       if p.is_file() and p.suffix in _TEXT_SUFFIXES),
+    # @quality-reviewer SQL, līdz 2026-12-21 prompta koda blokos.
+    ROOT / "scripts" / "quality_checks.py",
 })
 # Jebkurš salīdzinājums ar kalendāra dienu — arī `>=`, `<`, `IN (…)` — ir tā pati
 # kļūme: robeža stāv pusnaktī, nevis 05:00.

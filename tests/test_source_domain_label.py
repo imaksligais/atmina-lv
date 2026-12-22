@@ -15,6 +15,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from src.db import init_db
+
 SCHEMA = (Path(__file__).resolve().parents[1] / "src" / "schema.sql").read_text(encoding="utf-8")
 
 PMO_URL = "https://pmo.ee/8540463"
@@ -166,9 +168,9 @@ def test_brief_skeleton_labels_pmo_url_as_tvnet(tmp_path):
     from src.briefs import generate_daily_brief
 
     db_path = str(tmp_path / "brief.db")
+    init_db(db_path)  # skelets lasa documents.title — migrācijas kolonna, schema.sql tās nav
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
-    db.executescript(SCHEMA)
     seed_pol(db, 1, "Anna Bērza")
     seed_doc(db, 506, PMO_URL)
     seed_claim(db, 9006, 1, 506, PMO_URL, stated_at="2026-09-01 12:00:00")
@@ -189,9 +191,9 @@ def test_brief_tensions_table_labels_pmo_url_as_tvnet(tmp_path):
     from src.briefs import generate_daily_brief
 
     db_path = str(tmp_path / "brief_t.db")
+    init_db(db_path)  # skelets lasa documents.title — migrācijas kolonna, schema.sql tās nav
     db = sqlite3.connect(db_path)
     db.row_factory = sqlite3.Row
-    db.executescript(SCHEMA)
     seed_pol(db, 1, "Anna Bērza")
     seed_pol(db, 2, "Pēteris Kalns", party="Partija B")
     seed_doc(db, 507, PMO_URL)

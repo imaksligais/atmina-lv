@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 4
 votes: 0
 contradictions: 0
-mentioned_in: 283
+mentioned_in: 291
 last_active: 2026-12-11
 top_topics:
 - Aizsardzība un drošība

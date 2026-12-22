@@ -45,16 +45,17 @@ def test_static_server_reuses_one_connection(server):
 
 def test_goto_retries_once_and_a_truly_broken_page_still_fails(server):
     url = f"http://127.0.0.1:{server}/a.html"
-    calls = []
+    lost = []
 
-    def lose(n):
-        def handler(route):
-            calls.append(route.request.url)
-            if len(calls) <= n:
-                route.abort("connectionreset")
-            else:
-                route.continue_()
-        return handler
+    def lose_first(route):
+        if lost:
+            route.continue_()
+        else:
+            lost.append(route.request.url)
+            route.abort("connectionreset")
+
+    def retries(caught):
+        return sum("atkārtots" in str(w.message) for w in caught)
 
     with sync_api.sync_playwright() as pw:
         try:
@@ -63,17 +64,17 @@ def test_goto_retries_once_and_a_truly_broken_page_still_fails(server):
             pytest.skip(f"Chromium nav pieejams: {exc}")
         try:
             page = browser.new_page()
-            page.route("**/a.html", lose(1))
-            with pytest.warns(UserWarning, match="atkārtots"):
+            page.route("**/a.html", lose_first)
+            with pytest.warns(UserWarning, match="atkārtots") as caught:
                 assert page.goto(url).status == 200
-            assert len(calls) == 2
+            assert (len(lost), retries(caught)) == (1, 1)
 
-            calls.clear()
             page.unroute("**/a.html")
-            page.route("**/a.html", lose(2))
-            with pytest.warns(UserWarning, match="atkārtots"), pytest.raises(sync_api.Error):
+            page.route("**/a.html", lambda route: route.abort("connectionreset"))
+            with pytest.warns(UserWarning, match="atkārtots") as caught, pytest.raises(sync_api.Error):
                 page.goto(url)
-            assert len(calls) == 2                     # tikai viens atkārtojums
+            # Skaita goto atkārtojumus, ne pieprasījumus: lieks pieprasījums testu 05.12. nogāza.
+            assert retries(caught) == 1
         finally:
             browser.close()
 

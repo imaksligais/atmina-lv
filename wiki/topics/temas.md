@@ -1,6 +1,6 @@
 # Tēmas — Indekss
 
-_Atjaunots: 2026-12-12 16:36:07_
+_Atjaunots: 2026-12-22 03:04:58_
 
 **35** tēmas
 
@@ -8,39 +8,39 @@ _«Balsojumi» skaita deputātu balsu ierakstus (viens par katra deputāta balsi
 
 | Tēma | Pozīcijas | Balsojumi | Politiķi | Pretrunas | Pēdējā poz. aktivitāte |
 |---|---|---|---|---|---|
-| [[topics/koalicija-un-partijas\|Koalīcija un partijas]] | 1387 | 4750 | 147 | 10 | 2026-12-11 |
-| [[topics/aizsardziba-un-drosiba\|Aizsardzība un drošība]] | 1225 | 44813 | 127 | 1 | 2026-12-11 |
-| [[topics/ukraina-un-krievija\|Ukraina un Krievija]] | 1178 | 18356 | 118 | 4 | 2026-12-11 |
-| [[topics/imigracija\|Imigrācija]] | 931 | 22525 | 101 | 0 | 2026-12-11 |
-| [[topics/valsts-parvalde\|Valsts pārvalde]] | 911 | 29017 | 143 | 4 | 2026-12-11 |
-| [[topics/budzets-un-finanses\|Budžets un finanses]] | 817 | 155369 | 101 | 0 | 2026-12-11 |
-| [[topics/sociala-politika\|Sociālā politika]] | 599 | 32782 | 124 | 11 | 2026-12-10 |
-| [[topics/velesanas\|Vēlēšanas]] | 515 | 16383 | 116 | 2 | 2026-12-10 |
-| [[topics/arpolitika\|Ārpolitika]] | 439 | 3781 | 80 | 1 | 2026-12-11 |
-| [[topics/airbaltic\|airBaltic]] | 429 | 2255 | 84 | 1 | 2026-12-11 |
-| [[topics/tieslietas\|Tieslietas]] | 426 | 76013 | 88 | 0 | 2026-12-11 |
-| [[topics/degviela-un-energetika\|Degviela un enerģētika]] | 397 | 27283 | 88 | 1 | 2026-12-11 |
-| [[topics/pasvaldibas\|Pašvaldības]] | 368 | 26143 | 77 | 0 | 2026-12-10 |
-| [[topics/izglitiba\|Izglītība]] | 366 | 28129 | 85 | 0 | 2026-12-11 |
-| [[topics/sabiedriskie-mediji\|Sabiedriskie mediji]] | 348 | 4342 | 65 | 0 | 2026-12-11 |
-| [[topics/es-politika\|ES politika]] | 346 | 949 | 65 | 0 | 2026-12-11 |
-| [[topics/veselibas-aprupe\|Veselības aprūpe]] | 305 | 17561 | 77 | 0 | 2026-12-10 |
-| [[topics/valsts-kapitalsabiedribas\|Valsts kapitālsabiedrības]] | 286 | 5831 | 56 | 0 | 2026-12-11 |
-| [[topics/korupcija-un-knab\|Korupcija un KNAB]] | 285 | 6151 | 79 | 0 | 2026-12-10 |
-| [[topics/pilsetvide\|Pilsētvide]] | 277 | 183 | 35 | 0 | 2026-12-11 |
-| [[topics/transports\|Transports]] | 238 | 25396 | 54 | 1 | 2026-12-10 |
-| [[topics/droni\|Droni]] | 237 | 787 | 45 | 0 | 2026-12-11 |
-| [[topics/valodu-politika\|Valodu politika]] | 203 | 5086 | 58 | 0 | 2026-12-10 |
-| [[topics/digitala-politika\|Digitālā politika]] | 201 | 7641 | 59 | 0 | 2026-12-11 |
-| [[topics/nvo-un-pilsoniska-sabiedriba\|NVO un pilsoniskā sabiedrība]] | 187 | 1982 | 64 | 0 | 2026-12-11 |
-| [[topics/rail-baltica\|Rail Baltica]] | 172 | 4870 | 42 | 3 | 2026-12-11 |
-| [[topics/ekonomika-un-uznemejdarbiba\|Ekonomika un uzņēmējdarbība]] | 166 | 29533 | 47 | 0 | 2026-12-11 |
-| [[topics/kultura\|Kultūra]] | 163 | 10300 | 59 | 1 | 2026-12-10 |
-| [[topics/pensijas\|Pensijas]] | 137 | 13312 | 48 | 0 | 2026-12-10 |
-| [[topics/lauksaimnieciba\|Lauksaimniecība]] | 127 | 8511 | 32 | 0 | 2026-12-09 |
-| [[topics/mezsaimnieciba\|Mežsaimniecība]] | 124 | 2345 | 32 | 0 | 2026-12-10 |
-| [[topics/vide\|Vide]] | 90 | 24305 | 34 | 0 | 2026-12-06 |
-| [[topics/sports\|Sports]] | 66 | 1243 | 35 | 0 | 2026-12-10 |
-| [[topics/saeimas-darbs\|Saeimas darbs]] | 63 | 44580 | 39 | 0 | 2026-12-11 |
-| [[topics/klimats\|Klimats]] | 43 | 3060 | 22 | 0 | 2026-12-04 |
+| [[topics/koalicija-un-partijas\|Koalīcija un partijas]] | 1473 | 4750 | 149 | 10 | 2026-12-21 |
+| [[topics/aizsardziba-un-drosiba\|Aizsardzība un drošība]] | 1265 | 44813 | 128 | 1 | 2026-12-21 |
+| [[topics/ukraina-un-krievija\|Ukraina un Krievija]] | 1256 | 18740 | 124 | 3 | 2026-12-20 |
+| [[topics/valsts-parvalde\|Valsts pārvalde]] | 1016 | 29927 | 151 | 6 | 2026-12-21 |
+| [[topics/imigracija\|Imigrācija]] | 975 | 22525 | 104 | 0 | 2026-12-21 |
+| [[topics/budzets-un-finanses\|Budžets un finanses]] | 876 | 156548 | 105 | 0 | 2026-12-21 |
+| [[topics/sociala-politika\|Sociālā politika]] | 733 | 32951 | 135 | 11 | 2026-12-21 |
+| [[topics/velesanas\|Vēlēšanas]] | 525 | 16383 | 118 | 2 | 2026-12-15 |
+| [[topics/arpolitika\|Ārpolitika]] | 464 | 3781 | 82 | 1 | 2026-12-20 |
+| [[topics/tieslietas\|Tieslietas]] | 446 | 77321 | 91 | 0 | 2026-12-21 |
+| [[topics/airbaltic\|airBaltic]] | 439 | 2255 | 85 | 1 | 2026-12-18 |
+| [[topics/valsts-kapitalsabiedribas\|Valsts kapitālsabiedrības]] | 421 | 6421 | 71 | 1 | 2026-12-20 |
+| [[topics/degviela-un-energetika\|Degviela un enerģētika]] | 418 | 27568 | 90 | 2 | 2026-12-19 |
+| [[topics/pasvaldibas\|Pašvaldības]] | 405 | 26231 | 78 | 0 | 2026-12-21 |
+| [[topics/izglitiba\|Izglītība]] | 385 | 28129 | 92 | 0 | 2026-12-21 |
+| [[topics/sabiedriskie-mediji\|Sabiedriskie mediji]] | 366 | 4342 | 66 | 0 | 2026-12-21 |
+| [[topics/es-politika\|ES politika]] | 362 | 1209 | 68 | 0 | 2026-12-20 |
+| [[topics/veselibas-aprupe\|Veselības aprūpe]] | 323 | 17561 | 80 | 0 | 2026-12-18 |
+| [[topics/pilsetvide\|Pilsētvide]] | 303 | 183 | 37 | 0 | 2026-12-21 |
+| [[topics/korupcija-un-knab\|Korupcija un KNAB]] | 298 | 6151 | 83 | 0 | 2026-12-21 |
+| [[topics/transports\|Transports]] | 256 | 26017 | 57 | 1 | 2026-12-20 |
+| [[topics/droni\|Droni]] | 242 | 787 | 46 | 0 | 2026-12-16 |
+| [[topics/valodu-politika\|Valodu politika]] | 233 | 5086 | 65 | 0 | 2026-12-20 |
+| [[topics/digitala-politika\|Digitālā politika]] | 216 | 7893 | 64 | 1 | 2026-12-21 |
+| [[topics/ekonomika-un-uznemejdarbiba\|Ekonomika un uzņēmējdarbība]] | 202 | 29533 | 54 | 0 | 2026-12-21 |
+| [[topics/nvo-un-pilsoniska-sabiedriba\|NVO un pilsoniskā sabiedrība]] | 195 | 1982 | 65 | 0 | 2026-12-18 |
+| [[topics/rail-baltica\|Rail Baltica]] | 180 | 4870 | 42 | 3 | 2026-12-18 |
+| [[topics/kultura\|Kultūra]] | 175 | 10300 | 60 | 1 | 2026-12-21 |
+| [[topics/pensijas\|Pensijas]] | 142 | 13312 | 51 | 0 | 2026-12-16 |
+| [[topics/lauksaimnieciba\|Lauksaimniecība]] | 142 | 8511 | 34 | 0 | 2026-12-17 |
+| [[topics/mezsaimnieciba\|Mežsaimniecība]] | 132 | 2430 | 36 | 0 | 2026-12-21 |
+| [[topics/vide\|Vide]] | 119 | 27234 | 45 | 0 | 2026-12-21 |
+| [[topics/sports\|Sports]] | 71 | 1243 | 37 | 0 | 2026-12-15 |
+| [[topics/saeimas-darbs\|Saeimas darbs]] | 63 | 45301 | 39 | 1 | 2026-12-11 |
+| [[topics/klimats\|Klimats]] | 50 | 3060 | 25 | 0 | 2026-12-17 |
 

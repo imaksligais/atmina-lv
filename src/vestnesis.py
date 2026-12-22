@@ -193,6 +193,48 @@ def is_saeima_transcript(title: str | None, content: str | None) -> bool:
     return bool(title and _TITLE_RE.match(title) and content and _TRANSCRIPT_RE.search(content))
 
 
+# Rindas sākums: pirmā stenogramma, ko vecais ceļš neapstrādāja (141308, ielādēta
+# 2026-10-23). Agrākās 30 apstrādāja pa dokiem; to pāri ir ārpus plāna tvēruma.
+TRANSCRIPT_LANE_START = "2026-10-23"
+
+
+def transcript_doc_sql(alias: str) -> str:
+    """Tas pats, kas `is_saeima_transcript`, kā SQL nosacījums `documents` rindai *alias*."""
+    return (f"({alias}.platform = 'vestnesis' "
+            f"AND ({alias}.title LIKE 'Latvijas Republikas Saeimas%' OR {alias}.title LIKE 'Latvijas Republikas 1_. Saeimas%') "
+            f"AND instr({alias}.content, 'Sēdes vadītāj') > 0)")
+
+
+def pending_transcripts(db, since: str) -> list[dict]:
+    """Stenogrammas (`scraped_at` >= *since*, LV, bet ne pirms `TRANSCRIPT_LANE_START`) ar neizlasītiem runātājiem.
+
+    ``pending`` — runātāji ar saiti bez `extracted_at`; ``missing`` — runātāji bez
+    saites (tos pieliek `plan_transcripts.py --link-missing`; cilvēka noņemtās saites
+    neskaita); ``done`` — jau izlasītie.
+    """
+    out = []
+    for doc_id, title, content in db.execute(
+        f"SELECT d.id, d.title, d.content FROM documents d WHERE {transcript_doc_sql('d')} "
+        "AND d.scraped_at >= ? ORDER BY d.id", (max(since, TRANSCRIPT_LANE_START),)
+    ).fetchall():
+        day = sitting_day(title)
+        speakers = set(assign_turns(db, content, day)[0])
+        linked: dict[int, bool] = {}
+        for pid, stamp in db.execute(
+            "SELECT politician_id, extracted_at FROM document_politicians WHERE document_id = ?", (doc_id,)
+        ):
+            linked[pid] = linked.get(pid, False) or stamp is not None
+        removed = {r[0] for r in db.execute(
+            "SELECT politician_id FROM document_politician_suppressions "
+            "WHERE document_id = ? AND scope = 'pair' AND lifted_at IS NULL", (doc_id,))}
+        pending = sorted(p for p in speakers if linked.get(p) is False)
+        missing = sorted(speakers - set(linked) - removed)
+        if pending or missing:
+            out.append({"document_id": doc_id, "sitting_day": day, "pending": pending, "missing": missing,
+                        "done": sum(1 for p in speakers if linked.get(p))})
+    return out
+
+
 def sitting_day(title: str | None) -> str | None:
     """Sēdes diena no virsraksta: PĒDĒJAIS datums (turpinājuma sēdes diena).
     Mērīts 2026-11-30: 40/40 stenogrammās virsraksta datums = galvenes datums."""

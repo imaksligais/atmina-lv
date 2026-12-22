@@ -1,14 +1,14 @@
 ---
 topic: Digitālā politika
-positions: 201
-votes: 7641
-politicians: 59
-contradictions: 0
-last_activity: '2026-12-11 00:00:00'
+positions: 216
+votes: 7893
+politicians: 64
+contradictions: 1
+last_activity: '2026-12-21 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
-- '[[persons/viktors-valainis|Viktors Valainis]]'
 - '[[persons/jazeps-basko|Jāzeps Baško]]'
+- '[[persons/viktors-valainis|Viktors Valainis]]'
 - '[[persons/andris-velps|Andris Velps]]'
 - '[[persons/guntars-vitols|Guntars Vītols]]'
 ---

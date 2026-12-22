@@ -17,7 +17,7 @@ pirms-attēlu kopas).
 
 **Inventārs 2026-08-05** (vaicājums: `Path("data").glob("*.db*")` + `stat`):
 29 faili, 15,6 GB kopā — dzīvā DB 2,18 GB, WAL/SHM blakusfaili ~0, `csp.db`
-0,2 MB (atsevišķs BACKLOG § Repo higiēna lēmums), un **23 momentuzņēmumi
+0,2 MB (atsevišķs lēmums, `backlog/repo-higiena.md`), un **23 momentuzņēmumi
 ~13,2 GB** (2026-04-19 → 2026-08-02).
 
 ## Noteikums
@@ -27,7 +27,7 @@ pirms-attēlu kopas).
    rindu, un atgriešanās notiktu pa rollback failiem, ne pa pilnu kopiju.
 2. **Mūžīgi glabā pierādījuma momentuzņēmumus** — failus, kas vārdiski citēti
    BACKLOG / CHANGELOG / Ne-darīt kā izmeklējuma pierādījums. Šobrīd divi,
-   abi kopš 2026-08-14 dzīvo `data/backups/` (WAL konsolidēts, astes noņemtas):
+   abi kopš 2026-11-21 dzīvo `D:/atmina-archive/db-backups/` (līdz tam `data/backups/`):
    `atmina.db.pre-vote-url-fix-20260427-154228.backup` — izšķirošais pierādījums
    `store_claim()` idempotences izmeklējumā (BACKLOG § Ne-darīt) — un
    `atmina.db.pre-vad-homonimu-purge-20260812` (VAD homonīmu sanācijas

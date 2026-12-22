@@ -1,10 +1,10 @@
 ---
 topic: Vēlēšanas
-positions: 515
+positions: 525
 votes: 16383
-politicians: 116
+politicians: 118
 contradictions: 2
-last_activity: '2026-12-10 00:00:00'
+last_activity: '2026-12-15 00:00:00'
 top_politicians:
 - '[[persons/alvis-hermanis|Alvis Hermanis]]'
 - '[[persons/jazeps-basko|Jāzeps Baško]]'

@@ -6,7 +6,7 @@ Latviešu video debašu un interviju pozīciju ekstrakcijas aģents.
 
 ## Kad lietot
 
-Pēc `python -m src.video_ingest finalize <slug>` — kad video transkripts ir DB ar `platform='video'` un `reviewed_at IS NULL`. Aģents izvelk politiķu pozīcijas per-speaker passes.
+Pēc `.venv/Scripts/python.exe -m src.video_ingest finalize <slug>` — kad video transkripts ir DB ar `platform='video'` un `reviewed_at IS NULL`. Aģents izvelk politiķu pozīcijas per-speaker passes.
 
 ## Kā izsaukt
 
@@ -47,4 +47,4 @@ PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest extract-clai
 - ASR kļūdu apzināšanās — labot quote'ā ar reasoning anotāciju
 - Pārtrauktas frāzes (cits speaker iejaucas) → empty
 
-Skat. arī `wiki/operations/operacijas.md § Video ingest` un `wiki/operations/video-setup.md`.
+Uzstādīšana un visas 4 fāzes: [video-setup.md](../video-setup.md).

@@ -1,13 +1,13 @@
 ---
 name: Līga Meņģelsone
 party: Apvienotais saraksts
-role: Saeimas deputāte
+role: Saeimas deputāte, Veselības ministrijas parlamentārā sekretāre
 relationship_type: tracked
-positions: 4
-votes: 138
+positions: 5
+votes: 254
 contradictions: 0
-mentioned_in: 58
-last_active: 2026-12-09
+mentioned_in: 59
+last_active: 2026-12-15
 top_topics:
 - Veselības aprūpe
 - Koalīcija un partijas
@@ -15,5 +15,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 2 claims
+- **30d:** 3 claims
 <!-- /SYNC-AUTO -->

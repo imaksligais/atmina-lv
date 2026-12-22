@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04",
+  "generated_at": "2026-12-18",
   "sessions": [
     {
       "year": 2022,
@@ -3108,6 +3108,46 @@
       "session_type": "regular",
       "uuid": "d79dcb99-7e22-4507-a661-7ec3bcbd6fee",
       "url": "https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm&nr=d79dcb99-7e22-4507-a661-7ec3bcbd6fee",
+      "convocation": 15
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "day": 10,
+      "session_type": "jautajumi",
+      "uuid": "3c22a668-0ee3-4e5e-967d-7f050c7d8ff8",
+      "url": "https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm&nr=3c22a668-0ee3-4e5e-967d-7f050c7d8ff8",
+      "convocation": 15
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "day": 10,
+      "session_type": "regular",
+      "uuid": "b80169a4-0e5d-4dc8-8449-8e899ae7c08e",
+      "url": "https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm&nr=b80169a4-0e5d-4dc8-8449-8e899ae7c08e",
+      "convocation": 15,
+      "continued_on": [
+        "2026-12-17",
+        "2026-12-18"
+      ]
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "day": 17,
+      "session_type": "jautajumi",
+      "uuid": "1aea4dd4-a151-4ad8-b753-077c643c3385",
+      "url": "https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm&nr=1aea4dd4-a151-4ad8-b753-077c643c3385",
+      "convocation": 15
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "day": 17,
+      "session_type": "regular",
+      "uuid": "08ed4243-1a91-4a58-8865-a79021f151ad",
+      "url": "https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm&nr=08ed4243-1a91-4a58-8865-a79021f151ad",
       "convocation": 15
     }
   ]

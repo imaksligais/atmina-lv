@@ -31,7 +31,7 @@ Ja `twikit` tiek atjaunots (piem., `pip install -U`), patches pazūd. Atjauno ar
 
 **Trade-off:** mentions FROM untracked autoriem (žurnālisti, sabiedrība) vairs netiek savākti. Tracked-to-tracked interakcijas — pretrunu signāls — saglabājas pilnībā.
 
-**Statuss 2026-05-16:** pēc Patch 5 (sk. § 2026-05-08) SearchTimeline atkal lietojams, bet `src/x_mentions.py` palika uz timeline-scan kā default, gaidot A/B. **ATRISINĀTS 2026-06-12:** pēc A/B (06-10..06-12, 0 kļūdu, ~5–7× ātrāk) default ir `search`; timeline = guardrail fallback + opt-in (sk. `wiki/CHANGELOG.md § 2026-06-12`). Augšminētais trade-off vairs neattiecas uz default ceļu.
+**Statuss 2026-05-16:** pēc Patch 5 (sk. § 2026-05-08) SearchTimeline atkal lietojams, bet `src/x_mentions.py` palika uz timeline-scan kā default, gaidot A/B. **ATRISINĀTS 2026-06-12:** pēc A/B (06-10..06-12, 0 kļūdu, ~5–7× ātrāk) default ir `search`; timeline = guardrail fallback + opt-in (sk. `wiki/CHANGELOG-arhivs.md` § 2026-06-12). Augšminētais trade-off vairs neattiecas uz default ceļu.
 
 **Long-term TODO:** ~~Reverse-engineer modern X TID generator~~ → **ATRISINĀTS 2026-05-08, sk. § zemāk.**
 
@@ -53,7 +53,7 @@ Patch 4 try/except wrapper paliek kā safety-net — ja regex atkal driftē, fal
 
 **Pārskata signāls:** ja `client.client_transaction.key == "AAAA..."` pēc request-a, X atkal mainījis. Palaid `.venv/Scripts/python.exe scripts/patch_twikit.py --refresh`. Ja regex driftē, atjauno regex divus pattern-us patch_twikit.py.
 
-**Saistītie:** commit `9d5a26a`, `wiki/CHANGELOG.md § 2026-05-08`, upstream PR https://github.com/d60/twikit/pull/410.
+**Saistītie:** commit `9d5a26a`, `wiki/CHANGELOG-arhivs.md` § 2026-05-08, upstream PR https://github.com/d60/twikit/pull/410.
 
 ## 2026-06-12: Viena slota 404 uz user_replies + search_tweet — ~~novecojis ct0~~ ATSAUKTS 2026-07-25
 
@@ -78,7 +78,15 @@ Patch 4 try/except wrapper paliek kā safety-net — ja regex atkal driftē, fal
 4. Pārejošs pēc `fetch_all_twitter` slodzes → rate-limit izsmelšana, nogaidi 15 min logu (guardrail `fetch_mentions` iekšā tāpat atkritīs uz timeline).
 5. **Krīt TIKAI `search_tweet` vienam slotam vairākos atsevišķos procesos, `user_replies` (arī strict) iet** → atver `x.com/search?q=Latvija&f=live` pārlūkā ar šo kontu. «Something went wrong» = X ierobežojis meklēšanu kontam; sīkfaili to nelabo (2026-11-28: slots 1, jauns `ct0` nepalīdzēja). Nekas nav jādara — `fetch_mentions` katru partiju pārceļ uz nākamo slotu (~6 lieki pieprasījumi skrējienā).
 
-**Saistītie:** `wiki/CHANGELOG.md § 2026-07-25 — twikit STRICT-404 cēlonis`, commit `2ee98668`.
+**Saistītie:** `wiki/CHANGELOG-arhivs.md` § 2026-07-25 — twikit STRICT-404 cēlonis, commit `2ee98668`.
+
+## 2026-12-12: bloķēts vai apturēts konts
+
+- **`AccountLocked`** (X kods 326) → operators atbloķē kontu x.com/account/access, tad ņem jaunu `auth_token` un `ct0` no vienas pārlūka sesijas (DevTools → Application → Cookies → `https://x.com`). 2026-12-12 sloti 2 un 3 pēc tā atkal 4/4.
+- **`AccountSuspended` ar X tekstu bez prefiksa** (`Your account is suspended…`; twikit šo izņēmumu met pie X kodiem 37 un 64) → konts apturēts. Jauni sīkfaili, visticamāk, nepalīdz (2026-12-12 nav mēģināts); vispirms atver kontu pārlūkā un izlasi X paziņojumu. Ja teksts sākas ar `status: 429`, tas ir twikit 429 zars (`_get_user_state()`); 2026-12-09 tāda kļūda pazuda pēc dažām minūtēm (`src/x_scraper.py::DEAD_ACCOUNT_ERRORS`).
+- **Slota 1 ceļš:** meklēšana bloķēta (11-28) → stingrie galapunkti krīt (12-09) → 12-12 konstatēts, ka konts apturēts. Domājamais cēlonis (nepierādīts) — X automatizācijas noteikšana: twikit ir neoficiāls klients, apturēšanu ziņo arī citi tā lietotāji ([upstream #359](https://github.com/d60/twikit/issues/359)).
+- **Sīkfailu nomaiņa:** vecais fails → `<N>.json.backup-<datums>`, jaunais tajā pašā formātā (`auth_token`, `ct0`), tad `scripts/probe_x_cookies.py` un `manifest.json` lauks `updated_at`. Kura konta sīkfaili tie ir, 2026-12-12 caur API noskaidrot neizdevās (`client.user()` un `get_user_by_id` atgrieza 403 HTML lapu); ja failā ir `twid`, tas nes konta ID.
+- **Jaunākas twikit versijas nav:** 2.3.3 ir jaunākā PyPI versija (2025-02), upstream kods nav mainīts kopš 2025-04. `pip install -U` neko nedod un nodzēš lokālos ielāpus.
 
 ## Kad šis trūkst, simptomi
 

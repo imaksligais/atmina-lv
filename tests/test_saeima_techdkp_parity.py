@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.p3_backfill_year_urllib import tech_dkp_url
+
 REPO = Path(__file__).resolve().parent.parent
 FIX = REPO / "tests" / "fixtures" / "saeima" / "techdkp"
 BASE = "https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf"
@@ -49,9 +51,8 @@ def _fx(name: str) -> str:
     return (FIX / name).read_text(encoding="utf-8")
 
 
-def _tech_url(level: int = 1, actual: bool = False) -> str:
-    return (f"{BASE}/getTechDKP?OpenAgent&dkp={POINT}&tLevel={level}"
-            + ("&actual=1" if actual else ""))
+def _tech_url(level: int = 1) -> str:
+    return f"{BASE}/getTechDKP?OpenAgent&dkp={POINT}&tLevel={level}"
 
 
 def _audit(tmp_path, monkeypatch, pages: dict[str, str], session: dict,
@@ -138,13 +139,14 @@ def test_live_session_is_audited_through_dashed_dkid_for_its_own_date(
     2026-11-17 — ar tām (backlog/saeima.md (h)); `nr=` bez domuzīmēm atdod tukšu
     darba kārtību (mērīts 2026-11-10), tāpēc abas formas → GUID ar domuzīmēm.
     `active=1` rīt rāda citu sēdi, tāpēc `nr={DkId}` punktu datumam jāsakrīt
-    ar prasīto dienu."""
+    ar prasīto dienu. 32-hex punkta UNID iet BEZ `&actual=1` arī dzīvā dienā: ar
+    to titania atbild tukšu (10.12. un 17.12.2026.); GUID to patur."""
     live = _session(day=day, uuid=None)
     pages = {
         live["url"]: f'var actualXML_DkId="{dkid}";\n'
                      'drawDKP_Hd("Saeimas sēde","","","IsActual","1");\n',
         f"{BASE}/DK?ReadForm&nr={UUID}": _fx("agenda_item42_2026-09-17.html"),
-        _tech_url(actual=True): _fx("getTechDKP_item42_2026-09-17.html"),
+        _tech_url(): _fx("getTechDKP_item42_2026-09-17.html"),
     }
     rc, calls = _audit(tmp_path, monkeypatch, pages, live,
                        {PARENT_VOTE, *SUB_VOTES}, ["--dates", f"2026-09-{day}", "--tech"])
@@ -153,6 +155,7 @@ def test_live_session_is_audited_through_dashed_dkid_for_its_own_date(
     assert rc == expect_rc, captured.err[-800:]
     if expect_rc == 0:
         assert "KOPĀ: darba kārtībā 6, trūkst 0" in captured.out
-        assert _tech_url(actual=True) in calls
+        assert _tech_url() in calls
+        assert tech_dkp_url(BASE, UUID, actual=True).endswith("&actual=1")
     else:
         assert "citu sēdi" in captured.err

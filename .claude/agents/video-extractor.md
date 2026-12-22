@@ -1,6 +1,6 @@
 ---
 name: video-extractor
-description: Per-speaker claim extraction from video transcripts (`platform='video'`). Reads labelled transcript, runs per-politician pass with timestamp-anchored source URLs, applies spoken-language self-checks (filleri, pārtraukumi, multi-speaker konteksts).
+description: Per-speaker claim extraction from video transcripts (`platform='video'`). Reads labelled transcript, runs per-politician pass with segment timestamps in `reasoning`, applies spoken-language self-checks (filleri, pārtraukumi, multi-speaker konteksts).
 model: opus
 ---
 
@@ -139,35 +139,15 @@ for handle, segs in segments_by_handle.items():
 ```
 
 > **T2 video specifika.** Idempotence ir uz `(opponent_id, source_url, topic)`, un
-> laika enkurs (`?t=N` / `#t=N`) padara katra segmenta URL unikālu — tāpēc viena
-> runātāja divas pozīcijas vienā tēmā NEsapludinās, ja katrai ir savs enkurs. Bet ja
-> divām pozīcijām sanāk **viens un tas pats enkurs** un viena tēma, otrā klusi
-> pazudīs ar `silent_dedup` ierakstu `failures`. Tāpēc iepriekšējais punkts nav
-> formalitāte.
+> `save_analysis()` URL ņem no `documents.source_url`, nevis no pozīcijas lauka. Laika
+> enkurs tajā nenonāk, tāpēc viena runātāja divas pozīcijas vienā tēmā no viena video
+> SAPLŪST: otrā pazūd ar `silent_dedup` ierakstu `failures`. Apvieno tās vienā pozīcijā
+> vai izvēlies divas precīzas tēmas (CLAUDE.md Data Contract #3).
 
-### Step 5: Source URL with timestamp
+### Step 5: Timestamp
 
-For each claim, build the URL:
-
-```python
-def make_source_url(video_url: str, start_sec: int) -> str:
-    if "youtube.com" in video_url or "youtu.be" in video_url:
-        # Strip existing &t=N if present, add fresh
-        from urllib.parse import urlparse, urlunparse, parse_qs, urlencode
-        parsed = urlparse(video_url)
-        qs = parse_qs(parsed.query)
-        qs.pop("t", None)
-        qs["t"] = [f"{start_sec}s"]
-        return urlunparse(parsed._replace(query=urlencode(qs, doseq=True)))
-    elif video_url.startswith("file://"):
-        return f"{video_url}#t={start_sec}"
-    else:
-        # Generic: fragment
-        base = video_url.split("#")[0]
-        return f"{base}#t={start_sec}"
-```
-
-Each claim's `source_url` = `make_source_url(video_url, segment_start_seconds)`. This makes `(opponent_id, source_url, topic)` unique per claim.
+The stored `source_url` is the document's own URL (see above). Put the segment's
+time in `reasoning` («[12:34]»), so a reader can find the passage.
 
 ### Step 6: Mark document reviewed
 

@@ -1,7 +1,7 @@
 ---
 party: JKP
 members: 2
-claims: 99
+claims: 127
 program_promises: 23
 contradictions: 0
 votes_par: 0
@@ -11,11 +11,11 @@ top_politicians:
 - Mārtiņš Štāls
 - Jānis Citskovskis
 top_topics:
+- Valsts kapitālsabiedrības
 - Valsts pārvalde
 - Korupcija un KNAB
 - Koalīcija un partijas
-- Valsts kapitālsabiedrības
-- Vēlēšanas
+- Pašvaldības
 ---
 
 <!-- SYNC-AUTO -->

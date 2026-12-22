@@ -169,7 +169,7 @@ paralēlu piemēru, kur pietiek ar diviem.
 - «uzsver» kā runas darbības vārds ir normāla ziņu valoda.
 - Bez semikolu virtenēm «X teica A; Y teica B; Z teica C».
 - Persona pirmajā pieminēšanā ar amatu un partiju, tālāk tikai uzvārds.
-- Teikums ≤25 vārdi kā norma; garāku sadali.
+- Teikums ≤25 vārdi kā norma; virs 30 (`src.lv_style.long_sentences()`) obligāti sadali.
 
 ## Self-check pirms store
 
@@ -192,8 +192,7 @@ Nosauc katru skaitli atskaitē.
 7. ✅ `[x.com](` skaits = 0; `Avoti:` rindu skaits = 0; aizliegto rāmju
    skaits = 0; treknraksts ārpus «Kas kustējās» = 0.
 8. ✅ «izskatīti N kandidāti, izvēlēti K» + iemesls katram noraidītajam.
-9. ✅ Tokenu skaits, ko aģents iztērēja (spec § 7 mērījums pret 2026-10-11
-   pārskatu).
+9. ✅ `src.lv_style.long_sentences(<proza>)` == [].
 10. ✅ `## Vizuālais brief` bloks beigās.
 11. ✅ Katra nedēļas diena prozā pārbaudīta pret avotu; atskaitē «dienas N:
     no avota teksta K, no tvīta M, publicēšanas formulējums P».
@@ -208,8 +207,6 @@ Nosauc katru skaitli atskaitē.
 
 Tavs darbs beidzas ar `store_context_note()` + atskaiti operatoram. Render/deploy soļus izpilda operators vai `/dienas-rutina` analogs — tu tos neierosini un neizpildi pats. Ja atskaitē iesaki publicēt, saki to kā ieteikumu ar nosauktu pamatojumu, ne kā izpildītu soli.
 
-*(Šis nesējs pievienots 2026-08-09: CLAUDE.md § Publish pause nosauc dienas UN nedēļas pārskatu vienā elpas vilcienā, bet 17 nesēju failos publicēšanas vārti nedēļas pusē neparādījās nevienu reizi — dienas pusi nes `/dienas-rutina`, nedēļas pusei nesēja nebija.)*
-
 ## Storage
 ```python
 from src.tools import store_context_note
@@ -218,14 +215,6 @@ store_context_note(topic="nedēļas analīze START līdz END",
 ```
 
 ## Izvietojums mājaslapā
-Nedēļas brief patur savu URL/slug (`/blog/nedela-YYYY-MM-DD.html`) un parādās
-mājaslapā kā **viena kartīte 3-slotu "Jaunākie pārskati" režģī** (kārtots pēc
-SATURA datuma — nedēļas pārskatam pēc nedēļas BEIGU dienas, un tas uzvar
-neizšķirtu pret tās dienas dienas pārskatu; `created_at` tikai kā pēdējais
-kritērijs, kopš 2026-09-14 — līdz tam `created_at DESC`, un labots vecs dienas
-pārskats izlēca režģa augšā pāri svaigajam nedēļas pārskatam), atšķirts ar
-`type_label` "Nedēļas pārskats" — **NE** ar atsevišķu
-hero/banneri (operatora lēmums 2026-04-22: mājaslapa jau velta vietu pārskatiem;
-otrs nedēļas-specifisks slots = lieks troksnis). Negaidi un nepieprasi īpašu
-hero — ja nedēļai kādreiz vajag vairāk prominences, tas ir atsevišķs redakcijas
-lēmums, ne noklusējuma koda ceļš.
+URL ir `/blog/nedela-YYYY-MM-DD.html`; mājaslapā tā ir viena kartīte režģī
+«Jaunākie pārskati», kārtota pēc nedēļas BEIGU dienas. Atsevišķu hero vai
+banneri neprasi (operatora lēmums 2026-04-22).

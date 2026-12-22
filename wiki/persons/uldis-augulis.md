@@ -18,6 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/lauksaimnieciba|Lauksaimniecība]] (38%), [[topics/mezsaimnieciba|Mežsaimniecība]] (15%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (6%)
-- **30d:** 4 claims, 0.4× bāzes līnija
 - **Spriedzes:** [[persons/kaspars-briskens|Kaspars Briškens]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

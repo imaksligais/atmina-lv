@@ -29,6 +29,7 @@ Likums nodrošina vides kvalitātes saglabāšanu un atjaunošanu, kā arī daba
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [100/Lp15](/likumprojekti/100-lp15.html) | Grozījumi Jūras vides aizsardzības un pārvaldības likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | procesā | 17.12.2026 |
 | [48/Lp15](/likumprojekti/48-lp15.html) | Grozījumi Jūras vides aizsardzības un pārvaldības likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 10.12.2026 |
 | [1420/Lp14](/likumprojekti/1420-lp14.html) | Grozījumi Jūras vides aizsardzības un pārvaldības likumā | 1. lasījums (procesā) | 24.09.2026 |
 | [1269/Lp14](/likumprojekti/1269-lp14.html) | Grozījumi Vides aizsardzības likumā | 2. lasījums (pieņemts) | 27.05.2026 |

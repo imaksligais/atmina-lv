@@ -50,7 +50,8 @@ link_politician_to_document(document_id=78573, politician_id=243, role="subject"
 **Avots:** `src/analyze.py`
 Saglabā analīzi + apgalvojumus + automātiski atzīmē reviewed dokumentus. Viens izsaukums visam.
 - `sentiment` vienmēr `0.0` (neitrāls)
-- `claims` = saraksts ar dict: {document_id, topic, stance, quote, confidence, reasoning, salience, source_url, stated_at, **claim_type**}
+- `claims` = saraksts ar dict: {document_id, topic, stance, quote, **support**, confidence, reasoning, salience, source_url, stated_at, **claim_type**}
+  - `support` pozīcijām ir obligāts: 1–3 burtiski fragmenti no ŠĪ dokumenta teksta. Bez tā pozīcija netiek glabāta (`failures`: `missing_support` / `support_not_in_source`)
   - `claim_type` ir neobligāts; noklusējums `'position'` (mediju/X retorika). `@claim-extractor` to nekad nemaina. `'saeima_vote'` ir rezervēts `@saeima-tracker` balsojumu ierakstiem un to uzstāda `generate_claims_from_votes()` automātiski.
 - `empty_doc_ids` = dokumentu ID, ko skatījies bet neizvilki claims (ceremoniāli/dublikāti). Obligāts, lai tie netiktu atkal atgriezti backlog.
 - **Atomicity (S10, 2026-04-11):** viss analīzes + claims + reviewed-docs saglabājums iet vienā SQLite transakcijā. Katastrofāls DB write failure (disk full, lock timeout) atgriež `status="failed"` ar `transaction_rolled_back` failure un pilnībā atceļ izmaiņas. Validation-level drops (missing source_url) paliek best-effort skip ar `status="partial"`.
@@ -229,7 +230,8 @@ pending = get_pending_politicians(days=1)
 docs = get_politician_documents(pid=42)
 existing = get_existing_claims(pid=42)
 # Analizē docs, salīdzini ar existing, sagatavo claims sarakstu
-save_analysis(pid=42, analysis_date="2026-04-08", sentiment=0.0, topics=[...], quotes=[...], brief="...", confidence=0.6, claims=[...])
+save_analysis(pid=42, analysis_date="2026-04-08", sentiment=0.0, topics=[...], quotes=[...], brief="...", confidence=0.6,
+              claims=[{..., "support": ["burtisks fragments no dokumenta"]}])   # lauki — § save_analysis; pēc tam izlasi atgrieztos `failures`
 ```
 
 ### Pārbaudi ingest vēsturi

@@ -8,6 +8,7 @@ from src.coalition import party_short_name
 from src.contradiction_labels import SEVERITY_LV, lower_first
 from src.db import get_db, now_lv_dt
 from src.lv_text import split_name
+from src.vestnesis import transcript_doc_sql
 
 # A claim belongs to a given day's brief if it was stated that day OR extracted
 # (created) that day about a statement made within the last 7 days. The
@@ -196,10 +197,17 @@ _NOT_ALREADY_BRIEFED_SQL = (
     f"AND _nb.topic = '{DAILY_BRIEF_TOPIC_PREFIX}' || date(c.stated_at) "
     "AND _nb.created_at > c.created_at)"
 )
+# Stenogramma nāk 5–12 dienas pēc sēdes, un viena sēde ir 30–115 pozīcijas: caur
+# `created_at` zaru tās visas nonāktu apstrādes dienas pārskatā. Tās pieder tikai
+# sēdes dienai (operators 2026-12-22, stenogrammu plāna D fāze).
+_NOT_TRANSCRIPT_SQL = (
+    "NOT EXISTS (SELECT 1 FROM documents _dt WHERE _dt.id = c.document_id "
+    f"AND {transcript_doc_sql('_dt')})"
+)
 _BRIEF_DAY_WINDOW_SQL = (
     "(date(c.stated_at) = ? OR "
     "(date(c.created_at) = ? AND date(c.stated_at) >= date(?, '-7 days') "
-    f"AND {_NOT_ALREADY_BRIEFED_SQL}))"
+    f"AND {_NOT_ALREADY_BRIEFED_SQL} AND {_NOT_TRANSCRIPT_SQL}))"
 )
 
 # Skeleta pozīciju predikāts = dienas logs BEZ neizskatītajām (2026-10-10).
@@ -330,7 +338,7 @@ def brief_day_politician_ids(db) -> dict[str, set[int]]:
             SELECT date(c.created_at), c.opponent_id FROM claims c
             WHERE c.claim_type = 'position' AND {_NOT_NEEDS_REVIEW_SQL}
               AND date(c.stated_at) >= date(c.created_at, '-7 days')
-              AND {_NOT_ALREADY_BRIEFED_SQL}
+              AND {_NOT_ALREADY_BRIEFED_SQL} AND {_NOT_TRANSCRIPT_SQL}
             UNION
             SELECT date(detected_at, ?), opponent_id FROM contradictions
             WHERE COALESCE(confirmed, 1) = 1""",
@@ -482,10 +490,23 @@ _TENDENCE_PREFIX = re.compile(
 )
 
 
+def _capitalise_first_word(text: str) -> str:
+    """Lielais burts pirmajam BURTAM — teksts var sākties ar «.
+
+    Nemaina, ja pirms burta ir cipars («2027. gada …») vai pirmajā vārdā jau ir
+    lielais burts («airBaltic»).
+    """
+    m = re.match(r"[^\w\s]*([^\W\d_]+)", text)
+    if not m or not m.group(1).islower():
+        return text
+    i = m.start(1)
+    return text[:i] + text[i].upper() + text[i + 1:]
+
+
 def format_context_note(content: str) -> str:
     """Sagatavo konteksta piezīmes tekstu Markdown renderim (2026-09-05).
 
-    Divas lietas, abas tikai izkārtojums — vārdus nemaina:
+    Divas lietas, abas tikai izkārtojums — vārdus nemaina (izņemot pirmo burtu):
 
     1. **Tukšas rindas ap ``- `` sarakstu.** Piezīmes raksta ievadu, tad
        ``- `` rindas, tad noslēguma teikumu bez tukšām rindām starp tiem.
@@ -495,7 +516,8 @@ def format_context_note(content: str) -> str:
        bloks. Šeit pirms pirmā un pēc pēdējā saraksta punkta ieliek tukšu
        rindu.
     2. **``Tendence (YYYY-MM-DD, virsraksts):`` prefikss** kļūst par kastes
-       pirmo rindkopu treknrakstā ar datumu, nevis par ievada teikuma sākumu.
+       pirmo rindkopu treknrakstā ar datumu, nevis par ievada teikuma sākumu;
+       virsraksts un teksts aiz tā sākas ar lielo burtu.
 
     Piezīme bez prefiksa un bez saraksta atgriežas nemainīta.
     Vārti: ``tests/test_brief_context_note_layout.py``.
@@ -504,15 +526,10 @@ def format_context_note(content: str) -> str:
     m = _TENDENCE_PREFIX.match(text)
     heading = None
     if m:
-        title = m.group("title").strip()
-        # Lielais burts pirmajam BURTAM — virsraksts var sākties ar «.
-        # Ja pirms burta ir cipars («2027. gada …»), burtu nemaina.
-        i = next((k for k, ch in enumerate(title) if ch.isalnum()), 0)
-        if title[i:i + 1].isalpha():
-            title = title[:i] + title[i:i + 1].upper() + title[i + 1:]
+        title = _capitalise_first_word(m.group("title").strip())
         y, mo, d = m.group("date").split("-")
         heading = f"**{title}** · {d}.{mo}.{y}"
-        text = text[m.end():]
+        text = _capitalise_first_word(text[m.end():])
 
     out: list[str] = []
     prev_list = False

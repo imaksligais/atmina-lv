@@ -618,7 +618,8 @@ def bill_votes_missing_summary(db, vote_date: str) -> tuple[int, list[tuple[int,
 
     Likumprojekta numurs tiek atpazīts jebkuram sasaukumam (`/Lp14`, `/Lm14`,
     `/Lp15` …): 15. Saeima sanāk pēc 2026-10-03 vēlēšanām, un ar piesietu `14`
-    saucējs kristu līdz 0.
+    saucējs kristu līdz 0. Deputātu pieprasījumi (`/P15`) skaitās līdzi kopš
+    2026-12-21: to balsojumam kopsavilkums ir tikpat obligāts.
 
     Atgriež `(checked, missing)`: `checked` = šī datuma balsojumi ar likumprojekta
     numuru motīvā (saucējs — 0 nozīmē, ka nav ko pārbaudīt, nevis tīru rezultātu);
@@ -626,7 +627,7 @@ def bill_votes_missing_summary(db, vote_date: str) -> tuple[int, list[tuple[int,
     """
     rows = db.execute(
         "SELECT id, motif, summary FROM saeima_votes"
-        " WHERE vote_date = ? AND motif GLOB '*/L[pm][0-9]*)*'"
+        " WHERE vote_date = ? AND (motif GLOB '*/L[pm][0-9]*)*' OR motif GLOB '*/P[0-9]*)*')"
         " ORDER BY id",
         (vote_date,),
     ).fetchall()

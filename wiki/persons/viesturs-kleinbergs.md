@@ -3,11 +3,11 @@ name: Viesturs Kleinbergs
 party: Progresīvie
 role: Rīgas mērs
 relationship_type: tracked
-positions: 86
+positions: 89
 votes: 0
 contradictions: 0
-mentioned_in: 1668
-last_active: 2026-12-09
+mentioned_in: 1686
+last_active: 2026-12-16
 top_topics:
 - Pašvaldības
 - Pilsētvide
@@ -17,7 +17,7 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (33%), [[topics/pilsetvide|Pilsētvide]] (22%), [[topics/transports|Transports]] (12%)
-- **30d:** 5 claims, 0.4× bāzes līnija
-- **Spriedzes:** [[persons/viktors-valainis|Viktors Valainis]] (3 uzbrukumi), [[persons/maris-sprindzuks|Māris Sprindžuks]] (1 spriedze)
+- **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (31%), [[topics/pilsetvide|Pilsētvide]] (22%), [[topics/transports|Transports]] (12%)
+- **30d:** 7 claims, 0.6× bāzes līnija
+- **Spriedzes:** [[persons/viktors-valainis|Viktors Valainis]] (3 uzbrukumi), [[persons/maris-sprindzuks|Māris Sprindžuks]] (2 spriedzes)
 <!-- /SYNC-AUTO -->

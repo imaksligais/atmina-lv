@@ -59,12 +59,10 @@ GROUPS = [
     ("x.html", ".xv1-item-when", LV_SHORT),
 ]
 
-# Statistika: «Atj. 07.09.2026». Dzīvā vietne rāda curated/ iesaldētās lapas;
-# veidnes (generate_statistika) — tās pašas klases.
+# Statistika: «Dati atjaunoti 07.09.2026».
 STAT_GROUPS = [
-    ("statistika.html", ".stat-footer span", LV),
-    ("statistika.html", ".stat-hero-meta strong", LV),
-    ("statistika/*.html", ".stat-detail-meta span", LV),
+    ("statistika.html", ".pagehead-metric-value", LV),
+    ("statistika/*.html", ".stat-source-note", LV),
 ]
 
 
@@ -116,13 +114,9 @@ def test_time_datetime_attribute_stays_iso(rendered_site):
         assert LV.fullmatch(t.get_text(strip=True)), t.get_text(strip=True)
 
 
-@pytest.mark.parametrize("where", ["curated", "generator"])
-def test_statistika_update_dates_are_latvian(rendered_site, where):
-    """Recenzija M2: «Atj. 2026-09-07» ×21 iesaldētajās curated lapās un
-    generate_statistika veidnēs (statistika.py `[:10]`)."""
-    root = (Path(__file__).resolve().parents[1] / "curated" / "atmina"
-            if where == "curated" else rendered_site)
+def test_statistika_update_dates_are_latvian(rendered_site):
+    """Recenzija M2: «Atj. 2026-09-07» ×21 (statistika.py `[:10]`)."""
     counts: dict[str, int] = {}
-    errors = check_visible_dates(root, counts, STAT_GROUPS)
-    print(f"\n{where}: " + ", ".join(f"{k} {n}" for k, n in counts.items()))
+    errors = check_visible_dates(rendered_site, counts, STAT_GROUPS)
+    print("\n" + ", ".join(f"{k} {n}" for k, n in counts.items()))
     assert not errors, "\n".join(errors)

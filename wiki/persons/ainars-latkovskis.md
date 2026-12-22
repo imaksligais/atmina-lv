@@ -3,20 +3,20 @@ name: Ainars Latkovskis
 party: Jaunā Vienotība
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 28
-votes: 8044
+positions: 30
+votes: 8148
 contradictions: 0
-mentioned_in: 312
-last_active: 2026-12-11
+mentioned_in: 323
+last_active: 2026-12-20
 top_topics:
 - Aizsardzība un drošība
-- Imigrācija
 - Koalīcija un partijas
+- Imigrācija
 - Korupcija un KNAB
-- airBaltic
+- Ukraina un Krievija
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (25%), [[topics/imigracija|Imigrācija]] (14%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (14%)
-- **30d:** 4 claims, 0.6× bāzes līnija
+- **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (23%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (17%), [[topics/imigracija|Imigrācija]] (13%)
+- **30d:** 6 claims, 0.9× bāzes līnija
 <!-- /SYNC-AUTO -->

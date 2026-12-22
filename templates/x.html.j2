@@ -33,6 +33,9 @@
     <aside class="xv1-aside">
       <details class="xv1-aside-section" open>
         <summary class="xv1-rail-title">Pieminētākie · pēdējās 7 dienas</summary>
+        {%- if metrics.mentions_incomplete %}
+        <p><small class="muted">Pieminējumu dati ir nepilnīgi. Abu nedēļu skaitļi nav tieši salīdzināmi.</small></p>
+        {% endif %}
         <div class="xv1-mention-list">
           {% for m in top_mentioned %}
           <button class="xv1-mention-row" type="button"

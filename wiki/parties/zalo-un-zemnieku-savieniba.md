@@ -1,9 +1,9 @@
 ---
 party: Zaļo un Zemnieku savienība
 members: 21
-claims: 816
+claims: 837
 program_promises: 21
-contradictions: 1
+contradictions: 0
 votes_par: 75481
 votes_pret: 17094
 votes_atturas: 17603

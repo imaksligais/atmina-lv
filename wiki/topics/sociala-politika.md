@@ -1,14 +1,14 @@
 ---
 topic: Sociālā politika
-positions: 599
-votes: 32782
-politicians: 124
+positions: 733
+votes: 32951
+politicians: 135
 contradictions: 11
-last_activity: '2026-12-10 00:00:00'
+last_activity: '2026-12-21 00:00:00'
 top_politicians:
 - '[[persons/elina-treija|Elīna Treija]]'
+- '[[persons/matiss-zuravlevs|Matīss Žuravļevs]]'
+- '[[persons/ilze-indriksone|Ilze Indriksone]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
-- '[[persons/andris-velps|Andris Velps]]'
-- '[[persons/reinis-uzulnieks|Reinis Uzulnieks]]'
 - '[[persons/janis-hermanis|Jānis Hermanis]]'
 ---

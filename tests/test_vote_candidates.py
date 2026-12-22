@@ -120,6 +120,31 @@ def test_sitting_day_votes_are_put_next_to_the_older_positions_they_touch(env, c
     assert "vote:5" not in out and "44/Lp14" not in out  # sēdes vadība un sveša balss paliek ārā
 
 
+def test_hunt_preparation_covers_every_voter_and_every_named_sitting_day(env, tmp_path, monkeypatch, capsys):
+    """04.12.2026: 39 (deputāts, sēdes diena) pāriem `--votes-day` neviens nepalaida, jo to vajadzēja atcerēties."""
+    import src.routine
+    monkeypatch.setattr(src.routine, "hunt_scope", lambda db, day: {
+        "claim_ids": [env], "politician_ids": [1, 2], "voter_ids": [1, 2], "votes_days": {1: ["2026-03-01"]}})
+    out_dir = tmp_path / "hunt"
+    assert script.main(["--hunt", "--day", "2026-03-10", "--out", str(out_dir)]) == 0
+    assert sorted(p.name for p in out_dir.iterdir()) == ["votes-1.txt", "votes-2.txt", "votesday-1-2026-03-01.txt"]
+    assert "LIKUMPROJEKTS 11/Lp14" in (out_dir / "votesday-1-2026-03-01.txt").read_text(encoding="utf-8")
+    out = capsys.readouterr().out
+    assert "balsotāji 2, grupas 1; sēžu dienu saraksti 1" in out and "groups=['G1']" in out
+
+    # Vakara kārta: pēcpusdienas pēdā jau nosaukta pozīcija otrreiz neiet, un jaunas grupas neviens nepārraksta.
+    # Bet pozīcija pēdā bez paša balsotāja nozīmē, ka viņa balsojumi nav pārbaudīti.
+    evening = tmp_path / "evening"
+    for traced_voters, left in (([1], 1), ([1, 2], 0)):
+        src.routine.log_hunt_trace(claim_ids=[env], politician_ids=traced_voters, found=0, rejected_candidates=[],
+                                   day="2026-03-10", db_path=src.db.DB_PATH)
+        out_n = tmp_path / f"evening{left}"
+        assert script.main(["--hunt", "--new-only", "--day", "2026-03-10", "--out", str(out_n)]) == 0
+        assert f"pozīcijas 0 no 1, balsotāji {left}" in capsys.readouterr().out
+    assert script.main(["--hunt", "--new-only", "--day", "2026-03-10", "--out", str(evening)]) == 0
+    assert list(evening.iterdir()) == []
+
+
 def test_brief_skeleton_states_what_each_named_vote_decided_and_quotes_only_the_agendas_outcome(env):
     from src.briefs import generate_daily_brief
 

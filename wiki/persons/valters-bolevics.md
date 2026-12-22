@@ -4,9 +4,9 @@ party: Apvienotais saraksts
 role: Saeimas deputāts (mandāts uz laiku)
 relationship_type: tracked
 positions: 7
-votes: 121
+votes: 127
 contradictions: 0
-mentioned_in: 38
+mentioned_in: 44
 last_active: 2026-12-10
 top_topics:
 - Valsts kapitālsabiedrības

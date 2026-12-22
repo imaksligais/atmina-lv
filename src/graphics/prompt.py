@@ -64,8 +64,7 @@ DEFAULT_STYLE: str = "editorial"
 # source of truth so the per-day thread scripts stop drifting into divergent
 # sepia formulas. Distinct from STYLE_VARIANTS (those are the brief poster, WITH
 # a rendered headline); tweet/thread images are always text-free, metaphor-only.
-# House-style rationale + the manual thread recipe this serves live in
-# wiki/operations/social-agent.md § "Manuālais dienas-pārskata pavediens".
+# The thread recipe this serves lives in .claude/commands/social-thread.md.
 # 2026-10-11 (operators): gravīras svītrojums + «textured aged paper» ar Codex
 # deva graudainu, netīru virsmu; tīrā formula salīdzinājumā bija «daudz labāka».
 SEPIA_STYLE: str = (
@@ -123,7 +122,7 @@ STYLE_VARIANTS["sepia_photo"] = SEPIA_PHOTO_STYLE
 # Subject exclusions shared by BOTH constraint variants below, so the two lists
 # cannot drift apart again. Until 2026-09-13 both carried a blanket "national
 # flags" ban, which contradicted the agent prompt's Latvian-setting rule
-# (.claude/agents/graphics-designer.md § «Vide attēlos ir LATVISKA», operator
+# (.claude/agents/graphics-designer.md — Latvian setting, operator
 # decision 2026-08-21: the Saeima hall is described WITH "Latvijas + ES
 # karogi"); image #324 with both flags was approved that day. The flag rule is
 # therefore explicit: Latvia + EU as setting elements yes, anything else no.

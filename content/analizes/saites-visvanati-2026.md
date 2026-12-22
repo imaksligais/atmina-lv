@@ -15,7 +15,7 @@ og:
   gap: "3 gadi"
   stats:
     - {value: "69 saites", note: "katrai — avots, periods un pierādījuma līmenis"}
-    - {value: "36 kartītes", note: "cilvēki, uzņēmumi, iestādes un likumi"}
+    - {value: "35 kartītes", note: "cilvēki, uzņēmumi, iestādes un likumi"}
 ---
 
 # Kas ar ko saistīts: pilsonības, institūts un uzņēmumi
@@ -45,7 +45,9 @@ Saite nav pārkāpums. Tāfele nepierāda, ka pilsonība pirkta, ieguldījums ir
 
 ## Labojumi
 
-Labojumu pagaidām nav. Papildinājumi:
+- 2026\. gada 22. decembrī labots: AS «LIGHTS» pieder 25 % AS «LIGHTS Medical» akciju; iepriekš tāfele rādīja 24. oktobra stāvokli, 20 %. Izņemta kartīte par privātpersonu ar 5 %, jo tagadējā akcionāru sarakstā tās nav. Pievienots Kanana Višvanata amats AS «LIGHTS Medical» padomē. AS «LIGHTS» kartītē pievienota žurnāla «Ir» ziņa par astoņām atļaujām. Tagad tāfelē ir 35 kartītes un 69 saites.
+
+Papildinājumi:
 
 - 2026\. gada 25. oktobrī pievienotas LIGHTS projekta vietnes partneru saites, LZA nodaļas loma goda doktora grāda piešķiršanā un Zoar HK parāda un galvojuma saites. Pievienota izpētes norāde un atjaunoti tāfeles skaitļi.
 

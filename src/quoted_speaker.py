@@ -429,6 +429,29 @@ def _is_relay_quote_tweet(platform: str | None, source_url: str | None) -> bool:
     return bool(m) and m.group(1).lower() in RELAY_QUOTE_HANDLES
 
 
+def _retweet_without_original(db, row, authors: set[tuple[int, str]]) -> bool:
+    """A first-party handle in an RT prefix is a lead, never an attribution."""
+    if (row["platform"] not in ("twitter", "x_mention") or is_project_account_url(row["source_url"] or "")
+            or is_project_account_retweet(row["content"] or "")):
+        return False
+    m = re.fullmatch(r"RT @([A-Za-z0-9_]+):\s*(.+)", row["content"].strip(), re.S)
+    if not m or (row["politician_id"], m[1].lower()) not in authors:
+        return False
+    # Compare against the author's own posts, not identical words copied by a third party.
+    body = " ".join(m[2].split())
+    originals = db.execute(
+        """SELECT d.source_url, d.content FROM document_politicians dp
+           JOIN documents d ON d.id=dp.document_id
+           WHERE dp.politician_id=? AND d.platform IN ('twitter','x_mention')
+             AND d.content NOT LIKE 'RT @%'""", (row["politician_id"],),
+    )
+    for url, content in originals:
+        author = _TWEET_AUTHOR_RE.search(url or "")
+        if author and author[1].lower() == m[1].lower() and " ".join(content.split()) == body:
+            return False
+    return True
+
+
 def recovery_survey(db, days: int = 1) -> dict[str, Any]:
     """Junction-atgūšanas apsekojums: citētie `mentioned` runātāji, ko neviens
     ekstrakcijas slots nav apstrādājis (``extracted_at IS NULL``).
@@ -457,6 +480,7 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
       tvītos atradās tikai nejauši; citos tvītos tā ir uzruna, ne runa, un tie
       neieskaitās nevienā joslā. Aģents nosaka ``stated_at`` = tvīta Latvijas
       diena, ja tvīts raidījuma dienu nenosauc.
+    * ``retweet_author`` — pārpublicēts autora teksts, ja viņa paša ieraksts nav atrasts.
     * ``blind_no_subject`` — pārējie doki ar tādu pašu neapstrādātu `mentioned`
       pāri, bet bez neviena aktīva subjekta; tikai skaitlis (doku), ne rinda.
 
@@ -542,6 +566,13 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
     checked_keys = set(inversion_keys)
     beside: list[dict[str, Any]] = []
     relay_quote: list[dict[str, Any]] = []
+    authors = {(pid, handle.lower()) for pid, handle in db.execute(
+        """SELECT sa.opponent_id, sa.handle FROM social_accounts sa
+           JOIN tracked_politicians tp ON tp.id=sa.opponent_id
+           WHERE sa.active=1 AND sa.platform='twitter' AND sa.feed_type='first_party'
+             AND tp.relationship_type='tracked' AND sa.handle IS NOT NULL"""
+    )}
+    retweet_author = []
     blind_docs: set[int] = set()
     already_claimed: set[tuple[int, int]] = set()
     evaluated = _evaluated_pairs(db)
@@ -566,6 +597,9 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
                 checked_keys.add(key)
                 relay_quote.append(_pair(r["document_id"], r["politician_id"], r["name"],
                                          r["platform"], r["content"], r["name_forms"]))
+            elif key not in inversion_keys and _retweet_without_original(db, r, authors):
+                checked_keys.add(key)
+                retweet_author.append(_pair(*key, r["name"], r["platform"], r["content"], r["name_forms"]))
             else:
                 blind_docs.add(r["document_id"])
             continue
@@ -581,7 +615,7 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
         p: {"inversion": 0, "beside_subject": 0} for p in DEFAULT_INVERSION_PLATFORMS
     }
     for band, pairs in (("inversion", inversion), ("beside_subject", beside),
-                        ("relay_quote", relay_quote)):
+                        ("relay_quote", relay_quote), ("retweet_author", retweet_author)):
         for p in pairs:
             by_platform.setdefault(p["platform"], {"inversion": 0, "beside_subject": 0})
             by_platform[p["platform"]][band] = by_platform[p["platform"]].get(band, 0) + 1
@@ -594,6 +628,7 @@ def recovery_survey(db, days: int = 1) -> dict[str, Any]:
             "inversion": inversion,
             "beside_subject": beside,
             "relay_quote": relay_quote,
+            "retweet_author": retweet_author,
             "blind_no_subject": {"docs": len(blind_docs)},
         },
         "by_platform": by_platform,
@@ -616,7 +651,7 @@ def format_recovery_line(survey: dict[str, Any]) -> str:
             parts.append(f"{p} {n}")
     bands = survey["bands"]
     total = (len(bands["inversion"]) + len(bands["beside_subject"])
-             + len(bands.get("relay_quote", [])))
+             + len(bands.get("relay_quote", [])) + len(bands.get("retweet_author", [])))
     blind = bands["blind_no_subject"]["docs"]
     line = (f"ATGŪŠANA: {total} {lv_pairs(total)} ({' / '.join(parts)}), "
             f"aklā zona {blind} {_lv_plural(blind, 'doks', 'doku')}")

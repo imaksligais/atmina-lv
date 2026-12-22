@@ -3,11 +3,11 @@ name: Guntis Pujāts
 party: ''
 role: Valsts robežsardzes priekšnieks, ģenerālis
 relationship_type: neutral
-positions: 20
+positions: 22
 votes: 0
 contradictions: 0
-mentioned_in: 57
-last_active: 2026-12-07
+mentioned_in: 59
+last_active: 2026-12-18
 top_topics:
 - Imigrācija
 - Aizsardzība un drošība
@@ -15,5 +15,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 3 claims
+- **30d:** 4 claims, 1.3× bāzes līnija
 <!-- /SYNC-AUTO -->

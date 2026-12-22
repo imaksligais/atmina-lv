@@ -3,18 +3,19 @@ name: Regīna Ločmele
 party: Latvija Pirmajā Vietā
 role: Saeimas deputāte
 relationship_type: tracked
-positions: 4
-votes: 139
+positions: 8
+votes: 258
 contradictions: 0
-mentioned_in: 64
-last_active: 2026-11-26
+mentioned_in: 69
+last_active: 2026-12-10
 top_topics:
+- Tieslietas
 - Ekonomika un uzņēmējdarbība
 - Koalīcija un partijas
-- Tieslietas
-- airBaltic
+- Sociālā politika
+- Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 2 claims
+- **30d:** 5 claims
 <!-- /SYNC-AUTO -->

@@ -1,6 +1,6 @@
 # Aģenti — Indekss
 
-_Atjaunots: 2026-11-09_
+_Atjaunots: 2026-12-21_
 
 Specializēti Claude Code subagenti atmina platformai. Katrs aģents pilda vienu šauri definētu lomu dienas, nedēļas vai notikumu rutīnās.
 
@@ -15,20 +15,20 @@ Specializēti Claude Code subagenti atmina platformai. Katrs aģents pilda vienu
 | [@claim-extractor](claim-extractor.md) | Pozīciju ekstrakcija no dokumentiem | Dienas rutīnas solī pēc dokumentu ielādes |
 | @stance-checker (`.claude/agents/stance-checker.md`) | Neatkarīga dienas pozīciju pārbaude pret avotu (tikai lasa, iesaka labojumus) | Dienas rutīnā pēc ekstrakcijas, pirms pretrunām (`/dienas-rutina` solis 2d; pastāvīgs kopš 2026-11-09) |
 | [@contradiction-hunter](contradiction-hunter.md) | Retorika↔balsojums un pozīciju maiņas detektēšana | Katru dienu (`/dienas-rutina` 3. solis), `/deep-check`, pēc Saeimas sesijas |
-| [@devils-advocate](devils-advocate.md) | Adversariālā pretrunu un claim verifikācija | Dienas rutīnā pēc claim extraction (obligāts pirms publikācijas) |
+| [@devils-advocate](devils-advocate.md) | Adversariālā pretrunu un claim verifikācija | `/dienas-rutina` 3. solī un `/deep-check`: katrs mednieka kandidāts PIRMS glabāšanas |
 | [@quality-reviewer](quality-reviewer.md) | Galīgā kvalitātes pārbaude pirms publikācijas | Pirms jebkuras publikācijas (dienas, nedēļas, analīzes) |
 | [@brief-writer](brief-writer.md) | Neitrāli dienas pārskati | Pēc analīzes un pretrunu pārbaudes |
 | [@weekly-brief-writer](weekly-brief-writer.md) | Neitrāli nedēļas pārskati (proza-vadīti) | Nedēļas rutīnā, pēc analīzes un pretrunu pārbaudes |
-| [@graphics-designer](graphics-designer.md) | Featured-image ģenerēšana ar cilvēka apstiprinājumu | Pēc `@brief-writer`, ja brief satur `## Vizuālais brief` bloku |
-| [@mentions-monitor](mentions-monitor.md) | X/Twitter pieminējumu monitors | Pēc `fetch_all_twitter()` un `fetch_all_mentions()` |
-| [@saeima-tracker](saeima-tracker.md) | Saeimas sēžu un balsojumu izsekošana | Nedēļas rutīnā vai pēc jauniem balsojumiem |
+| [@graphics-designer](graphics-designer.md) | Featured-image ģenerēšana ar cilvēka apstiprinājumu | Pēc `@brief-writer`, vienlaikus ar `@quality-reviewer`, ja pārskatā ir `## Vizuālais brief` bloks |
+| [@mentions-monitor](mentions-monitor.md) | X/Twitter pieminējumu monitors | Pēc pieprasījuma; dienas rutīna to nesauc (ielādi dara `scripts/morning_ingest.py`) |
+| [@saeima-tracker](saeima-tracker.md) | Saeimas sēžu un balsojumu izsekošana | Sēdes dienā caur `/saeima-ingest` pirms pozīciju analīzes; nedēļas rutīnā |
 | [@video-extractor](video-extractor.md) | Pozīciju ekstrakcija no video debašu transkriptiem | Pēc `.venv/Scripts/python.exe -m src.video_ingest finalize <slug>` (ceļš pārbaudīts ar vienu E2E testu 2026-07-22, produkcijā nekad nav izmantots — 0 `platform='video'` dokumentu; sk. CLAUDE.md Data Contract #13) |
 | [@outlet-researcher](outlet-researcher.md) | Mediju caurskatāmības faktu izpēte (avotots `outlets:` ieraksts) | Pēc pieprasījuma, aizpildot/atjauninot mediji `facts:` (viens medijs reizē) |
 
 ## Plūsma dienas rutīnā
 
 ```
-ingest → @mentions-monitor → @claim-extractor → @stance-checker → @contradiction-hunter → @devils-advocate → @brief-writer → @graphics-designer → @quality-reviewer → publish
+ingest → @claim-extractor → @stance-checker → @contradiction-hunter → @devils-advocate → @brief-writer → @quality-reviewer + @graphics-designer (vienlaikus) → operatora «jā» → publicēšana
 ```
 
 ## Plūsma nedēļas rutīnā

@@ -9,18 +9,14 @@ publiskā `/likumi.html` lapa atklāj šo plūsmu.
 
 ## Tipisks cikls (jauna sēde)
 
-1. Atver Saeimas kalendāru (`https://titania.saeima.lv/LIVS{N}/SaeimaLIVS2_DK.nsf/DK?ReadForm&calendar=1`, `N` = `SAEIMA_CONVOCATION` no `src/saeima/convocation.py`),
-   atrod nesenas balsojumu sesijas URL.
-2. Palaiž `@saeima-tracker` aģentu ar sesijas URL.
-3. Aģents:
-   - Step 1-2: snapshot agendu, parse bills + URLs (Phase 1C jaunievedums)
-   - Step 3-4: ievāc balsojumu rezultātus
-   - Step 5: link vote → bill stage (Phase 1C jaunievedums)
-4. Pārskata aģenta logus — STOP signāli (zem § Failure modes) prasa operatora
-   darbību pirms turpināšanas.
+1. Palaiž `@saeima-tracker` ar sēdes datumu tajā pašā dienā (nākamajā dienā dzīvās lapas ir tukšas).
+2. Sēdes lapas saglabā `scripts/ingest_saeima_session.py fetch`; sēžu sarakstu tas ņem no titania kalendāra.
+3. Aģents uzraksta kopsavilkumus, un `store --apply` glabā balsojumus, pozīcijas un likumprojektu
+   stadijas; pirms tam `store` bez `--apply` pārbauda visu un pie jebkura STOP neraksta neko.
+4. Pārskata aģenta atskaiti — STOP rindas prasa operatora darbību pirms turpināšanas.
 5. Palaiž site renderēšanu — šaurais renders (~15–30 s), nevis pilnais:
    ```bash
-   PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.render --only=bills,likumi,balsojumi
+   PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.render --only=bills,likumi,balsojumi,static
    # tikai balsojumi.html: PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe scripts/render_balsojumi_only.py
    ```
    Pilnais `generate_public_site()` (`from src.render import ...`, ~3 min) — tikai release/baseline gadījumiem.
@@ -31,13 +27,8 @@ publiskā `/likumi.html` lapa atklāj šo plūsmu.
 
 ## Manuālā iesniedzēja pievienošana
 
-Ja agents ziņo "STOP: unknown institutional submitter ...":
-
-1. Pievieno jauno vērtību aģenta prompta `KNOWN_INSTITUTIONAL_SUBMITTERS`
-   sarakstam (`.claude/agents/saeima-tracker.md` § Step 2.A.bis).
-2. Ja jaunā vērtība arī nav atpazīta `parse_agenda_snapshot()` plūsmā,
-   paplašini regex `_parse_institutional_submitter()` (`src/saeima/parsing.py`).
-3. Re-run aģentu.
+Ja `store` ziņo «nezināms iesniedzējs …»: ar operatora «jā» pievieno nosaukumu sarakstam
+`KNOWN_INSTITUTIONAL_SUBMITTERS` (`src/saeima/bills.py`) un palaiž `store` vēlreiz.
 
 ## Backfill atkārtošana
 

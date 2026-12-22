@@ -22,12 +22,13 @@ Code specifiska. Šeit tās tulkojums.
 atomicitāte un `failures` saraksts, diakritiku validators (`src/quality.py`),
 Pydantic modeļi (`src/models.py`), `check.sh` vārti.
 
-**Daļēji kodā:** publish-pauze. Kopš 2026-08-09 `scripts/deploy.sh` preflight
-izsauc `check_output.py --publish-gate-only` un iziet ar 1, ja `output/atmina/blog/`
-ir pārskata lapa bez `approved=1` attēla vai ar orfānu (T15) — tas ir CIETS vārts,
-ne konvencija, un to apiet tikai ar apzinātu `--no-publish-gate`. Konvencijā paliek
-pati **atļauja**: kas drīkst iziet un kad, joprojām ir operatora lēmums, un vieni
-vārti to neaizstāj.
+**Daļēji kodā:** publish-pauze. `scripts/deploy.sh` preflight iziet ar 1, ja kokā ir
+pārskats vai «Atradums» bez `publish_approvals` rindas, pārskats bez apstiprināta attēla,
+lapa bez DB pārskata vai radinieka vārds paša politiķa profilā (T15;
+[deploy.md](deploy.md) § Preflight vārti). Tie ir CIETI vārti, ne konvencija; tos apiet
+tikai ar apzinātu `--no-publish-gate`. Konvencijā paliek pati **atļauja**: kas drīkst
+iziet un kad, ir operatora lēmums, un vārti to neaizstāj — `approve_publish.py` palaid
+tikai pēc viņa «jā».
 
 **Tikai konvencijā (kods tevi NEapturēs):** `empty_doc_ids` obligātums (T5),
 verbatim citāti, `failures` saraksta lasīšana (T3), rollback pārī ar katru roku

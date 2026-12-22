@@ -3,11 +3,11 @@ name: Raimonds Čudars
 party: Jaunā Vienotība
 role: Viedās administrācijas un reģionālās attīstības ministrs (demisionējis)
 relationship_type: tracked
-positions: 22
+positions: 23
 votes: 4799
 contradictions: 0
-mentioned_in: 206
-last_active: 2026-09-21
+mentioned_in: 210
+last_active: 2026-12-16
 top_topics:
 - Pašvaldības
 - Valsts pārvalde
@@ -17,5 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (32%), [[topics/valsts-parvalde|Valsts pārvalde]] (32%), [[topics/velesanas|Vēlēšanas]] (18%)
+- **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (30%), [[topics/valsts-parvalde|Valsts pārvalde]] (30%), [[topics/velesanas|Vēlēšanas]] (17%)
+- **30d:** 1 claims
 <!-- /SYNC-AUTO -->

@@ -3,11 +3,11 @@ name: Jurģis Klotiņš
 party: Nacionālā apvienība
 role: Saeimas deputāts (mandāts uz laiku)
 relationship_type: tracked
-positions: 29
-votes: 5925
+positions: 38
+votes: 6043
 contradictions: 0
-mentioned_in: 153
-last_active: 2026-12-10
+mentioned_in: 227
+last_active: 2026-12-17
 top_topics:
 - Sociālā politika
 - Sabiedriskie mediji
@@ -17,7 +17,7 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/sociala-politika|Sociālā politika]] (34%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (17%), [[topics/izglitiba|Izglītība]] (10%)
-- **30d:** 7 claims, 0.7× bāzes līnija
-- **Spriedzes:** [[persons/evika-silina|Evika Siliņa]] (1 spriedze), [[persons/ilze-indriksone|Ilze Indriksone]] (1 atbalsts), [[persons/maris-kucinskis|Māris Kučinskis]] (1 spriedze)
+- **Top tēmas:** [[topics/sociala-politika|Sociālā politika]] (39%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (13%), [[topics/izglitiba|Izglītība]] (11%)
+- **30d:** 14 claims, 1.3× bāzes līnija
+- **Spriedzes:** [[persons/evika-silina|Evika Siliņa]] (1 spriedze), [[persons/andris-suvajevs|Andris Šuvajevs]] (1 uzbrukums), [[persons/ilze-indriksone|Ilze Indriksone]] (1 atbalsts)
 <!-- /SYNC-AUTO -->

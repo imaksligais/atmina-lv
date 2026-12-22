@@ -4,11 +4,11 @@
 
 Dienas/nedēļas pārskatu featured-image ģenerators ar cilvēka apstiprinājumu.
 
-**Ko dara:** Nolasa `visual_brief_json` no `context_notes` rindas, izvēlas metaforu no `src/graphics/visual_map.py` kandidātiem, salikta nanobanana promptu, ģenerē 16:9 PNG, saglabā kā `approved=0` `brief_images` tabulā. Neaprobo automātiski — operators izlemj.
+**Ko dara:** Nolasa bloku `## Vizuālais brief` no pārskata pašreizējā satura (noglabāto `visual_brief_json` — tikai, ja saturā bloka nav vai tas nav nolasāms), izvēlas metaforu no `src/graphics/visual_map.py` kandidātiem, saliek promptu, ģenerē 16:9 PNG, saglabā kā `approved=0` `brief_images` tabulā. Neaprobo automātiski — operators izlemj.
 
-**Kad izmanto:** Dienas rutīnas 8. solis (pēc `@brief-writer`, pirms `@quality-reviewer`), ja brief satur `## Vizuālais brief` bloku ar aizpildītu tēmu, tēzi un metaforas hint.
+**Kad izmanto:** Dienas rutīnas 8. solis (pēc `@brief-writer`, vienlaikus ar `@quality-reviewer`), ja pārskats satur `## Vizuālais brief` bloku ar aizpildītu tēmu, tēzi un metaforas hint.
 
-**Ievade:** viens parametrs — `note_id` (int), kas atbilst `daily_brief`/`weekly_brief` rindai ar `visual_brief_json` aizpildītu.
+**Ievade:** viens parametrs — `note_id` (int), kas atbilst `daily_brief`/`weekly_brief` rindai.
 
 **Izvade:**
 - `status: pending_approval` + `image_id` + `image_path` — PNG uz diska (`output/images/briefs/`), rinda DB ar `approved=0`
@@ -20,10 +20,10 @@ Dienas/nedēļas pārskatu featured-image ģenerators ar cilvēka apstiprinājum
 **Nav:** automātiska apstiprināšana, brief satura pārrakstīšana, statistikas izgudrošana, PNG manipulācijas pēc ģenerēšanas.
 
 **Ierobežojumi:**
-- Budžeta pārbaude pirms katra API izsaukuma (`budget_check()` — mēneša limits)
-- Diakritikas saglabāšana `visual_brief["headline"]` (STRICT TEXT RULE)
+- Operatora lēmums 2026-10-12: līdz atsaukšanai vienmēr `--backend codex` (budžetu nepārbauda, izmaksa 0)
+- Gemini dzinējam: budžeta pārbaude pirms katra API izsaukuma (`budget_check()` — mēneša limits)
+- Attēlā nav teksta; izmaiņas pēc noraidījuma iet jaunā metaforā (`--metaphor`)
 - Katra pārģenerēšana = jauna DB rinda (nekad UPDATE/DELETE esošās)
-- Modifikatori pievienojami prompta beigās pirms `generate_image()`
 
 ---
 > Pilns aģenta prompts: `.claude/agents/graphics-designer.md`

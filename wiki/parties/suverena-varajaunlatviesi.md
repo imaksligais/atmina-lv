@@ -1,24 +1,24 @@
 ---
 party: Suverēnā vara/Jaunlatvieši
 members: 15
-claims: 197
+claims: 262
 program_promises: 24
 contradictions: 0
-votes_par: 1154
-votes_pret: 558
+votes_par: 2115
+votes_pret: 1022
 votes_atturas: 0
 top_politicians:
 - Jūlija Stepaņenko
 - Rūdolfs Brēmanis
 - Karina Sprūde
-- Edgars Dārznieks
+- Vjačeslavs Stepaņenko
 - Ļubova Švecova
 top_topics:
 - Koalīcija un partijas
 - airBaltic
-- Ukraina un Krievija
 - Valsts pārvalde
-- Vēlēšanas
+- Sociālā politika
+- Ukraina un Krievija
 ---
 
 <!-- SYNC-AUTO -->

@@ -1,12 +1,12 @@
 ---
 name: Raivis Dzintars
 party: Nacionālā apvienība
-role: NA priekšsēdētājs, Saeimas deputāts (14. Saeima)
+role: Bijušais NA priekšsēdētājs (2010–2024), Saeimas deputāts (14. Saeima)
 relationship_type: tracked
 positions: 11
 votes: 5766
 contradictions: 0
-mentioned_in: 167
+mentioned_in: 169
 last_active: 2026-10-04
 top_topics:
 - Koalīcija un partijas

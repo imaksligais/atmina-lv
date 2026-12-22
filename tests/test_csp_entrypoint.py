@@ -17,10 +17,14 @@ from __future__ import annotations
 
 import sqlite3
 
+import httpx
 import pytest
 
 from src.csp import __main__ as csp_main
+from src.csp import freshness
+from src.csp import sync as csp_sync
 from src.csp.db import init_db
+from src.csp.tables import TABLES
 
 
 @pytest.fixture
@@ -109,3 +113,38 @@ def test_table_counts_names_every_counted_table(csp_db):
     conn.close()
     assert set(counts) == {"csp_data", "csp_metadata", "topic_links"}
     assert counts["csp_data"] == 1
+
+
+# --- freshness.py: rinda rutīnas statusā -------------------------------------
+
+
+def test_freshness_line_names_only_tables_csp_updated_after_our_load(csp_db, monkeypatch):
+    """CSP saraksts raksta Latvijas laiku, mūsu ielāde — UTC: tas pats brīdis ar
+    divu stundu starpību nedrīkst katru dienu izskatīties pēc jauniem datiem.
+    Nesasniegta mape jānosauc, citādi «nekā jauna» būtu klusa kļūme."""
+    conn = init_db(str(csp_db))
+    csp_sync.populate_metadata_and_topics(conn)
+    conn.execute("UPDATE csp_metadata SET csp_updated='2026-12-08T11:00:00Z'")
+    conn.commit()
+    conn.close()
+    listed = {"PCI021m": "2027-01-11T13:00:00"}
+    down: set[str] = set()
+
+    def listing(folder):
+        tables = [c["path"].rpartition("/") for c in TABLES.values()]
+        names = [name for f, _, name in tables if f == folder]
+        if down & set(names):
+            raise httpx.ConnectError("nav tīkla")
+        return [{"id": n, "updated": listed.get(n, "2026-12-08T13:00:00")} for n in names]
+
+    monkeypatch.setattr(freshness, "_folder_listing", listing)
+    line = freshness.freshness_line(csp_db)
+    assert "jaunāki dati — Inflācija (11.01.2027); pārbaudīti 10 no 10 " in line
+
+    listed.clear()
+    assert freshness.freshness_line(csp_db) == (
+        "Statistikas lapa: CSP nekā jaunāka nav (pārbaudīti 10 no 10)")
+
+    down.add("DSV010m")
+    line = freshness.freshness_line(csp_db)
+    assert line.startswith("⚠") and "9 no 10; neizdevās: Vidējā bruto alga" in line

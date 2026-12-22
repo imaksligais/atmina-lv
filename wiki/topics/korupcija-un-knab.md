@@ -1,10 +1,10 @@
 ---
 topic: Korupcija un KNAB
-positions: 285
+positions: 298
 votes: 6151
-politicians: 79
+politicians: 83
 contradictions: 0
-last_activity: '2026-12-10 00:00:00'
+last_activity: '2026-12-21 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/andris-suvajevs|Andris Šuvajevs]]'

@@ -27,7 +27,7 @@ Centrālie aktieri:
 | Datums | Notikums |
 |---|---|
 | **7.05.** | Droni ielido Latgalē (Rēzeknes apkārtnē). Siliņa sasauc Krīzes vadības sēdi ([atmina.lv/pozicijas](https://atmina.lv/pozicijas.html)). Sprūds apliecina personīgu atbildību par koordināciju. Smiltēns (AS) pieprasa Sprūdam atskaitīties Saeimai. Dombrava (NA) pieprasa Sprūda demisiju. Velps (ASL) aicina vēlētājus 3.10 "padzīt Progresīvos". |
-| **8.05.** | Šuvajevs (Progresīvie) LETA formulē PRO redzējumu: "Pēc dronu incidenta svarīgāka ir kļūdu analīze, nevis atbildīgā meklēšana" (vēlāk fiksēts kā pretruna #34). Siliņa neapmierināta ar šūnu apraides novēlošanos un pieprasa skaidrojumu. |
+| **8.05.** | Šuvajevs (Progresīvie) LETA formulē PRO redzējumu: "Pēc dronu incidenta svarīgāka ir kļūdu analīze, nevis atbildīgā meklēšana". Siliņa neapmierināta ar šūnu apraides novēlošanos un pieprasa skaidrojumu. |
 | **10.05.** | **Sprūds atkāpjas no aizsardzības ministra amata** pēc Siliņas ultimāta. Pirmā ministra demisija šajā kaskādē. |
 | **11.05.** | Progresīvo valde apspriež koalīcijas dalību. Siliņa piedāvā pulkvedi Raivi Melni kā nepartisku aizsardzības ministra kandidātu. PRO atsaka. |
 | **12.05.** | Krauze raksta: "'Progresīvie' šobrīd izmanto nekorektus terminus, lai novērstu uzmanību no Valsts kancelejas vadības problemātikas" — pirmais signāls par eskalāciju ZZS-PRO līnijā. |
@@ -40,7 +40,7 @@ Krīzes apjoms un ātrums atklājas tikai tad, ja saprot, ka tā nebija viena, b
 
 ### 1. Drošības spriedze (7.05 → 10.05)
 
-Aizsardzības incidenta politiskā dinamika. Sprūds 7.05 publiski apliecināja personīgu atbildību par dienestu koordināciju; nākamajā dienā Šuvajevs (Progresīvie) LETA piedāvāja partijas-aizsargājošu rāmi: "kļūdu analīze, ne atbildīgā meklēšana" (vēlāk pretruna #34). Šis "analīzes pār atbildību" formulējums kontrastēja ar Siliņas ultimātu un vairāku partiju spiedienu: NA un ASL prasīja Sprūda demisiju (Dombrava, Velps), bet AS un LPV vērsa asu kritiku par atbildības trūkumu (Smiltēns, Šlesers). Sprūda atkāpšanās 10.05 bija drošības spriedzes atrisinājums, ne sākums — bet politiski tā kļuva par **sākumu jaunajai spriedzei**, jo PRO valdei vajadzēja izlemt par koalīcijas dalību.
+Aizsardzības incidenta politiskā dinamika. Sprūds 7.05 publiski apliecināja personīgu atbildību par dienestu koordināciju; nākamajā dienā Šuvajevs (Progresīvie) LETA piedāvāja partijas-aizsargājošu rāmi: "kļūdu analīze, ne atbildīgā meklēšana". Šis "analīzes pār atbildību" formulējums kontrastēja ar Siliņas ultimātu un vairāku partiju spiedienu: NA un ASL prasīja Sprūda demisiju (Dombrava, Velps), bet AS un LPV vērsa asu kritiku par atbildības trūkumu (Smiltēns, Šlesers). Sprūda atkāpšanās 10.05 bija drošības spriedzes atrisinājums, ne sākums — bet politiski tā kļuva par **sākumu jaunajai spriedzei**, jo PRO valdei vajadzēja izlemt par koalīcijas dalību.
 
 ### 2. Koalīcijas spriedze (11.05 → 14.05)
 
@@ -81,14 +81,13 @@ Krauzes naratīvs — **viņš pats iesniedzis iesniegumu Ģenerālprokuratūrā
 
 ## Šajā nedēļā fiksētās pretrunas
 
-Atmina.lv 2026. gada maijā fiksēja **četras strukturālas pretrunas**, kas tieši saistītas ar šo krīzi:
+Atmina.lv 2026. gada maijā fiksēja **trīs strukturālas pretrunas**, kas tieši saistītas ar šo krīzi (ceturtā, #34 par Šuvajevu, [2026-12-22 atsaukta](https://atmina.lv/pretrunas/34.html)):
 
-- **#34 [Tieša pretruna]** — Šuvajeva (Progresīvie) izteikumu evolūcija no "atbildīgā nemeklēšanas" 8.05 līdz prasībai pēc valdības krišanas 13.05. ([atmina.lv/pretrunas/34.html](https://atmina.lv/pretrunas/34.html))
-- **#33 [Apvērsums]** — tā paša Šuvajeva 17.04 ("Siliņas valdībai atlikušajos 5 mēnešos ir iespēja") līdz 13.05 ("Siliņa pati ir gāzusi savu valdību"). ([atmina.lv/pretrunas/33.html](https://atmina.lv/pretrunas/33.html))
+- **#33 [Apvērsums]** — Šuvajeva 17.04 ("Siliņas valdībai atlikušajos 5 mēnešos ir iespēja") līdz 13.05 ("Siliņa pati ir gāzusi savu valdību"). ([atmina.lv/pretrunas/33.html](https://atmina.lv/pretrunas/33.html))
 - **#32 [Apvērsums]** — Indriksones (NA) 3.03 prognoze, ka Siliņas valdība "spēs nesagāzties", pretī 14.05 NA aicinājumam pēc demisijas. ([atmina.lv/pretrunas/32.html](https://atmina.lv/pretrunas/32.html))
 - **#29 [Apvērsums]** — Siliņas pašas decembra 2025 nostāja, ka "valdības krišanai nav pamata", pretī 14.05 viņas pašas demisijai. ([atmina.lv/pretrunas/29.html](https://atmina.lv/pretrunas/29.html))
 
-Visas četras pretrunas ir publicētas līdz 14.05 vakaram. Tas ir neparasti augsts pretrunu skaits vienā politiskā notikumā — vidēji atmina.lv fiksē 2-3 jaunas pretrunas mēnesī.
+Trīs pretrunas par vienu politisko notikumu publicētas līdz 14.05 vakaram; vidēji atmina.lv fiksē 2-3 jaunas pretrunas mēnesī.
 
 ## Kas tālāk?
 

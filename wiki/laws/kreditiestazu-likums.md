@@ -32,6 +32,7 @@ Likums nosaka kredītiestāžu tiesisko statusu, reglamentē šo iestāžu darb�
 
 | Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
+| [94/Lp15](/likumprojekti/94-lp15.html) | Grozījumi Kredītiestāžu likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | procesā | 17.12.2026 |
 | [38/Lp15](/likumprojekti/38-lp15.html) | Grozījumi Kredītiestāžu likumā (Saeimas kārtības ruļļa 39.p. kārtībā) | 1. lasījums (procesā) | 03.12.2026 |
 | [1337/Lp14](/likumprojekti/1337-lp14.html) | Grozījumi Kredītiestāžu likumā | 3. lasījums (pieņemts) | 15.10.2026 |
 | [1442/Lp14](/likumprojekti/1442-lp14.html) | Grozījumi Kredītiestāžu likumā | 1. lasījums (procesā) | 08.10.2026 |

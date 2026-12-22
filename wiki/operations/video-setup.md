@@ -1,4 +1,6 @@
-# Video ingest — vienreizējais setup
+# Video ingest — uzstādīšana un plūsma
+
+§ 1–4 ir vienreizējā uzstādīšana, § 5 — plūsma katram video.
 
 **Python pakotnes (kopš 2026-11-10 atsevišķi no `requirements.txt`):** `.venv/Scripts/python.exe -m pip install -r requirements-video.txt`.
 
@@ -62,3 +64,42 @@ Pirmā `.venv/Scripts/python.exe -m src.video_ingest fetch ...` lejupielādēs:
 Pēc tam ātri.
 
 **NB (Windows):** `speechbrain` NEDRĪKST būt instalēts venv (skat. piezīmi `requirements-video.txt`), un torchcodec FFmpeg-shared-DLL prasība ir apieta kodā — `diarize.py` padod pipeline'am jau dekodētu waveform caur `soundfile`.
+
+## 5. Plūsma (4 fāzes)
+
+> **Statuss:** produkcijā nekad nav izmantots — `SELECT COUNT(*) FROM documents WHERE platform='video'` = **0** (2026-12-21). Vienīgais E2E tests (2026-07-22, 2 minūšu klips ar karstu pārrunāšanos) pierādīja vārtus: `@video-extractor` atribūcijas stop-gate neļāva neko saglabāt. Veiksmīgais ceļš nav pierādīts. Diarizācija uz karstas pārrunāšanās jauc runātāju robežas, tāpēc pirmajam īstajam ingestam izvēlies mierīgu interviju, ne debašu klipu (CLAUDE.md Data Contract #13; `backlog/avoti.md` § Video ingest).
+
+Plūsma ir manuāla: video URL vai failu iedod ar roku.
+
+**1. Fetch**
+
+```bash
+PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest fetch <url|path> [--slug NAME]
+```
+
+Lejupielādē video, izvelk audio, transkribē ar Whisper, diarizē ar pyannote un izveido `.scratch/videos/<slug>/` ar `transcript.json`, `diarized.json`, `samples/speaker-{A..N}.mp3`, `suggested_speakers.json`.
+
+**2. Runātāju sasaiste (manuāli)**
+
+Apskati `suggested_speakers.json`. Ja kādam runātājam confidence < 0.7, noklausies viņa `samples/speaker-X.mp3` un labo sasaisti. Saglabā kā `speakers.json`:
+
+```json
+{
+  "A": {"pid": 3, "handle": "SlesersAinars", "confidence": 0.95, "evidence": "self-introduction"},
+  "B": {"pid": null, "handle": "host", "confidence": 0.8, "evidence": "TV vadītājs"}
+}
+```
+
+> **Balss paraugi nesargā no diarizācijas robežu kļūdām (2026-07-22).** Karstā pārrunāšanās transkripta bloki var saturēt NEPAREIZĀ runātāja tekstu, lai gan sasaiste ir pareiza. Pirms finalize izlasi `aligned.json` pēc satura: ministra pirmās personas frāzes zem `@host` vai «Jūs sakāt…» zem politiķa = stop, labo vai izvēlies citu avotu. `@video-extractor` šādus gadījumus apturēs, bet lētāk tos pamanīt pirms rakstīšanas DB.
+
+**3. Finalize** — pārbauda `speakers.json`, raksta `documents` rindu ar `platform='video'` un `document_politicians` saites. Idempotents.
+
+```bash
+PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m src.video_ingest finalize <slug>
+```
+
+**4. Pozīciju ekstrakcija** Claude sesijā ar `@video-extractor` — [agenti/video-extractor.md](agenti/video-extractor.md) § Kā izsaukt.
+
+**Stāvokļa pārbaude:** `.venv/Scripts/python.exe -m src.video_ingest status <slug>` → `FETCHING`, `TRANSCRIBED`, `DIARIZED`, `MAPPED` vai `FINALIZED`.
+
+**Laiks (1 h debašu video, GTX 1060):** kopā ~50–90 min, no tā Whisper 30–60 min, runātāju sasaiste 5–10 min, pārējais dažas minūtes.

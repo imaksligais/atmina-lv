@@ -4,7 +4,7 @@ Lasi pirms pirmā `save_analysis` izsaukuma sesijā. Kodols: `.claude/agents/cla
 
 ## Dokumentu lauki
 
-- `documents` kolonnas: `id`, `content` (teksts; tvītiem saturs ir ŠEIT), `title` (web rakstiem; tvītiem VIENMĒR NULL), `platform` ('web' | 'twitter' | 'x_mention' | 'saeima' | 'video'), `source_url`, `source_domain`, `published_at`, `scraped_at`, `language`, `summary`, `word_count`. Kolonnas `text` nav.
+- `documents` kolonnas: `id`, `content` (teksts; tvītiem saturs ir ŠEIT), `title` (web rakstiem; tvītiem VIENMĒR NULL), `platform` ('web' | 'twitter' | 'x_mention' | 'vestnesis' | 'video'), `source_url`, `source_domain`, `published_at`, `scraped_at`, `language`, `summary`, `word_count`. Kolonnas `text` nav.
 - Tvītu neatzīmē tukšu tāpēc, ka `title` ir NULL — lasi `content`.
 - `get_politician_documents()` neatgriež `title`. Virsrakstu, ja vajag, ņem no `documents.title`.
 - Ja dict ir `queue_total`, rindā ir vairāk dokumentu nekā atgriezts (`max_results` noklusējums 20). Izsauc vēlreiz ar `max_results=queue_total`.

@@ -1,12 +1,12 @@
 ---
 party: Progresīvie
 members: 18
-claims: 1095
+claims: 1165
 program_promises: 22
-contradictions: 6
-votes_par: 38457
-votes_pret: 11093
-votes_atturas: 6674
+contradictions: 8
+votes_par: 38938
+votes_pret: 11352
+votes_atturas: 6700
 top_politicians:
 - Andris Šuvajevs
 - Atis Švinka
@@ -18,7 +18,7 @@ top_topics:
 - Aizsardzība un drošība
 - Pilsētvide
 - Ukraina un Krievija
-- Transports
+- Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->

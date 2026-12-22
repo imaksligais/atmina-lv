@@ -1,19 +1,14 @@
 """Render the Statistika (CSP statistical data) pages.
 
-Phase F3d (refactor-plan-2026-04-29 § Fāze 3) carve-out from
-src/generate.py. Imports flow strictly from ``src.render._common`` —
-no peer-module dependencies.
+Domēns ``statistika``; renderē arī kopā ar ``pozicijas``, jo rādītāju lapās ir
+bloks «Ko saka politiķi» (atlase — ``src/csp/positions.py``). Līdz 2026-12-19
+lapas bija iesaldētas ``curated/atmina/``.
 
-Outputs (independent from ``generate_public_site``; `generate_statistika`
-is its own entrypoint, called manually after CSP data sync):
-- ``output/atmina/statistika.html`` — dashboard with one card per CSP
-  series (10 series across 4 domains: ekonomika, sociālie, cenas, valsts)
+Outputs:
+- ``output/atmina/statistika.html`` — viena tabula, rinda katram no 10
+  rādītājiem (``DASHBOARD_ORDER``, grupas pēc ``cfg["group"]``)
 - ``output/atmina/statistika/<table_id>.html`` — detail page per CSP
-  series with full chart, event annotations, raw data table
-
-Public API: ``generate_statistika(output_dir, csp_db_path, events_path)``
-— all 3 args optional, default to project_root/output, /data/csp.db,
-/data/events.yaml respectively.
+  series with full chart, event annotations, politician positions, raw data table
 """
 
 from __future__ import annotations
@@ -21,75 +16,82 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3 as _sqlite3
+from itertools import groupby
 from pathlib import Path
+from typing import Any
 
 import yaml
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment
 
-from src.csp.insights import generate_insight as csp_generate_insight
+from src.csp import insights, positions
 from src.csp.tables import DASHBOARD_ORDER as CSP_ORDER, TABLES as CSP_TABLES
-from src.render._common import (
-    lv_date,
-    PROJECT_ROOT,
-    TEMPLATES_DIR,
-    _autolink_bills_filter,
-    _download_annotation_plugin,
-    _download_chart_js,
-    _lv_number,
-    _render_page,
-    _resolve_assets_version,
-    _safe_json_filter,
-    _safe_url_filter,
-)
+from src.db import today_lv
+from src.render._common import PROJECT_ROOT, _render_page
 
 logger = logging.getLogger(__name__)
 
 
-_CSP_FREQ_LABELS = {"M": "Mēnesis", "Q": "Ceturksnis", "A": "Gads"}
-_CSP_DOMAIN_LABELS = {
-    "economy": "Ekonomika", "social": "Sociālie",
-    "prices": "Cenas", "state": "Valsts",
-}
 _CSP_CATEGORY_LABELS = {
     "crisis": "Krīzes", "milestone": "Pagrieziena punkti",
-    "policy": "Politika", "elections": "Vēlēšanas", "government": "Valdība",
+    "policy": "Politika", "elections": "Vēlēšanas", "government": "Valdības",
 }
-_CSP_CATEGORY_COLORS = {
-    "crisis": "#C62828", "milestone": "#22c55e",
-    "policy": "#eab308", "elections": "#90A4AE", "government": "#f97316",
-}
+_STEP_MONTHS = {"M": 1, "Q": 3, "A": 12}
+_SPARK_YEARS = 10
+_SPARK_W, _SPARK_H = 160, 36
 
 
-def generate_statistika(
-    output_dir: str | None = None,
-    csp_db_path: str | None = None,
-    events_path: str | None = None,
+def _source_url(cfg: dict) -> str:
+    """CSP datubāzes lapa tieši šai tabulai: EMP/DS/DSV/DSV010m →
+    …/START__EMP__DS__DSV/DSV010m/."""
+    *folders, table = cfg["path"].split("/")
+    return f"https://data.stat.gov.lv/pxweb/lv/OSP_PUB/START__{'__'.join(folders)}/{table}/"
+
+
+def _period_at(index: int, freq: str) -> str:
+    """``insights.period_index`` apgrieztā funkcija."""
+    year, month = divmod(index, 12)
+    if freq == "M":
+        return f"{year}M{month + 1:02d}"
+    return f"{year}Q{month // 3 + 1}" if freq == "Q" else str(year)
+
+
+def _sparkline(values: list[tuple[str, float]]) -> dict:
+    """Pēdējie 10 gadi kā SVG līnija; x ir laiks, ne kārtas numurs."""
+    end = insights.period_index(values[-1][0])
+    start = end - _SPARK_YEARS * 12
+    pts = [(insights.period_index(p) - start, v) for p, v in values
+           if insights.period_index(p) >= start]
+    low, high = min(v for _, v in pts), max(v for _, v in pts)
+    span = (high - low) or 1
+    pad = 4
+
+    def xy(point):
+        x = pad + point[0] / (end - start) * (_SPARK_W - 2 * pad)
+        y = pad + (high - point[1]) / span * (_SPARK_H - 2 * pad)
+        return f"{x:.1f}", f"{y:.1f}"
+
+    last = xy(pts[-1])
+    return {"points": " ".join(",".join(xy(p)) for p in pts), "x": last[0], "y": last[1]}
+
+
+def render_statistika(
+    env: Environment,
+    atmina_dir: Path,
+    claims: list[dict[str, Any]],
+    csp_db_path: Path | None = None,
+    events_path: Path | None = None,
 ) -> None:
-    """Generate CSP statistika pages (dashboard + 10 detail pages).
+    """Statistikas pārskats un rādītāju lapas.
 
-    Designed to run independently from generate_public_site().
-    Call after syncing CSP data (weekly/monthly).
+    ``claims`` — ``src.render.positions._fetch_claims`` rindas.
     """
-    output_dir = output_dir or str(PROJECT_ROOT / "output")
-    csp_db_path = csp_db_path or str(PROJECT_ROOT / "data" / "csp.db")
-    events_path = events_path or str(PROJECT_ROOT / "data" / "events.yaml")
-
-    atmina_dir = Path(output_dir) / "atmina"
+    csp_db_path = csp_db_path or PROJECT_ROOT / "data" / "csp.db"
+    events_path = events_path or PROJECT_ROOT / "data" / "events.yaml"
     stat_dir = atmina_dir / "statistika"
     stat_dir.mkdir(parents=True, exist_ok=True)
 
-    # Ensure assets exist (chart.js + annotation plugin)
-    assets_dir = atmina_dir / "assets"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    chart_js = assets_dir / "chart.min.js"
-    if not chart_js.exists():
-        _download_chart_js(chart_js)
-    annotation_js = assets_dir / "chartjs-plugin-annotation.min.js"
-    if not annotation_js.exists():
-        _download_annotation_plugin(annotation_js)
-
-    csp_conn = _sqlite3.connect(csp_db_path)
-    csp_conn.row_factory = _sqlite3.Row
+    # mode=ro: trūkstošs fails ir kļūda, nevis jauna tukša datubāze bez lapām.
+    csp_conn = _sqlite3.connect(f"{Path(csp_db_path).resolve().as_uri()}?mode=ro", uri=True)
 
     # Load events
     events = []
@@ -97,220 +99,134 @@ def generate_statistika(
     if ep.exists():
         events = yaml.safe_load(ep.read_text(encoding="utf-8")).get("events", [])
 
-    env = Environment(
-        loader=FileSystemLoader(TEMPLATES_DIR),
-        autoescape=True,
-    )
-    env.filters["lv_date"] = lv_date
-    env.filters["lv_number"] = _lv_number
-    env.filters["safe_json"] = _safe_json_filter
-    env.filters["safe_url"] = _safe_url_filter
-    env.filters["autolink_bills"] = _autolink_bills_filter
-    env.globals["assets_version"] = _resolve_assets_version()
-
     # ── Helper functions (local) ──
 
-    def _period_to_label(period: str) -> str:
-        if "M" in period:
-            parts = period.split("M")
-            return f"{parts[0]}-{parts[1]}"
-        if "Q" in period:
-            parts = period.split("Q")
-            return f"{parts[0]} Q{parts[1]}"
-        return period
-
-    def _get_data(table_id: str) -> list[dict]:
+    def _series(table_id: str, breakdown: str) -> list[tuple[str, float]]:
         rows = csp_conn.execute(
-            "SELECT period, value FROM csp_data WHERE table_id=? AND geo='LV' ORDER BY period",
-            (table_id,),
+            "SELECT period, value FROM csp_data WHERE table_id=? AND geo='LV' "
+            "AND breakdown=? AND value IS NOT NULL ORDER BY period",
+            (table_id, breakdown),
         ).fetchall()
-        return [{"period": r[0], "value": r[1]} for r in rows]
+        return [(r[0], r[1]) for r in rows]
 
-    def _compute_change(latest, prev, trend_dir):
-        result = {"change": None, "formatted": "", "positive": True}
-        if not prev or prev.get("value") is None or latest.get("value") is None:
-            return result
-        diff = latest["value"] - prev["value"]
-        if prev["value"] != 0:
-            pct = (diff / abs(prev["value"])) * 100
-            result["formatted"] = f"{_lv_number(pct, 1, sign=True)}\u00a0%"
-        else:
-            result["formatted"] = _lv_number(diff, 1, sign=True)
-        result["change"] = diff
-        if trend_dir == "higher_is_better":
-            result["positive"] = diff >= 0
-        elif trend_dir == "lower_is_better":
-            result["positive"] = diff <= 0
-        else:
-            result["positive"] = True
-        return result
-
-    def _event_to_period_label(event_date, freq):
-        year, month = event_date[:4], event_date[5:7]
-        if freq == "M":
-            return f"{year}-{month}"
-        if freq == "Q":
-            q = (int(month) - 1) // 3 + 1
-            return f"{year} Q{q}"
-        return year
+    def _shown_series(table_id: str, cfg: dict) -> list[tuple[str, float]]:
+        values = _series(table_id, cfg["breakdown"])
+        return insights.yoy_pct(values) if cfg.get("derive") == "yoy_pct" else values
 
     def _event_applies(event, table_id):
         tables = event.get("tables", "all")
-        if tables == "all" or tables is None:
-            return True
-        if isinstance(tables, list):
-            return table_id in tables
-        return False
+        return tables in ("all", None) or table_id in tables
 
-    def _date_label(d, freq):
-        if freq == "M":
-            return d[:7]
-        if freq == "Q":
-            q = (int(d[5:7]) - 1) // 3 + 1
-            return f"{d[:4]} Q{q}"
-        return d[:4]
-
-    def _range_str(rows, _freq):
-        if not rows:
-            return ""
-        first = _period_to_label(rows[0]["period"])
-        last = _period_to_label(rows[-1]["period"])
-        try:
-            years = int(rows[-1]["period"][:4]) - int(rows[0]["period"][:4]) + 1
-            return f"{first} → {last} · {years} g."
-        except Exception:
-            return f"{first} → {last}"
-
-    def _build_events(table_id, freq, chart_labels_set):
-        applicable = [e for e in events if _event_applies(e, table_id)]
-        mapped = []
-        for evt in applicable:
-            pl = _event_to_period_label(evt["date"], freq)
-            if pl not in chart_labels_set:
+    def _build_events(table_id: str, freq: str, values: list[tuple[str, float]]) -> list[dict]:
+        """Notikumi sērijas laikā. Punkta augstums — pēdējā zināmā vērtība:
+        iedzīvotāju skaits līdz 2011. gadam ir tikai par ceturkšņiem, un
+        notikumi starp tiem agrāk pazuda bez pēdām."""
+        step = _STEP_MONTHS[freq]
+        known = [(insights.period_index(p), v) for p, v in values]
+        out = []
+        for evt in sorted(events, key=lambda e: e["date"]):
+            if not _event_applies(evt, table_id):
                 continue
-            cat = evt.get("category", "milestone")
-            mapped.append({
-                "label": pl, "text": evt["label"],
-                "date_label": _date_label(evt["date"], freq),
-                "category": cat,
-                "color": _CSP_CATEGORY_COLORS.get(cat, "#90A4AE"),
+            index = int(evt["date"][:4]) * 12 + int(evt["date"][5:7]) - 1
+            index -= index % step
+            if not known[0][0] <= index <= known[-1][0]:
+                continue
+            out.append({
+                "idx": len(out), "text": evt["label"],
+                "period": _period_at(index, freq),
+                "date_label": insights.period_name(f"{evt['date'][:4]}M{evt['date'][5:7]}"),
+                "category": evt.get("category", "milestone"),
+                "y": [v for i, v in known if i <= index][-1],
             })
-        mapped.sort(key=lambda e: e["label"])
-        for i, m in enumerate(mapped):
-            m["idx"] = i
-        cat_counts: dict[str, int] = {}
-        for m in mapped:
-            cat_counts[m["category"]] = cat_counts.get(m["category"], 0) + 1
-        event_categories = [
-            {"id": c, "label": _CSP_CATEGORY_LABELS.get(c, c.title()), "count": n}
-            for c, n in sorted(cat_counts.items(), key=lambda x: -x[1])
-        ]
-        events_json_data = [
-            {"label": m["label"], "text": m["text"], "category": m["category"]}
-            for m in mapped
-        ]
-        return {"events_list": mapped, "events_json_data": events_json_data, "event_categories": event_categories}
+        return out
 
-    # ── Dashboard ──
-
-    cards = []
-    for i, table_id in enumerate(CSP_ORDER):
+    indicators = []
+    for table_id in CSP_ORDER:
         cfg = CSP_TABLES[table_id]
-        rows = _get_data(table_id)
-        if not rows:
+        values = _shown_series(table_id, cfg)
+        if not values:
+            logger.warning("Statistika: %s izlaists — nav datu sērijai %r", table_id, cfg["breakdown"])
             continue
-        latest, prev = rows[-1], rows[-2] if len(rows) >= 2 else None
-        change = _compute_change(latest, prev, cfg["trend_direction"])
-        values_tuples = [(r["period"], r["value"]) for r in rows if r["value"] is not None]
-        insight = csp_generate_insight(values_tuples, cfg["trend_direction"])
-        spark = rows[-24:]
         meta_row = csp_conn.execute(
             "SELECT csp_updated FROM csp_metadata WHERE table_id=?", (table_id,)
         ).fetchone()
-        csp_updated_short = (meta_row[0] or "")[:10] if meta_row and meta_row[0] else ""
-        cards.append({
-            "table_id": table_id, "label": cfg["label"], "domain": cfg["domain"],
-            "formatted_value": cfg["format_short"](latest["value"]),
-            "change": change["change"], "change_positive": change["positive"],
-            "formatted_change": change["formatted"],
-            "insight": insight,
-            "sparkline_labels": [_period_to_label(r["period"]) for r in spark],
-            "sparkline_values": [r["value"] for r in spark],
-            "csp_updated_short": csp_updated_short,
-            "index": i,
+        aside = insights.aside_breakdown(table_id)
+        change = insights.compare(values, cfg)
+        indicators.append({
+            "table_id": table_id, "label": cfg["label"], "group": cfg["group"],
+            "note": cfg["note"], "values": values,
+            "period": insights.period_name(values[-1][0]),
+            "value": cfg["format_value"](values[-1][1]),
+            "change": change["text"] if change else "—",
+            "sentence": insights.sentence(
+                table_id, values, cfg, dict(_series(table_id, aside)) if aside else None),
+            "spark": _sparkline(values),
+            "updated": ((meta_row and meta_row[0]) or "")[:10],
+            "source_url": _source_url(cfg),
         })
 
-    last_updated = max((c["csp_updated_short"] for c in cards if c["csp_updated_short"]), default="")
-    cards_json = json.dumps(
-        [{k: v for k, v in c.items() if k != "change_positive"} for c in cards],
-        ensure_ascii=False,
-    )
+    # ── Overview ──
 
     _render_page(env, "statistika.html.j2", atmina_dir / "statistika.html", {
-        "cards": cards, "cards_json": cards_json, "last_updated": last_updated,
+        "groups": [(name, list(rows)) for name, rows in groupby(indicators, key=lambda r: r["group"])],
+        "total": len(indicators),
+        "last_updated": max((r["updated"] for r in indicators), default=""),
+        "spark_w": _SPARK_W, "spark_h": _SPARK_H, "spark_years": _SPARK_YEARS,
     })
-    logger.info("Generated statistika dashboard with %d cards", len(cards))
+    logger.info("Generated statistika overview with %d indicators", len(indicators))
 
     # ── Detail pages ──
 
-    for table_id in CSP_ORDER:
+    today, verdicts, unreviewed = today_lv(), positions.load_verdicts(), 0
+    for ind in indicators:
+        table_id, values = ind["table_id"], ind["values"]
         cfg = CSP_TABLES[table_id]
-        rows = _get_data(table_id)
-        if not rows:
-            continue
+        scale, step = cfg.get("scale", 1), _STEP_MONTHS[cfg["freq"]]
 
-        meta_row = csp_conn.execute("SELECT * FROM csp_metadata WHERE table_id=?", (table_id,)).fetchone()
-        meta = dict(meta_row) if meta_row else {}
-        meta["freq_label"] = _CSP_FREQ_LABELS.get(cfg["freq"], cfg["freq"])
-        meta["domain"] = cfg["domain"]
-        meta["domain_label"] = _CSP_DOMAIN_LABELS.get(cfg["domain"], cfg["domain"])
-        meta["label_lv"] = cfg["label"]
-        meta["unit"] = cfg["unit"]
-        meta["range_str"] = _range_str(rows, cfg["freq"])
-        meta["csp_updated_short"] = (meta.get("csp_updated") or "")[:10]
+        # Vienmērīga laika ass: trūkstošs periods = null, nevis izlaista vieta.
+        by_index = {insights.period_index(p): v for p, v in values}
+        first, last = min(by_index), max(by_index)
+        axis = [(_period_at(i, cfg["freq"]), by_index.get(i)) for i in range(first, last + 1, step)]
 
-        latest_row, prev_row = rows[-1], rows[-2] if len(rows) >= 2 else None
-        change = _compute_change(latest_row, prev_row, cfg["trend_direction"])
-        latest = {
-            "formatted": cfg["format_value"](latest_row["value"]),
-            "change_formatted": change["formatted"],
-            "change_positive": change["positive"],
-        }
+        years = (last - first) // 12
+        # Gada datiem 5 gadi ir pieci punkti — tos nepiedāvā.
+        ranges = [n for n in ((10,) if cfg["freq"] == "A" else (5, 10)) if n < years]
 
-        labels = [_period_to_label(r["period"]) for r in rows]
-        values = [r["value"] for r in rows]
+        evts = _build_events(table_id, cfg["freq"], values)
+        categories = []
+        for cat, label in _CSP_CATEGORY_LABELS.items():
+            n = sum(1 for e in evts if e["category"] == cat)
+            if n:
+                categories.append({"id": cat, "label": label, "count": n})
+        categories.sort(key=lambda c: -c["count"])
 
-        evt_ctx = _build_events(table_id, cfg["freq"], set(labels))
+        # Datu bloks CSP-drošam ārējam skriptam (stv1.js).
+        detail_json = json.dumps({
+            "label": cfg["label"],
+            "periods": [p for p, _ in axis],
+            "names": [insights.period_name(p) for p, _ in axis],
+            "values": [None if v is None else round(v * scale, 2) for _, v in axis],
+            "texts": [None if v is None else cfg["format_value"](v) for _, v in axis],
+            "per_year": 12 // step,
+            "events": [{"period": e["period"], "text": e["text"], "category": e["category"],
+                        "y": round(e["y"] * scale, 2)} for e in evts],
+        }, ensure_ascii=False)
 
-        # Kombinēts JSON bloks CSP-drošam ārējam skriptam (stv1.js):
-        # {"chart": {...}, "events": [...], "domain": "..."} — grafiks,
-        # notikumu anotācijas un domēna krāsa vienā <script type=json> blokā.
-        detail_json = json.dumps(
-            {
-                "chart": {"labels": labels, "values": values, "label": cfg["label"]},
-                "events": evt_ctx["events_json_data"],
-                "domain": cfg["domain"],
-            },
-            ensure_ascii=False,
-        )
-
-        values_tuples = [(r["period"], r["value"]) for r in rows if r["value"] is not None]
-        insight = csp_generate_insight(values_tuples, cfg["trend_direction"])
-
-        fmt = cfg["format_value"]
-        data_rows = [
-            {"period": _period_to_label(r["period"]),
-             "formatted": fmt(r["value"]) if r["value"] is not None else "..."}
-            for r in reversed(rows)
-        ]
+        shown, pending = positions.select(claims, table_id, today, verdicts)
+        unreviewed += len(pending)
 
         _render_page(env, "statistika-detail.html.j2", stat_dir / f"{table_id}.html", {
-            "meta": meta, "latest": latest, "detail_json": detail_json,
-            "events_list": evt_ctx["events_list"],
-            "event_categories": evt_ctx["event_categories"],
-            "insight": insight, "data_rows": data_rows,
+            "ind": ind, "detail_json": detail_json,
+            "ranges": ranges, "default_range": 10 if 10 in ranges else 0,
+            "events_list": evts, "event_categories": categories,
+            "politician_positions": shown,
+            "data_rows": [{"period": insights.period_name(p), "formatted": cfg["format_value"](v)}
+                          for p, v in reversed(values)],
         })
-        logger.info("Generated statistika detail: %s (%d events)", table_id, len(evt_ctx["events_list"]))
+        logger.info("Generated statistika detail: %s (%d events)", table_id, len(evts))
 
+    if unreviewed:
+        logger.warning("Statistika: nepārskatītās pozīcijas (lapās to nav): %d — "
+                       "scripts/statistika_pozicijas.py", unreviewed)
     csp_conn.close()
     logger.info("Statistika generation complete → %s", stat_dir)

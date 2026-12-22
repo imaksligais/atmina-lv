@@ -109,7 +109,7 @@ class TestCheckIngest:
         result = _check_ingest(db, "2026-04-07")
         assert result["status"] == "done", result
         assert "5/5" in result["details"]
-        assert "1 jauni dokumenti" in result["details"]
+        assert "jauno dokumentu skaits — 1" in result["details"]
         db.close()
 
     def test_summary_row_failure_names_the_failed_step(self, routine_db):
@@ -120,6 +120,19 @@ class TestCheckIngest:
         result = _check_ingest(db, "2026-04-07")
         assert result["status"] == "partial", result
         assert "fetch_all_mentions" in result["details"]
+        db.close()
+
+    def test_mentions_failure_survives_manual_path_and_old_green_summary(self, routine_db):
+        db = get_db(routine_db)
+        for action in ("ingest", "social_fetch_all"):
+            _log(db, action, "2026-04-07 20:00:00")
+        _log(db, "mentions_fetch", "2026-04-07 20:04:00", "failure")
+        assert _check_ingest(db, "2026-04-07")["status"] == "partial"
+        _log(db, "morning_ingest", "2026-04-07 20:05:00")
+        assert _check_ingest(db, "2026-04-07")["status"] == "partial"
+        _log(db, "morning_ingest", "2026-04-07 20:05:30", "error", {"failed": ["fetch_all_mentions"]})
+        _log(db, "mentions_fetch", "2026-04-07 20:06:00")
+        assert _check_ingest(db, "2026-04-07")["status"] == "done"
         db.close()
 
     def test_manual_path_partway_through_is_partial(self, routine_db):
@@ -217,6 +230,18 @@ class TestCheckAnalysis:
             (analyses_created_at,),
         )
         db.commit()
+
+    @pytest.mark.parametrize("scraped, expected", [
+        ("2026-04-07 04:59:59", "n/a"), ("2026-04-07 05:00:00", "done"),
+        ("2026-04-08 00:01:00", "done"), ("2026-04-08 04:59:59", "missing"),
+        ("2026-04-08 05:00:00", "n/a"),
+    ])
+    def test_routine_window_includes_overnight_analysis(self, empty_routine_db, scraped, expected):
+        db = get_db(empty_routine_db)
+        # 01:00 UTC = 04:00 Riga on the following calendar day.
+        self._seed(db, analyses_created_at="2026-04-08 01:00:00", doc_scraped_at=scraped)
+        assert _check_analysis(db, "2026-04-07")["status"] == expected
+        db.close()
 
     def test_doc_scraped_after_analysis_is_pending(self, empty_routine_db):
         # analyses 08:00 UTC = 11:00 LV; doc scraped 13:00 LV (after 11:00 LV).
@@ -667,11 +692,63 @@ class TestBriefIdentityIsSubjectDate:
 
 
 class TestCheckRoutine:
+    def test_stance_coverage_detects_late_position_by_id(self, routine_db, tmp_path, monkeypatch):
+        monkeypatch.setattr("src.routine.STANCE_CHECK_DIR", tmp_path)
+        day = "2026-04-07"
+
+        def status():
+            return check_routine(day, db_path=routine_db)["steps"]["stance"]
+
+        assert status()["status"] == "missing"
+        row = {"id": 1, "grade": "D_OK", "why": "Avots sakrīt."}
+        (tmp_path / f"{day}-a.json").write_text(json.dumps([row, row]), encoding="utf-8")
+        assert status()["status"] == "done"
+        db = get_db(routine_db)
+        db.execute("INSERT INTO claims (id, opponent_id, topic, stance, stated_at, created_at) "
+                   "VALUES (22, 1, 'NATO', 'Atbalsta', '2026-02-12', '2026-04-08 00:12:00')")
+        db.commit()
+        db.close()
+        (tmp_path / f"{day}-fixes.json").write_text('[{"id":22}]', encoding="utf-8")
+        step = status()
+        assert step["status"] == "partial" and "1/2" in step["details"] and "22" in step["details"]
+        (tmp_path / f"{day}-b.json").write_text(json.dumps([dict(row, id=22)]), encoding="utf-8")
+        assert status()["status"] == "done"
+        (tmp_path / f"{day}-c.json").write_text("[", encoding="utf-8")
+        step = status()
+        assert step["status"] == "partial" and "-c.json" in step["details"]
+
+    def test_review_and_weekly_evidence_survive_restart(self, routine_db, monkeypatch, capsys):
+        from scripts import routine_status
+        from src.briefs import publish_content_hash
+
+        monkeypatch.setattr("src.db.DB_PATH", routine_db)
+        day = "2026-04-07"
+        db = get_db(routine_db)
+        digest = publish_content_hash(db, day)
+        args = ["--day", day, "--review", "PASS", "--sha256", digest, "--rounds", "2,0", "--tests-passed", "42"]
+        assert routine_status.main(args) == 0
+        from src.db import log_action
+        log_action("integrity_audit", details={"scope": "all", "exit": 2})
+        assert routine_status.main(["--weekly", "deep_check", "--checked", "12", "--findings", "1"]) == 0
+        capsys.readouterr()
+        assert routine_status.main(["--day", day, "--json"]) == 1  # still missing ingest
+        report = json.loads(capsys.readouterr().out)
+        assert report["steps"]["quality"]["status"] == "done"
+        assert report["steps"]["approval"]["status"] == "waiting"
+        assert report["weekly"]["integrity_audit"]["due"], "audit with an invalid denominator cannot count"
+        assert not report["weekly"]["deep_check"]["due"]
+        assert "12" in report["weekly"]["deep_check"]["details"]
+        db.execute("UPDATE context_notes SET content='Dienas pārskats mainīts' WHERE note_type='daily_brief'")
+        db.commit()
+        db.close()
+        assert routine_status.main(args) == 1, "stale report cannot be applied to a different draft"
+        assert check_routine(day)["steps"]["quality"]["status"] == "stale"
+
     def test_returns_all_steps(self, routine_db):
         result = check_routine("2026-04-07", db_path=routine_db)
         assert "steps" in result
         assert "date" in result
-        expected_steps = ["ingest", "analysis", "backlog", "contradictions", "devils_advocate",
+        expected_steps = ["ingest", "analysis", "backlog", "transcripts", "stance", "contradictions", "devils_advocate",
                           "tensions", "tendences", "daily_brief", "featured_image",
                           "wiki_sync", "generate", "deploy"]
         for step in expected_steps:
@@ -679,7 +756,7 @@ class TestCheckRoutine:
 
     def test_empty_db_has_missing_steps(self, empty_routine_db):
         result = check_routine("2026-04-07", db_path=empty_routine_db)
-        assert result["all_complete"] is False or True  # depends on wiki/output existence
+        assert not result["all_complete"] and result["next_step"] == "ingest"
 
 
 class TestNothingToDoIsNotDone:
@@ -962,11 +1039,15 @@ class TestRoutineStatusUsesTheRoutineDay:
         seen = []
         monkeypatch.setattr(routine, "check_routine", lambda d: seen.append(d) or {
             "all_complete": True, "steps": {}})
+        # Tīkls testā nekad; rinda pati — tests/test_csp_entrypoint.py.
+        monkeypatch.setattr("src.csp.freshness.freshness_line", lambda: "CSP-RINDA")
 
         routine.print_routine()
 
         assert seen == [expected]
-        assert f"RUTĪNA PABEIGTA — {expected}" in capsys.readouterr().out
+        out = capsys.readouterr().out
+        assert f"RUTĪNA PABEIGTA — {expected}" in out
+        assert "CSP-RINDA" in out
 
     def test_after_midnight_tension_counts_for_the_day_it_was_worked(
         self, empty_routine_db
@@ -1849,6 +1930,15 @@ def test_generate_step_is_stale_when_positions_page_is_older_than_newest_positio
     db = get_db(routine_db)
     try:
         stale = routine._check_generate(db, "2026-04-07")
+        overnight = datetime(2026, 4, 8, 3, 17).timestamp()
+        os.utime(index, (overnight, overnight))
+        os.utime(data, (overnight, overnight))
+        assert routine._check_generate(db, "2026-04-08")["status"] == "stale"
+        assert routine._check_generate(db, "2026-04-07")["status"] == "done"
+        # 01:17 UTC is later than the 03:17 LV render, still before 05:00.
+        db.execute("UPDATE analyses SET created_at='2026-04-08 01:17:00'")
+        assert routine._check_generate(db, "2026-04-07")["status"] == "stale"
+        os.utime(index, None)
         os.utime(data, None)  # pozīciju lapa pārbūvēta tagad
         fresh = routine._check_generate(db, "2026-04-07")
         monkeypatch.setattr(routine, "_stale_data_page", lambda db: None)  # mutants

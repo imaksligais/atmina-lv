@@ -3,16 +3,16 @@ name: Aivars Kraps
 party: Latvija Pirmajā Vietā
 role: Saeimas deputāts
 relationship_type: tracked
-positions: 2
-votes: 138
+positions: 3
+votes: 256
 contradictions: 0
-mentioned_in: 64
-last_active: 2026-12-09
+mentioned_in: 69
+last_active: 2026-12-15
 top_topics:
-- Tieslietas
 - Valsts pārvalde
+- Tieslietas
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 1 claims
+- **30d:** 2 claims
 <!-- /SYNC-AUTO -->

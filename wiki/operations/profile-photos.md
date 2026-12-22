@@ -18,7 +18,7 @@ PYTHONUTF8=1 .venv/Scripts/python.exe -c "import os,sqlite3; from scripts.fetch_
    ```
    Prasa X handle (`x_handle` / `social_accounts`); kopš 2026-10-06 skripts pats pārkodē uz JPEG. Handle-less profili (institūcijas, daži politiķi) = manuāla augšupielāde.
 4. **Manuālās bildes (operators ieliek mapē):** faila nosaukums → slug ar `_slugify`; nesakritības (piem. `anita_bike` → Anete Biķe) sasaista ar roku. Apgriež kvadrātā (horizontāli centrā, vertikāli tuvāk augšai), ≤512 px, `_to_jpeg_bytes`. Pirms commit **apskati kontaktlapu** — tālu uzņemtiem portretiem seja apaļajā rāmī ir par mazu, tos apgriež tuvāk ar roku.
-5. **Asset-kopēšana NAV `_want`-gated** — `src/render/_orchestrator.py` (~rindas 242–253) `assets/photos/` kopē uz output arī narrow render laikā. Tāpēc šajā mapē neliec iekšējus failus — tie aiziet publiski.
+5. **Asset-kopēšana NAV `_want`-gated** — `src/render/_orchestrator.py` `assets/photos/` kopē uz output arī narrow render laikā. Tāpēc šajā mapē neliec iekšējus failus — tie aiziet publiski.
 
 ## Publicēšana
 

@@ -1,7 +1,7 @@
 ---
 party: Latvijas attīstībai
 members: 2
-claims: 192
+claims: 220
 program_promises: 11
 contradictions: 0
 votes_par: 0
@@ -13,8 +13,8 @@ top_politicians:
 top_topics:
 - Koalīcija un partijas
 - Budžets un finanses
-- Izglītība
 - Ukraina un Krievija
+- Izglītība
 - Aizsardzība un drošība
 ---
 

@@ -230,6 +230,7 @@ _INFLECTION_COMMON_WORD_BLOCKLIST: set[str] = {"daudzi"}
 # Ģirts Jaunzems: «Jaunzem-» = vietvārdi (Jaunzemes iela, Jaunzemji) un cita persona (2026-11-17).
 _FULL_NAME_ONLY: set[str] = {
     "Māris Ozoliņš", "Andrejs Jakovļevs", "Ivars Kalviņš", "Kārlis Purgailis", "Ģirts Jaunzems",
+    "Valdis Kārkliņš",
 }
 
 # Words near the surname that signal a person reference (not a common word usage).

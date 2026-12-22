@@ -176,9 +176,11 @@ def extract_agenda_result_labels(agenda_html: str,
     current convocation.
     """
     base = base or SAEIMA_BASE_URL
-    vote_hex_by_item = {
-        m.group(1): m.group(2) for m in _ADD_VOTES_LINK_RE.finditer(agenda_html)
-    }
+    # Pārbalsotam punktam titania saites kārto no jaunākās (17.09. un 17.12.2026.), un
+    # etiķete ir par pēdējo balsojumu — tātad der pirmā saite.
+    vote_hex_by_item: dict[str, str] = {}
+    for m in _ADD_VOTES_LINK_RE.finditer(agenda_html):
+        vote_hex_by_item.setdefault(m.group(1), m.group(2))
 
     labels: dict[str, str] = {}
     for call in _DRAW_DKP_RE.finditer(agenda_html):

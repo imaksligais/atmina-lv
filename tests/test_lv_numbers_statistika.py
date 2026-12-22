@@ -18,7 +18,7 @@ bs4 = pytest.importorskip("bs4")
 
 EN_THOUSANDS = re.compile(r"\d,\d{3}(?!\d)")
 EN_PERCENT = re.compile(r"\d\.\d+\s?%")
-LV_FORM = re.compile(r"\d \d{3}|\d,\d+ %|\d,\d+ (?:milj|mljrd)\.")
+LV_FORM = re.compile(r"\d\s\d{3}|\d,\d+")  # konfidencei ir punkti, ne %: «−7,2»
 
 
 def _visible_text(path) -> str:

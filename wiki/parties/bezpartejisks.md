@@ -1,12 +1,12 @@
 ---
 party: Bezpartejisks
-members: 10
-claims: 957
+members: 11
+claims: 1115
 program_promises: 0
 contradictions: 1
-votes_par: 4928
-votes_pret: 1698
-votes_atturas: 1205
+votes_par: 10488
+votes_pret: 2877
+votes_atturas: 1221
 top_politicians:
 - Edgars Rinkēvičs
 - Matīss Žuravļevs
@@ -16,8 +16,8 @@ top_politicians:
 top_topics:
 - Aizsardzība un drošība
 - Ukraina un Krievija
-- Veselības aprūpe
 - Koalīcija un partijas
+- Veselības aprūpe
 - Imigrācija
 ---
 
@@ -29,6 +29,7 @@ top_topics:
 - [[persons/igors-rajevs|Igors Rajevs]]
 - [[persons/kriss-lipsans|Krišs Lipšāns]]
 - [[persons/karlis-purgailis|Kārlis Purgailis]]
+- [[persons/linda-liepina|Linda Liepiņa]]
 - [[persons/matiss-zuravlevs|Matīss Žuravļevs]]
 - [[persons/normunds-stanevics|Normunds Staņēvičs]]
 - [[persons/raivis-melnis|Raivis Melnis]]

@@ -436,3 +436,21 @@ def test_relay_quote_band_takes_listed_relay_account_only(db):
     assert res["checked"] == 3
     from src.quoted_speaker import format_recovery_line
     assert format_recovery_line(res).startswith("ATGŪŠANA: 3 pāri (web 0 / twitter 3 / x_mention 0), aklā zona 1 doks")
+
+
+def test_retweet_without_original_is_offered_only_for_its_author(db):
+    from src.quoted_speaker import format_recovery_line
+
+    db.execute("INSERT INTO social_accounts(opponent_id,platform,handle) VALUES (?,'twitter','Autore')", (A,))
+    body = "Saeimai par to jālemj jau šonedēļ."
+    _doc(db, 171, "RT @autore: " + body, [(A, "mentioned"), (B, "mentioned")], platform="twitter")
+    _doc(db, 172, "RT @autore: Cits ieraksts.", [(A, "mentioned")], platform="x_mention")
+    _doc(db, 173, "Cits ieraksts.", [(A, "subject")], platform="twitter")
+    db.execute("UPDATE documents SET source_url='https://x.com/Autore/status/173' WHERE id=173")
+    db.commit()
+    survey = _survey(db)
+    candidates = _pairs(survey["bands"]["retweet_author"])
+    assert len(candidates) == 1 and candidates[0] == (171, A)
+    assert "ATGŪŠANA: 1 pāris" in format_recovery_line(survey)
+    _mark(db, 171, A)
+    assert not _survey(db)["bands"]["retweet_author"]

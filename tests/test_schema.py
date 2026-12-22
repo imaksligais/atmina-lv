@@ -60,6 +60,7 @@ EXPECTED_TABLES = {
     "analyses",
     "claims",
     "contradictions",
+    "contradiction_sources",
     "political_tensions",
     "social_drafts",
     "context_notes",

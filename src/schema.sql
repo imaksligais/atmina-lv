@@ -222,6 +222,14 @@ CREATE TABLE IF NOT EXISTS contradictions (
     headline TEXT
 );
 
+-- Ārpus abu pozīciju dokumentiem citētie avoti. Publiski rāda tikai saiti.
+CREATE TABLE IF NOT EXISTS contradiction_sources (
+    contradiction_id INTEGER NOT NULL REFERENCES contradictions(id) ON DELETE CASCADE,
+    url TEXT NOT NULL,
+    excerpt TEXT NOT NULL,
+    PRIMARY KEY (contradiction_id, url, excerpt)
+);
+
 -- Laika zona: created_at = UTC (shēmas noklusējums).
 -- created_at here is UTC, NOT LV — the odd one out. `claims`, `context_notes`
 -- and friends are written explicitly with now_lv(); this column relies on

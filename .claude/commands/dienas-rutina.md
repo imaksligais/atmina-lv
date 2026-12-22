@@ -6,154 +6,206 @@ argument-hint: "[YYYY-MM-DD] (defaults to today)"
 
 # Dienas rutīna — atmina.lv
 
-> **Pass/fail kritēriji dienas pārskatam — [`wiki/operations/quality-bars.md`](../../wiki/operations/quality-bars.md). Izlasi PIRMS glabāšanas/publicēšanas, ne pēc.** CLAUDE.md § Quality Bars sauc šo failu par kanonisko nesēju.
+Pirms pārskata glabāšanas izlasi [`quality-bars.md`](../../wiki/operations/quality-bars.md) — tur ir izturēts/neizturēts kritēriji.
 
-Agrākās, garākās versijas (ar noteikumu vēsturi): `git log -- .claude/commands/dienas-rutina.md`.
+**Kā uzturēt šo failu:** te stāv tikai tas, ko orķestrators dara, pārbauda vai aptur. Kāpēc un kad noteikums radies, raksti commit ziņā; vecās versijas ar vēsturi: `git log -- .claude/commands/dienas-rutina.md`. Ko var izdarīt skripts, tam šeit pienākas viena rinda.
 
-Orchestrate today's routine. **Canonical state first**, then editorial steps. Respect the guardrails below — they encode prior incidents, not preferences.
+`PY` zemāk = `.venv/Scripts/python.exe`. Nekad kails `python`: sekas ir daļēja rakstīšana, ne kļūda.
 
-## 0. Status
+## 0. Statuss
 
 ```bash
-.venv/Scripts/python.exe -c "from src.routine import print_routine; print_routine()"
+".venv/Scripts/python.exe" "scripts/routine_status.py"      # --json: date, next_step, details
 ```
 
-**Pasts** (`redakcija@atmina.lv`) nav rutīnas solis: `SessionStart` hook (`scripts/mail_tool.py remind`) jaunas sesijas sākumā atgādina, ja tās dienā iesūtne nav skatīta; pa dienu operators pats palūdz paskatīties (operatora lēmums 2026-10-18). Atbildes — tikai ar operatora «jā».
+- Soļa `state`: `done`, `n/a`, `waiting`, `blocked`. Izejas kods 0 — diena pabeigta, 3 — jāgaida, 1 — ir nepabeigts solis. Pirms darbību atkārto, izlasi iemeslu.
+- Rutīnas dienas robeža ir 05.00 pēc Latvijas laika; pabeidz līdz tai. Ja tomēr turpini pēc 05.00: `--day <diena>` dod visur, kur skriptam tāds ir (`routine_status`, `vote_candidates`, `resolve_needs_review --list`, `quality_checks`, `check_brief_images`), `log_hunt_trace` dod `day='<diena>'`. `apply_stance_fixes.py` un `resolve_needs_review.py --decisions` ņem jauno dienu: tur pārbaudi rollback faila vārdu.
+- Ielādi, rutīnu un testus palaid secīgi. Ja ielāde vēl iet, nogaidi un statusu nolasi no jauna.
+- Atvērtie darbi: `BACKLOG.md`, `backlog/*.md`, jaunākais `docs/HANDOFF-*.md`. Soļi dzīvo `src/routine.py`.
 
-**Never bare `python`** — on the operator machine it resolves to a foreign venv, and the failure mode is a PARTIAL WRITE, not a clean error (CLAUDE.md § Commands).
+**Laiks.** Ielāde drīkst iet visu dienu; «0/N analizēti» no rīta ir normāli. Ekstrakciju un pārskatu sāc ne agrāk kā ap 15.00. Pārskatu (5.–7. soli) raksta tikai pēc dienas pēdējās, vakara ielādes un tās analīzes: pēcpusdienas skrējiens apstājas pēc 3. soļa, un vakarā 1.–3. soli atkārto jaunajiem dokumentiem.
 
-**TypeSafe matcher veto — izslēgts (operatora lēmums 2026-10-12).** `scripts/morning_ingest.py` noklusējums ir `off` (`os.environ.setdefault`; gate `tests/test_morning_ingest_veto_default.py`): ēnas nedēļās veto regulāri noraidīja īstus politiķus (`backlog/dati-db.md` § 2026-09-18 (a)). Ikdienas `typesafe_veto_report.py` vairs nav rutīnas solis. `ATMINA_TYPESAFE_VETO=shadow|enforce` joprojām pārspēj noklusējumu vienam procesam. Saišu priekšlikumi (5. solis, `saites_proposals.py`) TypeSafe lieto atsevišķi un paliek.
+**Nav rutīnas soļi, dienu neaptur:**
+- *Statistikas lapa.* Ja statusā ir «⚠ Statistikas lapa: CSP ir jaunāki dati», nosauc operatoram novecojušos rādītājus un piedāvā atsvaidzināt kopā ar dienas deploy. `python -m src.csp --apply` un publicēšana — tikai ar operatora «jā» ([`commands.md`](../../wiki/operations/commands.md) § CSP statistikas datu atsvaidzināšana).
+- *Pasts* (`redakcija@atmina.lv`). Sesijas sākumā atgādina hook; skaties, kad operators palūdz. Atbildes — tikai ar operatora «jā».
+- *TypeSafe matcher veto* ir izslēgts (operators 2026-10-12); `typesafe_veto_report.py` nav jālaiž. Saišu priekšlikumi (5. solis) paliek.
 
-Open work: `BACKLOG.md` and `backlog/*.md` (CLAUDE.md § Session Start). The 11 steps (+ 2b «backlog») live in `src/routine.py`; the agents in `.claude/agents/*.md`.
+**Darbs fonā, bez operatora klāt.** Pirms aģentu palaišanas pārbaudi Opus modeli ar xhigh iestatījumu, advisor pieejamību un, ja operators aģentu skaitu ir ierobežojis, šo skaitu. Ja kāds posms ar tiem nav izpildāms, atgriez tā nosaukumu un paveikto. Apstājies pirms operatora jautājuma, `approve_publish.py` un publicēšanas. Nodod: datumu, ielādes pārklājumu, korektūras atradumus pa kārtām, testu rezultātu, attēlu, pretrunas ar `confirmed=0`, neatrisinātās `NEEDS_REVIEW` ar iemesliem un statusu. Par publicēšanu, attēlu un pretrunām lemj operators.
 
-## Timing guardrails (HARD)
+**Ja sesija pārtrūkst ekstrakcijas vidū:** (1) palaid `plan_extraction.py --days 2` no jauna — vecie kārtu numuri vairs neder; (2) pārtraukto aģentu `failures` neviens nav lasījis: saskaiti dienas pozīcijas pa `opponent_id` un aģentiem bez atskaites salīdzini ar viņu glabāšanas skriptiem sesijas scratchpad mapē; (3) pirms `check.sh` nekas nav jātīra.
 
-- **Ingest runs all day.** A morning "0/N analizēti" is EXPECTED, not a backlog warning (CLAUDE.md § Standing Decisions — Timing).
-- **Analysis + brief are afternoon-only (≥15:00 LV).** Do NOT dispatch `@brief-writer` or run extraction before ~15:00.
+## Aģenti
 
-## Steps (afternoon)
+- **Modelis.** Nosauktajiem projekta aģentiem Opus nosaka frontmatter. `Workflow` / `agent()` un `general-purpose` izsaukumos `model: 'opus'` raksti pats — tie citādi manto sesijas modeli (CLAUDE.md § Standing Decisions).
+- **Advisor.** Ja advisor rīka sesijā nav, tā vietā — atsevišķs Opus palīgs, kam iedod tekstus un avota teikumus, bet ne savu spriedumu; atskaitē to nosauc. Tas ir aģents, tāpēc reizē ar `check.sh` neiet.
+- Priekšplāna aģents bloķē orķestratoru, tāpēc reizē ar aģentiem var iet tikai tas, kas ir TAJĀ PAŠĀ rīku blokā.
 
-**Kas iet reizē (kopš 2026-11-11; mērīts no sesiju žurnāliem: 08.11. 121 min, 10.11. 135 min no pirmā prompta līdz deploy).** Soļu saturs un vārti nemainās. Priekšplāna `Agent` izsaukums bloķē orķestratoru, tāpēc reizē ar aģentiem iet tikai citi aģenti un skripti TAJĀ PAŠĀ rīku blokā — orķestratora paša spriedumi (2c, 5., 6.) notiek pēc bloka:
+### Kas iet reizē
 
 | Kad | Vienā rīku blokā |
 |---|---|
-| pēc ekstrakcijas UN atgūšanas | 2d `@stance-checker` + 2c avotu izdruka (`resolve_needs_review.py --list`) + 5. soļa `saites_proposals.py` |
-| pēc `@brief-writer` | vispirms `wiki_sync()` (~50 s) — bez tā `@quality-reviewer` F/G vienmēr krīt uz dienas vēl nesinhronizētajām lapām; tad `@quality-reviewer` + `@graphics-designer` |
-| kad 1. QR kārta UN attēls atgriezušies (attēls raksta DB) | `check.sh` VIENS PATS, ar noklusējuma 3 darbiniekiem: reizē neiet neviens aģents, arī `@quality-reviewer` (10.12. 00:40 paralēli QR → 24 failed + 8 errors, pārlūks «VirtualAlloc failed»; 01:05 viens pats → zaļš; zaudētas ~17 min). Tā laikā drīkst tikai orķestratora paša QR labojumi (advisor, `apply_brief_fixes.py`); nākamā QR kārta gaida `check.sh` beigas |
-| beigās | VIENS `AskUserQuestion` ar visu izlemjamo (pretrunas, attēls, pārskats) → viens renders ar visiem domēniem → deploy |
+| pēc ekstrakcijas UN atgūšanas | 2d `@stance-checker` + `resolve_needs_review.py --list` + `saites_proposals.py --days 1` |
+| pēc `@brief-writer` | vispirms `wiki_sync()` (9. solis; citādi korektors krīt uz nesinhronizētām lapām) un `check_brief_draft.py`, tad `@quality-reviewer` + `@graphics-designer` |
+| kad 1. korektūras kārta UN attēls ir gatavi | `CHECK_PYTEST_WORKERS=0 bash "scripts/check.sh"` **viens pats** (§ Kvalitātes vārti) |
+| beigās | viens `AskUserQuestion` ar visu izlemjamo → viens renders ar visiem domēniem → deploy |
 
-**Ja sesija pārtrūkst ekstrakcijas vidū** (restarts, pārtraukums; 11.11. tas notika divreiz): (1) palaid `scripts/plan_extraction.py --days 2` no jauna — tas rāda tikai vēl neizskatītos pārus, pārtrauktās kārtas numuri vairs neder; (2) pārtraukto aģentu `failures` neviens nav nolasījis — saskaiti dienas pozīcijas pa `opponent_id` un aģentiem bez atskaites salīdzini ar viņu saglabāšanas skriptu sesijas scratchpad mapē; (3) pirms `check.sh` atkārtošanas nekas nav jātīra — tas pats aptur pamestos pytest procesus.
+## Soļi
 
-1. **Ingest** — confirm new documents landed (step shows count). Don't force it in the morning. `scripts/morning_ingest.py` exit code `1` / `KOPSAVILKUMS: N/5` below 5 = a step failed (named in the summary) — re-run it; exit 0 alone is the clean signal.
-1b. **Vēstneša paraksta-pāri** (pirms ekstrakcijas plāna) — `.venv/Scripts/python.exe scripts/stamp_vestnesis_signatures.py` (dry-run). Ja paraksta-pāru > 0: `--write-rollback` → commitē `data/rollback_vestnesis_stamp_<datums>.sql` (`git commit -F`) → `--apply` (atsaka bez commitēta rollback vai ar citu pāru kopu). Raksta tikai pāra `extracted_at`, nekad `reviewed_at` (`src/vestnesis_stamp.py`).
-2. **Pozīciju analīze** — fan out `@claim-extractor` in **parallel sub-agents**. Nepako ar roku: palaid `.venv/Scripts/python.exe scripts/plan_extraction.py --days 2` un dispatchē pa tā rindām — katrs `#N` ir viens apakšaģents, `kārta K` secība ir obligāta (nākamo kārtu sāc tikai pēc iepriekšējās pabeigšanas), `rt` aģenti (tīrie «RT @» doki) iet pēdējā kārtā. Noteikumi (pakošana ≤2 doki līdz 8 dokiem, viens pid = viens aģents kārtā, >12 doki → secīgas kārtas, RT pakošana, ≤10 aģenti kārtā) dzīvo `src/extraction_plan.py`; kopsavilkuma rindu rāda arī `print_routine`. Plāns katrā kārtā ieliek ne vairāk kā 10 paralēlus aģentus, jo katrs aģents ielādē embedding modeli (vairāk izsmeļ atmiņu); pārējie pāriet uz nākamo kārtu. Ja aģentu atskaitēs apstrādāto pāru kopskaits nesakrīt ar plāna `pāri`, STOP un salīdzini. Dispatch promptā neliec «izlasi `claim-extractor.md`» — nosauktam aģentam tas jau ir sistēmas prompts (11.2026. to lieki pārlasīja 21 no 91 aģenta). Each claim still carries its own politician's `opponent_id` — cross-attribution inside a shared agent is the batch failure mode to watch. Scale wide; if diacritic validation trips in any context, stop that context and start a fresh one (CLAUDE.md T4). Circuit breakers: cap batch size (≈12 docs / 12 politicians) + the `NEEDS_REVIEW` gate to avoid indirect-reference saves (kanoniskie noteikumi: `.claude/agents/claim-extractor.md`). Every claim needs a `source_url` or it is dropped — and the drop IS reported, as a `missing_source_url` entry in `save_analysis()`'s returned `failures` with `status="partial"`. It goes to stderr and never raises, so it is easy to miss but not silent: read `failures` and treat every entry as a real lost claim (T3). `save_analysis()` atsaka arī pozīciju bez burtiska `support` fragmenta no ŠĪ dokumenta (`missing_support` / `support_not_in_source` — `src/support.py`) un pozīciju ar stance >45 vārdiem (`stance_too_long`, kopš 2026-11-20); aģentam tā jāizlabo un jāsaglabā vēlreiz, un atskaitē saglabāto skaitam jāsakrīt ar iecerēto.
-2b. **Veci neizskatīti pāri** — ja solis «2b» ir ◐ (vairāk par `STALE_PAIRS_MAX` = 20 vecu pāru), palaid `.venv/Scripts/python.exe scripts/plan_stale_sweep.py` un dispatchē pa plāna gabaliem tikai Opus `@claim-extractor` ar brīfu `wiki/operations/stale-sweep-brief.md` (≤12 doku gabalā). Runbook: `wiki/operations/operacijas.md` § Veci neizskatīti pāri.
-2c. **Dienas NEEDS_REVIEW pozīcijas** — pēc ekstrakcijas `print_routine` rāda «Jāpārbauda šodien: N». Rindas ar avota tekstu izdrukā `.venv/Scripts/python.exe scripts/resolve_needs_review.py --list` (konteksts tikai lasīšanai; citāts/support tikai no runātāja teksta). Katru izvērtē ar advisor — arī vēlāku partiju (piem., vakara relay pozīcijas) ar savu advisor izsaukumu pirms `--apply`; atskaitē skaitus dali pa partijām («14 + 4»), ne «visas ar advisor» (14.11. 4 TV24 rindas gāja bez tā). Skaidrajām ieraksti lēmumu JSON failā `[{"id": …, "evidence": "<pierādījums no avota>"}]` un piemēro ar to pašu skriptu — neraksti dienas skriptu no jauna: `--decisions F.json` (dry-run) → `--write-rollback` → commitē `data/rollback_needs_review_rutina_<diena>.sql` → `--apply` (atkārtotam skrējienam tajā pašā dienā `--tag vakars`). Skripts marķieri `NEEDS_REVIEW:` aizstāj ar `Izvērtēts YYYY-MM-DD: <evidence> Sākotnēji: …`, atsaka visu partiju, ja kāda rinda nesākas ar marķieri vai rollback nav commitēts, un beigās nosauc «izvērtētas N no N; bez statusa «reviewed»: 0». Stance labojumi šīm rindām iet atsevišķi caur `apply_stance_fixes.py`. Neskaidrās vispirms mēģini izlemt pats ar pierādījumu (operators 2026-10-16): meklē kontekstu DB un avotā (tās dienas balsojumi un diskusija, lapas `<title>`, cits avots, kas runātāju nosauc vārdā), stance labo līdz avotam. Failā neliec tikai tās, ko tiešām nevar pierādīt (apmelošanas risks, neatšifrējams konteksts) — tās paliek operatoram ar nosauktu iemeslu: skelets tās izlaiž pats un nosauc komentārā `NEEDS_REVIEW IZLAISTAS`. Ja `open_review_queue()` rāda vecākas neizvērtētas rindas, izskati tās tajā pašā kārtā.
+### 1. Ielāde
+Vispirms statusā paskaties, vai šīs kārtas ielāde jau nav notikusi (to palaiž arī operators); ja ir, nepalaid vēlreiz. Citādi `PY scripts/morning_ingest.py` fonā (ilgst ~15–20 min). Pārbaudi, ka ķēde ir 5/5, izejas kods 0 un jaunu dokumentu skaits nav nulle; ja nav, pārbaudi nosaukto soli.
+- **X profili:** skaties pilnībā pārbaudīto kontu skaitu un `failed_handles`. Pēc cēloņa novēršanas `PY scripts/morning_ingest.py --retry-x-profiles` atkārto tikai šīs dienas izlaistos kontus un piesaisti; bez derīga saraksta komanda apstājas.
+- **X pieminējumi:** pēdējā `mentions_fetch` ierakstā (`logs`) nolasi statusu, stratēģiju, iegūto un saglabāto skaitu, kļūdas. Tukša atbilde pirms filtrēšanas ir kļūme. Automātiska pāreja no `search` uz `timeline` ir daļēja ielāde: ziņo, bet dienu tā neaptur; arī operatora izvēlētu `timeline` atskaitē nosauc par šaurāku pārklājumu.
+- Pie kļūmes apstājies un ziņo; daļējais rezultāts paliek DB. Visu ielādi automātiski neatkārto — tikai skarto soli, tad pārbaudi statusu.
 
-2d. **Pozīciju neatkarīgā pārbaude** (pastāvīgs solis) — pēc ekstrakcijas un junction-atgūšanas (atgūtās pozīcijas citādi paliek nevērtētas), pirms 3. soļa; 2c negaida (2c maina tikai `reasoning`, pārbaudītājs vērtē `stance`) — dispatchē `@stance-checker` pār rutīnas dienas pozīcijām (≤60 pozīcijas vienam aģentam, vairāk → dali pēc `opponent_id`; izvade `.scratch/stance-check/<diena>.json`). Atzīmes piemēro orķestrators pēc `.claude/agents/stance-checker.md` § Orķestratoram: B un C tikai pēc paša avota lasījuma, A nekad automātiski; `scripts/apply_stance_fixes.py` ar pāra rollback. Atskaitē nosauc «vērtētas N no M». `print_routine` šo soli nerāda — pēda ir JSON fails un rollback commits. **Ekstraktoru paš-atzīmes iet tajā pašā partijā:** ja aģenta atskaitē stance labojums nosaukts orķestratoram (atkārtota saglabāšana stance nemaina), izlasi avotu un ieliec to tajā pašā `apply_stance_fixes.py` failā — 16.11. pārbaudītājs no četrām tādām atzīmēm atrada vienu.
+**Saeimas sēdes dienā vispirms `/saeima-ingest`.** Vai sēde bija, skaties titania kalendārā (`https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm`), ne DB.
 
-   **Divi pastāvīgi soļi:**
-   - **±5 d aģentūras dublikātu pārbaude — katrā dispatch promptā.** Pirms glabāšanas aģents pārbauda `get_existing_claims(pid, stated_around=<raksta datums>)` (logs pēc `stated_at` ±5 d, ne pēc `created_at`) — tas pats izteikums no cita avota jau glabāts → NEGLABĀ, piemin atskaitē. Drošības tīkls pēc glabāšanas: `save_analysis()` atgrieztajā `failures` sarakstā ieraksts `possible_duplicate` (tikai ziņo, nebloķē) — aģents to nolasa un izvērtē atskaitē (logs ±5 d ir operatora lēmums 2026-08-18; ±2 d bija par šauru). Zināmās robežas: neiet RT-skip slotos un neredz cita pid dublikātus.
-   - **Junction-atgūšana PĒC ekstrakcijas (orkestratora solis).** Citētie runātāji ar `role='mentioned'` nekad neienāk `get_pending_politicians` rindā (reviewed_at ir per-dokumenta) — pēc galvenā fan-out palaid apsekojumu un dispatchē atgūšanas aģentu atrastajiem pāriem:
-     ```bash
-     .venv/Scripts/python.exe scripts/recovery_survey.py --days 2          # --json mašīnlasāmai izvadei
-     ```
-     Katram pārim, ko atgūšanas aģents izlasīja un apzināti neko neglabāja (dublikāts, cita runa, satīra), atzīmē izvērtējumu, citādi tas paliek ATGŪŠANA rindā: `.venv/Scripts/python.exe -c "from src.quoted_speaker import mark_recovery_evaluated as m; m(<doc_id>, <pid>, '<īss iemesls>')"` (ja doka teksts vēlāk mainās, pāris atgriežas pats).
-     Tas ir agrākais rokas SQL kodā (`src/quoted_speaker.py::recovery_survey`): josla `inversion` = `pending_quoted_mentioned` (runā tikai `mentioned`), josla `beside_subject` = runājošs `mentioned` blakus subjektam (`extracted_at IS NULL`, bez `inactive`/`journalist`/`organization`, nominatīva forma ± citāta signāls), josla `relay_quote` (kopš 2026-11-16) = `mentioned` vai (kopš 2026-11-30) `mention_target` pāri TV24 tvītos bez subjekta (`RELAY_QUOTE_HANDLES`; raidījuma fragments, kam raksta nav; runas signālu neprasa) — atgūšanas aģentam pasaki, ka `stated_at` ir tvīta Latvijas diena, ja tvīts raidījuma dienu nenosauc, un ka tvīta virsraksts pēdiņās ir TV24 atlase, ne vienmēr burtisks citāts; `aklā zona` = pārējie doki bez subjekta (tikai skaits). Rinda ar `pārbaudīti N pāri` rādās arī `print_routine()` izvadē. Kāpēc tikai inversijas josla nepietiek: tā var dot 0, kamēr atgūstamās pozīcijas ir dokos, kur runā arī subjekts. Jautājuma verbi: atgūšanas apsekojums skaita arī «jautāja/jautā/prasīja/prasa/sprieda/norādot» (`RECOVERY_EXTRA_SIGNALS`, tikai atgūšanai), tāpēc deputāts, kas sēdē tikai jautā, parādās; audita `find_inversions` bāzes signālu sarakstā (`CITATION_SIGNALS`) šo verbu joprojām nav — tas apzināti iesaldēts. Platformu kods nefiltrē, tāpēc parādās arī `vestnesis` pāri (MK sēžu protokoli) — Vēstnesis ir ārpus ekstrakcijas rindas, un lēmums par tiem ir operatora, ne atgūšanas aģenta.
+### 1b. Vēstneša paraksta pāri
+`PY scripts/stamp_vestnesis_signatures.py`. Ja pāru > 0: `--write-rollback` → commitē `data/rollback_vestnesis_stamp_<datums>.sql` (`git commit -F`) → `--apply`. Raksta tikai pāra `extracted_at`, nekad `reviewed_at`.
 
-     **Tavs apsekojuma vaicājums NEDRĪKST atkārtot koda filtru.** Kad orkestrators pats rakstīja `platform='web'` — to pašu, kas tolaik bija `find_inversions` iekšā —, releja tvītu izteikumi aizgāja garām. **Divi vārti ar vienu aklo zonu nav divi vārti.** Kods sedz `web` + `twitter` + `x_mention` (`DEFAULT_INVERSION_PLATFORMS`), un `recovery_survey()` platformu **nefiltrē vispār** — ja raksti papildu vaicājumu, arī tu nefiltrē; joslas salīdzini pēc `by_platform`, ne izslēdz.
+### 2. Pozīciju analīze
+1. `PY scripts/plan_extraction.py --days 2` — nepako ar roku. Katrs `#N` = viens `@claim-extractor`. Nākamo kārtu sāc tikai pēc iepriekšējās; kārtā ne vairāk kā 10 aģentu (katrs ielādē embedding modeli); `rt` aģenti iet pēdējā kārtā.
+2. Dispatch promptā: pāri (doks, politiķis), un ka katrai pozīcijai ir SAVA politiķa `opponent_id`; ±5 dienu dublikātu pārbaude — pirms glabāšanas `get_existing_claims(pid, stated_around=<raksta datums>)`, un to pašu izteikumu no cita avota neglabā, bet piemin atskaitē. «Izlasi claim-extractor.md» neraksti — tas jau ir aģenta sistēmas prompts.
+3. No atskaitēm: apstrādāto pāru summa = plāna `pāri`, citādi STOP un salīdzini. Saglabāto skaits = iecerētajam. Izlasi katru `failures` ierakstu. Nav saglabāts: `missing_support`, `support_not_in_source`, `stance_too_long` (>45 vārdi) — aģents izlabo un glabā vēlreiz; `missing_source_url` — ziņo, URL neizdomā. Pārējie (`quote_end_mismatch`, `qualifier_dropped`, `paywall_stub`) ir saglabāti, un atkārtota glabāšana tos nemaina: labojums iet 2d failā. `possible_duplicate` tikai ziņo; aģents to izvērtē atskaitē (cita politiķa dublikātus un RT slotus tas neredz).
+4. Netiešas atsauces un vājš konteksts → `NEEDS_REVIEW` (`.claude/agents/claim-extractor.md`). Ja kādā kontekstā krīt diakritikas pārbaude, to aptur un sāk jaunu (T4).
 
-     **Un tvītu joslu lasi citādi nekā web joslu:** 08-27 mērījumā ~puse jauno tvītu atradumu bija viltus pozitīvi, un tos dominē SATĪRA (izdomāti «citāti» īstiem politiķiem). Strukturāla filtra tam nav — satīras kontu tur `relationship_type='tracked'` deputāts. Šķirotājs ir `@claim-extractor` satīras/RT vārti; nekad neuzskati šīs joslas pāri par apstiprinātu pozīciju.
+**Atgūšana pēc ekstrakcijas** — citēts runātājs ar lomu `mentioned` rindā pats nenonāk:
+```bash
+.venv/Scripts/python.exe scripts/recovery_survey.py --days 2
+```
+Atrastajiem pāriem dispatchē `@claim-extractor`. Pāri, ko aģents izlasīja un apzināti neglabāja, atzīmē (citādi tas paliek rindā):
+`PY -c "from src.quoted_speaker import mark_recovery_evaluated as m; m(<doc_id>, <pid>, '<iemesls>')"`.
 
-   **Model pin — pass it explicitly on every fan-out.** All project agents carry `model: opus` in frontmatter, but that pin does **not** reach a plain `agentType: 'general-purpose'` call, and sub-agents must never inherit a Mythos-tier session model (CLAUDE.md § Standing Decisions, operator decision 2026-07-21). When dispatching via `Workflow`/`agent()`, pass `model: 'opus'` on each call; when dispatching a named project agent via `Agent`, the frontmatter pin covers you. Orchestration itself may run on any tier.
-3. **Pretrunu pārbaude** — for each new claim, `search_similar_claims` with `claim_type_filter=['position']`; candidates go to `@devils-advocate` FIRST; store only survivors via `src.tools.store_contradiction(..., reviewed=True, headline=…)` (`headline` — konkrētais jautājums OG kartītei, ≤60 zīmes, bez vērtējuma) (`confirmed=0` — unpublished until the operator confirms; CLAUDE.md escalation 3). Also check rhetoric-vs-action. See `/deep-check` for the deeper fan-out. **Pēc medību pabeigšanas — arī pie 0 atradumiem — pieraksti izpildes pēdu** (`store_contradiction` raksta tikai atradumus; bez šīs rindas godīgā nulle nav atšķirama no „netika palaists", un `_check_contradictions` ziņos `missing`):
+| Josla | Ko pateikt atgūšanas aģentam |
+|---|---|
+| `inversion`, `beside_subject` | parasts pāris: runā `mentioned` politiķis (`beside_subject` — blakus subjektam) |
+| `relay_quote` (TV24 tvīti) | ja tvīts nenosauc raidījuma dienu, `stated_at` = tvīta Latvijas diena; virsraksts pēdiņās ir TV24 atlase, ne vienmēr burtisks citāts |
+| `retweet_author` | ja DB ir tikai pārpublicējums, pārbaudi oriģinālā autora vārdus, datumu un dublikātu; pārpublicējums nepierāda pārpublicētāja nostāju; neskaidru autorību neglabā |
+| `vestnesis` pāri | nav ekstrakcijas rindā; lemj operators, ne aģents |
 
-   **Tvērums no datiem (kopš 2026-10-15, audits `docs/audits/2026-10-15-pretrunu-parklajums/`).** Pirms medībām:
+Tvītu joslās liela daļa ir viltus trāpījumi, visbiežāk satīra ar izdomātiem citātiem: pāris nekad nav apstiprināta pozīcija, šķiro `@claim-extractor` satīras un RT vārti. «Aklā zona» ir tikai skaits. Ja raksti savu papildu vaicājumu, nefiltrē pēc platformas — citādi tas atkārto koda aklo zonu.
+
+### 2b. Veci neizskatīti pāri
+Tikai, ja statusā 2b ir ◐ (>20 pāru): `PY scripts/plan_stale_sweep.py`, tad Opus `@claim-extractor` pa plāna gabaliem (≤12 doku) ar brīfu `wiki/operations/stale-sweep-brief.md`. Runbook: `operacijas.md` § Veci neizskatīti pāri.
+
+### 2e. Saeimas stenogrammas
+Tikai, ja statusā 2e nav ○ (~1 sēde nedēļā, 5–12 dienas pēc sēdes). Sāc, kad 2. solis un atgūšana ir pabeigti: stenogrammas glabāšana ieraksta runātājam šodienas analīzi, un neizlasīts ziņu pāris pēc tam izskatītos izlasīts.
+1. Ja statusā ir «bez saites»: `PY scripts/plan_transcripts.py --link-missing --rollback data/rollback_transcript_links_<diena>.sql` → commitē → tas pats ar `--apply`. `applied` = `intended`, citādi STOP.
+2. `PY scripts/plan_transcripts.py` — katrs `packets` ieraksts ir viens `@claim-extractor` (parasti 5–7, kārtā ne vairāk kā 10). Dispatch promptā: doka ID, pid saraksts un «strādā pēc `.claude/references/claim-extractor/stenogrammas.md`».
+3. Pārbaude: `pending_pairs` = 0; katrs `not_in_speaker_turns` un `silent_dedup` izlabots vai nosaukts.
+4. 2d atsevišķā grupā (`<diena>-stenogrammas.json`), 3. solis kā citām pozīcijām. Dienas pārskatā tās nenonāk (skelets tās liek tikai pie sēdes dienas) — ar roku nepievieno.
+
+### 2c. Dienas NEEDS_REVIEW pozīcijas
+1. `PY scripts/resolve_needs_review.py --list` — rindas ar avota tekstu. Konteksts ir tikai lasīšanai; citāts un `support` — tikai no runātāja vārdiem. Ja `open_review_queue()` rāda vecākas rindas, izskati arī tās.
+2. Neskaidro vispirms mēģini pierādīt pats: tās dienas balsojumi, lapas `<title>`, cits avots, kas runātāju nosauc vārdā. Operatoram atstāj tikai nepierādāmo (apmelošanas risks, neatšifrējams konteksts) ar nosauktu iemeslu — skelets šīs rindas izlaiž pats.
+3. Lēmumus `[{"id": …, "evidence": "<pierādījums no avota>"}]` parādi advisor (katru vēlāko partiju atsevišķi), tad `--decisions F.json` → `--write-rollback` → commitē `data/rollback_needs_review_rutina_<diena>.sql` → `--apply`. Otram skrējienam tajā pašā dienā `--tag vakars`. Izvadē jābūt «bez statusa «reviewed»: 0».
+4. Stance labojumi iet atsevišķi (2d). Atskaitē skaitus dali pa partijām.
+
+### 2d. Neatkarīgā pārbaude
+- Pēc ekstrakcijas un atgūšanas, pirms 3. soļa; 2c nav jāgaida. `@stance-checker` pār visām dienas pozīcijām, ≤60 uz aģentu, dali pēc `opponent_id`. Izvade `.scratch/stance-check/<diena>.json`, dalītām grupām `<diena>-<grupa>.json`.
+- Atzīmes piemēro pēc `.claude/agents/stance-checker.md` § Orķestratoram: B un C tikai pēc paša avota lasījuma, A nekad automātiski. `fixes-<diena>.json` → `scripts/apply_stance_fixes.py` (dry-run → `--write-rollback` → commit → `--apply`). Vakara kārtai: izvade `<diena>-vakars.json` un `--tag vakars`, citādi tā pārraksta pēcpusdienas failus.
+- Tajā pašā failā ieliec stance labojumus, ko ekstraktori atskaitēs atstāja tev (atkārtota glabāšana stance nemaina) — katru pēc avota izlasīšanas.
+- Tieši pirms jautājuma operatoram palaid `print_routine(<diena>)`. Ja 2d trūkst pozīciju ID, dod tikai tos atsevišķā grupā un pārbaudi vēlreiz; nederīgu atskaiti izlabo. Bez pabeigta 2d apstiprinājumu neprasa. Atskaitē: «vērtētas N no M».
+
+### 3. Pretrunu pārbaude
+Pozīcija pret pozīciju — katrai jaunajai `search_similar_claims` ar `claim_type_filter=['position']` (dara ekstrakcijas aģenti); vārdi pret balsojumu — `@contradiction-hunter`. Dziļākām medībām `/deep-check`.
+
+1. **Sagatave** (palaid tu, ne mednieks):
    ```bash
-   .venv/Scripts/python.exe -c "from src.db import get_db; from src.briefs import current_routine_day; from src.routine import hunt_scope; print(hunt_scope(get_db(), current_routine_day()))"
+   .venv/Scripts/python.exe scripts/vote_candidates.py --hunt
    ```
-   `voter_ids` sadali grupās pa ≤5 un dispatchē ⌈balsotāji/5⌉ `@contradiction-hunter` paralēli, katram SKAIDRU pid sarakstu ar viņu dienas claim id — nekad «aktīvākos» (tā 30 d palika nepārbaudīti 13 balsotāji). Cena ≈ 39k Opus tokenu uz politiķi (~600k dienā pie ~16 balsotājiem). Pēdu raksti TIKAI tā:
+   Katram dienas balsotājam uzraksta balsojumu īso sarakstu un vajadzīgos sēžu dienu sarakstus mapē `.scratch/hunt-<diena>/` un izdrukā grupas pa 5, pozīciju ID un pēdas argumentus. Sēžu dienu saraksti vajadzīgi arī dienā, kad sēdes nebija. **Vakara kārtai pieliec `--new-only`**: tikai pozīcijas, ko dienas pēda vēl nenosauc, atsevišķā mapē `.scratch/hunt-<diena>-vakars/`, ko dod arī pēdai. Ja pa vidu ielādēta sēde, laid pilno `--hunt --out .scratch/hunt-<diena>-vakars`. Zīmes: «NOSAUKTS POZĪCIJĀ» = virs saraksta; «TIKAI PROCEDŪRA (T14)» = nav balss pēc būtības.
+2. **Jev īsais saraksts** (centi, atļauja nav jāprasa; apjoms ar `--dry-run`): katram balsotājam `PY scripts/jev_contradiction_shortlist.py <pid>`, izdruku ieliek mednieka promptā.
+3. **Dispatch** — viens `@contradiction-hunter` uz grupu, paralēli. Promptā: grupas vārds; precīzs pid saraksts ar dienas claim ID (nekad «aktīvākie»); viņu failu ceļi; mape, kur ierakstīt `rejected-<grupa>.json` (tukšs `[]` der) un kur paša skriptiem likt grupas prefiksu; «pretrunas neglabā». Atkārtotai kārtai savs grupas vārds.
+4. **Kandidāts** → `PY scripts/check_contradiction.py --draft <fails>` (`KĻŪDA` — labo tekstu; katram `PĀRBAUDI` atbildi ar faktu lapas rindu) → `@devils-advocate` → tikai izdzīvojušos `src.tools.store_contradiction(..., reviewed=True, headline=…)`; `headline` = konkrētais jautājums, ≤60 zīmes, bez vērtējuma. Paliek `confirmed=0` līdz operatora lēmumam. Pretrunai, ko liksi operatora jautājumā, palaid arī `--id <N>` un rezultātu nosauc («faktu pārbaude: 0 kļūdu, 2 pārbaudāmie izlasīti»).
+5. **Pēda — arī pie 0 atradumiem:**
    ```bash
-   .venv/Scripts/python.exe -c "from src.routine import log_hunt_trace; log_hunt_trace(claim_ids=[...], politician_ids=[...], found=<M>, rejected_dir='.scratch/hunt-<rutīnas diena>', groups=['G1', 'G2', ...])"
+   .venv/Scripts/python.exe -c "from src.routine import log_hunt_trace; log_hunt_trace(claim_ids=[...], politician_ids=[...], found=<M>, rejected_dir='.scratch/hunt-<diena>', groups=['G1', 'G2'])"
    ```
-   **Noraidītos kandidātus raksta mednieki paši (kopš 2026-12-05).** Dispatch promptā katram medniekam nosauc viņa grupu (`G1`, `G2`, … — arī atkārtotās kārtas mednieki saņem savu vārdu) un mapi `.scratch/hunt-<rutīnas diena>/`; mednieks tur ieraksta `rejected-<grupa>.json` (tukšs `[]` ir derīgs) un savus skriptus sauc ar grupas prefiksu. `groups` ir TEVIS dispatchēto grupu saraksts, ne mapes saturs: `log_hunt_trace` krīt, ja kādai grupai nav faila, mapē ir svešs fails vai ierakstam trūkst `claim_new`, `why` vai `verdict` — tad to mednieku turpini ar SendMessage, nepārraksti ierakstus pats. Gatavu sarakstu (`rejected_candidates=[…]`) joprojām drīkst dot ārpus rutīnas medībām.
-   `claim_ids` = pozīcijas, kurām izpildīta embedding pāreja (ekstrakcijas aģenti); `politician_ids` = balsotāji, kuriem hunter izpildīja strukturālo pāreju — tikai tie, kam mednieka atskaitē ir per-pid skaitļi (izlasītās balsojumu rindas, `document_nr` ķēdes; `contradiction-hunter.md` § Step 5); pārējos dispatchē vēlreiz (20.11. četriem tā palika neizdarīta, un tieši tā atrada #73). `date` NERAKSTI ar roku — to liek `current_routine_day()` (ar roku rakstīts datums pēc pusnakts iezīmē nākamo dienu kā izpildītu). `print_routine` rāda «pozīcijas N/M, balsotāji K/L»; `partial` = vēl jāpārbauda nosauktie balsotāji. Ārpus rutīnas medības: `day='<darbs>-YYYY-MM-DD'`.
+   - `claim_ids` — pozīcijas, kurām izpildīta embedding pāreja. `politician_ids` — tikai balsotāji, kam mednieka atskaitē ir per-pid skaitļi (izlasītās balsojumu rindas, `document_nr` ķēdes); pārējos dispatchē vēlreiz.
+   - `groups` — tevis dispatchētās grupas, ne mapes saturs. Ja pēda krīt, mednieku turpini ar `SendMessage`; ierakstus nepārraksti pats. Lauku līgums: [`contradiction-hunter.md`](../agents/contradiction-hunter.md) § Step 5.
+   - Pirms 05.00 datumu neraksti: to noteic kods. Ārpus rutīnas medībām: `day='<darbs>-YYYY-MM-DD'`, tur drīkst arī `rejected_candidates=[…]`. Ja bija Jev saraksts: `denominators={'shortlist_pairs_read': N}`, kandidātiem `in_shortlist`.
+   - Statusā jābūt «pozīcijas N/N, balsotāji K/K»; `partial` nosauc nepārbaudītos.
+6. Ierakstus ar `verdict: NESKAIDRS` pieraksti — tie iet 7. soļa promptā. Noraidītos operators redz `serve.py` panelī «Pretrunu kandidāti».
 
-   **`rejected_candidates` nav neobligāts (kopš 2026-09-04, operatora lūgums).** Bez tā kandidāti, ko aģents izvērtēja un noraidīja, dzīvo tikai apakšaģenta atskaitē, kas pazūd līdz ar sesiju. Operators tos lasa `serve.py` panelī «Pretrunu kandidāti» un reizēm izlemj kādu publicēt. Lauku līgums un piemērs: [`.claude/agents/contradiction-hunter.md`](../agents/contradiction-hunter.md) § Step 5 — `claim_new` un `why` ir obligāti, failā arī `verdict` (`VĀJŠ`, `FALSE`, `NESKAIDRS`); atslēgu nosaukumus nemaina (vārts: `tests/test_dashboard_candidates.py`). Ierakstus ar `verdict: NESKAIDRS` izraksti sev — tie iet 7. soļa dispatch promptā.
-   **Balsojumu īsais saraksts (kopš 2026-11-13).** Palaiž orķestrators, ne mednieks — katram balsotājam pirms dispatch, secīgi: `.venv/Scripts/python.exe scripts/vote_candidates.py <pid>` (dienas pozīcijas → likumprojekti; pirmais skrējiens embedē jaunos likumprojektus). Likumprojekts, ko pozīcija nosauc ar numuru (arī tikai `reasoning`), izdrukā ir virs saraksta ar zīmi «NOSAUKTS POZĪCIJĀ», ja deputātam tur ir paša balss; tikai-procedūras ķēdei klāt «TIKAI PROCEDŪRA (T14)». **Katram `hunt_scope()` `votes_days` ierakstam vēl** `--votes-day <YYYY-MM-DD>` tam balsotājam (tās dienas balsojumi → visas deputāta pozīcijas; #56 klase) — pēc `/saeima-ingest`, ja sēde bija šodien. `votes_days` nosauc sēžu dienas, kurās ir šodien glabāta pozīcija ar `stated_at` tajā dienā (stenogramma iznāk nedēļu pēc sēdes), un dienas, kuru balsojumi ielādēti pēc šī deputāta pēdējās pēdas; «sēde nebija šodien» nav iemesls izlaist (04.12. tā palika 39 pāri). Izdruku iedod medniekam — tas lasa to pirmo (`contradiction-hunter.md` Step 1). **Jev īso sarakstu arī palaiž orķestrators (kopš 2026-11-15):** katram balsotājam `.venv/Scripts/python.exe scripts/jev_contradiction_shortlist.py <pid>` (maksas Jev zvani; apjomu bez zvaniem rāda `--dry-run`) un izdruku ieliek mednieka promptā blakus balsojumu sarakstam (pozīcija↔pozīcija lasīšanas secība; 14.11. divi no trim medniekiem to nesaņēma, jo šeit tas nebija nosaukts). Pēdā `denominators.shortlist_pairs_read` un kandidātiem `in_shortlist`.
-   **Faktu pārbaude (kopš 2026-11-13) — divreiz.** Katram kandidātam pirms `@devils-advocate` un glabāšanas: `.venv/Scripts/python.exe scripts/check_contradiction.py --draft <fails>`; katrai pretrunai, ko liksi operatora jautājumā: `--id <N>`. `KĻŪDA` aptur (izlabo tekstu; `store_contradiction()` tādu rindu atsaka arī pati), uz katru `PĀRBAUDI` atbildi ar faktu lapas rindu, un operatora jautājumā pasaki rezultātu («faktu pārbaude: 0 kļūdu, 2 pārbaudāmie izlasīti»). Kāpēc: 12 no 37 publicētajām pretrunām bija kļūdains fakts, lai gan visas bija izgājušas `@devils-advocate` ([`quality-bars.md`](../../wiki/operations/quality-bars.md) § Pretruna).
-4. **Devils-advocate** — already done inside step 3 (verify-then-store). Here only rows `print_routine` still shows as unreviewed (stored without `reviewed=True`, e.g. by hand) go through `@devils-advocate`.
-5. **Spriedzes** — first run `.venv/Scripts/python.exe scripts/saites_proposals.py --days 1` (TypeSafe pass; writes only `tension_proposals` + `tension_judged`). Review each pending proposal against its source document: real link → `scripts/saites_accept.py <id> --topic "<kanoniskā tēma>" --description "<latviski, bez #NN>" [--type spriedze|uzbrukums|atbalsts]`; not a link → `scripts/saites_accept.py <id> --reject`. The model's `relation` is a hint only — `spriedze` vs `uzbrukums` is your call. `store_tension()` uz stderr ziņo `WARNING: pēdiņās ir vārdi, kas avotā tā nav rakstīti` (kopš 2026-11-12; glabā tāpat) — izlasi to un izlabo aprakstu uzreiz: pēdiņās tikai burtisks citāts, pārējo pārstāsti bez pēdiņām. Then register any further tensions you find as before (≥2 politicians with new positions). The routine reporter shows pending proposals in the Spriedzes line.
-   **Advisor pirms glabāšanas (kopš 2026-11-14):** spriedžu aprakstus un 6. soļa piezīmes raksta pats orķestrators, un `@brief-writer` tos pārnes pārskatā. Pirms `saites_accept.py`/`store_context_note` vienā advisor izsaukumā parādi visus melnrakstus kopā ar avota teikumiem — darbības vārda spēks («iebilst» pret «apšauba», «iesaka» pret «brīdina») un daudzums («daudzus» pret «visus») jāsakrīt ar avotu. 14.11. trīs no deviņiem pārskata labojumiem (#666, piezīmes 834, 835) radās šajā tekstā. Pirms tā katram melnrakstam palaid `long_sentences(teksts)` (`src/lv_style.py`): teikums >30 vārdiem bez pamatojuma ir QR § H atradums (09.12. četri no deviņiem) — dali to. `store_tension()` garu teikumu ziņo arī uz stderr (glabā tāpat). **Vārdus par balsojumu** (kas izlemts, ar kādu iznākumu) spriedzēs un piezīmēs ņem tikai no `FAKTS:` rindas (`scripts/vote_candidates.py <pid> --votes-day <diena>`) vai skeleta bloka `BALSOJUMU FAKTI`; pie «iznākums nav citējams» raksti tikai skaitļus (04.12. «nolēma turpināt izskatīt» nāca no likumprojekta apraksta, T20).
-6. **Konteksta piezīmes (tendences)** — append-only; check existing notes first, never overwrite (destroys the evolution signal). **Piezīmes teksts iziet B formu** (≤120 vārdi, 4+ nosaukti aktieri sarakstā, ne semikolu virtenē) — tā nonāk pārskatā verbatim kā `<div class="context-box">`, tāpēc gara virtene šeit kļūst par palagu publiskajā lapā. Sk. [`brief-shared-rules.md`](../../wiki/operations/agenti/brief-shared-rules.md) § Prozas bloku forma.
-7. **Dienas pārskats** — `@brief-writer`. Dispatch promptā nodod mednieku NESKAIDROS kandidātus (3. soļa failu ieraksti ar `verdict: NESKAIDRS`: politiķis, pozīcijas id, balsojums) ar vārdiem «blakus nelikt» — «0 pretrunu» vien rakstītājam nepasaka, ka pāris ir strīdīgs (04.12. tā pārskatā nonāca Kučinska vārdi blakus viņa balsojumam; `brief-writer.md` 23. punkts). **Tikai pēc dienas pēdējās (vakara) ielādes un tās analīzes** (operatora lēmums 2026-09-07): pēcpusdienas skrējiens apstājas pēc 3. soļa, 5.–7. soli dara vakarā, kad 1.–3. solis atkārtots jaunajiem dokumentiem. **Saeimas sēdes dienā vispirms `/saeima-ingest`** — pārskats balstās pirmavotā, un pretrunu strukturālā pāreja (T9) redz dienas balsojumus. Vai sēde bija, skaties titania kalendārā (`https://titania.saeima.lv/LIVS15/SaeimaLIVS2_DK.nsf/DK?ReadForm`), ne DB: 13.11. `saeima_sessions` beidzās ar martu un `data/saeima_backfill_sessions.json` ar 08.10. Same-day refresh = **UPDATE the existing `daily_brief` row, never a full rewrite** (`feedback_daily_brief_update_not_rewrite`); check `context_notes` first. **Re-saving an EARLIER day's brief is not free:** a backdated claim counts in one day only, and `_BRIEF_DAY_CLAIM_SQL` (`src/briefs.py`) drops it from today's brief once its `stated_at` day has a brief written or refreshed AFTER the claim's `created_at` — so re-saving yesterday's brief silently removes such claims from today's.
-8. **Featured image** — `@graphics-designer` uzreiz pēc `@brief-writer`, reizē ar `@quality-reviewer` (attēlu apstiprina operators kopā ar pārskatu; ja korektūra maina bloku «Vizuālais brief», ģenerē no jauna).
-9. **Wiki sync** — `wiki_sync()` divreiz: pirms `@quality-reviewer` (sk. tabulu) un vēlreiz pēc tā labojumiem; never hand-edit generated wiki pages.
+### 4. Devils-advocate
+Jau izdarīts 3. solī. Te paliek tikai rindas, ko statuss rāda kā nepārskatītas (glabātas bez `reviewed=True`).
 
-## LV-style guardrails (every claim / brief / synthesis / tweet)
+### 5.–6. Spriedzes un konteksta piezīmes
+1. `PY scripts/saites_proposals.py --days 1`. Katru priekšlikumu salīdzini ar avota dokumentu; modeļa `relation` ir tikai mājiens — `spriedze`, `uzbrukums` vai `atbalsts` izvēlies pats. Pievieno arī citas spriedzes, ko redzi (≥2 politiķi ar jaunām pozīcijām).
+2. Piezīmes: vispirms izlasi esošās. Tikai jaunas rindas, vecās nepārraksti. Piezīme pārskatā nonāk vārds vārdā: ≤120 vārdi, 4+ nosaukti aktieri — sarakstā ([`brief-shared-rules.md`](../../wiki/operations/agenti/brief-shared-rules.md) § Prozas bloku forma).
+3. Visu ieraksti vienā JSON failā (forma — skripta galvā) un pārbaudi:
+   ```bash
+   .venv/Scripts/python.exe scripts/store_day_notes.py .scratch/notes-<diena>.json
+   ```
+   Pārbauda diakritiku, stilu, teikumus >30 vārdiem, tēmu (jābūt kanoniskai, `src/topic_map.py`), iekšējos #ID un vārdus pēdiņās pret avotu (piezīmei avotus nosauc laukā `docs`); kamēr ir kaut viens atradums, neglabā neko. Pēdiņās — tikai burtisks citāts, pārējo pārstāsti bez pēdiņām.
+4. Visus melnrakstus kopā ar avota teikumiem vienā izsaukumā parādi advisor: vai darbības vārda spēks («iebilst» / «apšauba») un daudzums («daudzi» / «visi») sakrīt ar avotu. Tad `--apply`; saglabāto skaitam jāsakrīt ar iecerēto.
+5. **Balsojumu** (kas izlemts, ar kādu iznākumu) apraksti tikai pēc `FAKTS:` rindas (`votesday-*.txt` vai `vote_candidates.py <pid> --votes-day <diena>`) vai skeleta bloka `BALSOJUMU FAKTI`. Pie «iznākums nav citējams» raksti tikai skaitļus.
 
-Avoid anglicisms and check grammar + stylistics before store/publish (`feedback_check_grammar_stylistics`): never "ataka" (→ uzbrukums), "polemika" (→ diskusija/domstarpības), "melīšana" (→ melošana). Diacritics intact.
+### 7. Dienas pārskats — `@brief-writer`
+Promptā: diena; pozīciju, piezīmju un spriedžu ID; vai bija sēde; **visi `NESKAIDRS` pāri ar vārdiem «blakus nelikt»** (politiķis, pozīcijas ID, balsojums) — ar «0 pretrunu» vien nepietiek; lūgums pirms nodošanas visā melnrakstā, arī tabulās, salīdzināt nosaukumus, daudzumus un darbības vārdus ar avotu, pēc labojuma pārlasīt visu rindkopu un burtiskos citātus nemainīt. Atskaitē pašpārbaudē laboto nosauc atsevišķi no korektūras atradumiem.
 
-## Publish gate (HARD — do NOT auto-publish)
+Tās pašas dienas atkārtojums ir esošās `daily_brief` rindas **UPDATE**, ne pārrakstīšana. Agrākas dienas pārskatu bez vajadzības nepārglabā: atpakaļdatētās pozīcijas tad klusi izkrīt no šodienas pārskata.
 
-Before any deploy of a brief: **manual proofread** the full text (verb forms, sg/pl, truncations, capitalization — `lint_lv_style` 0-issues is NOT sufficient — run `@quality-reviewer` § H «Valoda un lasāmība» and quote its table with the denominator; that section is the proofread artefact, not the orchestrator's memory), confirm the featured image, then **AskUserQuestion** for go-ahead. Never auto-publish. Jautājumā nosauc reviewer PĒDĒJO verdiktu, kāds tas ir (BLOCKED + cik atradumu labots un kā pārbaudīts), ne «visas pārbaudes izturētas» (13.11. tā tika pateikts par BLOCKED).
+### 8. Attēls — `@graphics-designer`
+Reizē ar 1. korektūras kārtu. Ja korektūra maina bloku «Vizuālais brief», ģenerē no jauna. Apstiprina operators kopā ar pārskatu.
 
-**QR labojumus piemēro pēc domas, ne pēc vienas frāzes.** Pirms labojuma sameklē visas vietas, kur tā pati doma stāv (pārskats, dienas piezīmes, spriedžu apraksti) — 14.11. «daudzus» → «visus» ielika vienā vietā no divām. Pēc labojuma izlasi blakus teikumus un palaid `lint_lv_style`: 14.11. «Viņš» → «Pozņaks» radīja jaunu atradumu (uzvārds divreiz pēc kārtas). **Trīs pārbaudes pirms katra labojuma (kopš 2026-12-05; 04.12. divus no sešiem vēlāko kārtu atradumiem radīja paši labojumi):** (1) ja tavs teksts atšķiras no pārbaudītāja ieteiktā, salīdzini to ar avotu vai balsojuma fakta rindu, ne ar ieteikumu; (2) visiem teikumiem no viena avota paliek tā pati atribūcija («pēc «Dienas» atstāsta» nepazūd vienā no diviem); (3) izņemot minējumu, nepazūd blakus fakts — lasījums, skaitļi, datums. `apply_brief_fixes.py` dry-run beigās izdrukā katru mainīto rindkopu pilnu, kāda tā būs PĒC labojuma: izlasi to līdz galam, ne tikai 70 zīmju fragmentu.
+### 9. Wiki
+`PY -c "from src.wiki import wiki_sync; print(wiki_sync())"` (~50 s) divreiz: pirms korektūras un pēc tās labojumiem. Ģenerētās wiki lapas ar roku nelabo.
 
-**Labojumus piemēro ar `scripts/apply_brief_fixes.py`, neraksti dienas skriptu (kopš 2026-11-16).** `--note <pārskata id> --fixes F.json --tag r1` (dry-run) → `--write-rollback` → commitē `data/rollback_qr_fixes_<slugs>_r1.sql` → `--apply`; `F.json` = `[["vecais", "jaunais"], …]`. Skripts burtisko veco tekstu meklē pārskatā un visās rutīnas dienas konteksta piezīmēs un spriedzēs, izdrukā trāpījumus pa vietām un atsaka visu partiju, ja teksts nav atrasts, rodas jauns lint atradums, spriedze vairs nav viena rinda vai piezīme jau ir publicēta (inv. #8). Citādi formulētu to pašu domu citā vietā tas neredz — to joprojām atrodi pats un ieliec kā atsevišķu pāri. Dienas pārskatam dry-run un `--apply` drukā «piezīmes N/N, spriedzes M/M» (cik to pārskatā stāv burtiski); `UZMANĪBU` = labojums trāpīja vienā kopijā, otrā (piem., piezīmes virsraksts pārskatā ar lielo burtu, 09.12. r2) vajag savu pāri. Agrākas dienas pārskatam `created_at` paliek vecais (citādi no vēlāku dienu pārskatiem izkrīt atpakaļdatētas pozīcijas).
+## Valoda
+Katram tekstam pirms glabāšanas pārbaudi gramatiku un stilu, diakritikai jābūt pilnai. Ne «ataka», «polemika», «melīšana», bet «uzbrukums», «diskusija» vai «domstarpības», «melošana».
 
-**Operatoram jautā tikai pēc tīras kārtas (kopš 2026-11-15).** Katrus labojumus pirms piemērošanas parādi advisor, tad dispatchē `@quality-reviewer` vēlreiz un atkārto, līdz § H atradumu ir 0. Atkārtotā kārta vispirms pārbauda mainītos teikumus, bet izlasa visu prozu: 14.11. trešā kārta atrada divas kļūdas, ko ne labojumi, ne pirmā kārta nebija skāruši («Margevicas», «jau šodien»); otrā kārta ar visiem 23 prozas blokiem ilga 75 s. Labojumu «pēc pēdējās kārtas» vairs nav: 14.11. trešā kārta beidzās ar BLOCKED un 2 labojumiem, tos ielika, un pārskatu apstiprināja un publicēja bez ceturtās kārtas. Jautājumā nosauc kārtu skaitu un atradumus pa kārtām («5 + 1 + 2 + 0»). Ja arī piektajā kārtā atradumi vēl ir, tālāk nelabo: apstājies un parādi tos operatoram tajā pašā jautājumā.
+## Kvalitātes vārti (pirms rendera)
 
-## Quality gate (HARD — before render, not after)
+**Korektūra — `@quality-reviewer`, līdz tīrai kārtai:**
+1. `PY scripts/check_brief_draft.py --note ID`; aizdomīgās vietas salīdzini ar avotiem, izdruku iedod korektoram.
+2. Dispatchē ar skaidru dienu: `scripts/quality_checks.py --day YYYY-MM-DD` (nedēļas pārskatam `--note ID`). «Pārskats nav atrasts» dienā, kad rutīna gāja, nozīmē nepareizu dienu.
+3. **QR labojumus piemēro pēc domas, ne pēc vienas frāzes.** Atrodi visas vietas, kur tā pati doma stāv (pārskats, piezīmes, spriedzes). Pārbaudi: (a) ja tavs teksts atšķiras no ieteiktā, salīdzini to ar avotu vai balsojuma fakta rindu; (b) visiem viena avota teikumiem paliek tā pati atribūcija; (c) līdz ar minējumu nepazūd blakus fakts — lasījums, skaitlis, datums.
+4. Labojumus parādi advisor, tad `PY scripts/apply_brief_fixes.py --note <ID> --fixes F.json --tag r1` → `--write-rollback` → commitē `data/rollback_qr_fixes_<slugs>_r1.sql` → `--apply`. `F.json` = `[["vecais", "jaunais"], …]`. Dry-run beigās izlasi katru mainīto rindkopu līdz galam. Skripts labo pārskatu, dienas piezīmes un spriedzes reizē; `UZMANĪBU` = trāpīta tikai viena kopija, un citādi formulētai kopijai vajag savu pāri. Ja trāpīta jau publicēta piezīme, skripts atsaka visu partiju: pieliec `--skip-published-notes`.
+5. Dispatchē korektoru vēlreiz: vispirms mainītie teikumi, tad visa proza. Atkārto, līdz § H atradumu ir 0. **Labojumu pēc pēdējās kārtas nav** — katrs labojums prasa jaunu kārtu. Ja atradumi ir arī piektajā kārtā, vairs nelabo: ieraksti `--review BLOCKED` un parādi operatoram atradumus, nevis publicēšanas jautājumu.
 
-Run **`@quality-reviewer`** over the day's output and `bash scripts/check.sh` — never at the same time (order: table «Kas iet reizē»). **Dienā ar jaunu politiķi vai likumprojektu** palaid `CHECK_RENDER_ONLY=dashboard,blog,static,politiki,bills bash scripts/check.sh` — noklusējuma smoke (`dashboard,blog,static`) citādi krīt uz sitemap lapām, ko tas nerenderē (20.11.: 17 lapas). CLAUDE.md § Quality Bars names both as the render+deploy carrier and calls the reviewer a hard gate: it is the last check on data integrity, source links, completeness and neutrality before anything reaches the public site. A green `check.sh` alone does not clear this step — it validates the build, not the editorial content.
+`lint_lv_style` bez atradumiem korektūru neaizstāj; pierādījums ir § H tabula ar saucēju.
 
-**`check.sh` palaid tikai tad, kad neviens DB rakstošs aģents (`@graphics-designer`, ekstrakcija, `@brief-writer`) vairs nestrādā.** Testu ražošanas-DB sargs (`tests/conftest.py`) salīdzina tabulu skaitus pirms un pēc testa; paralēls aģenta ieraksts izskatās pēc testa noplūdes un nokauj testus. `@quality-reviewer` tikai lasa, bet arī to reizē ar `check.sh` nelaid — pietrūkst atmiņas (tabula «Kas iet reizē»). Sargs skaita tikai rindas (`_WATCHED` tabulās), tāpēc `check.sh` laikā drīkst iet labojumi, kas maina esošu rindu: pārskata UPSERT, spriedzes apraksta `UPDATE`, `wiki_sync()` (13.11. 22:40–23:26 neviens no tiem neielika rindu `logs`; sync laiku rutīna lasa no wiki). Jaunu rindu (piezīme, spriedze, pretruna, pēda, attēls) — ne. 13.11. QR labojumi gaidīja `check.sh` beigas ~10 min.
+**Testi — `CHECK_PYTEST_WORKERS=0 bash "scripts/check.sh"`, viens pats, fonā** (~20–25 min):
+- reizē neiet neviens aģents, arī korektors un advisor aizstājējs: pietrūkst atmiņas, un DB sargs jaunu rindu nolasa kā testa noplūdi;
+- drīkst mainīt esošu rindu (jau pārbaudīts `apply_brief_fixes.py`, `wiki_sync()`), nedrīkst pievienot jaunu (piezīme, spriedze, pretruna, pēda, attēls);
+- rezultātu lasi no pēdējās rindas («all checks passed» vai «CHECK FAILED»).
 
-**If the routine wraps up after 05:00 LV, or you review an earlier day, tell the reviewer which day it is reviewing.** Its first code block binds `ROUTINE_DAY = current_routine_day()` (05:00 LV boundary) and every check keys off it, so a run between 00:00 and 05:00 already reviews the right day. The default is wrong only when the routine wraps up after 05:00 or you review an earlier day — then pass `ROUTINE_DAY` explicitly. Say the covered date explicitly in the dispatch (`ROUTINE_DAY = '2026-08-14'`), the same way `check_routine(target_date)` takes it. Two related behaviours, both deliberate: the reviewer resolves the brief through `src.routine._daily_briefs_for()` (subject date, not `created_at`), and a **missing brief is now a FAIL, not a silent pass** — if it reports "pārskats nav atrasts" on a day you did run the routine, the day you passed it is wrong, not the brief.
+Zaļš `check.sh` neaizstāj korektoru, un otrādi. Kad abi izturēti, nolasi `steps.quality.sha256` no `routine_status.py --json` (katrs labojums to maina, tāpēc tikai tagad) un reģistrē:
+```bash
+".venv/Scripts/python.exe" "scripts/routine_status.py" --day YYYY-MM-DD --review PASS --sha256 HASH --rounds 21,2,0 --tests-passed N
+```
+Raksti īstos skaitļus. Ja darbs apstājies — `--review BLOCKED` ar faktiskajām kārtām. Mainīts pārskats prasa jaunu pārbaudi. Šis ieraksts publicēt neatļauj.
 
-## Render + deploy
+## Publicēšanas vārti (nekad automātiski)
 
-- **Pēc korektūras un operatora atļaujas — vispirms ieraksti publicēšanas karogu, tikai tad renderē:** `.venv/Scripts/python.exe scripts/approve_publish.py <YYYY-MM-DD>` (nedēļas pārskatam `nedela-<YYYY-MM-DD>`). Kopš 2026-08-18 deploy preflight prasa `publish_approvals` rindu KATRAI `blog/` pārskata lapai — attēla apstiprinājums vairs nav pietiekams, jo tas pierāda tikai hero izvēli, ne to, ka teksts drīkst iet ārā. Kopš 2026-10-26 renders pārskatu bez rindas izlaiž pavisam — kokā nav ne lapas, ne attēlu, ne ieraksta sarakstos un sitemap (`src.briefs.is_brief_published`), un deploy iziet veiksmīgi, tikai bez šī pārskata. Preflight ir otrā aizsardzība: tas bloķē lapu bez apstiprināta attēla (`brief_images.approved`) vai ar saturu, kas mainīts pēc apstiprināšanas. Renderētā HTML korektūrai pirms atļaujas: `.venv/Scripts/python.exe -m src.render --only=blog,dashboard,static --drafts --output=.scratch/drafts` (šo koku nekad nedeployē; [deploy.md](../../wiki/operations/deploy.md)). Atsaukšana: `--revoke`. Atļauja der vienam publicējumam un attiecas uz saturu: labojums pēc apstiprināšanas → apstiprini vēlreiz; citādi deploy preflight atsaka (`saturs mainījies pēc apstiprināšanas`).
-- Identify the changed domains and render narrowly, visus vienā izsaukumā (ne divos renderos pēc kārtas): `.venv/Scripts/python.exe -m src.render --only=DOMAIN1,DOMAIN2` (full path only for release/baseline regen — `feedback_render_narrow_scope`). **After approving the featured image, the render MUST include `dashboard`** — the landing page and `analizes.html` listing cards live in that domain, so a `blog`-only re-render publishes a brief whose image shows only on the brief page itself. **Always include `static`** — `about.html`'s corpus figures and `sitemap.xml` are emitted by that domain alone, so omitting it silently publishes stale counts and a sitemap missing the day's brief (~5s). **Daily-routine default, never fewer: `--only=blog,dashboard,static,politiki,pozicijas,temas,spriedzes,saites,x,zinas`.** Every routine day adds positions, tensions and documents, and their pages are separate domains: on 06.–07.12.2026 a `dashboard,blog,static,politiki` render shipped a tree whose positions and tensions pages lacked two days while step 10 showed ✓. Since 2026-12-08 `print_routine` step 10 reports `stale` when `pozicijas-data.json` is older than the newest position — a ◐ there means the render was too narrow. Add `pretrunas` when a contradiction was published or withdrawn, and `partijas,personas,valdiba` when a party or role changed.
-- **Attēla variantu vārti (quality-bars § Dienas pārskats — „varianti eksistē un live atgriež HTTP 200").** `src/graphics/cli.py` variantu ģenerēšanas kļūmi apzināti norij (`# never block approval on variant gen`), tāpēc vienīgais nesējs ir šis solis. Divi mērījumi, abi ar saucēju.
+**Operatoram jautā tikai pēc tīras kārtas**, vienā `AskUserQuestion`: pārskats, attēls (parādi to), pretrunas. Jautājumā nosauc korektora pēdējo verdiktu, kāds tas ir, kārtas («21 + 2 + 0»), testu skaitu un neizlemtās `NEEDS_REVIEW`; nekad «visas pārbaudes izturētas», ja verdikts bija BLOCKED.
 
-  **(a) Pirms deploy — vai visi četri varianti ir uz diska?** `_ensure_image_variants()` tos ģenerē rendera laikā, tāpēc palaid to PĒC narrow rendera:
+Katru komandu palaid tikai par to, kam operators teica «jā»: atļauja attēlam nav atļauja pārskatam, un otrādi. Secība svarīga, jo bez apstiprinājuma rindas renders pārskatu klusi izlaiž:
+```bash
+.venv/Scripts/python.exe -c "from src.db import get_db; from src.graphics.storage import approve_image; approve_image(get_db(), <image_id>)"   # image_id no @graphics-designer atskaites
+.venv/Scripts/python.exe scripts/approve_publish.py YYYY-MM-DD        # nedēļas pārskatam nedela-YYYY-MM-DD; atsaukt: --revoke
+```
+**Pretruna**, ja operators to apstiprināja: `data/rollback_publish_contradiction_<id>.sql` ar `UPDATE contradictions SET confirmed=0 WHERE id=<id>;` → commit → `UPDATE contradictions SET confirmed=1 WHERE id=<id> AND confirmed=0` (jāmaina tieši 1 rinda) → renderē arī `pretrunas`.
 
-  ```bash
-  .venv/Scripts/python.exe -c "
-  from pathlib import Path
-  from src.image_variants import VARIANTS, variant_filename
-  DAY = '2026-09-05'   # rutīnas diena, ne kalendārā
-  # Pamata PNG dzīvo ārpus deploy saknes (output/images/briefs); renders uz
-  # output/atmina/images/briefs kopē TIKAI variantus — PNG glob deploy kokā
-  # deva 0 un nokāva vārtu (2026-09-06), tāpēc PNG meklē avota mapē.
-  src = Path('output/images/briefs')
-  out = Path('output/atmina/images/briefs')
-  pngs = sorted(p for p in src.glob(f'{DAY}*.png'))
-  print(f'pamata PNG: {len(pngs)}')
-  assert pngs, 'nav neviena PNG — attēls nav ģenerēts vai diena nepareiza'
-  missing = [variant_filename(p.name, v) for p in pngs for v in VARIANTS
-             if not (out / variant_filename(p.name, v)).exists()]
-  print(f'attēlu varianti: pārbaudīti {len(pngs) * len(VARIANTS)}, trūkst {len(missing)}')
-  assert not missing, missing
-  "
-  ```
+Atļauja der vienam publicējumam un šim saturam. Ja pēc tās kaut ko labo, vajag jaunu korektūras kārtu, jaunu operatora «jā» (parādi, kas mainīts), jaunu `approve_publish.py` un renderu; citādi deploy atsaka. HTML apskatei pirms atļaujas: `PY -m src.render --only=blog,dashboard,static --drafts --output=.scratch/drafts` (šo koku nekad nedeployē).
 
-  Trūkstošs variants = pārskatam nav publicēšanas apstiprinājuma rindas (renders pārskatu un tā attēlus kokā neliek — vispirms `approve_publish.py`), renders nav pieskāries `blog`/`dashboard` domēnam vai `--note-id` palaists ārpus rendera. Pārrenderē, nekopē failus ar roku.
+## Renders un deploy
 
-  **(b) Pēc deploy — vai live atbild 200?** `curl -I` katram hero + og + card + thumb URL; jebkas cits par 200 ir 404-hero klase:
-
-  ```bash
-  DAY=2026-09-05   # rutīnas diena, ne kalendārā
-  B=output/atmina/images/briefs
-  for f in $B/$DAY*-hero.webp $B/$DAY*-og.jpg $B/$DAY*-card.webp $B/$DAY*-thumb.webp; do
-    u="https://atmina.lv/images/briefs/$(basename "$f")"
-    code=$(curl -s -o /dev/null -w '%{http_code}' -I "$u")
-    echo "$code  $u"
-  done
-  ```
-
-  Ziņo SKAITU, ne tikai atradumu: „pārbaudīti N URL, 200: N, cits: 0". Denominators 0 vai 1 nozīmē, ka vārti ir salauzti, nevis ka viss ir tīrs (CLAUDE.md § „A gate that cannot fail is not evidence").
-- Deploy with **`bash scripts/deploy.sh --no-delete`** (Cloudflare: ALWAYS the full local tree; `--no-delete` is an accepted no-op kept for consistency. A narrow render leaves other domains' pages in the tree from the previous build, so the tree stays complete — never delete from `output/atmina/` by hand before a deploy). After deploy: `.venv/Scripts/python.exe scripts/verify_host.py --base https://atmina.lv` → expect visas zaļas (`N/N`). A real deploy writes `logs.action='deploy'` (version id), so routine step «11. Deploy» turns ✓; `missing`/`stale` there = the approved brief is not live yet. Dry-run first: `deploy.sh --dry-run --no-delete`.
-- **New EXTERNAL resource host → CSP allowlist, or it dies silently on the live site.** The live `script-src` has no `'unsafe-inline'`, and every external host (script, style, font, image, `connect`) must be added to the allowlist in `assets/_headers`. Local preview serves no headers, so it **cannot** catch this — the resource simply fails in the browser after deploy, with no build error and no test failure. Two tests cover the source side: `tests/test_no_inline_js.py` (inline-JS half, all 36 templates + curated pages) and `tests/test_csp_external_hosts.py` (external-host half — also scans `curated/` and the vendored `assets/cuelume/`). Neither can verify the LIVE headers or a host that only appears at runtime, which is why the manual confirmation below stays in this checklist. If today's render touched a template, a curated page or `assets/*`, confirm no new external host appeared before deploying, and verify it live after (CLAUDE.md § No inline JavaScript).
+1. **Statistikas bloks «Ko saka politiķi»** (neaptur dienu): `PY scripts/statistika_pozicijas.py` rāda nepārskatītās pozīcijas. Izvērtē pēc kritērija `src/csp/positions.py` galvā, vienādi visām partijām, un ieraksti ar `--apply <fails>`, arī noraidītās ar iemeslu. `data/statistika_pozicijas.yaml` iet rutīnas commitā.
+2. **Renders — vienā izsaukumā, nekad šaurāk:**
+   ```bash
+   .venv/Scripts/python.exe -m src.render --only=blog,dashboard,static,politiki,pozicijas,temas,spriedzes,saites,x,zinas
+   ```
+   Klāt `bills,balsojumi,likumi`, ja ielādēta Saeimas sēde; `pretrunas`, ja pretruna publicēta vai atsaukta; `partijas,personas,valdiba`, ja mainījusies partija vai amats. Pilns renders tikai laidienam vai bāzlīnijai. Ja 10. solis pēc tam ir ◐, renders bija par šauru.
+3. **Attēla varianti:** `PY scripts/check_brief_images.py` (pēc deploy — ar `--live`). Trūkstošu variantu pārrenderē, ar roku nekopē.
+4. **Jauns ārējais hosts?** Ja mainīta veidne, `curated/` vai `assets/*`: katram jaunam ārējam resursam jābūt `assets/_headers` sarakstā. Lokāli kļūda nav redzama, tāpēc pēc deploy pārbaudi arī dzīvajā (CLAUDE.md § No inline JavaScript).
+5. **Deploy** — vienmēr pilns koks; no `output/atmina/` neko nedzēs:
+   ```bash
+   bash scripts/deploy.sh --dry-run --no-delete
+   bash scripts/deploy.sh --no-delete
+   .venv/Scripts/python.exe scripts/verify_host.py --base https://atmina.lv
+   .venv/Scripts/python.exe scripts/check_brief_images.py --live
+   ```
+   `verify_host` jābūt N/N, attēliem 4/4, statusā 11. solis ✓ (`missing` / `stale` = pārskats vēl nav dzīvajā: pārbaudi apstiprinājuma rindu un vai renders bija pēc tās, tad renderē un deployē vēlreiz). Ziņo skaitu, ne tikai «kārtībā».
+6. Handoff `docs/HANDOFF-<diena>-rutina.md` (īss) un commit.

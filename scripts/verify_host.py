@@ -117,7 +117,7 @@ def run_checks(base: str, sitemap: list[str], fetch: Callable[[str], Response],
     ok_json = all(":200/" in e and e.split("/")[-1] in ("br", "gzip") for e in enc)
     out.append(Check("json_compressed", ok_json, len(_JSON_SIDECARS), ", ".join(enc)))
 
-    # 6. kurētais saturs
+    # 6. kurētais saturs un statistika
     cur = ["finanses.html", "statistika.html"]
     st = [fetch(f"{base}/{c}").status for c in cur]
     out.append(Check("curated_present", st == [200, 200], len(cur), str(st)))

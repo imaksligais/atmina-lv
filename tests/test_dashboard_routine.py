@@ -33,6 +33,8 @@ def test_routine_view_passes_through_to_check_routine(empty_db):
     )
     assert ctx["date"] == "2026-04-07"
     assert "steps" in ctx
+    assert ctx["state"] == "blocked" and ctx["next_step"] == "ingest"
+    assert ctx["weekly"]["deep_check"]["due"]
     # Step list view must preserve insertion order from check_routine
     assert list(ctx["steps"].keys())[0] == "ingest"
 
@@ -62,8 +64,9 @@ def test_index_renders_routine_panel_with_all_steps(empty_db):
     html = app.test_client().get("/").get_data(as_text=True)
     # Panel ID must be present
     assert 'id="routine-panel"' in html
-    # All 11 step labels render somewhere in the page (loose substring check)
-    for token in ("Ielāde", "analīze", "Pretrunu", "pārskats", "Wiki", "Deploy"):
+    assert "Nedēļas darbi" in html and "Bloķēts" in html
+    # Spot-check the routine labels, including the independent review.
+    for token in ("Ielāde", "analīze", "neatkarīgā pārbaude", "Pretrunu", "pārskats", "Wiki", "Vietnes publicēšana"):
         assert token in html, f"missing routine step label fragment: {token}"
 
 
@@ -76,9 +79,9 @@ def test_index_routine_shows_waiting_chip_in_morning(empty_db, monkeypatch):
     monkeypatch.setattr(
         routine_view, "_default_now", lambda: datetime(2026, 4, 7, 10, 0)
     )
-    monkeypatch.setattr(
-        routine_view, "today_lv", lambda: __import__("datetime").date(2026, 4, 7)
-    )
+    overnight = routine_view.get_routine_context(db_path=empty_db, now=datetime(2026, 4, 8, 0, 30))
+    assert overnight["date"] == "2026-04-07"
+    assert overnight["steps"]["daily_brief"]["status"] == "missing"
 
     app = create_app(db_path=empty_db)
     html = app.test_client().get("/").get_data(as_text=True)

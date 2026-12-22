@@ -3,15 +3,16 @@ name: Natālija Ābola
 party: Suverēnā vara/Jaunlatvieši
 role: Saeimas deputāte
 relationship_type: tracked
-positions: 4
-votes: 139
+positions: 6
+votes: 257
 contradictions: 0
-mentioned_in: 54
-last_active: 2026-11-26
+mentioned_in: 58
+last_active: 2026-12-03
 top_topics:
+- Valsts pārvalde
+- Digitālā politika
 - Koalīcija un partijas
 - Valodu politika
-- Valsts pārvalde
 - airBaltic
 ---
 

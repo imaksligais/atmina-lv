@@ -121,3 +121,30 @@ def test_store_refuses_a_wrong_fact_and_returns_what_the_machine_cannot_judge(dr
     stored = json.loads(tools.store_contradiction(summary=RELAYED, **row))
     assert stored["status"] == "success", stored
     assert any("PĀRBAUDI [citāts]" in p for p in stored["fact_check"])
+
+
+def test_context_source_survives_storage_and_only_its_link_is_published(draft):
+    from src.render._orchestrator import _make_env
+    from src.render.contradictions import _fetch_contradictions
+
+    extra = {"url": "https://example.org/post", "text": "Avota ievads. Saku: sankcijas jāatceļ nekavējoties."}
+    row = dict(opponent_id=1, old_claim_id=101, new_claim_id=102, topic="Ārpolitika",
+               severity="minor_shift", salience=0.4, summary=WRONG_QUOTE)
+    for bad in ([extra, extra], [dict(extra, url="http://127.0.0.1/post")]):
+        with pytest.raises(ValueError, match="avot"):
+            src.db.store_contradiction(**row, extra_sources=bad)
+    cid = src.db.store_contradiction(**row, extra_sources=[extra])
+    assert cc.main(["--id", str(cid)]) == 0, "saved source must support the same quote as the draft"
+    with pytest.raises(ValueError, match="avot"):
+        src.db.store_contradiction(**row, extra_sources=[dict(extra, url="javascript:alert(1)")])
+    db = get_db()
+    try:
+        assert not _fetch_contradictions(db), "draft sources must stay private"
+        db.execute("UPDATE contradictions SET confirmed=1 WHERE id=?", (cid,))
+        db.commit()
+        c = _fetch_contradictions(db)[0]
+        html = _make_env().get_template("pretruna-detail.html.j2").render(c=c, related=[], digging=None)
+        assert extra["url"] in html and "Avota ievads" not in html
+        assert cc.main(["--published"]) == 0
+    finally:
+        db.close()

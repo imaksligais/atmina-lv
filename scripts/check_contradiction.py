@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.contradiction_check import ERROR, check_text, fact_sheet, render_sheet  # noqa: E402
+from src.contradiction_check import ERROR, check_text, extra_sources_for, fact_sheet, render_sheet, validate_extra_sources  # noqa: E402
 from src.db import get_db  # noqa: E402
 from src.models import Contradiction  # noqa: E402
 
@@ -43,11 +43,13 @@ def _model_problem(draft: dict) -> str | None:
 
 def check_one(db, draft: dict, quiet: bool = False) -> int:
     """Izdrukā faktu lapu un atradumus; atgriež KĻŪDU skaitu."""
+    try:
+        validate_extra_sources(draft.get("extra_sources"))
+    except ValueError as exc:
+        print(f"{ERROR} [avots] {exc}")
+        return 1
     sheet = fact_sheet(db, draft["opponent_id"], draft["claim_old_id"], draft["claim_new_id"])
     problems = [str(p) for p in check_text(sheet, draft["summary"], draft.get("headline"), draft.get("extra_sources"), db=db)]
-    for e in draft.get("extra_sources") or []:
-        if not e.get("url"):
-            problems.append(f"{ERROR} [avots] papildu avotam nav URL")
     model = _model_problem(draft)
     if model:
         problems.append(f"{ERROR} [modelis] {model}")
@@ -55,6 +57,8 @@ def check_one(db, draft: dict, quiet: bool = False) -> int:
     label = f"#{draft['id']}" if draft.get("id") else "melnraksts"
     if not quiet:
         print(render_sheet(sheet))
+        for source in draft.get("extra_sources") or []:
+            print("Papildu avots:", source["url"], source["text"])
         print("\nVIRSRAKSTS:", draft.get("headline"))
         print("KOPSAVILKUMS:", draft["summary"])
         print()
@@ -70,7 +74,7 @@ def _stored(db, where: str, params: tuple = ()) -> list[dict]:
         f"SELECT id, opponent_id, claim_old_id, claim_new_id, summary, headline, severity FROM contradictions WHERE {where} ORDER BY id",
         params,
     ).fetchall()
-    return [dict(r) for r in rows]
+    return [dict(r, extra_sources=extra_sources_for(db, r["id"])) for r in rows]
 
 
 def main(argv: list[str] | None = None) -> int:
