@@ -100,27 +100,33 @@
     applyFilters();
   });
 
+  // Telefona «Filtri»: skaitlis pasaka, cik iestatījumu aiz pogas ir mainīti.
+  const toggle = document.getElementById('register-filters');
+  const toggleCount = document.getElementById('register-filters-n');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.closest('.prv2-toolbar').toggleAttribute('data-filters-open', open);
+  });
+
   function applyFilters() {
     renderRegister();
+    const n = selectedParties.size + selectedPersons.size +
+      (groupMode !== 'chrono') + (sortMode !== 'new');
+    toggleCount.textContent = n;
+    toggleCount.hidden = n === 0;
   }
 
-  // View controls: grouping + sorting
-  function setupViewToggle(barId, attr, setter) {
-    document.getElementById(barId).addEventListener('click', e => {
-      const btn = e.target.closest('.prv2-seg-btn');
-      if (!btn) return;
-      document.querySelectorAll('#' + barId + ' .prv2-seg-btn').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
-      setter(btn.dataset[attr]);
+  // Skats: grupēšana un secība (vienas izvēles izvēlnes)
+  function setupView(root, initial, setter) {
+    const chosen = new Set([initial]);
+    atminaMultiSelect({ root, selected: chosen, single: true, onChange: () => {
+      setter([...chosen][0]);
       applyFilters();
-    });
+    } });
   }
-  setupViewToggle('group-filter', 'group', v => { groupMode = v; });
-  setupViewToggle('sort-filter', 'sort', v => { sortMode = v; });
+  setupView('group-select', groupMode, v => { groupMode = v; });
+  setupView('sort-select', sortMode, v => { sortMode = v; });
 
   // Accordion: izpleš rindas pilno karti (CSS grid-rows animācija)
   register.addEventListener('click', e => {
@@ -131,9 +137,9 @@
     head.closest('.prv2-row').classList.toggle('open', open);
   });
 
-  atminaMultiSelect({ root: 'party-select', selected: selectedParties,
+  const partyMenu = atminaMultiSelect({ root: 'party-select', selected: selectedParties,
     allLabel: 'Visas partijas', pluralLabel: 'partijas izvēlētas', onChange: applyFilters });
-  atminaMultiSelect({ root: 'person-select', selected: selectedPersons,
+  const personMenu = atminaMultiSelect({ root: 'person-select', selected: selectedPersons,
     allLabel: 'Visas personas', pluralLabel: 'personas izvēlētas', onChange: applyFilters });
 
   // Auto-select person from URL param (?persona=Name)
@@ -151,15 +157,8 @@
   function resetFilters() {
     activeSeverity = 'all';
     syncSevChips();
-    selectedParties.clear();
-    selectedPersons.clear();
-    document.querySelectorAll('.multi-select-option.selected').forEach(o => o.classList.remove('selected'));
-    document.querySelectorAll('.multi-select-trigger.has-selection').forEach(t => {
-      t.classList.remove('has-selection');
-      const span = t.querySelector('span');
-      if (span && t.id === 'party-trigger') span.textContent = 'Visas partijas';
-      if (span && t.id === 'person-trigger') span.textContent = 'Visas personas';
-    });
+    partyMenu.setSelection([]);
+    personMenu.setSelection([]);
   }
 
   document.getElementById('register-empty-clear').addEventListener('click', () => {

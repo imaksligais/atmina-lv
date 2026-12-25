@@ -305,8 +305,8 @@ _MOTIF_TOPIC_MAP: list[tuple[re.Pattern, str]] = [
     # --- Foreign policy ---
     (_stem("ārpolitik"), "Ārpolitika"),
 
-    # --- Iran ---
-    (_stem("Irān"), "Irāna"),
+    # --- Iran (kanoniskā grupa ir Ārpolitika, src/topic_map.py) ---
+    (_stem("Irān"), "Ārpolitika"),
 
     # --- State enterprises ---
     (_stem("kapitālsabiedr"), "Valsts kapitālsabiedrības"),

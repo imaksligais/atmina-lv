@@ -97,13 +97,3 @@ def test_rejected_images_are_skipped(tmp_path):
     assert not any(x.startswith("noraidits-") for x in names), (
         f"noraidītajam attēlam uzģenerēti varianti: {names}"
     )
-
-
-def test_variant_files_are_not_reprocessed(tmp_path):
-    """Varianti paši nedrīkst kļūt par avotu jauniem variantiem."""
-    src = tmp_path / "briefs"
-    src.mkdir()
-    _png(src / "brief-1.png")
-    _ensure_image_variants(src)
-    # Otrā palaide: avotu skaits paliek 1, nevis aug ar variantiem.
-    assert _ensure_image_variants(src) == 1

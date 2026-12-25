@@ -39,7 +39,7 @@ PYTHONUTF8=1 .venv/Scripts/python.exe scripts/audit_integrity.py --json         
 - **10.** A/B/C are defects, not judgement calls: check whether a stored claim backs the row, then repoint the URL at the real document or delete the row (paired rollback). D is a same-session tripwire only.
 - **11 / 14.** Expected 0. 11 compares keys and misses doubled rows with distinct topics — 14 sees them the same day. In 14 read the ratio: exactly 2.0 = loaded twice; <1.0 = partial write (`store_vote()` commits before claims); 0 = generation never ran. Run 14 before and after every bulk ingest.
 - **12 / 15 (info).** One measurement. Read the rate, not the count; the tweet lane is dominated by satire false positives. Proposals only — no role changes.
-- **13.** Any stale row is a hand edit that skipped escalation rule 8's re-embed (never re-embed `saeima_vote`). Exit 2 = the control set failed — the whole run is a method artifact.
+- **13.** Any stale row is a hand edit that skipped escalation rule 8's re-embed (never re-embed `saeima_vote`). Candidates come from `data/fix_*.sql` only; edits made by `.py` scripts are caught by the weekly `scripts/audit_vector_staleness.py --all`. Exit 2 = the control set failed — the whole run is a method artifact.
 - **16.** Fix with `src.briefs.daily_brief_topic()` + `brief_subject_date()`, never a hand-written prefix.
 - **17.** An id outside `ACCEPTED_17` = a fresh re-scrape ate another quote: triage per quote (repair against the new revision, or accept and add to the list with the date). Never batch-fix; never "correct" a quote's spelling.
 - **18.** `checked` drifts up daily; `flagged=0` and `distinct ≤ 33` must hold.

@@ -19,14 +19,15 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sqlite3
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from src.db import now_lv_dt
 from src.saeima.claims import is_urgency_declaration
 from src.render._common import (
-    FALLBACK_COLOR,
     PUBLIC_PROFILE_WHERE,
     _emit_json,
     _slugify,
@@ -158,6 +159,73 @@ def _is_procedural_vote(vote: dict[str, Any]) -> bool:
     )
     return total == 0
 
+# Balsojuma loma sēdē — pēc motīva, ne vērtējuma. Saraksts pēc tās izvēlas, kurš
+# balsojums pārstāv dokumentu: lēmums pirms nodošanas komisijām, tā pirms
+# priekšlikumiem, tie pirms procedūras (T14: ķēdē atsevišķs balsojums nav nostāja).
+_KIND_PROCEDURE_RE = re.compile(
+    r"^Par (?:debašu|debatēm|pārtraukum|sēdes|balsojum\w* (?:rezult|atkārt)|atkārtot"
+    r"|iekļaušanu|izslēgšanu|steidzamības|ziņojum)|priekšlikumu (?:iesniegšanas )?termiņ|darba kārtīb",
+    re.IGNORECASE)
+_KIND_AMENDMENT_RE = re.compile(r"^(?:Par|\d+\.) priekšlikum", re.IGNORECASE)
+_AMENDMENT_NR_RE = re.compile(r"priekšlikumu? Nr\.? ?(\d+)|^(\d+)\. priekšlikum", re.IGNORECASE)
+_KIND_REFERRAL_RE = re.compile(r"nodošan\w*.*komisij", re.IGNORECASE)
+
+
+def vote_kind(motif: str | None) -> str:
+    """"p" procedūra, "a" priekšlikums, "r" nodošana komisijām, "" lēmums."""
+    m = " ".join((motif or "").split())
+    if is_urgency_declaration(m) or _KIND_PROCEDURE_RE.search(m):
+        return "p"
+    if _KIND_AMENDMENT_RE.search(m):
+        return "a"
+    return "r" if _KIND_REFERRAL_RE.search(m) else ""
+
+
+# Teikuma beigas: ne aiz iniciāļa («J. Viļums»), «Nr.» vai kārtas skaitļa pirms «Saeima».
+_SENTENCE_END_RE = re.compile(
+    r"(?<!\b[A-ZĀČĒĢĪĶĻŅŠŪŽ])(?<!\bNr)[.!?](?=\s+(?!Saeim)[“„«A-ZĀČĒĢĪĶĻŅŠŪŽ])")
+# Vecie kopsavilkumi stāsta par balsojuma gaitu («pieņemts 1. lasījumā (75:8)»),
+# nevis ko likums maina; tādam virsraksts paliek likuma nosaukums.
+_NOT_A_HEADLINE_RE = re.compile(
+    r"\d\s*:\s*\d|\d par\b|lasījum|likumprojekt|Ministru kabineta|\biesniegt[aiuās]|izstrādāt"
+    r"|sagatavot|(?:pieņem|noraid|atbalst|virz|nodo)\w*t[sia]\b", re.IGNORECASE)
+_HEADLINE_MAX = 240
+
+
+def headline_length(summary: str | None) -> int:
+    """Cik kopsavilkuma zīmes der par saraksta rindas virsrakstu (0 = neder)."""
+    text = summary or ""
+    end = _SENTENCE_END_RE.search(text)
+    n = end.end() if end else len(text)
+    head = text[:n]
+    cut_quote = any(head.count(a) > head.count(b) for a, b in ("“”", "«»", "„”")) or head.count('"') % 2
+    return 0 if n > _HEADLINE_MAX or cut_quote or _NOT_A_HEADLINE_RE.search(head) else n
+
+
+# Sēde pāri pusnaktij ir viena sēde: 18.12.2026. plkst. 00:10 balsojums pieder
+# 17.12. sēdei. Robeža — pārtraukums, ne pulkstenis: budžeta sēde 2023. gada
+# 8. martā ilga līdz nākamās dienas plkst. 8.
+_SITTING_GAP = timedelta(hours=4)
+
+
+def sitting_dates(votes: list[dict[str, Any]]) -> dict[int, str]:
+    """{vote id: sēdes sākuma datums} (YYYY-MM-DD)."""
+    out: dict[int, str] = {}
+    prev: datetime | None = None
+    day = sitting = ""
+    for v in sorted(votes, key=lambda v: (str(v.get("vote_date") or ""), v.get("vote_time") or "")):
+        date = str(v.get("vote_date") or "")[:10]
+        try:
+            now = datetime.fromisoformat(f"{date} {v.get('vote_time') or ''}".strip())
+        except ValueError:
+            now = None
+        if date != day and not (prev and now and v.get("vote_time") and now - prev < _SITTING_GAP):
+            sitting = date
+        out[v["id"]] = sitting
+        day, prev = date, now
+    return out
+
+
 def _build_matrix_data(db: sqlite3.Connection, votes: list[dict[str, Any]]) -> dict[str, Any]:
     """Build vote matrix data for the balsojumi matrix visualization.
 
@@ -198,6 +266,7 @@ def _build_matrix_data(db: sqlite3.Connection, votes: list[dict[str, Any]]) -> d
             # Bill link target for TAB-1 archive cards (likumprojekti/<slug>.html).
             "bill_slug": v.get("bill_slug") or "",
             "bill_doc_nr": v.get("bill_doc_nr") or "",
+            "sitting": v.get("sitting") or "",
             "faction_breakdown": [
                 {"faction": fb["faction"], "par": fb["par"], "pret": fb["pret"],
                  "atturas": fb["atturas"], "nebalso": fb["nebalso"]}
@@ -309,12 +378,6 @@ def _build_matrix_data(db: sqlite3.Connection, votes: list[dict[str, Any]]) -> d
         })
 
     # --- build faction objects with members, for the template ---
-    FACTION_COLORS = {
-        "JV": "#3b82f6", "ZZS": "#84cc16", "NA": "#22c55e",
-        "PRO": "#a855f7", "LPV": "#ef4444", "AS": "#06b6d4",
-        "ST": "#f97316", "S!": "#f97316", "LA": "#14b8a6",
-        "K": "#f59e0b", OUTSIDE_FACTION: FALLBACK_COLOR,
-    }
     factions_sorted = sorted(factions_seen, key=lambda f: faction_sort_key(f))
     faction_objects = []
     # Index politicians by faction
@@ -351,7 +414,6 @@ def _build_matrix_data(db: sqlite3.Connection, votes: list[dict[str, Any]]) -> d
         faction_objects.append({
             "name": f,
             "short": f,
-            "color": FACTION_COLORS.get(f, FALLBACK_COLOR),
             "coalition_status": _coalition_map.get(f, "other"),
             "members": members,
         })
@@ -389,6 +451,16 @@ def _build_matrix_compact(
     # vai None (pirms pirmā zināmā perioda — koalīciju nenosaucam).
     periods = matrix_data.get("coalition_periods") or []
 
+    # Kopsavilkumi, kas apraksta visu dokumentu: tāds pats teksts ir arī lēmumam vai
+    # vairākiem dažādiem priekšlikumiem. Tādu priekšlikums ir mantojis, un tas nav
+    # priekšlikuma virsraksts. (Viena priekšlikuma pārbalsojums savu tekstu patur.)
+    texts: dict[tuple[Any, Any], set[str]] = {}
+    for v in votes_in:
+        nr = _AMENDMENT_NR_RE.search(" ".join((v.get("motif") or "").split()))
+        label = "bill" if vote_kind(v.get("motif")) in ("", "r") else (nr.group(1) or nr.group(2)) if nr else "?"
+        texts.setdefault((v.get("document_nr"), v.get("summary")), set()).add(label)
+    bill_summaries = {key for key, labels in texts.items() if "bill" in labels or len(labels - {"?"}) > 1}
+
     votes_compact: list[dict[str, Any]] = []
     for v in votes_in:
         fb_compact = [
@@ -420,6 +492,15 @@ def _build_matrix_compact(
         }
         if _is_procedural_vote(v):
             entry["proc"] = True
+        kind = vote_kind(v.get("motif"))
+        if kind:
+            entry["k"] = kind
+        inherited = (kind == "p" and v.get("document_nr")) or (
+            kind == "a" and (v.get("document_nr"), v.get("summary")) in bill_summaries)
+        if not inherited and (headline := headline_length(v.get("summary"))):
+            entry["h"] = headline
+        if v.get("sitting") and v["sitting"] != entry["d"]:
+            entry["sd"] = v["sitting"]
         # Optional fields — only emit when non-empty to save bytes.
         if v.get("summary"):
             entry["s"] = v["summary"]
@@ -443,7 +524,6 @@ def _build_matrix_compact(
     factions_compact = [
         {
             "f": f.get("name", ""),
-            "c": f.get("color", ""),
             "cs": f.get("coalition_status", "other"),
             "m": [m["id"] for m in f.get("members", []) if m.get("id") is not None],
         }

@@ -148,3 +148,53 @@ def test_context_source_survives_storage_and_only_its_link_is_published(draft):
         assert cc.main(["--published"]) == 0
     finally:
         db.close()
+
+
+PROMISE = (
+    "Saeima 26. martā balsoja par uzdevumu valdībai publicēt importētāju sarakstu. Politiķis atturējās. "
+    "Partijas programmā solīts «publicēt visu importētāju sarakstu»."
+)
+
+
+def test_party_programme_promise_can_be_a_side_but_never_as_the_politicians_words(draft):
+    """Operatora lēmums 2026-12-23: programmas solījums drīkst būt pretrunas puse.
+    Kļūmes: (1) cita saraksta programma pielikta politiķim; (2) teksts nepasaka, ka
+    solījums ir partijas programmā; (3) lapā programma stāv zem «Vārdi» vai «Iepriekš»;
+    (4) solījuma citāts, kura programmā nav, iziet bez brīdinājuma."""
+    from src.render.contradictions import _fetch_contradictions
+
+    db = get_db()
+    db.executescript("""
+        INSERT INTO parties (id, name, short_name) VALUES (901, 'Partija', 'PRT'), (902, 'Cita partija', 'CIT');
+        INSERT INTO tracked_politicians (id, name, party) VALUES (2, 'Saraksta Līderis', 'Partija');
+        INSERT INTO documents (id, title, content, content_hash, published_at) VALUES
+          (12, 'Programma', 'Mēs solām publicēt visu importētāju sarakstu.', 'h12', '2026-01-05');
+        INSERT INTO claims (id, opponent_id, party_id, document_id, claim_type, topic, stance, quote, source_url, stated_at) VALUES
+          (103, 2, 901, 12, 'program_promise', 'Ārpolitika', 'Solīts publicēt sarakstu.',
+           'publicēt visu importētāju sarakstu', 'https://cvk/901', '2026-01-05'),
+          (104, 2, 902, 12, 'program_promise', 'Ārpolitika', 'Solīts publicēt sarakstu.',
+           'publicēt visu importētāju sarakstu', 'https://cvk/902', '2026-01-05'),
+          (105, 2, 901, 12, 'program_promise', 'Vide', 'Solīts slēgt robežu.',
+           'slēgt robežu nekavējoties', 'https://cvk/901', '2026-01-05');
+    """)
+    db.commit()
+    db.close()
+    row = dict(opponent_id=1, new_claim_id=102, topic="Ārpolitika", severity="minor_shift", salience=0.4)
+
+    with pytest.raises(ValueError, match="citas partijas programm"):
+        src.db.store_contradiction(old_claim_id=104, summary=PROMISE, **row)
+    with pytest.raises(ValueError, match="partijas programmā"):
+        src.db.store_contradiction(
+            old_claim_id=103, summary=PROMISE.replace("Partijas programmā solīts", "Viņš solīja"), **row)
+    flagged: list[str] = []
+    src.db.store_contradiction(old_claim_id=105, summary=PROMISE, fact_check=flagged, **row)
+    assert any("pozīcijas 105 `quote`" in p for p in flagged)
+
+    cid = src.db.store_contradiction(old_claim_id=103, summary=PROMISE, **row)
+    db = get_db()
+    db.execute("UPDATE contradictions SET confirmed = 1 WHERE id = ?", (cid,))
+    db.commit()
+    page = next(c for c in _fetch_contradictions(db) if c["id"] == cid)
+    db.close()
+    assert (page["old_label"], page["new_label"]) == ("Partijas programma", "Darbi")
+    assert page["category_label"] == "Solījums pret balsojumu"

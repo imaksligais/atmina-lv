@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 70
 votes: 8341
 contradictions: 0
-mentioned_in: 375
+mentioned_in: 378
 last_active: 2026-12-19
 top_topics:
 - Koalīcija un partijas
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (17%), [[topics/airbaltic|airBaltic]] (16%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (13%)
-- **30d:** 4 claims, 0.5× bāzes līnija
+- **30d:** 4 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (2 spriedzes), [[persons/atis-svinka|Atis Švinka]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

@@ -35,7 +35,7 @@ def _render(tmp_path) -> str:
             "source_url,stated_at,claim_type) VALUES (?,1,?,'Nodokļi',?,?,0.9,?,?,'position')",
             (i, i, f"Pozīcija {i}", quote, f"https://delfi.lv/{i}", stated),
         )
-    motif = "Grozījumi likumā " + "ļoti garš nosaukums " * 6
+    motif = "Grozījumi likumā " + "ļoti garš nosaukums " * 12
     db.execute("INSERT INTO saeima_votes (id,motif,vote_date,vote_time,result) "
                "VALUES (1,?,?,'10:00','pieņemts')", (motif, date.today().isoformat()))
     db.execute("INSERT INTO saeima_individual_votes (vote_id,deputy_name,faction,vote,politician_id) "

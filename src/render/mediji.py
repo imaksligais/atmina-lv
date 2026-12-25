@@ -22,6 +22,7 @@ from src.outlets import host_to_outlet
 from src.render._common import (
     ASSETS_DIR,
     FALLBACK_COLOR,
+    PUBLIC_OPPONENT_WHERE,
     _lv_number,
     _party_page_slug,
     _render_page,
@@ -108,7 +109,7 @@ def _fetch_coverage(db: sqlite3.Connection,
     for host, topic, n in db.execute(
         f"""SELECT {_NORM} h, c.topic, COUNT(*)
             FROM claims c JOIN documents d ON d.id = c.document_id
-            WHERE d.platform IN ({cp}) AND {_NORM} IN ({hp}) AND c.claim_type='position'
+            WHERE d.platform IN ({cp}) AND {_NORM} IN ({hp}) AND claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}
             GROUP BY h, c.topic""", (*_COVERAGE_PLATFORMS, *hosts)):
         cov[h2o[host]]["by_topic"][topic] = n
 

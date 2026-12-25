@@ -4,6 +4,7 @@
 {% from "_macros.html.j2" import pagehead, metric, multi_select, ms_option %}
 
 {% block title %}Spriedzes{% endblock %}
+{% block description %}Kurš kuram uzbrūk, kurš kuru atbalsta un kur nostājas saduras: politiķu publiskie izteikumi par citiem politiķiem.{% endblock %}
 
 {% block content %}
 <section class="pagehead-section">
@@ -51,7 +52,7 @@
         {% if t.topic %}<span class="spv-topic">{{ t.topic }}</span>{% endif %}
         <span class="spv-meta">
           {%- if t.source_url %}<a href="{{ t.source_url | safe_url }}" target="_blank" rel="noopener">{{ t.source_domain or 'Avots' }} ↗</a> · {% endif -%}
-          {%- if t.target_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener">Atbilde ↗</a> · {% endif -%}
+          {%- if t.target_url and t.target_url != t.source_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener">Otrs avots ↗</a> · {% endif -%}
           <time datetime="{{ t.date }}">{{ t.date|lv_date }}</time>
         </span>
       </div>

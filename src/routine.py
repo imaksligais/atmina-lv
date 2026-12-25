@@ -637,8 +637,8 @@ def print_routine(target_date: str | None = None) -> dict:
                 f"\n\U0001f4dc VĒSTNEŠA AKTI ({target_date}): "
                 f"0 no 0 Vēstneša dokiem dienā (ielāde nav devusi nevienu)"
             )
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"\n\U0001f4dc VĒSTNEŠA AKTI ({target_date}): KĻŪDA — {type(e).__name__}: {e}")
 
     # Veci neizskatīti (pid, doc) `subject` pāri — saraksts pie soļa «backlog»
     # (sk. `stale_extraction_pairs`): dienas rinda tos vairs nepiedāvās.
@@ -673,8 +673,8 @@ def print_routine(target_date: str | None = None) -> dict:
         print(f"\n\U0001f511 X/Twitter pool: {len(cookie_files)} cookie file(s)")
         for f in cookie_files:
             print(f"  \u2022 {f.name}")
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"\n\U0001f511 X/Twitter pool: KĻŪDA — {type(e).__name__}: {e}")
 
     # Coverage summary \u2014 informational, NOT a routine step (dark-zone deputies
     # are a standing P4 backlog, never a daily done/missing signal). Wrapped in
@@ -683,8 +683,8 @@ def print_routine(target_date: str | None = None) -> dict:
     try:
         from src.coverage import compute_coverage, format_coverage_summary
         print("\n" + format_coverage_summary(compute_coverage()))
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"\nPĀRKLĀJUMS: KĻŪDA — {type(e).__name__}: {e}")
 
     return result
 

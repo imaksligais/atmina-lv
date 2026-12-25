@@ -360,3 +360,170 @@ def test_deeplink_scroll_respects_reduced_motion(site, motion, want):
         browser.close()
     assert calls, "prv1.js neizsauca scrollIntoView — gadījums tukšs"
     assert set(calls) == {want}, f"{motion}: behavior {calls}, gaidīts {want}"
+
+
+def test_phone_controls_take_two_rows_and_filters_still_work(site):
+    """2026-12-24: telefonā pirms pirmā ieraksta bija četras vadīklu rindas.
+    Tagad veidu čipi un «Filtri»; partija, persona, grupēšana un kārtošana
+    atveras aiz pogas 2×2 režģī (320 px vienā kolonnā, lai vārdi netiek
+    nogriezti), un poga pasaka, cik iestatījumu mainīts. Veidam bez ierakstiem
+    pogas nav."""
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel="chrome")
+        except Exception as exc:  # pragma: no cover — nav instalēta pārlūka
+            pytest.skip(f"Chrome nav pieejams: {exc}")
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto((site / "pretrunas.html").as_uri())
+        rows = page.evaluate("""() => new Set([...document.querySelectorAll('.prv2-toolbar :is(.chip, .multi-select-trigger)')]
+            .filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().top))).size""")
+        kinds = page.locator("#severity-chips .chip").evaluate_all("e => e.map(x => x.dataset.sev)")
+        page.click("#register-filters")
+        grid = {}
+        for width in (390, 320):
+            page.set_viewport_size({"width": width, "height": 844})
+            grid[width] = page.evaluate(MENU_BOXES)
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.click("#group-select .multi-select-trigger")
+        option_h = page.locator("#group-select .multi-select-option").first.bounding_box()["height"]
+        page.click('#group-select [data-value="person"]')
+        page.click("#person-select .multi-select-trigger")
+        page.click('#person-select .multi-select-option')
+        g = page.evaluate("""() => ({
+            expanded: document.getElementById('register-filters').getAttribute('aria-expanded'),
+            changed: document.getElementById('register-filters-n').textContent,
+            group: document.querySelector('.prv2-group-h').textContent})""")
+        page.set_viewport_size({"width": 1280, "height": 800})
+        toggle_on_desktop = page.is_visible("#register-filters")
+        browser.close()
+    assert rows == 2, f"vadīklu rindas telefonā: {rows}"
+    assert kinds == ["all", "direct_contradiction", "reversal"], kinds
+    assert g == {"expanded": "true", "changed": "2", "group": f"Testa Politiķis ({N_ROWS})"}
+    assert not toggle_on_desktop
+    assert option_h >= 44, option_h
+    for width, columns in ((390, 2), (320, 1)):
+        boxes = grid[width]
+        assert len(boxes) == 4
+        assert len({b["x"] for b in boxes}) == columns, (width, boxes)
+        assert len({b["w"] for b in boxes}) == 1, (width, boxes)
+        assert not [b for b in boxes if b["cut"]], (width, boxes)
+
+
+MENU_BOXES = """() => [...document.querySelectorAll('.prv2-toolbar .multi-select-trigger')]
+  .filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(), t = e.firstElementChild;
+    return {id: e.parentElement.id, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width),
+            right: r.right, cut: t.scrollWidth > t.clientWidth}; })"""
+
+
+def test_desktop_controls_share_one_row_and_long_names_fit(site):
+    """2026-12-25 (operatora variants A): čipi un četras izvēlnes ir vienā rindā,
+    partija un persona pa kreisi, «Grupēt» un «Vispirms» pie labās malas.
+    Šaurākā logā un ar 200 % tekstu rinda lūzt, bet nekas neiziet aiz malas."""
+    with sync_api.sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        page = browser.new_page(viewport={"width": 1180, "height": 800})
+        page.goto((site / "pretrunas.html").as_uri())
+        boxes = page.evaluate(MENU_BOXES)
+        chips = page.locator("#severity-chips .chip").evaluate_all(
+            "e => e.map(x => Math.round(x.getBoundingClientRect().y))")
+        edge = page.evaluate("document.querySelector('.prv2-toolbar').getBoundingClientRect().right")
+        # Garākie īstie nosaukumi: poga saīsina, bet nestumj lapu.
+        page.evaluate("""() => document.querySelectorAll('#party-select, #person-select').forEach(s =>
+            s.querySelector('.multi-select-trigger > span').textContent =
+              'Latvijas Reģionu apvienība, Zaļo un Zemnieku savienība')""")
+        over = {}
+        for zoom in ("100%", "200%"):
+            page.evaluate("z => document.documentElement.style.fontSize = z", zoom)
+            for width in (601, 700, 768, 900, 901, 1024, 1180):
+                page.set_viewport_size({"width": width, "height": 800})
+                over[zoom, width] = page.evaluate("""() => {
+                  const bar = document.querySelector('.prv2-toolbar').getBoundingClientRect();
+                  return [...document.querySelectorAll('.prv2-toolbar :is(.chip-row, .multi-select-trigger)')]
+                    .filter(e => e.offsetParent && e.getBoundingClientRect().right > bar.right + 1).length; }""")
+        browser.close()
+    assert [b["id"] for b in boxes] == ["party-select", "person-select", "group-select", "sort-select"]
+    assert len({b["y"] for b in boxes} | set(chips)) == 1, (boxes, chips)
+    assert abs(boxes[-1]["right"] - edge) < 1, (boxes, edge)
+    assert not {k: n for k, n in over.items() if n}, over
+
+
+def test_group_and_sort_menus_work_from_keyboard(site):
+    """2026-12-25: «Grupēt» un «Vispirms» ir vienas izvēles izvēlnes. Bultas, Enter
+    un Esc strādā, fokuss atgriežas uz pogas, stāvoklis ir ekrānlasītājam, un
+    «Notīrīt filtrus» skar tikai filtrus, ne skata izvēli."""
+    state = """id => { const r = document.getElementById(id), t = r.querySelector('.multi-select-trigger');
+      return {text: t.firstElementChild.textContent.replace(/\\s+/g, ' ').trim(),
+              expanded: t.getAttribute('aria-expanded'), focus: document.activeElement === t,
+              list: r.querySelector('[role=listbox]').getAttribute('aria-label'),
+              multi: r.querySelector('[role=listbox]').getAttribute('aria-multiselectable'),
+              chosen: [...r.querySelectorAll('[aria-selected=true]')].map(o => o.dataset.value)}; }"""
+    focused = "() => document.activeElement.dataset.value"
+    with sync_api.sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        page = browser.new_page(viewport={"width": 1180, "height": 800})
+        page.goto((site / "pretrunas.html").as_uri())
+        start = page.evaluate(state, "group-select")
+        page.focus("#group-select .multi-select-trigger")
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.activeElement.dataset.value === 'chrono'", timeout=2000)
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Escape")
+        escaped = page.evaluate(state, "group-select")
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.activeElement.dataset.value === 'chrono'", timeout=2000)
+        page.keyboard.press("End")
+        last = page.evaluate(focused)
+        page.keyboard.press("Enter")
+        picked = page.evaluate(state, "group-select")
+        heading = page.locator(".prv2-group-h").first.text_content()
+        # Izvēlētās vērtības atkārtota izvēle to nenoņem.
+        page.click("#group-select .multi-select-trigger")
+        page.click('#group-select [data-value="topic"]')
+        again = page.evaluate(state, "group-select")
+        page.click("#sort-select .multi-select-trigger")
+        page.click('#sort-select [data-value="salience"]')
+        page.evaluate("document.getElementById('register-empty-clear').click()")
+        kept = [page.evaluate(state, i)["chosen"] for i in ("group-select", "sort-select")]
+        changed = page.locator("#register-filters-n").text_content()
+        browser.close()
+    assert start == {"text": "Grupēt: pēc laika", "expanded": "false", "focus": False,
+                     "list": "Grupēt", "multi": None, "chosen": ["chrono"]}
+    assert escaped == {**start, "focus": True}
+    assert last == "topic"
+    assert picked == {**start, "text": "Grupēt: pa tēmām", "focus": True, "chosen": ["topic"]}
+    assert heading == f"Budžets un finanses ({N_ROWS})"
+    assert again == picked
+    assert kept == [["topic"], ["salience"]]
+    assert changed == "2"
+
+
+def test_keyboard_skips_closed_rows_and_reaches_open_one(site):
+    """2026-12-25: aizvērtas rindas saites bija nogrieztas, bet saņēma fokusu:
+    ar Tab lasītājs nonāca neredzamās saitēs."""
+    where = """() => { const e = document.activeElement, b = e.closest('.prv2-row-body');
+        return {head: e.matches('.prv2-row-head'), row: e.closest('.prv2-row')?.id ?? null, inBody: !!b}; }"""
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel="chrome")
+        except Exception as exc:  # pragma: no cover — nav instalēta pārlūka
+            pytest.skip(f"Chrome nav pieejams: {exc}")
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.goto((site / "pretrunas.html").as_uri())
+        heads = page.locator(".prv2-row-head")
+        first = page.locator(".prv2-row").first.get_attribute("id")
+        heads.first.focus()
+        page.keyboard.press("Tab")
+        closed = page.evaluate(where)
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Enter")
+        page.keyboard.press("Tab")
+        opened = page.evaluate(where)
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(400)  # aizvēršanas kustība 250 ms
+        page.keyboard.press("Tab")
+        closed_again = page.evaluate(where)
+        browser.close()
+    assert closed["head"] and closed["row"] != first, f"aizvērtā rindā: {closed}"
+    assert opened == {"head": False, "row": first, "inBody": True}, f"atvērtā rindā: {opened}"
+    assert closed_again == closed, f"pēc aizvēršanas: {closed_again}"

@@ -1,7 +1,6 @@
-"""Zāles kvadrātiņš rāda deputātu; «Kā balsoja katrs deputāts» kārtojams (2026-10-16).
+"""Zāles sēdvieta rāda deputātu; «Kā balsoja katrs deputāts» kārtojams (2026-10-16).
 
-Kļūme, ko šis tests ķer: krāsainais kvadrātiņš kartītes zāles vai frakcijas
-joslā nepasaka, KURŠ deputāts tā balsoja — vai pasaka nepareizo (cita kārtība
+Kļūme, ko šis tests ķer: krāsainais aplis atvērtās rindas puslokā nepasaka, KURŠ deputāts tā balsoja — vai pasaka nepareizo (cita kārtība
 grupā, deputāta jaunākā frakcija `p.f` frakcijas PIE BALSOJUMA vietā (T6),
 indekss no cita JSON šķembas). Pieskāriens nedrīkst aizvest prom; bezprofila
 deputātam nav saites (agrāk 404); saraksta kārtošana tiešām pārkārto.
@@ -52,11 +51,9 @@ DEPS = {
 PROFILE_PID = "17"
 
 # ── Gaidītais V balsojumā (ierakstīts ar roku, ne ar produkcijas komparatoru) ──
-# Zāle: balss grupās Par, Pret, Atturas, Nebalsoja; grupā frakcija pie
-# balsojuma (JV < ZZS), tad vārds.
-CHAMBER_V = ["12", "13", "11", "17", "14", "15"]
-# Frakciju joslas: balss secībā, grupā pēc vārda.
-BANDS_V = {"JV": ["12", "13", "17"], "ZZS": ["11"], "NA": ["14"], "ārpus": ["15"]}
+# Pusloks: frakcijas no kreisās — «par» (lielākā pirmā), dalītās, «pret»; frakcijā
+# par, atturas, nebalsoja, pret; balss grupā pēc vārda.
+CHAMBER_V = ["12", "13", "17", "11", "15", "14"]
 POP_V = {
     "11": ("Anna Ābele", "ZZS · Par"),
     "12": ("Ārija Bite", "JV · Par"),
@@ -149,7 +146,7 @@ def _site(tmp_path):
         deputies=[{"name": d[0], "faction": d[4][0]} for d in DEPS.values()],
         vote_months=["2026-09", "2026-08"],
         vote_sessions=DAYS[::-1],
-        metrics=dict(_MINIMAL_CTX["metrics"], total=len(DAYS)),
+        metrics={"total": len(DAYS)},
     )
     (out / "balsojumi.html").write_text(
         _env().get_template("balsojumi.html.j2").render(**ctx), encoding="utf-8")
@@ -190,7 +187,10 @@ class _Ctx:
 
     def open(self, url):
         self.page.goto(url)
-        self.page.wait_for_selector(f"#vote-{V} .vote-chamber")
+        self.page.wait_for_selector(f"#vote-{V}")
+        if self.page.locator(f"#vote-{V}").get_attribute("open") is None:
+            self.page.click(f"#vote-{V} > summary")   # telefonā rindas sākumā ir aizvērtas
+        self.page.wait_for_selector(f"#vote-{V} .bv-seats")
         # Fonti ir `font-display: swap`: vēla nomaiņa maina izkārtojumu, ritināšanas
         # enkurs pabīda scrollY, un (b) krita CI 13.11. (run 43515409247).
         self.page.evaluate("document.fonts.ready.then(() => true)")
@@ -259,11 +259,7 @@ def _seat_sel(band, pid):
     return f"#vote-{V} {band} [data-p=\"{pid}\"]"
 
 
-CHAMBER = ".vote-chamber"
-
-
-def _frow(label):
-    return f".vote-frow:has(.vote-fname:text-is(\"{label}\")) .vote-fseats"
+CHAMBER = ".bv-seats"
 
 
 def _case_a(browser, base, errors, notes):
@@ -273,10 +269,7 @@ def _case_a(browser, base, errors, notes):
     notes["mouse_media"] = page.evaluate(
         "matchMedia('(hover: hover) and (pointer: fine)').matches")
     notes["position_area"] = page.evaluate("CSS.supports('position-area: block-end')")
-    bands = {CHAMBER: CHAMBER_V}
-    for label, pids in BANDS_V.items():
-        bands[_frow(label)] = pids
-    for band, expected in bands.items():
+    for band, expected in {CHAMBER: CHAMBER_V}.items():
         sel = f"#vote-{V} {band}"
         got = _seats(page, sel)
         assert got == expected, f"(a) {band}: kvadrātiņu secība {got} ≠ {expected}"
@@ -298,7 +291,7 @@ def _case_b(browser, base, errors, notes):
     # (b) A→B: teksts UN enkurs mainās; pāreja uz lodziņu to neaizver; Esc aizver.
     c = _Ctx(browser, errors, viewport={"width": 1280, "height": 900})
     page = c.open(base)
-    a, b = _seat_sel(CHAMBER, "12"), _seat_sel(_frow("ārpus"), "15")
+    a, b = _seat_sel(CHAMBER, "12"), _seat_sel(CHAMBER, "15")
     # A un B abi skatā, kursoru pārvieto ar mouse.move (Playwright hover() mēdz
     # ritināt arī redzamu elementu). Ja lapa ritinātu, A aizslīdētu no kursora,
     # lodziņš aizvērtos pa taimeri, un A→B ceļš (atvērta lodziņa enkura maiņa)
@@ -372,7 +365,7 @@ def _touch(browser, base, errors, notes, key, **kw):
     assert page.url == base, f"(d) {key}: pieskāriens navigēja uz {page.url}"
     page.locator(_seat_sel(CHAMBER, "14")).tap()      # cits kvadrātiņš → cits deputāts
     _wait_pop(page, "14", f"(d) {key} A→B")
-    page.locator(f"#vote-{V} .vote-title").tap()     # pieskāriens citur aizver
+    page.locator(f"#vote-{V} .bv-official").tap()     # pieskāriens citur aizver
     _wait_closed(page, f"(d) {key} citur")
     assert page.url == base, f"(d) {key}: {page.url}"
     return c
@@ -421,15 +414,15 @@ def _case_e(browser, base, errors, notes):
 
 
 def _case_f(browser, base, errors, notes):
-    # (f) Pēc «Rādīt vairāk» (pilnā arhīva ielāde, indeksi nobīdās par 1)
-    #     agrākas kartītes kvadrātiņš joprojām dod pareizo deputātu.
+    # (f) Pēc «Vecākas sēdes» (pilnā arhīva ielāde, indeksi nobīdās par 1)
+    #     agrāk atvērtas rindas sēdvieta joprojām dod pareizo deputātu.
     c = _Ctx(browser, errors, viewport={"width": 1280, "height": 900})
-    page = c.open(base)
-    page.wait_for_function(
-        "() => document.getElementById('votes-archive-info').textContent"
-        " === 'Rāda 4 no 5 balsojumiem.'")
+    page = c.page
+    page.goto(base.split("?")[0])
+    page.click(f'.bv-sitting[data-date="{DAYS[3]}"] > summary')
+    page.click(f"#vote-{V} > summary")
     page.click("#votes-archive-more")
-    page.wait_for_selector("#vote-1000")
+    page.wait_for_selector(f'.bv-sitting[data-date="{DAYS[0]}"]')
     for pid in ("15", "17", "14"):
         page.keyboard.press("Escape")
         page.hover(_seat_sel(CHAMBER, pid))
@@ -447,7 +440,7 @@ def test_seat_shows_deputy_and_list_sorts(tmp_path):
     handler = functools.partial(_CspHandler, directory=str(out))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{server.server_address[1]}/balsojumi.html"
+    base = f"http://127.0.0.1:{server.server_address[1]}/balsojumi.html?sede={DAYS[3]}"
     failures, errors, notes = [], [], {}
     try:
         with sync_api.sync_playwright() as pw:

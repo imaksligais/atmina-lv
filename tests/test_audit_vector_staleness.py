@@ -200,3 +200,67 @@ def test_stand_in_without_claim_type_column_still_runs():
         assert rep["vote_excluded"] == 0 and rep["stale"] == 1
     finally:
         _unlink(path)
+
+
+# --- --all: visa korpusa nedēļas pārbaude ----------------------------------
+
+def _all_db(control_text):
+    """1 = labots bez pārrēķina (nevienā fix_*.sql), 2 = balsojums, 3 = bez
+    vektora, 4 = svaigs, 5 = labota viena galotne (kosinuss ~0,99995), 10 = kontrole."""
+    path = _mkdb([
+        (1, "NATO", "Jaunā nostāja", "NATO: Vecā nostāja"),
+        (2, "NATO", "Balsojums", None),
+        (3, "NATO", "Bez vektora", None),
+        (4, "NATO", "Atbalsta", "NATO: Atbalsta"),
+        (10, "C", "labi", control_text),
+    ])
+    db = sqlite3.connect(path)
+    db.execute("ALTER TABLE claims ADD COLUMN claim_type TEXT DEFAULT 'position'")
+    db.execute("UPDATE claims SET claim_type = 'saeima_vote' WHERE id = 2")
+    near = fake_embed("NATO: Atbalsta to")
+    near[0] += 0.01 * sum(x * x for x in near) ** 0.5
+    db.execute("INSERT INTO claims VALUES (5, 'NATO', 'Atbalsta to', 'position')")
+    db.execute("INSERT INTO claim_vectors VALUES (5, ?)", (_float_list_to_bytes(near),))
+    db.commit()
+    db.close()
+    return path
+
+
+def test_all_mode_finds_edits_no_fix_file_knows_about(monkeypatch, capsys):
+    """Līdz 2026-12-22 kandidāti nāca tikai no `data/fix_*.sql`, tāpēc `.py`
+    skripta labojumu audits klusēja. `--all` lasa pašas rindas."""
+    path = _all_db("C: labi")
+    try:
+        assert _main_all(monkeypatch, path) == 1
+        out = capsys.readouterr().out
+        assert "checked=5 match=2 stale=2 missing=1 saeima_vote_izslēgti=1" in out
+        assert "stale ids: [1, 5]" in out and "bez vektora: [3]" in out
+    finally:
+        _unlink(path)
+
+
+def test_all_mode_with_failing_control_is_a_method_artifact(monkeypatch):
+    path = _all_db("C: KAS CITS")
+    try:
+        assert _main_all(monkeypatch, path) == 2
+    finally:
+        _unlink(path)
+
+
+def _main_all(monkeypatch, path):
+    import scripts.audit_vector_staleness as mod
+
+    ids = path + ".ids"
+    with open(ids, "w", encoding="utf-8") as fh:
+        fh.write("10\n")
+    monkeypatch.setattr(mod, "_embed_many", lambda texts: [_unit(fake_embed(t)) for t in texts])
+    monkeypatch.setattr("sys.argv", ["x", "--all", "--db", path, "--control-ids", ids])
+    try:
+        return mod.main()
+    finally:
+        _unlink(ids)
+
+
+def _unit(v):
+    n = sum(x * x for x in v) ** 0.5
+    return [x / n for x in v]

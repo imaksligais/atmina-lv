@@ -11,6 +11,9 @@
 /security.txt /.well-known/security.txt 301
 # Īsā adrese postiem un sarunām; lapa ir /atbalsts.html (2026-12-10).
 /atbalsts /atbalsts.html 301
+# Īsā adrese «Laimes liešanai»; tā ir ierakstīta arī bildēs, ko cilvēki sūta
+# tālāk, tāpēc šo rindu nedrīkst izņemt, kamēr lapa ir dzīva (2026-12-23).
+/laime /laime.html 301
 # Pārskatā 2026-04-30 (#184) ir divas sintēžu saites bez .html. Līdz 2026-09-16
 # vecais hostings tās atrisināja pats; ar html_handling=none tās deva 404
 # (mērīts 2026-12-08). Publicēta pārskata tekstu nemainām — aizvedam uz lapu.

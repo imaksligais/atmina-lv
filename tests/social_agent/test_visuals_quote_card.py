@@ -6,6 +6,7 @@ import pytest
 from src.social_agent.visuals import render_quote_card
 
 
+# playwright: palaiž īstu pārlūku, tāpēc iet secīgajā daļā (scripts/run_tests.py).
 pytestmark = pytest.mark.skipif(
     os.environ.get("SKIP_PLAYWRIGHT") == "1",
     reason="Playwright not available in this environment",

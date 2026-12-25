@@ -4,6 +4,7 @@
 {% from "_macros.html.j2" import pagehead, metric %}
 
 {% block title %}Pozīcijas{% endblock %}
+{% block description %}Ko Latvijas politiķi saka par konkrētiem jautājumiem: īsi teiktā kopsavilkumi ar datumu un saiti uz avotu.{% endblock %}
 
 {# Skaitlis ar tūkstošu atstarpi («9 801») — tas pats formāts kā pzv1.js fmtInt(). #}
 {% macro n(x) %}{{ "{:,}".format(x).replace(",", " ") }}{% endmacro %}
@@ -127,12 +128,12 @@
         <div class="pzv1-rail-rows">
           <button type="button" class="pzv1-rail-row" aria-pressed="false" data-axis="confidence" data-value="augsta">
             <span class="pzv1-rail-dot" aria-hidden="true"></span>
-            <span class="pzv1-rail-label">Augsta (≥0.9)</span>
+            <span class="pzv1-rail-label">Augsta (≥ 0,9)</span>
             <span class="pzv1-rail-count" data-count-for="confidence:augsta">0</span>
           </button>
           <button type="button" class="pzv1-rail-row" aria-pressed="false" data-axis="confidence" data-value="laba">
             <span class="pzv1-rail-dot" aria-hidden="true"></span>
-            <span class="pzv1-rail-label">Laba (≥0.75)</span>
+            <span class="pzv1-rail-label">Laba (≥ 0,75)</span>
             <span class="pzv1-rail-count" data-count-for="confidence:laba">0</span>
           </button>
           <button type="button" class="pzv1-rail-row is-active" aria-pressed="true" data-axis="confidence" data-value="visas">

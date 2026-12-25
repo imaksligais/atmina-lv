@@ -15,6 +15,7 @@ created: 2026-04-22
 airBaltic 2026. gada pavasarī atradās likviditātes krīzē. Kompānijai bija nepieciešami 30 miljoni eiro īstermiņa aizdevuma ar atmaksas termiņu 31. augustā — saistīts ar aptuveni 380 miljonu eiro obligāciju pārfinansēšanu. Jautājums par aizdevumu kļuva par klasisku valsts kapitālsabiedrību pārvaldības strīdu, bet iekškoalīcijas dinamika to strauji eskalēja.
 
 Galvenie aktieri:
+
 - **Evika Siliņa** (JV, premjere) — pieprasa koalīcijas disciplīnu
 - **Atis Švinka** (Progresīvie, Satiksmes ministrs) — atbildīgs par kompānijas pārraudzību
 - **Viktors Valainis** (ZZS, Ekonomikas ministrs) — publiskais ZZS runātājs
@@ -126,6 +127,7 @@ Kulberga 16.04. un 21.04. izteikumi veido visvalstiskāko kritikas līniju: ka 3
 ## Dokumentu bāze
 
 Šī sintēze balstās uz:
+
 - 30+ pozīciju ierakstiem (topic=airBaltic, aprīlis 2026)
 - 7 political_tensions ierakstiem (topic=airBaltic)
 - 1 pretrunu (#24)

@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/degviela-un-energetika|Degviela un enerģētika]] (20%), [[topics/pasvaldibas|Pašvaldības]] (20%), [[topics/sociala-politika|Sociālā politika]] (20%)
-- **30d:** 2 claims
+- **30d:** 1 claims
 <!-- /SYNC-AUTO -->

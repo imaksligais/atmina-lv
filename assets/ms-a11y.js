@@ -78,6 +78,8 @@
     if (!trigger || !panel) return;
     var clear = root.querySelector(cfg.clear);
     var search = root.querySelector(cfg.search);
+    // Vienas izvēles saraksts (makro single_select): atverot fokuss uz izvēlētās.
+    var single = root.classList.contains("multi-select--single");
 
     // --- aria-controls: panelim vajag id ---
     if (!panel.id) panel.id = (root.id || cfg.root.slice(1) + "-" + index) + "-listbox";
@@ -142,6 +144,10 @@
       });
       root.classList.add("open");
     }
+    function focusFirst() {
+      var ring = focusRing();
+      focusAt(ring, single ? ring.findIndex(function (o) { return o.classList.contains("selected"); }) : 0);
+    }
     function closePanel(focusTrigger) {
       root.classList.remove("open");
       if (focusTrigger) trigger.focus();
@@ -155,11 +161,12 @@
         if (trigger.tagName !== "BUTTON") {
           e.preventDefault();
           trigger.click(); // inline apstrādātājs pārslēdz .open (+ fokusē meklēšanu)
+          if (single && isOpen()) focusFirst();
         }
       } else if (k === "ArrowDown") {
         e.preventDefault();
         openPanel();
-        setTimeout(function () { focusAt(focusRing(), 0); }, 0);
+        setTimeout(focusFirst, 0);
       } else if (k === "Escape") {
         if (isOpen()) { e.preventDefault(); closePanel(true); }
       }
@@ -203,7 +210,7 @@
         focusAt(ring, ring.length - 1);
       } else if (k === "Enter" || k === " " || k === "Spacebar") {
         // Pārslēdz fokusēto opciju (vai izpilda "Notīrīt"); panelis paliek atvērts,
-        // atbilstoši peles uzvedībai (multi-select).
+        // atbilstoši peles uzvedībai (vienas izvēles sarakstu msv1.js aizver).
         e.preventDefault();
         target.click();
       } else if (k === "Escape") {

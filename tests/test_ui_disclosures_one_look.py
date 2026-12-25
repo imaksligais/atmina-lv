@@ -25,7 +25,7 @@ PAGES = (
 )
 EXPECTED = {
     "profile-bio-more", "pp-chart-table", "pp-quote", "vad-year-more", "vad-section",
-    "brief-topic-details", "lpv1-laws", "classless", "post-more",
+    "brief-row", "lpv1-laws", "classless", "post-more",
     "claim-card", "post-toc-box", "stat-data-table-wrap",
 }
 

@@ -18,7 +18,7 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (26%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (16%), [[topics/valsts-parvalde|Valsts pārvalde]] (12%)
-- **30d:** 11 claims, 0.3× bāzes līnija
+- **30d:** 10 claims, 0.3× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 atbalsts), [[persons/viktors-valainis|Viktors Valainis]] (1 spriedze), [[persons/olegs-burovs|Oļegs Burovs]] (1 atbalsts)
 - **Pretrunas:** 2 apstiprinātas (1 retorika↔balsojums, 1 pozīciju maiņa); pēdējā par [[topics/valsts-parvalde|Valsts pārvalde]], 2026-11-12
 <!-- /SYNC-AUTO -->

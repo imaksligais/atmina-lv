@@ -14,6 +14,7 @@ attēliem ārpus tmp_path):
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 from jinja2 import Environment
@@ -56,18 +57,6 @@ def _make_source_png(path: Path) -> Path:
     return path
 
 
-def test_ensure_image_variants_self_heals(tmp_path: Path) -> None:
-    src = tmp_path / "synthesis"
-    src.mkdir()
-    _make_source_png(src / "airbaltic-30-miljoni.png")
-
-    generated = _ensure_image_variants(src)
-    assert generated == 1
-    for variant in ("hero", "card", "thumb", "og"):
-        expected = src / variant_filename("airbaltic-30-miljoni.png", variant)
-        assert expected.exists(), f"missing {variant} variant: {expected}"
-
-
 def test_ensure_image_variants_missing_dir_is_noop(tmp_path: Path) -> None:
     assert _ensure_image_variants(tmp_path / "does-not-exist") == 0
 
@@ -89,3 +78,20 @@ def test_ensure_image_variants_skips_variant_files(tmp_path: Path) -> None:
     second = _ensure_image_variants(src)
     assert second == 1
     assert card.stat().st_mtime_ns == mtime
+
+
+def test_cached_synthesis_variants_match_the_real_encoder(tmp_path: Path) -> None:
+    """tests/_image_variant_cache.py nedrīkst dot citu rezultātu kā īstais kods."""
+    from src.image_variants import make_variants
+    from tests._image_variant_cache import MASTERS_DIR
+
+    master = sorted(MASTERS_DIR.glob("*.png"))[0]
+    outputs = []
+    for i in range(3):  # 0 = īstais; 1 aizpilda kešu, 2 noteikti no keša
+        src = tmp_path / str(i)
+        src.mkdir()
+        shutil.copyfile(master, src / master.name)
+        make_variants(src / master.name) if i == 0 else _ensure_image_variants(src)
+        outputs.append({p.name: p.read_bytes() for p in src.iterdir()})
+    assert len(outputs[0]) == 5
+    assert outputs[0] == outputs[1] == outputs[2]

@@ -8,11 +8,17 @@ Output:
 - ``output/atmina/zinas.html`` — web-article feed (platform='web' docs)
   with ONE card per article; each card carries a ``persons`` list
   (politicians alphabetical, then commentators flagged
-  ``is_commentator``) plus topic facets.
+  ``is_commentator``) plus topic facets. Only the newest ``FIRST_PAGE``
+  cards are in the HTML (all 8 688 cost 16 MB / 115 659 DOM nodes and
+  7.5 s to DOMContentLoaded on a throttled phone, measured 2026-12-24).
+- ``output/atmina/data/zinas.json`` — the whole feed, compact; assets/znv1.js
+  loads it for filters and «Rādīt vairāk».
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -21,6 +27,11 @@ from jinja2 import Environment
 
 from src.ingest_rules import is_cvk_domain
 from src.render._common import _render_page, _slugify, trailing_days_cutoff
+from src.render._common.assets import _emit_json
+from src.render._common.filters import _safe_url_filter
+
+# Kartītes HTML failā un vienā «Rādīt vairāk» porcijā (veidne to nodod znv1.js).
+FIRST_PAGE = 100
 
 # CVK datu portāli plūsmā neietilpst (operatora verdikts 2026-08-17); kritērijs
 # dzīvo `src.ingest_rules.is_cvk_domain` — to pašu lieto matcher (C7, 2026-10-14).
@@ -125,13 +136,40 @@ def _fetch_news(db: sqlite3.Connection) -> list[dict[str, Any]]:
 
     for doc in deduped:
         doc["persons"].sort(key=lambda p: (p["is_commentator"], p["name"]))
-        doc["persons_str"] = "|".join(p["name"] for p in doc["persons"])
-        doc["parties_str"] = "|".join(sorted({
-            p["party"] for p in doc["persons"] if p["party"] and not p["is_commentator"]
-        }))
-        doc["topics_str"] = ",".join(doc["topics_list"])
         doc["has_commentator"] = any(p["is_commentator"] for p in doc["persons"])
     return deduped
+
+
+def _compact_news(news: list[dict[str, Any]]) -> bytes:
+    """Visa plūsma JSON baitos, jaunākās pirmās — tā pati secība kā kartītēm.
+
+    Atkārtotās vērtības (avots, tēma, persona) ir vārdnīcās, rindās — indeksi.
+    Rindas lauku secībai jāsakrīt ar ``R_*`` konstantēm assets/znv1.js.
+    Adreses iziet ``safe_url`` jau šeit, tāpēc JS tās tikai ekranē.
+    """
+    sources: dict[str, int] = {}
+    topics: dict[str, int] = {}
+    persons: dict[tuple, int] = {}
+
+    def idx(table: dict, key: Any) -> int:
+        return table.setdefault(key, len(table))
+
+    rows = [
+        [
+            n["headline"],
+            _safe_url_filter(n["source_url"]),
+            idx(sources, n["source_domain"] or ""),
+            n["date"],
+            [idx(persons, (p["name"], p["slug"], p["party"] or "", int(p["is_commentator"])))
+             for p in n["persons"]],
+            [idx(topics, t) for t in n["topics_list"]],
+        ]
+        for n in news
+    ]
+    return json.dumps(
+        {"sources": list(sources), "topics": list(topics), "persons": list(persons), "rows": rows},
+        ensure_ascii=False, separators=(",", ":"),
+    ).encode("utf-8")
 
 
 def render_news(
@@ -139,7 +177,7 @@ def render_news(
     db: sqlite3.Connection,
     atmina_dir: Path,
 ) -> None:
-    """Render zinas.html.
+    """Render zinas.html + data/zinas.json.
 
     Mirrors the inline block previously at ``src/generate.py`` lines
     2195-2236. Self-contained: re-fetches news + computes facet sets
@@ -163,8 +201,14 @@ def render_news(
         "last_week": last_week,
         "sources": len(news_sources),
     }
+    payload = _compact_news(news)
+    (atmina_dir / "data").mkdir(parents=True, exist_ok=True)
+    _emit_json(payload, atmina_dir / "data" / "zinas.json")
     _render_page(env, "zinas.html.j2", atmina_dir / "zinas.html", {
-        "news": news,
+        "news": news[:FIRST_PAGE],
+        "page_size": FIRST_PAGE,
+        # Saturs adresē: kešots vecs JSON pret jaunu HTML dublētu vai izlaistu rakstus.
+        "data_version": hashlib.sha256(payload).hexdigest()[:10],
         "sources": news_sources,
         "topics": news_topics,
         "mentioned_parties": real_parties,

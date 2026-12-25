@@ -19,6 +19,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/valsts-parvalde|Valsts pārvalde]] (38%), [[topics/korupcija-un-knab|Korupcija un KNAB]] (22%), [[topics/tieslietas|Tieslietas]] (12%)
-- **30d:** 12 claims, 2.4× bāzes līnija
+- **30d:** 11 claims, 2.2× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (3 spriedzes), [[persons/andrejs-judins|Andrejs Judins]] (1 spriedze), [[persons/ceslavs-batna|Česlavs Batņa]] (1 spriedze)
 <!-- /SYNC-AUTO -->

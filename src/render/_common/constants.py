@@ -39,6 +39,9 @@ CONTENT_DIR = PROJECT_ROOT / "content"
 BASE_URL = "https://atmina.lv"
 
 ELECTION_DATE = date(2026, 10, 3)
+# Sākumlapas svētku saite uz laime.html: pirmā un pēdējā diena (operators
+# 2026-12-23). Izzūd ar pirmo renderu pēc beigu datuma; pati lapa paliek.
+LAIME_LINK_DATES = (date(2026, 12, 23), date(2027, 1, 6))
 
 
 def norm_source_domain_sql(col: str = "d.source_domain") -> str:
@@ -64,6 +67,14 @@ FALLBACK_COLOR = "#8b8fa3"
 # balsojumu JSON ``pp`` lauks (``votes_matrix.py``) — lai saraksts nesaista uz
 # profilu, kura nav (17 neaktīvi deputāti 2026-10-16). NULL → nav profila (SQL).
 PUBLIC_PROFILE_WHERE = "relationship_type NOT IN ('inactive', 'commentator')"
+
+# `claims` rindas politiķiem ar profilu — skaitļiem un datu failiem, kas
+# `tracked_politicians` paši nepievieno. `claim_type = 'position'` vaicājumā
+# raksti blakus (tests/test_claim_type_gate.py). Sargs visām lapām:
+# tests/test_inactive_politician_invisible.py.
+PUBLIC_OPPONENT_WHERE = (
+    f"opponent_id IN (SELECT id FROM tracked_politicians WHERE {PUBLIC_PROFILE_WHERE})"
+)
 
 # 35 canonical topic groups (topic_map.TOPIC_GROUPS keys) → chip colors.
 # Single source of truth, promoted here from positions.py so both the
@@ -171,17 +182,14 @@ FALLBACK_TOPIC_ICON = "circle-dashed"
 from src.contradiction_labels import CATEGORY_LV, SEVERITY_LV  # noqa: E402,F401
 
 # Spriedžu tipi (`political_tensions.tension_type`) → etiķete, žetona klase un
-# saišu līnijas klase. Vienīgais avots: spriedzes, partijas lapa, profila
-# mini-grafs, `_fetch_tensions` `type_lv` un saites.html (padots JSON → sav1.js).
+# saišu līnijas klase. Vienīgais avots: spriedzes, partijas lapa,
+# `_fetch_tensions` `type_lv` un saites.html (padots JSON → sav1.js).
 TENSION_TYPE_LV: dict[str, str] = {
     "uzbrukums": "Uzbrukums",
     "spriedze": "Spriedze",
     "atbalsts": "Atbalsts",
     "politikas nostāju konflikts": "Nostāju konflikts",
 }
-# Profila Saites cilnē rādīto spriežu kartīšu griesti (jaunākās). Lieto
-# politicians.py (saraksts) un links.py (uz kuru profilu vest pāra saiti).
-TENSIONS_CAP = 20
 
 TENSION_BADGE: dict[str, str] = {
     "uzbrukums": "badge-red",
@@ -201,6 +209,7 @@ TENSION_LINK_CLASS: dict[str, str] = {
 CLAIM_TYPE_LABEL = {
     "position": "Vārdi",
     "saeima_vote": "Darbi",
+    "program_promise": "Partijas programma",
 }
 
 _SEVERITY_GLYPHS: dict[str, str] = {

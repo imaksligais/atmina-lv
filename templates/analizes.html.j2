@@ -1,23 +1,33 @@
 {% extends "base.html.j2" %}
 {% set active_page = "analizes" %}
 {% set assets_prefix = "" %}
-{% from "_macros.html.j2" import pagehead, metric %}
+{% from "_macros.html.j2" import pagehead %}
+
+{% macro brief_row(post) %}
+      <a href="blog/{{ post.slug }}.html" class="daily-row">
+        {% if post.image_filename %}
+        <img src="images/briefs/{{ post.image_filename|image_variant('thumb') }}" alt=""
+             width="320" height="180" class="daily-row-img" loading="lazy">
+        {% endif %}
+        <div class="daily-row-text">
+          <div class="daily-row-meta">{% if post.note_type == 'weekly_brief' %}<strong>Nedēļas pārskats</strong>, {{ post.date[8:10] }}.{{ post.date[5:7] }}.–{{ post.date[-10:]|lv_date }}{% else %}{{ post.weekday or 'Dienas pārskats' }}, {{ post.date|lv_date }}{% endif %}</div>
+          <h3 class="daily-row-title">{{ (post.display_title or post.title)|replace(' %', '\u00a0%') }}</h3>
+          <div class="daily-row-preview">{{ post.preview }}</div>
+        </div>
+      </a>
+{%- endmacro %}
 
 {% block title %}Analīzes{% endblock %}
+{% block description %}Latvijas politikas dienas un nedēļas pārskati, tematiskas analīzes un sintēzes ar saitēm uz avotiem.{% endblock %}
 
 {% block content %}
 <section class="pagehead-section">
 
-  {% call pagehead("Politiskās analīzes un tendences", "Analīzes") %}
-      {{ metric("Dienas", metrics.daily) }}
-      {{ metric("Nedēļas", metrics.weekly) }}
-      {{ metric("Tematiskās", metrics.tematic) }}
-      {{ metric("Sintēzes", metrics.sintezes) }}
-  {%- endcall %}
+  {% call pagehead("Politiskās analīzes un tendences", "Analīzes", metrics=false) %}{%- endcall %}
 
   <div class="pagehead-tabs" role="tablist" aria-label="Analīžu sadaļas">
     <button class="pagehead-tab active" id="tab-daily" data-anal-tab="daily" role="tab" aria-controls="anal-daily" aria-selected="true" tabindex="0">
-      <span class="pagehead-tab-label">Dienas pārskati</span>
+      <span class="pagehead-tab-label">Pārskati</span>
       <span class="pagehead-tab-count">{{ posts|length }}</span>
     </button>
     {%- if atradumi %}
@@ -171,30 +181,20 @@
 
   <div id="anal-daily" role="tabpanel" aria-labelledby="tab-daily">
     {% if posts %}
+    {% for m in post_months %}
+    {% if m.open %}
     <div class="daily-feed">
-      {% for post in posts %}
-      <a href="blog/{{ post.slug }}.html" class="daily-card{% if post.image_filename %} has-image{% endif %}">
-        {% if post.image_filename %}
-        <img src="images/briefs/{{ post.image_filename|image_variant('thumb') }}"
-             alt="{{ post.headline or post.title }}"
-             width="320" height="180"
-             class="daily-card-thumb" loading="lazy">
-        {% endif %}
-        <div class="daily-date-block">
-          <div class="daily-date-day">{{ post.date[8:10] }}</div>
-          <div class="daily-date-month">{{ post.date[5:7] }}.{{ post.date[:4] }}</div>
-          <div class="daily-type {% if post.note_type == 'weekly_brief' %}daily-type-week{% endif %}">
-            {% if post.note_type == 'weekly_brief' %}Nedēļa{% else %}{{ post.weekday or 'Diena' }}{% endif %}
-          </div>
-        </div>
-        <div class="daily-body">
-          <h3 class="daily-title">{{ post.display_title or post.title }}</h3>
-          <div class="daily-preview">{{ post.preview }}</div>
-        </div>
-        <div class="daily-arrow">→</div>
-      </a>
-      {% endfor %}
+      {% for post in m.posts %}{{ brief_row(post) }}{% endfor %}
     </div>
+    {% else %}
+    <details class="daily-month">
+      <summary><h2 class="daily-month-name">{{ m.name }}</h2><span class="br-n">{{ m.posts|length }}</span></summary>
+      <div class="daily-feed">
+        {% for post in m.posts %}{{ brief_row(post) }}{% endfor %}
+      </div>
+    </details>
+    {% endif %}
+    {% endfor %}
     {% else %}
     <div class="card" style="text-align:center; padding:3rem;">
       <p style="color:var(--text-muted);">Dienas pārskati drīzumā tiks publicēti.</p>

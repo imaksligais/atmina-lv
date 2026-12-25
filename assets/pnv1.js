@@ -1,251 +1,120 @@
-// Personas V1 — rail filter + sort for /personas.html.
-// Cards are server-rendered; this script toggles display and reorders DOM.
+// Profili (personas.html): filtri, meklēšana, kārtošana. Rindas ir HTML failā;
+// šeit tās paslēpj un pārkārto. Izvēlnes — kopīgais msv1.js.
 //
-// State axes (all single-value except party which is multi):
-//   category: "visas" | <category name>
-//   party:    Set<string>   (empty === all)
-//   coalition: "visas" | "coalition" | "opposition" | "other"
-//   saeima15: "visi" | "ieveleti" | "jauni"  (card data-saeima15: "jauns" | "ievēlēts" | "")
-//   query:    string (atminaFold: mazie burti, bez garumzīmēm) — tikai salīdzināšanai
-//   queryRaw: string (kā ierakstīts) — filtra čipa tekstam
-//   sort:     "alfabets" | "aktivitate" | "pretrunas" | "pozicijas"
-
+//   category:  "visas" | <kategorija>
+//   party:     Set<string> (tukša = visas)
+//   coalition: "visas" | "coalition" | "opposition" | "other" (pēc partijas)
+//   saeima15:  "visi" | "ieveleti" | "jauni" (rindai: "jauns" | "ievēlēts" | "aizstājējs" | "")
+//   sort:      "pozicijas" | "aktivitate" | "pretrunas" | "alfabets"
 (function () {
   "use strict";
 
-  const state = {
-    category: "visas",
-    party: new Set(),
-    coalition: "visas",
-    // Noklusējums «Visi profili» (operators 2026-11-26; 2026-10-05…11-26 bija «Ievēlētie»).
-    // Veidnē is-active jāsakrīt.
-    saeima15: "visi",
-    query: "",
-    queryRaw: "",
-    sort: "aktivitate",
-  };
+  const $ = id => document.getElementById(id);
+  const listEl = $("pnv1-list");
+  if (!listEl) return;
+  const rows = Array.from(listEl.children);
+  const tableEl = $("pnv1-table");
+  const searchEl = $("pnv1-search");
+  const barEl = document.querySelector(".pnv1-bar");
+  const toggleEl = $("pnv1-filters-toggle");
+  const chipsEl = $("pnv1-active-chips");
 
-  const cardsEl = document.getElementById("pnv1-cards");
-  const emptyEl = document.getElementById("pnv1-empty");
-  const shownEl = document.getElementById("pnv1-shown");
-  const searchEl = document.getElementById("pnv1-search");
-  const clearEl = document.getElementById("pnv1-clear");
-  if (!cardsEl) return;
+  // Noklusējumi = izvēlņu pirmās vērtības veidnē («Visi profili», operators 2026-11-26).
+  const DEFAULTS = { category: "visas", coalition: "visas", saeima15: "visi", sort: "pozicijas" };
+  const sets = { party: new Set() };
+  for (const k in DEFAULTS) sets[k] = new Set([DEFAULTS[k]]);
+  const val = k => sets[k].values().next().value;
 
-  const cards = Array.from(cardsEl.querySelectorAll(".pnv1-card"));
-
-  // Garumzīmju locīšana — kopīgā window.atminaFold (assets/sgv1.js, defer). Šis
-  // fails ir sinhrons: fold sauc tikai pēc ievades; ja sgv1 vēl nav izpildīts,
-  // paliek toLowerCase() un locītais haystack netiek kešots.
-  function fold(s) { return window.atminaFold ? window.atminaFold(s) : String(s).toLowerCase(); }
-  function hayOf(card) {
-    if (card._hay) return card._hay;
-    const d = card.dataset;
-    const h = fold(d.name + " " + d.role + " " + d.party + " " + d.partyShort);
-    if (window.atminaFold) card._hay = h;
+  // Garumzīmju locīšana — kopīgā window.atminaFold (sgv1.js, defer): kamēr tā nav
+  // ielādēta, paliek toLowerCase() un locītais teksts netiek kešots.
+  const fold = s => window.atminaFold ? window.atminaFold(s) : String(s).toLowerCase();
+  function hayOf(row) {
+    if (row._hay) return row._hay;
+    const d = row.dataset;
+    const h = fold([d.name, d.role, d.category, d.party, d.partyShort].join(" "));
+    if (window.atminaFold) row._hay = h;
     return h;
   }
 
-  // Viens predikāts gan sarakstam, gan raila skaitļiem — tie nevar atšķirties.
-  // `st` ir state forma (category/party/coalition/saeima15/query).
-  function matchesState(card, st) {
-    const d = card.dataset;
-    if (st.category !== "visas" && d.category !== st.category) return false;
-    if (st.party.size > 0 && !st.party.has(d.party)) return false;
-    if (st.coalition !== "visas" && d.coalition !== st.coalition) return false;
-    // Jauns profils ir arī ievēlēts — "ieveleti" ietver abus.
-    if (st.saeima15 === "ieveleti" && !d.saeima15) return false;
-    if (st.saeima15 === "jauni" && d.saeima15 !== "jauns") return false;
-    if (st.query && !hayOf(card).includes(st.query)) return false;
-    return true;
-  }
-  const cardMatches = card => matchesState(card, state);
+  // Viena vērtība pret rindu — to pašu lieto saraksts un skaitļi pie izvēlēm.
+  const FITS = {
+    category: (d, v) => v === "visas" || d.category === v,
+    coalition: (d, v) => v === "visas" || d.coalition === v,
+    // Jauns profils ir arī ievēlēts — "ieveleti" ietver visus ar atzīmi.
+    saeima15: (d, v) => v === "visi" || (v === "jauni" ? d.saeima15 === "jauns" : d.saeima15 !== ""),
+    party: (d, v) => d.party === v,
+  };
+  const AXES = Object.keys(FITS);
+  const fitsAxis = (d, k) => k === "party"
+    ? sets.party.size === 0 || sets.party.has(d.party)
+    : FITS[k](d, val(k));
 
-  // Fasetes skaitļi: katrai raila rindai — kartītes, kas atbilst VISĀM pārējām asīm
-  // (arī meklēšanai) plus šīs rindas vērtībai. Savas ass izvēle netiek ņemta vērā;
-  // partijai (multi) rindas skaitlis neņem vērā pašreizējo partiju izvēli.
-  const railAxes = [
-    { id: "pnv1-rail-saeima15", axis: "saeima15" },
-    { id: "pnv1-rail-categories", axis: "category" },
-    { id: "pnv1-rail-parties", axis: "party" },
-    { id: "pnv1-rail-coalition", axis: "coalition" },
-  ];
-  function updateFacetCounts() {
-    for (const { id, axis } of railAxes) {
-      const group = document.getElementById(id);
-      if (!group) continue;
-      group.querySelectorAll(".pnv1-rail-row").forEach(btn => {
-        const countEl = btn.querySelector(".pnv1-rail-count");
-        if (!countEl) return;
-        const v = btn.dataset.value;
-        const st = Object.assign({}, state);
-        st.party = axis === "party" ? new Set(v === "Visas" ? [] : [v]) : state.party;
-        if (axis !== "party") st[axis] = v;
-        let n = 0;
-        for (const card of cards) if (matchesState(card, st)) n += 1;
-        countEl.textContent = String(n);
-      });
-    }
-  }
-
-  // Alfabēts kārto pēc UZVĀRDA — renderer ieliek data-sort-name
-  // ("Viļums Juris"); organizācijām (Mediji/Iestādes) tas sakrīt ar vārdu.
-  const sortName = c => c.dataset.sortName || c.dataset.name;
-
-  function compareCards(a, b) {
-    const da = a.dataset, db = b.dataset;
-    switch (state.sort) {
-      case "aktivitate":
-        // Descending: newest first. Empty string sorts last.
-        return (db.lastIso || "").localeCompare(da.lastIso || "");
-      case "pretrunas":
-        return parseInt(db.contradictions, 10) - parseInt(da.contradictions, 10)
-            || sortName(a).localeCompare(sortName(b));
-      case "pozicijas":
-        return parseInt(db.positions, 10) - parseInt(da.positions, 10)
-            || sortName(a).localeCompare(sortName(b));
-      case "alfabets":
-      default:
-        return sortName(a).localeCompare(sortName(b));
-    }
-  }
-
-  let render = function () {
-    let shown = 0;
-    const ordered = cards.slice().sort(compareCards);
-
-    // Reorder DOM + toggle display in one pass
-    const frag = document.createDocumentFragment();
-    for (const card of ordered) {
-      if (cardMatches(card)) {
-        card.style.display = "";
-        shown += 1;
-      } else {
-        card.style.display = "none";
-      }
-      frag.appendChild(card);
-    }
-    cardsEl.appendChild(frag);
-
-    if (shownEl) shownEl.textContent = String(shown);
-    if (emptyEl) emptyEl.hidden = shown !== 0;
-    updateFacetCounts();
+  const byName = (a, b) => a.dataset.sortName.localeCompare(b.dataset.sortName, "lv");
+  const COMPARE = {
+    alfabets: byName,
+    pozicijas: (a, b) => b.dataset.positions - a.dataset.positions || byName(a, b),
+    pretrunas: (a, b) => b.dataset.contradictions - a.dataset.contradictions || byName(a, b),
+    aktivitate: (a, b) => b.dataset.lastIso.localeCompare(a.dataset.lastIso) || byName(a, b),
   };
 
-  // Filtra poga: vizuālā klase un aria-pressed mainās kopā (ekrāna lasītājiem).
-  function setActive(btn, on) {
-    btn.classList.toggle("is-active", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-  }
+  function render() {
+    const query = fold(searchEl.value.trim());
+    const found = rows.map(r => !query || hayOf(r).includes(query));
+    const passes = (r, i, skip) => found[i] && AXES.every(k => k === skip || fitsAxis(r.dataset, k));
 
-  // ── Filter rail rows (category / coalition are single-value; party is multi) ──
-  function wireSingleAxis(groupId, axisKey) {
-    const container = document.getElementById(groupId);
-    if (!container) return;
-    container.querySelectorAll(".pnv1-rail-row").forEach(btn => {
-      btn.addEventListener("click", () => {
-        container.querySelectorAll(".pnv1-rail-row").forEach(b => setActive(b, b === btn));
-        state[axisKey] = btn.dataset.value;
-        render();
+    let shown = 0;
+    rows.forEach((r, i) => {
+      r.hidden = !passes(r, i);
+      if (!r.hidden) shown += 1;
+    });
+    // Pie katras izvēles: cik profilu tā dotu kopā ar pārējiem filtriem.
+    for (const k of AXES) {
+      const pool = rows.filter((r, i) => passes(r, i, k));
+      selects[k].options.forEach(o => {
+        o.dataset.n = pool.filter(r => FITS[k](r.dataset, o.dataset.value)).length;
       });
-    });
-  }
-  wireSingleAxis("pnv1-rail-categories", "category");
-  wireSingleAxis("pnv1-rail-coalition", "coalition");
-  wireSingleAxis("pnv1-rail-saeima15", "saeima15");
-
-  // Party is multi-select: clicking "Visas partijas" clears, others toggle
-  const partyGroup = document.getElementById("pnv1-rail-parties");
-  if (partyGroup) {
-    partyGroup.querySelectorAll(".pnv1-rail-row").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const val = btn.dataset.value;
-        if (val === "Visas") {
-          state.party.clear();
-          partyGroup.querySelectorAll(".pnv1-rail-row").forEach(b => setActive(b, b === btn));
-        } else {
-          setActive(partyGroup.querySelector('[data-value="Visas"]'), false);
-          if (state.party.has(val)) {
-            state.party.delete(val);
-            setActive(btn, false);
-          } else {
-            state.party.add(val);
-            setActive(btn, true);
-          }
-          if (state.party.size === 0) {
-            setActive(partyGroup.querySelector('[data-value="Visas"]'), true);
-          }
-        }
-        render();
-      });
-    });
+    }
+    const sort = val("sort");
+    if (tableEl.dataset.sort !== sort) {
+      tableEl.dataset.sort = sort;
+      listEl.append(...rows.slice().sort(COMPARE[sort]));
+    }
+    $("pnv1-count").textContent = shown + (shown % 10 === 1 && shown % 100 !== 11 ? " profils" : " profili");
+    $("pnv1-empty").hidden = shown !== 0;
+    document.querySelectorAll(".pnv1-related").forEach(a => { a.hidden = a.dataset.for !== val("category"); });
+    renderChips();
   }
 
-  // ── Search ──
-  if (searchEl) {
-    searchEl.addEventListener("input", () => {
-      state.queryRaw = searchEl.value.trim();
-      state.query = fold(state.queryRaw);
-      if (clearEl) clearEl.hidden = state.query === "";
-      render();
-    });
+  const selects = {};
+  for (const k in DEFAULTS) {
+    selects[k] = window.atminaMultiSelect({ root: "pnv1-" + k + "-select", selected: sets[k], single: true, onChange: render });
   }
-  if (clearEl) {
-    clearEl.addEventListener("click", () => {
-      if (searchEl) searchEl.value = "";
-      state.query = "";
-      state.queryRaw = "";
-      clearEl.hidden = true;
-      render();
-    });
-  }
-
-  // ── Sort buttons ──
-  document.querySelectorAll(".pnv1-sortbtn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".pnv1-sortbtn").forEach(b => setActive(b, b === btn));
-      state.sort = btn.dataset.sort;
-      render();
-    });
+  selects.party = window.atminaMultiSelect({
+    root: "pnv1-party-select", selected: sets.party, allLabel: "Visas partijas",
+    pluralLabel: "partijas izvēlētas", maxNamed: 1, onChange: render,
   });
 
-  // ── Mobile filter panel toggle ──
-  const gridEl = document.querySelector(".pnv1-grid");
-  const mobileToggleEl = document.querySelector(".pnv1-mobile-toggle");
-  if (gridEl && mobileToggleEl) {
-    mobileToggleEl.addEventListener("click", () => {
-      const isOpen = gridEl.dataset.mobileFilterOpen === "true";
-      gridEl.dataset.mobileFilterOpen = isOpen ? "false" : "true";
-      mobileToggleEl.setAttribute("aria-expanded", String(!isOpen));
-    });
+  // ── Aktīvie filtri: noņemami čipi (.chip--removable), redzami arī aizvērtam panelim ──
+  function optionText(k) {
+    const o = Array.from(selects[k].options).find(x => x.dataset.value === val(k));
+    return o.textContent.trim();
   }
-
-  // ── Active chips bar (one container for desktop + mobile; mobile toggle shows the count) ──
-  const chipsEl = document.getElementById("pnv1-active-chips");
-  const mobileCountEl = document.querySelector(".pnv1-mobile-count");
-
   function renderChips() {
-    if (!chipsEl) return;
     const chips = [];
-    if (state.category !== "visas") chips.push({ axis: "category", label: state.category });
-    state.party.forEach(p => chips.push({ axis: "party", label: p }));
-    if (state.coalition !== "visas") {
-      const label = { coalition: "Koalīcijā", opposition: "Opozīcijā", other: "Bez Saeimas frakcijas" }[state.coalition] || state.coalition;
-      chips.push({ axis: "coalition", label });
-    }
-    if (state.saeima15 !== "visi") {
-      const label = { ieveleti: "15. Saeimā ievēlētie", jauni: "Jaunie 15. Saeimas deputāti" }[state.saeima15] || state.saeima15;
-      chips.push({ axis: "saeima15", label });
-    }
-    if (state.query) chips.push({ axis: "query", label: `"${state.queryRaw}"` });
+    if (val("category") !== DEFAULTS.category) chips.push([optionText("category"), () => reset("category")]);
+    sets.party.forEach(p => chips.push([p, () => selects.party.setSelection([...sets.party].filter(x => x !== p))]));
+    if (val("coalition") !== DEFAULTS.coalition) chips.push([optionText("coalition"), () => reset("coalition")]);
+    if (val("saeima15") !== DEFAULTS.saeima15) chips.push(["15. Saeima: " + optionText("saeima15").toLocaleLowerCase("lv"), () => reset("saeima15")]);
+    const filters = chips.length;
+    const typed = searchEl.value.trim();
+    if (typed) chips.push(["„" + typed + "“", () => { searchEl.value = ""; }]);
 
-    if (mobileCountEl) mobileCountEl.textContent = String(chips.length);
+    const n = $("pnv1-filters-n");
+    n.hidden = filters === 0;
+    n.textContent = filters;
     chipsEl.hidden = chips.length === 0;
-    chipsEl.innerHTML = "";
-
-    // Noņemams čips (.chip--removable, style.css «Pamatelementi»): pats čips
-    // ir span, poga ir tikai × iekšā.
-    for (const { axis, label } of chips) {
+    chipsEl.textContent = "";
+    for (const [label, remove] of chips) {
       const chip = document.createElement("span");
       chip.className = "chip chip--removable active pnv1-chip";
       const text = document.createElement("span");
@@ -255,75 +124,34 @@
       x.className = "chip-x";
       x.textContent = "×";
       x.setAttribute("aria-label", "Noņemt filtru: " + label);
+      x.addEventListener("click", () => { remove(); render(); refocus(); });
       chip.append(text, x);
-      x.addEventListener("click", () => {
-        if (axis === "category") state.category = "visas";
-        else if (axis === "party") state.party.delete(label);
-        else if (axis === "coalition") state.coalition = "visas";
-        else if (axis === "saeima15") state.saeima15 = "visi";
-        else if (axis === "query") {
-          state.query = "";
-          state.queryRaw = "";
-          if (searchEl) searchEl.value = "";
-          if (clearEl) clearEl.hidden = true;
-        }
-        // Reflect in rail UI
-        syncRailUI();
-        render();
-      });
       chipsEl.appendChild(chip);
     }
-
-    if (chips.length > 1) {
-      const clearAll = document.createElement("button");
-      clearAll.type = "button";
-      clearAll.className = "chip pnv1-clearall";
-      clearAll.textContent = "Notīrīt visus";
-      clearAll.addEventListener("click", () => {
-        state.category = "visas";
-        state.party.clear();
-        state.coalition = "visas";
-        state.saeima15 = "visi";
-        state.query = "";
-        state.queryRaw = "";
-        if (searchEl) searchEl.value = "";
-        if (clearEl) clearEl.hidden = true;
-        syncRailUI();
-        render();
-      });
-      chipsEl.appendChild(clearAll);
+    if (chips.length >= 2) {
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "chip pnv1-clearall";
+      all.textContent = "Notīrīt visus";
+      all.addEventListener("click", clearAll);
+      chipsEl.appendChild(all);
     }
   }
-
-  function syncRailUI() {
-    // Category
-    document.querySelectorAll("#pnv1-rail-categories .pnv1-rail-row").forEach(b => {
-      setActive(b, b.dataset.value === state.category);
-    });
-    // Coalition
-    document.querySelectorAll("#pnv1-rail-coalition .pnv1-rail-row").forEach(b => {
-      setActive(b, b.dataset.value === state.coalition);
-    });
-    // 15. Saeima
-    document.querySelectorAll("#pnv1-rail-saeima15 .pnv1-rail-row").forEach(b => {
-      setActive(b, b.dataset.value === state.saeima15);
-    });
-    // Party
-    document.querySelectorAll("#pnv1-rail-parties .pnv1-rail-row").forEach(b => {
-      const v = b.dataset.value;
-      if (v === "Visas") setActive(b, state.party.size === 0);
-      else setActive(b, state.party.has(v));
-    });
+  function reset(k) { selects[k].setSelection([DEFAULTS[k]]); }
+  // Nospiestā poga pazūd — fokuss pāriet uz nākamo čipu vai meklētāju.
+  function refocus() { (chipsEl.querySelector(".chip-x") || searchEl).focus({ preventScroll: true }); }
+  function clearAll() {
+    searchEl.value = "";
+    AXES.forEach(k => k === "party" ? selects.party.setSelection([]) : reset(k));
+    render();
+    searchEl.focus({ preventScroll: true });
   }
 
-  // Re-render chips after every state change — patch render()
-  const _originalRender = render;
-  render = function () {
-    _originalRender();
-    renderChips();
-  };
+  searchEl.addEventListener("input", render);
+  $("pnv1-reset").addEventListener("click", clearAll);
+  toggleEl.addEventListener("click", () => {
+    toggleEl.setAttribute("aria-expanded", String(barEl.classList.toggle("is-open")));
+  });
 
-  // Expose render for the wiring tasks below
-  window.__pnv1 = { state, render };
   render();
 })();

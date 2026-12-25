@@ -3,11 +3,11 @@ name: Juris Viļums
 party: Apvienotais saraksts
 role: Saeimas deputāts, Nacionālās drošības komisijas priekšsēdētājs
 relationship_type: tracked
-positions: 52
+positions: 53
 votes: 7452
 contradictions: 0
-mentioned_in: 812
-last_active: 2026-12-04
+mentioned_in: 819
+last_active: 2026-12-22
 top_topics:
 - Koalīcija un partijas
 - Valsts pārvalde
@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/valsts-parvalde|Valsts pārvalde]] (13%), [[topics/transports|Transports]] (10%)
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/valsts-parvalde|Valsts pārvalde]] (15%), [[topics/transports|Transports]] (9%)
 - **30d:** 2 claims, 0.2× bāzes līnija
 <!-- /SYNC-AUTO -->

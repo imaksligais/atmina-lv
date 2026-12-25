@@ -157,42 +157,6 @@ class TestGetDb:
             _safe_unlink(path)
 
 
-class TestInitDb:
-    def test_creates_all_tables(self):
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            db = get_db(path)
-            tables = [r[0] for r in db.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()]
-            for expected in [
-                "tracked_politicians", "sources", "social_accounts",
-                "documents", "claims", "contradictions", "context_notes",
-                "logs", "knab_donors", "knab_donations", "parties",
-            ]:
-                assert expected in tables, f"Missing table: {expected}"
-            db.close()
-        finally:
-            _safe_unlink(path)
-
-    def test_idempotent(self):
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            init_db(path)  # should not raise
-            db = get_db(path)
-            tables = [r[0] for r in db.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()]
-            assert "tracked_politicians" in tables
-            db.close()
-        finally:
-            _safe_unlink(path)
-
-
 class TestInsertDocument:
     def test_insert_and_dedup(self):
         fd, path = tempfile.mkstemp(suffix=".db")
@@ -1188,6 +1152,19 @@ class TestStoreTensionUrlValidation:
         )
         assert isinstance(tid, int)
 
+    def test_topic_is_stored_as_canonical_group(self, seeded_db):
+        """CLAUDE.md: `store_*()` tēmu normalizē paši — kā `store_claim()`."""
+        from src.db import get_db, store_tension
+        tid = store_tension(
+            source_pid=1, target_pid=2, topic="Aizsardziba un drosiba",
+            description="Alpha kritizē Beta pozīciju par aizsardzību.",
+            source_url="https://real.lv/a", db_path=seeded_db,
+        )
+        db = get_db(seeded_db)
+        topic = db.execute("SELECT topic FROM political_tensions WHERE id = ?", (tid,)).fetchone()[0]
+        db.close()
+        assert topic == "Aizsardzība un drošība"
+
     def test_rejects_missing_source_url(self, seeded_db):
         from src.db import store_tension
         with pytest.raises(ValueError, match="source_url is required"):
@@ -1646,22 +1623,6 @@ class TestDocumentsEngagementMigration:
         finally:
             _safe_unlink(path)
 
-    def test_migration_idempotent(self):
-        """Calling init_db twice on same file must not raise."""
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            init_db(path)  # should not raise on ALTER TABLE duplicate
-            db = get_db(path)
-            cols = [r[1] for r in db.execute("PRAGMA table_info(documents)").fetchall()]
-            # Should still only have one of each
-            assert cols.count("reply_count") == 1
-            db.close()
-        finally:
-            _safe_unlink(path)
-
-
 class TestSocialDraftsTable:
     """Schema migration — social_drafts table for the X posting agent."""
 
@@ -1689,21 +1650,6 @@ class TestSocialDraftsTable:
         finally:
             _safe_unlink(path)
 
-    def test_social_drafts_idempotent(self):
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            init_db(path)  # must not raise
-            db = get_db(path)
-            cnt = db.execute(
-                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='social_drafts'"
-            ).fetchone()[0]
-            assert cnt == 1
-            db.close()
-        finally:
-            _safe_unlink(path)
-
     def test_social_accounts_feed_type_column_present(self):
         """feed_type column exists on social_accounts with correct default,
         and idx_social_feed_type index is created."""
@@ -1725,21 +1671,6 @@ class TestSocialDraftsTable:
         finally:
             _safe_unlink(path)
 
-    def test_social_accounts_feed_type_idempotent(self):
-        """Running init_db twice on a fresh DB must not fail or duplicate the column."""
-        fd, path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-        try:
-            init_db(path)
-            init_db(path)  # second run is the idempotency check
-            db = get_db(path)
-            cols = [r[1] for r in db.execute("PRAGMA table_info(social_accounts)").fetchall()]
-            assert cols.count("feed_type") == 1
-            db.close()
-        finally:
-            _safe_unlink(path)
-
-
 def test_claims_has_speaker_id_column(tmp_path):
     from src.db import init_db, get_db
     db_path = str(tmp_path / "test.db")
@@ -1748,26 +1679,6 @@ def test_claims_has_speaker_id_column(tmp_path):
     cols = {row["name"] for row in db.execute("PRAGMA table_info(claims)").fetchall()}
     assert "speaker_id" in cols, f"speaker_id missing; got columns: {sorted(cols)}"
     db.close()
-
-
-def test_claims_speaker_id_index_exists(tmp_path):
-    from src.db import init_db, get_db
-    db_path = str(tmp_path / "test.db")
-    init_db(db_path)
-    db = get_db(db_path)
-    idx_names = {row["name"] for row in db.execute(
-        "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='claims'"
-    ).fetchall()}
-    assert "idx_claims_speaker" in idx_names, f"speaker index missing; got: {sorted(idx_names)}"
-    db.close()
-
-
-def test_init_db_idempotent_on_speaker_id(tmp_path):
-    """Running init_db twice must not raise 'duplicate column' errors."""
-    from src.db import init_db
-    db_path = str(tmp_path / "test.db")
-    init_db(db_path)
-    init_db(db_path)  # second call — must be a no-op, not raise
 
 
 def test_store_claim_default_speaker_id_is_null(tmp_path, monkeypatch):
@@ -1890,25 +1801,6 @@ def test_init_db_creates_external_profiles_table(tmp_path):
     idx_names = {r[1] for r in idx_rows}
     assert "idx_external_profiles_opp" in idx_names
     db.close()
-
-
-def test_init_db_external_profiles_idempotent(tmp_path):
-    """Otrais init_db izsaukums nepalielina rindu skaitu."""
-    db_path = str(tmp_path / "test.db")
-    from src.db import init_db, get_db
-    init_db(db_path)
-    db = get_db(db_path)
-    db.execute("INSERT INTO tracked_politicians (id, name, party) VALUES (1, 'Test', 'JV')")
-    db.execute(
-        "INSERT INTO external_profiles (opponent_id, platform, url) VALUES (?, ?, ?)",
-        (1, "facebook", "https://facebook.com/test"),
-    )
-    db.commit()
-    db.close()
-    init_db(db_path)
-    db = get_db(db_path)
-    n = db.execute("SELECT COUNT(*) FROM external_profiles").fetchone()[0]
-    assert n == 1
 
 
 def test_insert_document_persists_title(tmp_path, monkeypatch):

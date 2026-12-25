@@ -36,11 +36,6 @@ RATE_LIMIT_SECONDS = 2
 # Historical KNAB rows may still carry currency == "LVL".
 LVL_TO_EUR_RATE = 0.702804
 
-# Last date covered by the legacy HTML-scrape backfill (last scraped_at was
-# 2026-04-08).  API records dated on/before this MAY already be in the DB under
-# a legacy synthetic knab_id -- see LEGACY_CUTOFF_DATE dedup guard below.
-LEGACY_CUTOFF_DATE = "2026-04-08"
-
 TRACKED_PARTIES = [
     # Tier 1: Currently in Saeima
     "Jaunā VIENOTĪBA",
@@ -62,7 +57,8 @@ TRACKED_PARTIES = [
     "Politisko partiju apvienība \"Saskaņas Centrs\"",
     "\"Saskaņa\" sociāldemokrātiskā partija",
     "\"Centra Partija\"",              # Saskaņas Centra component
-    "\"Platforma 21\"",                # ex-Gobzems, active
+    "\"Gobzema saraksts\"",            # agrāk "Platforma 21"; KNAB pārdēvēja visu vēsturi
+    "Politiskā partija \"KOPĀ LATVIJAI\"",
     # Tier 3: Active / significant donors
     "Latvijas Zaļā partija",
     "\"LATVIJAS ZEMNIEKU SAVIENĪBA\"",

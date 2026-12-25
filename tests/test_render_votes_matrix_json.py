@@ -109,7 +109,6 @@ def sample_matrix_data():
             {
                 "name": "JV",
                 "short": "JV",
-                "color": "#3b82f6",
                 "coalition_status": "coalition",
                 "members": [
                     {"id": 2, "name": "Evika Siliņa", "slug": "evika-silina",
@@ -213,7 +212,7 @@ def test_compact_factions_carry_only_member_ids(sample_matrix_data):
     compact = _build_matrix_compact(sample_matrix_data)
     f = compact["factions"][0]
     assert f["f"] == "JV"
-    assert f["c"] == "#3b82f6"
+    assert set(f) == {"f", "cs", "m"}  # krāsu lapa ņem no parties.color, ne no šī JSON
     assert f["cs"] == "coalition"
     assert f["m"] == [2, 15]
 
@@ -264,7 +263,7 @@ def test_compact_vote_string_padded_when_member_list_shorter():
              "faction_breakdown": [], "is_unanimous": True, "time": ""},
         ],
         "factions": [
-            {"name": "JV", "short": "JV", "color": "#000",
+            {"name": "JV", "short": "JV",
              "members": [{"id": 99, "name": "X", "slug": "x", "votes": ["Par"]}]},
         ],
         "politicians": {
@@ -438,3 +437,70 @@ def test_render_votes_emits_recent_shard(tmp_path: Path, monkeypatch):
     recent = _json.loads((tmp_path / "data" / "balsojumi-matrica-recent.json").read_text("utf-8"))
     assert full["meta"]["votes_total"] == 2
     assert recent["meta"]["votes_total"] == 1
+
+
+# ──────────────────────────────────────────────────────────────────
+# Sēdes protokols (2026-12-24): balsojuma loma, virsraksts, sēde pāri pusnaktij
+# ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("motif, kind", [
+    ("Grozījumi Dabas resursu nodokļa likumā (5/Lp15), 2.lasījums, steidzams", ""),
+    ("Par Evijas Ofkantes iecelšanu par rajona (pilsētas) tiesas tiesnesi (132/Lm14)", ""),
+    ("Grozījumi likumā “Par iedzīvotāju ienākuma nodokli” (115/Lp15), nodošana komisijām", "r"),
+    ("Par priekšlikumu Nr.7. Grozījumi Elektronisko plašsaziņas līdzekļu likumā (7/Lp15), 2.lasījums", "a"),
+    # Izskatās pēc priekšlikuma vai nodošanas, bet lemj par termiņu un darba kārtību.
+    ("Par priekšlikumu iesniegšanas termiņu 60min. Grozījumi likumā (115/Lp15), 1.lasījums", "p"),
+    ("Par likumprojekta Grozījumi likumā (115/Lp15), nodošana komisijām iekļaušanu Saeimas sēdes darba kārtībā", "p"),
+    ("Par likumprojekta atzīšanu par steidzamu. Grozījums Enerģētikas likumā (112/Lp15), 1.lasījums", "p"),
+    ("Par debašu laika saīsināšanu", "p"),
+    # Defekti no 2026-12-24 pārbaudes: «īstermiņa» nav termiņš, budžeta priekšlikumiem cits pieraksts.
+    ("Par īstermiņa aizdevumu aviokompānijai (99/Lm14)", ""),
+    ("272. priekšlikums. Par valsts budžetu 2026. gadam (1120/Lp14), 2.lasījums", "a"),
+    ("Par  priekšlikumu Nr.4. Imigrācijas likums (56/Lp14), 2.lasījums", "a"),
+])
+def test_vote_kind_from_motif(motif, kind):
+    from src.render.votes_matrix import vote_kind
+    assert vote_kind(motif) == kind
+
+
+@pytest.mark.parametrize("summary, headline", [
+    ("Būtu 300 eiro mēnesī, nevis 250. Pēc aprēķina tas dotu 12,75 eiro.", "Būtu 300 eiro mēnesī, nevis 250."),
+    ("Deputāta pilnvaras 14. Saeimā iegūst J. Liepiņš. Viņš ir no Rīgas.", "Deputāta pilnvaras 14. Saeimā iegūst J. Liepiņš."),
+    # Vecie kopsavilkumi stāsta balsojuma gaitu, ne ko likums maina.
+    ("Imigrācijas likuma grozījumi pieņemti 1. lasījumā (75:8).", ""),
+    ("Garš " + "vārds " * 60 + "beigas.", ""),
+    ("Aicina “beigt karu. Tūlīt” un palīdzēt.", ""),   # pēdiņās pārcirsts teikums
+    (None, ""),
+])
+def test_headline_length_takes_only_a_plain_first_sentence(summary, headline):
+    from src.render.votes_matrix import headline_length
+    assert (summary or "")[:headline_length(summary)] == headline
+
+
+def test_sitting_past_midnight_belongs_to_the_day_it_started():
+    from src.render.votes_matrix import sitting_dates
+    votes = [dict(id=i, vote_date=d, vote_time=t) for i, d, t in (
+        (1, "2026-12-17", "09:00:00"), (2, "2026-12-17", "23:57:45"), (3, "2026-12-18", "00:10:01"),
+        (4, "2026-12-19", "09:00:00"), (5, "2026-12-20", None))]
+    assert sitting_dates(votes[::-1]) == {
+        1: "2026-12-17", 2: "2026-12-17", 3: "2026-12-17", 4: "2026-12-19", 5: "2026-12-20"}
+
+
+def test_amendment_does_not_borrow_the_bill_summary_as_headline():
+    """Vecie priekšlikumu balsojumi manto likumprojekta kopsavilkumu; kā virsraksts tas
+    apgalvotu, ka priekšlikums ir viss likumprojekts."""
+    def vote(i, motif, summary):
+        return {"id": i, "motif": motif, "summary": summary, "document_nr": "5/Lp15", "date": "2026-12-17",
+                "sitting": "2026-12-17", "total_par": 1}
+    bill, own = "Nodoklis būtu 5 eiro.", "Nodoklis būtu 7 eiro."
+    out = _build_matrix_compact({"votes": [
+        vote(1, "Grozījumi nodokļa likumā (5/Lp15), 1.lasījums", bill),
+        vote(2, "Par priekšlikumu Nr.1. Grozījumi nodokļa likumā (5/Lp15), 2.lasījums", bill),
+        vote(3, "Par priekšlikumu Nr.2. Grozījumi nodokļa likumā (5/Lp15), 2.lasījums", own),
+        vote(4, "Par likumprojekta atzīšanu par steidzamu. Grozījumi nodokļa likumā (5/Lp15)", own),
+        vote(5, "Par priekšlikumu Nr.2. Grozījumi nodokļa likumā (5/Lp15), 2.lasījums", own),   # pārbalsots
+        vote(6, "Par priekšlikumu Nr.3. Grozījumi nodokļa likumā (5/Lp15), 2.lasījums", "Kopīgs teksts."),
+        vote(7, "Par priekšlikumu Nr.4. Grozījumi nodokļa likumā (5/Lp15), 2.lasījums", "Kopīgs teksts."),
+    ]})["votes"]
+    assert [(v.get("k", ""), v.get("h", 0)) for v in out] == [
+        ("", 21), ("a", 0), ("a", 21), ("p", 0), ("a", 21), ("a", 0), ("a", 0)]

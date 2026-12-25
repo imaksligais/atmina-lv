@@ -19,6 +19,7 @@ Sub-page boundary: imports only from ``src.render._common``,
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -29,9 +30,11 @@ from markupsafe import Markup
 
 from src.db import CLEAN_START_DATE, today_lv
 from src.render._common import (
+    PUBLIC_OPPONENT_WHERE,
     lv_date,
     BASE_URL,
     ELECTION_DATE,
+    LAIME_LINK_DATES,
     FALLBACK_COLOR,
     TOPIC_COLORS,
     _render_page,
@@ -40,6 +43,7 @@ from src.render._common import (
     party_color_map,
     trailing_days_cutoff,
 )
+from src.render.daily_brief import brief_vote_seats, vote_seats_svg
 from src.render.focus import (
     _Shown,
     _hero_contradictions,
@@ -49,7 +53,10 @@ from src.render.focus import (
     assemble_focus,
     hero_feed,
 )
+from src.vestnesis import transcript_doc_sql
+from src.render.politicians_tabs import _LV_MONTHS
 from src.render.tensions import _fetch_tensions
+from src.render.votes_matrix import presence_motif_exclusion_sql
 
 def _fetch_stats(db: sqlite3.Connection) -> dict[str, int]:
     """Dashboard stats. ``claims`` is now restricted to position-type rows
@@ -67,6 +74,7 @@ def _fetch_stats(db: sqlite3.Connection) -> dict[str, int]:
     (``saeima_votes``), which is the right source for a headline anyway.
     """
     cutoff_7d = trailing_days_cutoff(7)  # today-6 … today, not 8 days
+    is_vote = presence_motif_exclusion_sql("motif")
     return {
         # Real politicians only. The template renders this as "N politiķi"
         # (about.html.j2), and the old `NOT IN ('inactive','commentator')` form
@@ -91,7 +99,7 @@ def _fetch_stats(db: sqlite3.Connection) -> dict[str, int]:
             "WHERE c.claim_type = 'position' AND p.relationship_type = 'tracked'"
         ).fetchone()[0],
         "claims": db.execute(
-            "SELECT COUNT(*) FROM claims WHERE claim_type = 'position'"
+            f"SELECT COUNT(*) FROM claims WHERE claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}"
         ).fetchone()[0],
         # Published pretrunas only — `confirmed=0` rows are @devils-advocate
         # survivors / withdrawn rows awaiting the operator (escalation rule 3).
@@ -100,12 +108,16 @@ def _fetch_stats(db: sqlite3.Connection) -> dict[str, int]:
         "contradictions": db.execute(
             "SELECT COUNT(*) FROM contradictions WHERE COALESCE(confirmed, 1) = 1"
         ).fetchone()[0],
-        "votes": db.execute("SELECT COUNT(*) FROM saeima_votes").fetchone()[0],
+        # Klātbūtnes reģistrācija nav balsojums — tas pats filtrs kā balsojumi.html,
+        # lai abās lapās ir viens skaits.
+        "votes": db.execute(f"SELECT COUNT(*) FROM saeima_votes WHERE {is_vote}").fetchone()[0],
         "claims_7d": db.execute(
-            "SELECT COUNT(*) FROM claims WHERE stated_at >= ? AND claim_type = 'position'",
+            f"SELECT COUNT(*) FROM claims WHERE stated_at >= ? AND claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}",
             (cutoff_7d,),
         ).fetchone()[0],
-        "votes_7d": db.execute("SELECT COUNT(*) FROM saeima_votes WHERE vote_date >= ?", (cutoff_7d,)).fetchone()[0],
+        "votes_7d": db.execute(
+            f"SELECT COUNT(*) FROM saeima_votes WHERE vote_date >= ? AND {is_vote}", (cutoff_7d,)
+        ).fetchone()[0],
         "tensions": db.execute("SELECT COUNT(*) FROM political_tensions").fetchone()[0],
         "documents": db.execute("SELECT COUNT(*) FROM documents").fetchone()[0],
     }
@@ -160,9 +172,15 @@ def _fetch_hero_v2_data(db: sqlite3.Connection) -> dict[str, Any]:
         by_day = {r["d"]: r["n"] for r in rows}
         return [by_day.get(d, 0) for d in days]
 
+    # Stenogramma nāk 5–12 dienas pēc sēdes un vienā reizē dod 30–115 pozīcijas:
+    # pēc `created_at` apstrādes diena izskatītos pēc aktivitātes lēciena.
+    day = (
+        "date(CASE WHEN EXISTS (SELECT 1 FROM documents _dt WHERE _dt.id = c.document_id "
+        f"AND {transcript_doc_sql('_dt')}) THEN c.stated_at ELSE c.created_at END)"
+    )
     positions = series(
-        "SELECT date(created_at) d, COUNT(*) n FROM claims "
-        "WHERE claim_type='position' AND date(created_at) >= ? GROUP BY d",
+        f"SELECT {day} d, COUNT(*) n FROM claims c "
+        f"WHERE claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE} AND date(c.created_at) >= ? GROUP BY d",
         (start,),
     )
     # `COALESCE(confirmed, 1) = 1`: an unconfirmed candidate must not show up
@@ -174,7 +192,7 @@ def _fetch_hero_v2_data(db: sqlite3.Connection) -> dict[str, Any]:
     )
     # Same `'tracked'`-only predicate as stats["politicians_active"].
     active = series(
-        "SELECT date(c.created_at) d, COUNT(DISTINCT c.opponent_id) n FROM claims c "
+        f"SELECT {day} d, COUNT(DISTINCT c.opponent_id) n FROM claims c "
         "JOIN tracked_politicians p ON p.id = c.opponent_id "
         "WHERE c.claim_type='position' AND p.relationship_type = 'tracked' "
         "AND date(c.created_at) >= ? GROUP BY d",
@@ -212,10 +230,10 @@ def _fetch_trends_data(db: sqlite3.Connection) -> dict[str, Any]:
     cutoff = max(window_cutoff, CLEAN_START_DATE)
 
     # Topics by position claims
-    topic_rows = db.execute("""
+    topic_rows = db.execute(f"""
         SELECT topic, COUNT(*) AS cnt
         FROM claims WHERE stated_at >= ? AND topic IS NOT NULL
-          AND claim_type = 'position'
+          AND claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}
         GROUP BY topic ORDER BY cnt DESC LIMIT 15
     """, (cutoff,)).fetchall()
 
@@ -229,9 +247,9 @@ def _fetch_trends_data(db: sqlite3.Connection) -> dict[str, Any]:
     """, (cutoff,)).fetchall()
 
     # Timeline: daily position counts
-    timeline_claims = db.execute("""
+    timeline_claims = db.execute(f"""
         SELECT DATE(stated_at) AS day, COUNT(*) AS cnt
-        FROM claims WHERE stated_at >= ? AND claim_type = 'position'
+        FROM claims WHERE stated_at >= ? AND claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}
         GROUP BY day ORDER BY day
     """, (cutoff,)).fetchall()
 
@@ -330,6 +348,26 @@ def _age_days(date_str: str, today_iso: str) -> int | None:
     return (t - d).days
 
 
+_OPEN_POSTS_MIN = 14
+
+
+def _post_months(posts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Pārskati pa mēnešiem, jaunākais pirmais. Atvērti ir jaunākie mēneši, līdz
+    redzami vismaz ``_OPEN_POSTS_MIN`` pārskati (mēneša sākumā arī iepriekšējais).
+    Nedēļas pārskats pieder mēnesim, kurā nedēļa beidzas — tāpat kā secībā."""
+    months: list[dict[str, Any]] = []
+    shown = 0
+    for post in posts:
+        dates = re.findall(r"(\d{4})-(\d{2})-\d{2}", post["date"])
+        key = dates[-1] if dates else None
+        if not months or (key and key != months[-1]["key"]):
+            name = f"{key[0]}. gada {_LV_MONTHS[int(key[1]) - 1]}" if key else "Bez datuma"
+            months.append({"key": key, "name": name, "posts": [], "open": shown < _OPEN_POSTS_MIN})
+        months[-1]["posts"].append(post)
+        shown += 1
+    return months
+
+
 def latest_strip(
     blog_posts: list[dict[str, Any]],
     items: list[dict[str, Any]],
@@ -416,6 +454,11 @@ def render_dashboard(
         c = dict(c)
         c["old_excerpt"], c["old_is_quote"] = hero_excerpt(c.get("old_quote"), c.get("old_stance"))
         c["new_excerpt"], c["new_is_quote"] = hero_excerpt(c.get("new_quote"), c.get("new_stance"))
+        # Virsraksts nosauc priekšmetu, citāti stāv zemāk: kopsavilkums, kas abus
+        # citātus atkārto burtiski, tad kartītē būtu tas pats teksts otrreiz.
+        c["summary_repeats_quotes"] = bool(
+            c.get("headline") and c["old_is_quote"] and c["new_is_quote"]
+            and all(c[k].strip(" .…") in (c.get("summary") or "") for k in ("old_excerpt", "new_excerpt")))
         hero_cards.append(c)
 
     # Lapas līmeņa dedup (2026-09-23): viena un tā pati pretruna/citāts
@@ -452,6 +495,10 @@ def render_dashboard(
     # hero_cards, balsojumi no jau nofetčotā votes, pozīcijas dedupē pret
     # kompozīta citātiem UN lapā jau redzamajām pretrunām (shown).
     hero_items = hero_feed(db, hero_cards, votes, focus, shown=shown)
+    votes_by_id = {v["id"]: v for v in votes}
+    for entry in hero_items:
+        if entry["kind"] == "vote":
+            entry["item"]["seats"] = vote_seats_svg(db, votes_by_id[entry["item"]["id"]])
 
     approved = dict(db.execute(
         "SELECT subject_key, approved_at FROM publish_approvals WHERE subject_key LIKE 'analizes/%'"
@@ -461,11 +508,14 @@ def render_dashboard(
                 for a in analyses]
     items = analysis_items(analyses, syntheses)
     latest = latest_strip(blog_posts, items, today_lv().isoformat())
+    if latest and latest["brief"]:
+        latest["brief"]["seats"] = brief_vote_seats(db, latest["brief"])
 
     _render_page(env, "index.html.j2", atmina_dir / "index.html", {
         "stats": stats,
         "days_until_election": days_until,
         "election_date": ELECTION_DATE.isoformat(),
+        "laime_link": LAIME_LINK_DATES[0] <= today_lv() <= LAIME_LINK_DATES[1],
         "focus": focus,
         "hero_items": hero_items,
         "rankings": rankings or {},
@@ -484,18 +534,12 @@ def render_dashboard(
     # vecās analīzes — nekas no tām nepārvietojas.
     atradumi = [a for a in analyses if a.get("kind") == "atradums"]
     tematic = [a for a in analyses if a.get("kind") != "atradums"]
-    analizes_metrics = {
-        "daily": sum(1 for p in blog_posts if p.get("note_type") == "daily_brief"),
-        "weekly": sum(1 for p in blog_posts if p.get("note_type") == "weekly_brief"),
-        "tematic": len(tematic),
-        "sintezes": len(syntheses),
-    }
     _render_page(env, "analizes.html.j2", atmina_dir / "analizes.html", {
         "analyses": tematic,
         "atradumi": atradumi,
         "syntheses": syntheses,
         "posts": blog_posts,
+        "post_months": _post_months(blog_posts),
         "trends_data": trends_data,
         "context_notes": context_notes,
-        "metrics": analizes_metrics,
     })

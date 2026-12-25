@@ -320,6 +320,12 @@ def speaker_turns(content: str) -> list[Turn]:
         else:
             chair.append(line)
     close()
+    # A reporter reads amendments one by one: the chair calls «Atbalstīts» and the
+    # reporter goes on under a bare «J. Skrastiņš. Paldies.» line, still for the committee.
+    for prev, t in zip(turns, turns[1:], strict=False):
+        if (t.form == "inline" and prev.committee_voice
+                and (t.initial, t.surname) == (prev.initial, prev.surname)):
+            t.committee_voice = True
     return turns
 
 

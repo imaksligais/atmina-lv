@@ -3,7 +3,7 @@
 Moduļi:
 
 - ``src.knab.parse``   — konstantes + tīrie parseri (bez tīkla, bez DB)
-- ``src.knab.ingest``  — JSON API klients, dedup kāpnes, glabāšana
+- ``src.knab.ingest``  — JSON API klients, glabāšana
 - ``src.knab.queries`` — lasīšanas puses vaicājumi (tikai SELECT)
 - ``src.knab.analyze`` — savstarpējās pārbaudes un anomāliju atklāšana
 
@@ -37,7 +37,6 @@ from src.knab.parse import (
     DONATIONS_URL,
     FIELD_MAP,
     KNAB_BASE,
-    LEGACY_CUTOFF_DATE,
     LVL_TO_EUR_RATE,
     RATE_LIMIT_SECONDS,
     TRACKED_PARTIES,
@@ -45,7 +44,12 @@ from src.knab.parse import (
     parse_declarations_page,
     parse_donations_page,
 )
-from src.knab.queries import get_alerts, get_party_summary, get_top_donors
+from src.knab.queries import (
+    get_alerts,
+    get_party_summary,
+    get_top_donors,
+    latest_declarations,
+)
 
 __all__ = [
     # parse — konstantes
@@ -54,7 +58,6 @@ __all__ = [
     "DONATIONS_URL",
     "FIELD_MAP",
     "KNAB_BASE",
-    "LEGACY_CUTOFF_DATE",
     "LVL_TO_EUR_RATE",
     "RATE_LIMIT_SECONDS",
     "TRACKED_PARTIES",
@@ -71,6 +74,7 @@ __all__ = [
     "get_alerts",
     "get_party_summary",
     "get_top_donors",
+    "latest_declarations",
     # analyze
     "detect_donation_declaration_mismatch",
     "detect_family_clusters",

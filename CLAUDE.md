@@ -46,7 +46,7 @@ Read `wiki/index.md` first (what each of its numbers counts: its «Saucēji» pa
 
    4b. **A `saeima_vote` claim exists only for a CAST ballot** (`Par`/`Pret`/`Atturas`/`Nebalsoja`), never for attendance — code-enforced in `generate_claims_from_votes()`. Attendance lives in `saeima_individual_votes`.
 
-   4a. **`claims.party_id` + `claim_type='program_promise'` attribute a claim to a PARTY** (election programs). `opponent_id` = the list leader carrying the program; store **one consolidated promise per topic** per program source (idempotency triple unchanged). Rendered only on the party page (`src/render/parties.py`).
+   4a. **`claims.party_id` + `claim_type='program_promise'` attribute a claim to a PARTY** (election programs). `opponent_id` = the list leader carrying the program; store **one consolidated promise per topic** per program source (idempotency triple unchanged). Rendered on the party page (`src/render/parties.py`) and, since 2026-12-23 (operator decision), allowed as ONE side of a politician's contradiction — always named as the party's programme, never as the politician's own words (`contradiction-hunter.md` Step 1 item 4; enforced in `src/contradiction_check.py`).
 
 5. **`claims.speaker_id` attributes authorship separately from subject.** `NULL` or `= opponent_id` = first-party; otherwise third-party commentary (deprecated for new rows — #11). Readers needing a concrete speaker use `COALESCE(speaker_id, opponent_id)`. [CHANGELOG § Komentētāji](wiki/CHANGELOG.md#2026-04-23--komentētāji-speaker_id-on-claims).
 

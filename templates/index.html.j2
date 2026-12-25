@@ -13,6 +13,21 @@
       <span class="hero-brand-line">Ko viņi teica.</span>
       <span class="hero-brand-line hero-brand-line-muted">Kā viņi balsoja.</span>
     </h1>
+    {%- if laime_link %}
+    {#- Svētku saite: alvas piliens no hero augšējās līnijas (LAIME_LINK_DATES). #}
+    <a class="hero-laime" href="laime.html">
+      <svg viewBox="0 0 64 92" aria-hidden="true">
+        <defs>
+          <linearGradient id="laime-alva"><stop offset="0" stop-color="#3f4650"/><stop offset=".2" stop-color="#aeb6bf"/><stop offset=".36" stop-color="#fdfdfb"/><stop offset=".52" stop-color="#8b939d"/><stop offset=".74" stop-color="#2f353d"/><stop offset=".9" stop-color="#a7adb4"/><stop offset="1" stop-color="#5b626b"/></linearGradient>
+          <radialGradient id="laime-kvele" cx=".55" cy=".95" r=".6"><stop offset="0" stop-color="#ff9a3d" stop-opacity=".95"/><stop offset=".5" stop-color="#e8641b" stop-opacity=".45"/><stop offset="1" stop-color="#e8641b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path fill="url(#laime-alva)" d="M2 0H62C46 1 36 5 34.4 16C33.6 26 33.6 36 34.6 44C36 53 46 59 46 71C46 81 40 88 32 88C24 88 18 81 18 71C18 59 28 53 29.4 44C30.4 36 30.4 26 29.6 16C28 5 18 1 2 0Z"/>
+        <path fill="url(#laime-kvele)" d="M34.6 44C36 53 46 59 46 71C46 81 40 88 32 88C24 88 18 81 18 71C18 59 28 53 29.4 44Z"/>
+        <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9" d="M25.5 66C25 72 26 77 28.5 80"/>
+      </svg>
+      <span>Izlej laimi</span>
+    </a>
+    {%- endif %}
     <div class="hero-top-right">
       {#- Serverī renderētais skaitlis ir no-JS rezerve; ixv1.js to pārrēķina pēc
          lasītāja vietējā datuma (lapa var būt dienām veca). Vēlēšanu nosaukums
@@ -50,7 +65,9 @@
     <div class="latest-strip-grid">
       {% if latest.brief %}{% set b = latest.brief %}
       <a href="blog/{{ b.slug }}.html" class="latest-card latest-card-brief">
-        {% if b.image_filename %}
+        {% if b.seats %}
+        <div class="latest-card-seats">{{ b.seats|safe }}</div>
+        {% elif b.image_filename %}
         <img src="images/briefs/{{ b.image_filename|image_variant('card') }}" alt="{{ b.headline }}" width="640" height="360" loading="eager">
         {% endif %}
         <div class="latest-card-body">
@@ -117,7 +134,7 @@
         {% if c.summary %}
         <div class="hero-feature-summary">
           {% if c.headline %}<span class="hero-feature-headline">{{ c.headline }}</span>{% else %}<span class="hero-feature-block-label">Kopsavilkums</span>{% endif %}
-          <p class="hero-feature-summary-text">{{ c.summary }}</p>
+          {% if not c.summary_repeats_quotes %}<p class="hero-feature-summary-text">{{ c.summary }}</p>{% endif %}
         </div>
         {% endif %}
         {% if c.context_note %}
@@ -171,11 +188,13 @@
         <div class="hero-feature-pane">
           <span class="hero-feature-stance">{{ c.title }}</span>
         </div>
+        {% if c.seats %}<div class="hero-vote-seats">{{ c.seats|safe }}</div>{% else %}
         <div class="hero-vote-bar" role="img" aria-label="Par {{ c.par }}, pret {{ c.pret }}, atturas {{ c.atturas }}">
           <span class="hero-vote-par" style="flex-grow: {{ c.par }}"></span>
           <span class="hero-vote-pret" style="flex-grow: {{ c.pret }}"></span>
           <span class="hero-vote-att" style="flex-grow: {{ c.atturas }}"></span>
         </div>
+        {% endif %}
         <div class="hero-vote-legend"><span>Par {{ c.par }}</span><span>Pret {{ c.pret }}</span><span>Atturas {{ c.atturas }}</span></div>
         <span class="hero-feature-cta">Skatīt balsojumu →</span>
       </a>
@@ -467,12 +486,12 @@
           {% if r.has_photo %}<img class="rank-leader-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="44" height="44" loading="lazy">
           {% else %}<span class="rank-leader-photo rank-leader-initials">{{ r.initials }}</span>{% endif %}
           <span class="rank-leader-name">{{ r.name }}</span>
-          <span class="rank-leader-value">{{ r.agree_pct }}%</span>
+          <span class="rank-leader-value">{{ r.agree_pct }} %</span>
         </a>
         {% else %}
         <a href="politiki/{{ r.slug }}.html" class="rank-row" style="--pc: {{ r.party_color }}">
           {% if r.has_photo %}<img class="rank-row-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="20" height="20" loading="lazy">{% else %}<span class="rank-row-photo rank-row-initials" style="--pc: {{ r.party_color }}"></span>{% endif %}
-          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ r.agree_pct }}%</span>
+          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ r.agree_pct }} %</span>
         </a>
         {% endif %}
         {% endfor %}

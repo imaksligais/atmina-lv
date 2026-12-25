@@ -52,7 +52,7 @@ REPO = Path(__file__).resolve().parent.parent
 CHIP_SEL = (".chip, .filter-btn:not(.topic-filter-btn), .link-filter-btn:not(#votes-archive-more),"
             " .prv2-chip, .vote-split-toggle, .parskats-topic-chip, .stat-event-chip, .vote-sort-btn,"
             " .pzv1-chip, .pnv1-chip, .xv1-chip, .xv1-topic-chip, .pzv1-mobile-toggle,"
-            " .pnv1-mobile-toggle, .pzv1-clear-chip, .pnv1-clear-chip, .pzv1-mobile-clearall,"
+            " .pnv1-mobile-toggle, .pzv1-clear-chip, .pzv1-mobile-clearall,"
             " .pnv1-clearall")
 # Kompaktā saime (čipa augstumā): sānjoslas meklētājs, X nolaižamie saraksti un
 # nolaižamie saraksti, kas stāv rindā ar čipiem. Pārējie lauki — pilnais augstums.
@@ -102,7 +102,30 @@ COLLECT = r"""([chipSel, fieldSel, segSel, compactSel, triggerSel]) => {
       .map(c => c.height);
     return {name: name(t), h: r.height, chips: mates};
   }).filter(x => x.chips.length);
-  return {chip: chips, field: fields, seg: segs, compact: compact, row: rows};
+  // Skaitlis čipā: krāsas (arī oklch un caurspīdīgas) saliek kanva, no lapas
+  // fona uz augšu, tāpēc attiecība ir pret to fonu, ko redz lasītājs.
+  const ctx = Object.assign(document.createElement('canvas'), {width: 1, height: 1})
+    .getContext('2d', {willReadFrequently: true});
+  const paint = colors => { ctx.clearRect(0, 0, 1, 1);
+    for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
+    return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const counts = [...document.querySelectorAll('.chip-n')].filter(vis).map(e => {
+    const stack = [];
+    for (let a = e; a; a = a.parentElement) stack.unshift(getComputedStyle(a).backgroundColor);
+    const [x, y] = [lum(paint(stack)), lum(paint([...stack, getComputedStyle(e).color]))];
+    return {name: name(e.parentElement), on: on(e.parentElement),
+            ratio: (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)};
+  });
+  // Pogas teksts ar overflow: hidden: cik px burtu apakšas («j», «p») nogriezts.
+  const cut = [...document.querySelectorAll(triggerSel)].filter(vis).map(t => {
+    const l = t.firstElementChild;
+    return {name: name(t), px: l.scrollHeight - l.clientHeight};
+  });
+  return {chip: chips, field: fields, seg: segs, compact: compact, row: rows, count: counts,
+          cut: cut};
 }"""
 
 
@@ -190,6 +213,8 @@ def _open_saites_graph(page):
 
 
 def _open_vote_tracked(page):
+    if page.locator("details.vote-tracked").count() == 0:   # telefonā rindas sākumā ir aizvērtas
+        page.locator(".bv-sec > .bv-row > summary").first.click()
     page.locator("details.vote-tracked > summary").first.click()
     page.wait_for_selector(".vote-sort-btn")
 
@@ -200,6 +225,13 @@ def _open_mobile_filters(page, prefix):
     if toggle.is_visible():
         toggle.click()
         page.wait_for_selector(f'.{prefix}-grid[data-mobile-filter-open="true"]')
+
+
+def _pretrunas_filters(page):
+    # Telefonā izvēlnes stāv aiz «Filtri» (2026-12-24); datorā pogas nav.
+    toggle = page.locator("#register-filters")
+    if toggle.is_visible():
+        toggle.click()
 
 
 def _pozicijas_filters(page):
@@ -213,10 +245,13 @@ def _pozicijas_filters(page):
 
 
 def _personas_filters(page):
-    # Kopš 2026-11-26 lapa atveras ar «Visi profili» (bez čipa). «Ievēlētie» dod
+    # Kopš 2026-11-26 lapa atveras ar «Visi» (bez čipa). «Ievēlētie» dod
     # pirmo čipu, meklējums otru — tad parādās «Notīrīt visus».
-    _open_mobile_filters(page, "pnv1")
-    page.locator('.pnv1-rail-row[data-axis="saeima15"][data-value="ieveleti"]').click()
+    toggle = page.locator("#pnv1-filters-toggle")
+    if toggle.is_visible():
+        toggle.click()
+    page.click("#pnv1-saeima15-select .multi-select-trigger")
+    page.click('#pnv1-saeima15-select [data-value="ieveleti"]')
     page.fill("#pnv1-search", "Testa")
     page.wait_for_selector(".pnv1-clearall")
 
@@ -226,13 +261,13 @@ PAGES = [
     ("likumi", "likumi.html", ".likumi-has-bills", None, {"chip", "field", "compact"}),
     ("likumprojekti", "likumprojekti.html", ".bill-status-filter", None,
      {"chip", "field", "compact"}),
-    ("balsojumi", "balsojumi.html", ".vote-card", _open_vote_tracked,
+    ("balsojumi", "balsojumi.html", ".bv-row", _open_vote_tracked,
      {"chip", "field", "compact"}),
     ("saites", "saites.html", "#saites-search", _open_saites_graph, {"chip", "field"}),
-    ("pretrunas", "pretrunas.html", "#severity-chips", None, {"chip", "compact", "seg"}),
+    ("pretrunas", "pretrunas.html", "#severity-chips", _pretrunas_filters, {"chip", "compact"}),
     ("pozicijas", "pozicijas.html", ".pzv1-grid", _pozicijas_filters,
      {"chip", "field", "compact"}),
-    ("personas", "personas.html", ".pnv1-card", _personas_filters, {"chip", "field"}),
+    ("personas", "personas.html", ".pnv1-row", _personas_filters, {"chip", "field", "compact"}),
     ("x", "x.html?tema=Bud%C5%BEets%20un%20finanses", ".xv1-item", None, {"chip", "compact"}),
     ("partijas", "partijas.html", ".parties-grid", None, {"chip"}),
     ("politikis", "politiki/testa-politikis.html", ".parskats-topic-chip", None, {"chip"}),
@@ -332,6 +367,29 @@ def test_chip_states_read_the_same_everywhere(measured):
             bad.append(f"{theme}: aktīvais fons = neaktīvais: {flat[:4]}")
         assert active, f"{theme}: neviena aktīva čipa — saucējs 0"
     assert not bad, bad
+
+
+def test_chip_counts_are_readable(measured):
+    """2026-12-25: skaitlis neaktīvā čipā bija nedaudz zem 4,5:1 abās tēmās."""
+    for theme in ("light", "dark"):
+        found = [(n, c) for (t, _w, n), f in measured.items() if t == theme for c in f["count"]]
+        for on in (False, True):
+            state = [(round(c["ratio"], 2), n, c["name"]) for n, c in found if c["on"] is on]
+            print(f"\n{theme} aktīvs={on}: {len(state)} skaitļi,"
+                  f" {len({n for _r, n, _c in state})} lapas, mazākais {min(state)}")
+            assert len({n for _r, n, _c in state}) >= 2, f"{theme} aktīvs={on}: par maz lapu"
+            low = [s for s in state if s[0] < 4.5]
+            assert not low, f"{theme}: {len(low)} skaitļi zem 4,5:1, piem. {low[:3]}"
+
+
+def test_dropdown_button_text_is_not_cut(measured):
+    """2026-12-25: 1.2 rindā izvēlnes pogai bija nogriezta «j» un «p» apakša."""
+    found = [(n, c) for (_t, _w, n), f in measured.items() for c in f["cut"]]
+    pages = {n for n, _c in found}
+    print(f"\nizvēlņu pogas: {len(found)}, lapas {sorted(pages)}")
+    assert {"balsojumi", "likumi", "likumprojekti", "x", "pretrunas"} <= pages
+    cut = sorted({(n, c["name"], c["px"]) for n, c in found if c["px"] > 0})
+    assert not cut, f"nogriezts teksts: {cut[:6]}"
 
 
 def test_compact_controls_are_chip_height(measured):

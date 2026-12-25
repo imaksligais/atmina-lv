@@ -229,8 +229,8 @@ def test_spriedzes_names_fourth_tension_type(tmp_path):
 
 
 def test_fourth_tension_type_named_on_saites_and_profile(tmp_path):
-    """Saites lapas panelis (sav1.js) un profila mini-grafs agrāk paši kartēja
-    3 tipus — ceturtais gāja neapstrādāts. Tagad abi lasa ``TENSION_TYPE_LV``."""
+    """Saites lapas panelis (sav1.js) un profila cilne agrāk paši kartēja
+    3 tipus — ceturtais gāja neapstrādāts. Tagad abi to nosauc."""
     import json
     import re
 
@@ -253,7 +253,7 @@ def test_fourth_tension_type_named_on_saites_and_profile(tmp_path):
     tension = {"tension_type": "politikas nostāju konflikts", "source_pid": 1,
                "target_pid": 2, "source_name": "Anna Ozola", "target_name": "Jānis Bērzs",
                "source_party": "Partija A", "target_party": "Partija A"}
-    saites = _fetch_saites_for_profile(db, 1, "politician", [tension], [])
-    n = saites["mini_graph"]["neighbors"][0]
-    assert n["type_label"] == "Nostāju konflikts"
-    assert n["link_class"] == "konflikts"
+    saites = _fetch_saites_for_profile(db, 1, [tension], [])
+    assert saites["people"][0]["mine"] == ["konflikts"]
+    assert saites["people"][0]["theirs"] == ["konflikts"]
+    assert saites["kinds"] == [{"key": "konflikts", "label": "Nostāju konflikts"}]

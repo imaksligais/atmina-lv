@@ -309,7 +309,7 @@ def detect_donation_declaration_mismatch(db_path: str | None = None) -> list[dic
         decl = db.execute("""
             SELECT income_donations FROM knab_declarations
             WHERE party = ? AND year = ? AND income_donations IS NOT NULL
-            LIMIT 1
+            ORDER BY date DESC, id DESC LIMIT 1
         """, (party, int(year))).fetchone()
 
         if not decl or decl["income_donations"] is None:
@@ -364,20 +364,22 @@ def detect_donation_declaration_mismatch(db_path: str | None = None) -> list[dic
 
 
 def run_all_checks(db_path: str | None = None) -> dict:
-    """Run all KNAB cross-referencing and anomaly detection checks.
+    """Run all KNAB anomaly detection checks.
+
+    ``link_donors_to_politicians`` te apzināti nav: tā sasaista tikai pēc vārda, un
+    KNAB ir daudz vārdabrāļu (izmēģinājumā 2026-12-25 — 80 jaunas saites, arī
+    «Andris Bērziņš»). Jaunas saites palaiž un pārbauda ar roku (CLAUDE.md T1).
 
     Prints summary. Returns dict with counts for each check.
     """
     print("[KNAB] Running cross-reference checks...")
 
-    linked = link_donors_to_politicians(db_path)
     multi = detect_multi_party_donors(db_path)
     families = detect_family_clusters(db_path)
     violations = detect_limit_violations(db_path)
     mismatches = detect_donation_declaration_mismatch(db_path)
 
     summary = {
-        "linked_donors": linked,
         "multi_party_donors": len(multi),
         "family_clusters": len(families),
         "limit_violations": len(violations),

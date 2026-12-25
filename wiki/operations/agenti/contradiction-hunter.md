@@ -21,7 +21,7 @@ Krusteniskais analītiķis — salīdzina publiskos izteikumus ar Saeimas balsoj
 - **Pozīcija↔pozīcija** — izteikumu maiņa laika gaitā (laika starpības un konteksta maiņas analīze)
 
 **8 false positive filtri:**
-1. Koalīcijas disciplīna (>80 % frakcijas balsoja vienādi) — kandidātu nenoraida, bet smagumu ierobežo līdz `minor_shift`; noraida tikai tad, ja nav paša runātāja vārdu par to pašu jautājumu ([quality-bars.md](../quality-bars.md) § Pretruna)
+1. Koalīcijas disciplīna (>80 % frakcijas balsoja vienādi) — kandidātu nenoraida, bet smagumu ierobežo līdz `minor_shift`; noraida tikai tad, ja par to pašu jautājumu nav ne paša runātāja vārdu, ne viņa partijas programmas solījuma (kopš 2026-12-23) ([quality-bars.md](../quality-bars.md) § Pretruna)
 2. Taktiska bloķēšana (partija virzīja savu versiju)
 3. Atšķirīga apakštēma (plašs topics sakrīt, bet konkrēts jautājums atšķiras)
 4. Procedurāls balsojums (turpmāko virzību, nodošana komisijām)

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="lv" data-state="heat">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05080b">
+  <title>Laimes liešana</title>
+  <meta name="description" content="Izlej savu laimi 2027. gadam.">
+  <link rel="icon" href="laime/img/ikona.png?v=2221abb7">
+  <link rel="apple-touch-icon" href="laime/img/ikona.png?v=2221abb7">
+  <link rel="stylesheet" href="laime/css/laime.css?v=c3e5b719">
+  <script src="laime/js/gl.js?v=acadf959" defer></script>
+  <script src="laime/js/shaders.js?v=dc1c8ffc" defer></script>
+  <script src="laime/js/forma.js?v=a0baf3e1" defer></script>
+  <script src="laime/js/kermenis.js?v=a20d9d70" defer></script>
+  <script src="laime/js/kausins.js?v=1f128d84" defer></script>
+  <script src="laime/js/render.js?v=783e8607" defer></script>
+  <script src="laime/js/skana.js?v=f8a5743d" defer></script>
+  <script src="laime/js/kartite.js?v=1d989a4a" defer></script>
+  <script src="laime/js/main.js?v=8544bb29" defer></script>
+  <link rel="canonical" href="https://atmina.lv/laime.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="lv_LV">
+  <meta property="og:site_name" content="atmina.lv">
+  <meta property="og:url" content="https://atmina.lv/laime.html">
+  <meta property="og:title" content="Laimes liešana — atmina.lv">
+  <meta property="og:description" content="Izlej savu laimi 2027. gadam.">
+  <meta property="og:image" content="https://atmina.lv/laime/img/saite.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sudrabaina alvas forma sveces gaismā un tās ēna uz sienas">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@atminaLV">
+  <meta name="twitter:title" content="Laimes liešana — atmina.lv">
+  <meta name="twitter:description" content="Izlej savu laimi 2027. gadam.">
+  <meta name="twitter:image" content="https://atmina.lv/laime/img/saite.jpg">
+  <meta name="twitter:image:alt" content="Sudrabaina alvas forma sveces gaismā un tās ēna uz sienas">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="ed2729be-82e1-48d9-a164-645a8f389d35"></script>
+</head>
+<body>
+  <main>
+    <canvas id="skats" aria-hidden="true"></canvas>
+    <button id="liet" type="button" aria-label="Liet alvu. Turi piespiestu, lai lietu no kausiņa, un atlaid, lai sastingtu. Bultiņas kustina kausiņu."></button>
+    <div class="vieta sakums">
+      <h1>Laimes liešana</h1>
+      <p id="ka" role="status">Ielādē…</p>
+    </div>
+    <div class="vieta beigas" aria-live="polite">
+      <p id="laime">Ko redzi ēnā?</p>
+      <div class="darbibas">
+        <label id="redzu"><span>Ēnā redzu</span><input id="atbilde" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></label>
+        <button id="dalities" type="button">Uztaisīt bildi</button>
+        <button id="velreiz" type="button">Liet vēlreiz</button>
+      </div>
+      <p id="padoms"></p>
+    </div>
+    <div id="kadrs" aria-hidden="true"><canvas id="kadra-teksts"></canvas></div>
+    <div id="foto" role="group" aria-label="Attēla uzņemšana">
+      <div class="darbibas" role="group" aria-label="Formāts">
+        <button id="ierakstam" type="button" aria-pressed="true">Ieraksts</button>
+        <button id="stastam" type="button" aria-pressed="false">Stāsts</button>
+      </div>
+      <div class="darbibas">
+        <button id="uznemt" type="button">Uzņemt attēlu</button>
+        <button id="atpakal" type="button">Atpakaļ</button>
+      </div>
+    </div>
+    <p class="vieta kluda">Šis pārlūks nevar parādīt liešanu. Atver lapu jaunākā Chrome, Safari vai Firefox.</p>
+    <button id="skana" type="button">Izslēgt skaņu</button>
+  </main>
+  <dialog id="kartite" aria-label="Laimes kartīte">
+    <img id="kartites-bilde" alt="">
+    <p id="ka-saglabat" hidden></p>
+    <div class="darbibas">
+      <button id="sutit" type="button" hidden>Nosūtīt</button>
+      <button id="saglabat" type="button">Saglabāt bildi</button>
+      <button id="kopet" type="button">Kopēt bildi</button>
+      <button id="saite" type="button">Kopēt saiti</button>
+    </div>
+    <button id="aizvert" type="button">Uzņemt citu</button>
+  </dialog>
+</body>
+</html>

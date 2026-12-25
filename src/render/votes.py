@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,6 @@ from src.db import today_lv
 from src.render._common import (
     _bill_slug,
     _render_page,
-    trailing_days_cutoff,
 )
 
 # Matrix pipeline — carved out to src/render/votes_matrix.py (phase 5.5).
@@ -50,6 +49,7 @@ from src.render.votes_matrix import (  # noqa: F401  re-exported: historical imp
     _faction_sort_key,
     _is_procedural_vote,
     presence_motif_exclusion_sql,
+    sitting_dates,
     vote_faction_label,
 )
 
@@ -64,25 +64,6 @@ logger = logging.getLogger(__name__)
 # Recent stays ~constant (~1 year of votes) as the archive grows — that is the point.
 RECENT_WINDOW_DAYS = 400
 
-def _result_counts(votes: list[dict[str, Any]]) -> tuple[int, int, int]:
-    """(accepted, rejected, other) over ``saeima_votes.result``.
-
-    The vocabulary is NOT binary — besides ``Pieņemts`` / ``Noraidīts`` the
-    corpus carries ``Nod. kom.``, ``Likums``, ``Paziņojums`` and NULL. Only the
-    two literal labels are counted; everything else falls into ``other``, which
-    is NAMED on the page rather than folded into either bucket. ``Likums`` in
-    particular reads like a pass but is not the literal label, so it stays in
-    ``other`` by the same rule that keeps unknown results out of the red badge
-    (tests/test_vote_result_non_binary.py).
-
-    The three always sum to ``len(votes)`` — that is the point: a header number
-    without a visible denominator is what this replaced.
-    """
-    accepted = sum(1 for v in votes if v.get("result") == "Pieņemts")
-    rejected = sum(1 for v in votes if v.get("result") == "Noraidīts")
-    return accepted, rejected, len(votes) - accepted - rejected
-
-
 def _recent_cutoff_iso(days: int = RECENT_WINDOW_DAYS) -> str:
     """ISO date `days` before today (Latvia local) — the recent-shard cutoff."""
     return (today_lv() - timedelta(days=days)).isoformat()
@@ -91,8 +72,11 @@ def _recent_cutoff_iso(days: int = RECENT_WINDOW_DAYS) -> str:
 def _filter_recent_votes(
     votes: list[dict[str, Any]], cutoff_iso: str
 ) -> list[dict[str, Any]]:
-    """Keep votes whose vote_date (YYYY-MM-DD) is on/after cutoff. Null dates drop."""
-    return [v for v in votes if str(v.get("vote_date") or "")[:10] >= cutoff_iso]
+    """Keep votes whose sitting (or vote_date) is on/after cutoff. Null dates drop.
+
+    By sitting, so a sitting that ran past midnight is never cut in half.
+    """
+    return [v for v in votes if str(v.get("sitting") or v.get("vote_date") or "")[:10] >= cutoff_iso]
 
 def _enrich_faction_breakdown(
     fb_rows: list[dict[str, Any]], coalition_map: dict[str, str]
@@ -220,6 +204,9 @@ def _fetch_votes(db: sqlite3.Connection) -> list[dict[str, Any]]:
         )
         v["topic"] = v.get("topic") or ""
         results.append(v)
+    sittings = sitting_dates(results)
+    for v in results:
+        v["sitting"] = sittings[v["id"]]
     return results
 
 def render_votes(
@@ -270,9 +257,16 @@ def render_votes(
         """).fetchall()
     ]
     deputies.sort(key=lambda d: (_faction_sort_key(d["faction"]), d["name"]))
-    vote_sessions = sorted(
-        {str(v["vote_date"])[:10] for v in votes if v.get("vote_date")},
-        reverse=True,
+    # Sēde, kas turpinās pāri pusnaktij, sarakstā ir viena; otrs datums paliek kā
+    # `alias`, lai vecās saites `?sede=2026-12-18` joprojām strādā (blv1.js).
+    vote_days = {str(v["vote_date"])[:10] for v in votes if v.get("vote_date")}
+    sitting_of = {str(v["vote_date"])[:10]: v["sitting"] for v in votes if v.get("sitting")}
+    vote_sessions = sorted({sitting_of.get(d, d) for d in vote_days}, reverse=True)
+    session_alias = {s: d for d, s in sitting_of.items() if d != s}
+    # «Frakcija dalījās» sašaurinājums — visas frakcijas, kas jebkad balsojušas.
+    split_factions = sorted(
+        {fb["faction"] for v in votes for fb in v.get("faction_breakdown", [])} - {NO_FACTION_LABEL},
+        key=_faction_sort_key,
     )
     # Month options (YYYY-MM, newest first) — first level of the two-step
     # session filter (2026-09-04 readability pass § E). A flat dropdown of every
@@ -296,42 +290,12 @@ def render_votes(
         all_dates=vote_sessions,
     )
 
-    seven_days_ago = date.fromisoformat(trailing_days_cutoff(7))  # today-6 … today (LV)
-    vote_total = len(votes)
-    vote_last_week = 0
-    for v in votes:
-        vd = v.get("vote_date")
-        if hasattr(vd, "isoformat"):
-            vd_date = vd
-        elif isinstance(vd, str):
-            try:
-                vd_date = date.fromisoformat(vd[:10])
-            except ValueError:
-                vd_date = None
-        else:
-            vd_date = None
-        if vd_date and vd_date >= seven_days_ago:
-            vote_last_week += 1
-
-    # The old header metric was a bare "Pieņemti %" over the WHOLE corpus, which
-    # silently read every non-Pieņemts row as a rejection and printed a
-    # percentage with no visible denominator. Three counts that sum to `total`
-    # instead — see _result_counts. Same vocabulary as the TAB-1 session group
-    # headers (assets/bmv1.js::archiveGroupHeader) so both surfaces agree.
-    vote_accepted, vote_rejected, vote_other_result = _result_counts(votes)
-
-    vote_metrics = {
-        "total": vote_total,
-        "last_week": vote_last_week,
-        "accepted": vote_accepted,
-        "rejected": vote_rejected,
-        "other_result": vote_other_result,
-    }
-
     _render_page(env, "balsojumi.html.j2", atmina_dir / "balsojumi.html", {
         "vote_topics": vote_topics,
         "deputies": deputies,
         "vote_sessions": vote_sessions,
+        "session_alias": session_alias,
+        "split_factions": split_factions,
         "vote_months": vote_months,
-        "metrics": vote_metrics,
+        "metrics": {"total": len(votes)},
     })

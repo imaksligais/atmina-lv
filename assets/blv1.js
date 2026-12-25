@@ -38,20 +38,17 @@
   var selectedSessions = new Set();
   var selectedMonths = new Set();
   var splitOnly = false;
+  var splitFactions = new Set();   // tikai kopā ar splitOnly
+  var differs = false;             // tikai ar vienu izvēlētu deputātu
   var voteSearchQuery = '';
 
-  // ── Vote-list filtering ────────────────────────────────────────────
-  // Single rendering path: assets/bmv1.js::balsojumiArchiveRender is the ONLY
-  // card renderer. With no filter it loads the recent shard (~1-year window,
-  // 105 KB br) and shows its newest 200; escalating "Rādīt vairāk" past that
-  // fetches the full archive (303 KB br) once and continues paginating over the
-  // whole history. Any active filter goes straight to the full archive so older
-  // sessions/topics/deputies are always searchable.
-  // Plan: docs/superpowers/plans/archive/2026-06-03-balsojumi-archive-filter.md
+  // ── Saraksts ───────────────────────────────────────────────────────
+  // Zīmē tikai assets/bmv1.js::balsojumiArchiveRender. Bez filtra ielādē recent
+  // šķembu (~1 gads); «Vecākas sēdes» aiz tās un jebkurš filtrs ielādē pilno
+  // arhīvu, tāpēc meklē visā vēsturē.
   var ARCHIVE = {
     recentSrc: 'data/balsojumi-matrica-recent.json',
     fullSrc: 'data/balsojumi-matrica.json',
-    pageSize: 200,
     shown: 0,
     needFull: false,  // sticky: once we escalate to the full archive, stay there
   };
@@ -65,6 +62,8 @@
       sessions: Array.from(selectedSessions),
       months: Array.from(selectedMonths),
       splitOnly: splitOnly,
+      factions: Array.from(splitFactions),
+      differs: differs && selectedDeputies.size === 1,
       q: voteSearchQuery,
     };
   }
@@ -90,16 +89,19 @@
     if (!window.balsojumiArchiveRender) return;
     opts = opts || {};
     if (reset) renderGen++;
+    elById('votes-archive-more').disabled = true;   // otrs klikšķis ielādes laikā dublētu sēdes
     var gen = renderGen;
     if (reset && opts.hashDriven) voteHash.gen = gen;
     var info = elById('votes-archive-info');
     var cardsDiv = elById('votes-archive-cards');
     var moreBtn = elById('votes-archive-more');
+    var deputyDiv = elById('votes-deputy');
     var hasFilter = hasActiveFilter();
     if (reset) {
       ARCHIVE.shown = 0;
       seatPopClose();   // kartītes (un aktīvais kvadrātiņš) tūlīt pazudīs
       cardsDiv.innerHTML = '';
+      deputyDiv.innerHTML = '';
       info.textContent = 'Ielādē balsojumus…';
       moreBtn.style.display = 'none';
       // A fresh filtered query always resolves against the full archive; a
@@ -112,42 +114,76 @@
     var wantFull = ARCHIVE.needFull;
     window.balsojumiArchiveRender(
       ARCHIVE.recentSrc, ARCHIVE.fullSrc, currentFilters(),
-      { limit: ARCHIVE.pageSize, offset: ARCHIVE.shown, wantFull: wantFull },
+      { offset: ARCHIVE.shown, wantFull: wantFull },
       function(res) {
         if (gen !== renderGen) return;
+        moreBtn.disabled = false;
+        elById('votes-order').hidden = !res.sectioned;
+        if (reset) deputyDiv.innerHTML = res.deputy;
         cardsDiv.insertAdjacentHTML('beforeend', res.html);
+        cardsDiv.classList.toggle('has-my', selectedDeputies.size === 1);
         ARCHIVE.shown = res.shown;
         // Unfiltered recent shard exhausted but more history exists in the full
         // archive → keep the more-button live and flip needFull so the NEXT
         // click re-renders from the full archive. Newest-first ordering makes
         // the recent shard a prefix of full, so ARCHIVE.shown stays valid.
-        var moreInShard = res.shown < res.total;
         var moreInArchive = !hasFilter && !ARCHIVE.needFull &&
-          res.shown >= res.total && res.total < VOTE_TOTAL;
-        if (res.total === 0) {
-          info.textContent = 'Nav balsojumu, kas atbilst izvēlētajiem filtriem.';
-        } else {
-          var shownTotal = (!hasFilter && res.total < VOTE_TOTAL) ? VOTE_TOTAL : res.total;
-          info.textContent = 'Rāda ' + fmtN(res.shown) + ' no ' +
-            fmtN(shownTotal) + ' balsojumiem.';
-        }
+          res.shown >= res.units && res.total < VOTE_TOTAL;
+        if (res.total === 0) info.textContent = 'Nav balsojumu, kas atbilst izvēlētajiem filtriem.';
+        else if (hasFilter) info.textContent = 'Atbilst ' + fmtN(res.total) + ' no ' + fmtN(VOTE_TOTAL) + ' balsojumiem.';
+        else info.textContent = '';
         if (moreInArchive) ARCHIVE.needFull = true;
-        moreBtn.style.display = (moreInShard || moreInArchive) ? '' : 'none';
-        voteHashStep(reset, gen, res);
+        moreBtn.textContent = res.sectioned ? 'Vecākas sēdes' : 'Rādīt vairāk';
+        moreBtn.style.display = (res.shown < res.units || moreInArchive) ? '' : 'none';
+        suggestDeputies();
+        voteHashStep(reset, gen);
+        if (reset && res.sectioned && !location.hash && WIDE.matches) openFirstRow();
       },
       function(msg) {
         if (gen !== renderGen) return;
-        info.textContent = 'Balsojumus neizdevās ielādēt: ' + msg;
+        moreBtn.disabled = false;
+        info.textContent = 'Nevar ielādēt balsojumus (' + msg + '). Pārlādē lapu.';
       }
     );
   }
 
+  // ── Rindu un sēžu atvēršana ───────────────────────────────────────
+  // Saturu uzbūvē tikai pirmajā atvēršanā. `toggle` neburbuļo (capture) un nāk
+  // ar nokavēšanos, tāpēc dziļā saite fill() sauc arī tieši.
+  var WIDE = window.matchMedia('(min-width: 900px)');
+
+  function fill(d) {
+    if (d.dataset.filled) return;
+    var html = '';
+    if (d.classList.contains('bv-row'))
+      html = window.balsojumiDetail(d.dataset.vid, d.dataset.rest ? d.dataset.rest.split(',') : [], currentFilters());
+    else if (d.classList.contains('bv-sitting')) html = window.balsojumiSitting(d.dataset.date, currentFilters());
+    else if (d.classList.contains('vote-tracked')) html = window.balsojumiTrackedHtml(d.dataset.vid);
+    if (!html) return;
+    d.dataset.filled = '1';
+    var box = document.createElement('div');
+    box.className = 'bv-body';
+    box.innerHTML = html;
+    d.appendChild(box);
+  }
+  document.addEventListener('toggle', function(e) {
+    var d = e.target;
+    if (d && d.open && d.closest && d.closest('#votes-archive-cards')) fill(d);
+  }, true);
+  function openRow(d) {
+    fill(d);
+    d.open = true;
+  }
+  // Datorā pirmais jautājums ir atvērts — tur ir vieta puslokam blakus sarakstam.
+  function openFirstRow() {
+    var first = document.querySelector('#votes-archive-cards .bv-sec > .bv-row');
+    if (first) openRow(first);
+  }
+
   // ── #vote-N dziļā saite ───────────────────────────────────────────
-  // Viens stāvokļa mainīgais (ne vairāki karogi):
   //   idle      — gaida pirmo renderu ar hash;
-  //   resolving — mērķis nav pirmajā renderā; balsojumiVoteDate meklē datumu;
-  //   paging    — dienas filtrs uzlikts; renderi ar paaudzi voteHash.gen lapo,
-  //               līdz mērķis atrasts vai diena parādīta visa;
+  //   resolving — mērķis nav pirmajā renderā; balsojumiVoteDate meklē sēdi, un
+  //               sēdes filtrs parāda to visu uzreiz (sēdi nelapo);
   //   done      — atrasts, nav atrasts, kļūda vai atcelts (lietotāja filtrs).
   // Ja mērķis ir jau pirmajā renderā, filtri netiek mainīti.
   var voteHash = {
@@ -155,15 +191,13 @@
     gen: 0,
   };
 
-  function voteHashStep(reset, gen, res) {
+  function voteHashStep(reset, gen) {
+    if (!reset) return;
     if (voteHash.state === 'idle') {
-      if (!reset) return;
-      if (runVoteHashScroll()) return;
-      resolveVoteHash(gen);
-    } else if (voteHash.state === 'paging' && gen === voteHash.gen) {
-      if (runVoteHashScroll()) return;
-      if (res.shown < res.total) renderArchive(false);
-      else voteHash.state = 'done';
+      if (!runVoteHashScroll()) resolveVoteHash(gen);
+    } else if (voteHash.state === 'resolving' && gen === voteHash.gen) {
+      runVoteHashScroll();
+      voteHash.state = 'done';
     }
   }
 
@@ -181,16 +215,13 @@
         return;
       }
       selectSessionDay(dateStr);
-      // `paging` PIRMS applyFilters: ar ielādētiem datiem dienas renders un
-      // tā voteHashStep izpildās sinhroni applyFilters iekšienē.
-      voteHash.state = 'paging';
       // Pilnais arhīvs vajadzīgs tikai, ja datums bija tikai tajā — tad
-      // balsojumiVoteDate to jau ielādēja; recent diena ir pilnīga.
+      // balsojumiVoteDate to jau ielādēja; recent sēde ir pilnīga.
       applyFilters({ hashDriven: true, wantFull: false });
     }, function(msg) {
       if (stale()) return;
       voteHash.state = 'done';
-      info.textContent = 'Balsojumus neizdevās ielādēt: ' + msg;
+      info.textContent = 'Nevar ielādēt balsojumus (' + msg + '). Pārlādē lapu.';
     });
   }
 
@@ -215,6 +246,38 @@
     });
   }
 
+  // Meklētājā bieži raksta deputāta vārdu, bet meklē motīvos un kopsavilkumos:
+  // ja vārds sakrīt ar deputātu, piedāvā viņa balsojumus.
+  function suggestDeputies() {
+    var box = elById('votes-suggest');
+    var names = window.balsojumiFindDeputies(voteSearchQuery);
+    box.replaceChildren();
+    box.hidden = !names.length;
+    names.forEach(function(name) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.deputy = name;
+      b.textContent = 'Kā balsoja ' + name;
+      box.appendChild(b);
+    });
+  }
+  elById('votes-suggest').addEventListener('click', function(e) {
+    var b = e.target.closest('[data-deputy]');
+    if (!b) return;
+    voteSearchQuery = '';
+    voteSearch.value = '';
+    deputyApi.setSelection([b.dataset.deputy]);
+    userApplyFilters();
+  });
+  elById('votes-deputy').addEventListener('click', function(e) {
+    if (!e.target.closest('.bv-differs')) return;
+    differs = !differs;
+    userApplyFilters();
+    var again = document.querySelector('.bv-differs');   // poga ir uzzīmēta no jauna
+    if (again) again.focus();
+  });
+
   function applyFilters(opts) {
     writeFiltersToUrl();
     renderArchive(true, opts);
@@ -225,8 +288,17 @@
   // applyFilters to nedara: to lieto arī dziļās saites mašīna.
   function userApplyFilters() {
     voteHash.state = 'done';
+    // Vecs #vote- enkurs pēc pārlādes pārrakstītu lietotāja filtrus.
+    if (location.hash.indexOf('#vote-') === 0 && window.history && history.replaceState)
+      history.replaceState(null, '', location.pathname + location.search);
     applyFilters();
   }
+  // Saite uz citu balsojumu tajā pašā lapā (arī «Atpakaļ»).
+  window.addEventListener('hashchange', function() {
+    if (location.hash.indexOf('#vote-') !== 0) return;
+    voteHash.state = 'idle';
+    voteHashStep(true, renderGen);
+  });
 
   // Etiķetē rāda opcijas tekstu, ne data-value (sēdēm/mēnešiem tie atšķiras).
   function optionLabels(selectId) {
@@ -248,7 +320,11 @@
   }
 
   var topicApi = voteSelect('topic-select', selectedTopics, 'Visas tēmas', 'tēmas izvēlētas');
-  var deputyApi = voteSelect('deputy-select', selectedDeputies, 'Visi deputāti', 'deputāti izvēlēti');
+  var deputyApi = voteSelect('deputy-select', selectedDeputies, 'Izvēlies deputātu', 'deputāti izvēlēti',
+    function() {
+      if (selectedDeputies.size !== 1) differs = false;
+      userApplyFilters();
+    });
   var sessionApi = voteSelect('session-select', selectedSessions, 'Visas sēdes', 'sēdes izvēlētas');
   var monthApi = voteSelect('month-select', selectedMonths, 'Visi mēneši', 'mēneši izvēlēti',
     function() {
@@ -314,22 +390,38 @@
     });
   }
 
-  // ── "Tikai dalītie" ───────────────────────────────────────────────
-  // Dalīts = vismaz vienā frakcijā
-  // ar 3+ balsīm vairākums < 80% (bmv1.js::factionIsSplit — VIENA definīcija,
-  // kopīga ar kartītes `is-split` čipu).
+  // ── «Frakcija dalījās» ────────────────────────────────────────────
+  // Vismaz vienā frakcijā ar 3+ nodotām balsīm vairākums < 80 % (bmv1.js::factionIsSplit,
+  // tā pati definīcija, kas rindas «dalījās …»). Ieslēgts filtrs parāda frakciju
+  // čipus; izvēlētās sašaurina.
   var splitToggle = elById('vote-split-toggle');
-  if (splitToggle) {
-    splitToggle.addEventListener('click', function() {
-      splitOnly = !splitOnly;
-      splitToggle.classList.toggle('active', splitOnly);
-      splitToggle.setAttribute('aria-pressed', splitOnly ? 'true' : 'false');
-      userApplyFilters();
+  var splitBox = elById('votes-split-factions');
+  function syncSplit() {
+    splitToggle.setAttribute('aria-pressed', splitOnly ? 'true' : 'false');
+    splitBox.hidden = !splitOnly;
+    splitBox.querySelectorAll('[data-faction]').forEach(function(b) {
+      b.setAttribute('aria-pressed', splitFactions.has(b.dataset.faction) ? 'true' : 'false');
     });
   }
+  function setSplit(on) {
+    splitOnly = on;
+    if (!on) splitFactions.clear();
+    syncSplit();
+  }
+  splitToggle.addEventListener('click', function() {
+    setSplit(!splitOnly);
+    userApplyFilters();
+  });
+  splitBox.addEventListener('click', function(e) {
+    var b = e.target.closest('[data-faction]');
+    if (!b) return;
+    if (!splitFactions.delete(b.dataset.faction)) splitFactions.add(b.dataset.faction);
+    syncSplit();
+    userApplyFilters();
+  });
 
   // ── T14 ķēdes saite ───────────────────────────────────────────────
-  // Kartītes "visi šī dokumenta balsojumi →" meklē pēc dokumenta numura.
+  // Rindas «Visi šī dokumenta balsojumi» meklē pēc dokumenta numura.
   // VISUS pārējos filtrus notīra: saite sola visu ķēdi, tāpēc palicis mēneša
   // vai deputāta filtrs padarītu solījumu nepatiesu.
   function clearAllVoteFilters() {
@@ -337,11 +429,8 @@
     deputyApi.setSelection([]);
     sessionApi.setSelection([]);
     if (monthApi) monthApi.setSelection([]);
-    splitOnly = false;
-    if (splitToggle) {
-      splitToggle.classList.remove('active');
-      splitToggle.setAttribute('aria-pressed', 'false');
-    }
+    differs = false;
+    setSplit(false);
     applySessionOptionVisibility();
   }
 
@@ -357,18 +446,6 @@
     var archive = elById('votes-archive');
     if (archive) archive.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-
-  // Izsekoto politiķu tabula tiek uzbūvēta tikai pirmajā <details> atvēršanā
-  // (bmv1.js::balsojumiTrackedHtml). `toggle` neburbuļo — tāpēc capture.
-  document.addEventListener('toggle', function(e) {
-    var d = e.target;
-    if (!d || !d.classList || !d.classList.contains('vote-tracked')) return;
-    if (!d.open || d.dataset.filled) return;
-    var html = window.balsojumiTrackedHtml(d.dataset.vid);
-    if (!html) return;
-    d.dataset.filled = '1';
-    d.insertAdjacentHTML('beforeend', html);
-  }, true);
 
   // ── Saraksta kārtošana ────────────────────────────────────────────
   // Pogas un rindu kārtas atslēgas (data-o-name/-faction/-ballot) uzbūvē
@@ -401,7 +478,7 @@
   var popState = { seat: null, mode: null, timer: null };
   var lastPointer = '';
   var canHover = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
-  var SEAT_SEL = '.vote-seat[data-p], .vote-mseat[data-p]';
+  var SEAT_SEL = '.vote-seat[data-p]';
 
   function clearPopTimer() {
     if (popState.timer) { clearTimeout(popState.timer); popState.timer = null; }
@@ -417,9 +494,9 @@
     resetPopState();
   }
   function seatInfo(seat) {
-    var card = seat.closest('.vote-card');
-    if (!card || !window.balsojumiSeatInfo) return null;
-    var vid = card.id.slice('vote-'.length);
+    var row = seat.closest('.bv-row');
+    if (!row || !window.balsojumiSeatInfo) return null;
+    var vid = row.dataset.vid;
     var info = window.balsojumiSeatInfo(vid, seat.dataset.p);
     if (info) info.vid = vid;
     return info;
@@ -507,21 +584,36 @@
     applySessionOptionVisibility();
   }
 
-  // Iezīmē #vote-N kartīti, ja tā ir lapā; true = atrasta (stāvoklis → done).
-  // Sauc tikai voteHashStep pēc kartīšu ievietošanas.
+  // Atver un iezīmē #vote-N rindu, ja tā ir lapā; true = atrasta (stāvoklis →
+  // done). Balsojums var būt arī cita jautājuma balsojuma iekšienē (data-rest)
+  // vai aizvērtajā «Sēdes gaita» sadaļā.
   function runVoteHashScroll() {
     if (voteHash.state === 'done') return false;
-    var target = document.getElementById(location.hash.slice(1));
+    var id = location.hash.slice(1);
+    var target = document.getElementById(id);
+    if (!target) {
+      var vid = id.slice('vote-'.length);
+      var parent = Array.prototype.find.call(document.querySelectorAll('#votes-archive-cards .bv-row[data-rest]'), function(r) {
+        return r.dataset.rest.split(',').indexOf(vid) >= 0;
+      });
+      if (parent) {
+        openRow(parent);
+        target = document.getElementById(id);
+      }
+    }
     if (!target) return false;
     voteHash.state = 'done';
-    target.style.outline = '2px solid var(--accent)';
-    target.style.outlineOffset = '4px';
-    setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+    for (var up = target.parentElement; up; up = up.parentElement) {   // «Sēdes gaita», «Pārējie balsojumi»
+      if (up.tagName === 'DETAILS') up.open = true;
+    }
+    openRow(target);
+    target.classList.add('is-target');
+    setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
     return true;
   }
 
   // ── Filtri URL adresē ─────────────────────────────────────────────
-  // Lai atrasto var nosūtīt: ?q=…&tema=…&deputats=…&menesis=…&sede=…&dalitie=1
+  // Lai atrasto var nosūtīt: ?q=…&tema=…&deputats=…&menesis=…&sede=…&dalitie=1&frakcija=…&citadi=1
   // (vairākas vērtības = atkārtots parametrs). replaceState, ne pushState —
   // katrs meklēšanas taustiņš nedrīkst kļūt par soli «Atpakaļ» vēsturē.
   // Citi parametri un #vote- enkurs paliek neskarti.
@@ -536,13 +628,15 @@
     if (!window.history || !history.replaceState) return;
     var p = new URLSearchParams(location.search);
     p.delete('q');
-    p.delete('dalitie');
+    ['dalitie', 'frakcija', 'citadi'].forEach(function(k) { p.delete(k); });
     URL_SELECTS.forEach(function(row) {
       p.delete(row[0]);
       row[2].forEach(function(v) { p.append(row[0], v); });
     });
     if (voteSearchQuery) p.set('q', voteSearchQuery);
     if (splitOnly) p.set('dalitie', '1');
+    splitFactions.forEach(function(f) { p.append('frakcija', f); });
+    if (differs) p.set('citadi', '1');
     var qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
@@ -554,18 +648,23 @@
     URL_SELECTS.forEach(function(row) {
       if (!row[1]) return;
       var known = {};
-      row[1].options.forEach(function(o) { known[o.dataset.value] = true; });
-      row[1].setSelection(p.getAll(row[0]).filter(function(v) { return known[v]; }));
+      // data-alias: sēdes otrais datums, ja tā turpinājās pāri pusnaktij.
+      row[1].options.forEach(function(o) {
+        known[o.dataset.value] = o.dataset.value;
+        if (o.dataset.alias) known[o.dataset.alias] = o.dataset.value;
+      });
+      row[1].setSelection(p.getAll(row[0]).map(function(v) { return known[v]; }).filter(Boolean));
     });
     dropSessionsOutsideMonths();
     applySessionOptionVisibility();
     voteSearchQuery = (p.get('q') || '').trim();
     if (voteSearch) voteSearch.value = voteSearchQuery;
-    splitOnly = p.get('dalitie') === '1';
-    if (splitToggle) {
-      splitToggle.classList.toggle('active', splitOnly);
-      splitToggle.setAttribute('aria-pressed', splitOnly ? 'true' : 'false');
-    }
+    setSplit(p.get('dalitie') === '1');
+    if (splitOnly) p.getAll('frakcija').forEach(function(f) {
+      if (splitBox.querySelector('[data-faction="' + CSS.escape(f) + '"]')) splitFactions.add(f);
+    });
+    syncSplit();
+    differs = p.get('citadi') === '1' && selectedDeputies.size === 1;
   }
 
   // Single rendering path — populate the archive shell immediately. bmv1.js is

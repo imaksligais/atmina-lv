@@ -52,7 +52,7 @@ def _download_chart_js(dest: Path) -> None:
     try:
         import httpx
         resp = httpx.get(
-            "https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js",
+            "https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js",
             follow_redirects=True,
             timeout=30,
         )
@@ -76,7 +76,7 @@ def _download_annotation_plugin(dest: Path) -> None:
     try:
         import httpx
         resp = httpx.get(
-            "https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3/dist/chartjs-plugin-annotation.min.js",
+            "https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js",
             follow_redirects=True,
             timeout=30,
         )
@@ -101,7 +101,7 @@ def _download_d3(dest: Path) -> None:
     try:
         import httpx
         resp = httpx.get(
-            "https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js",
+            "https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js",
             follow_redirects=True,
             timeout=30,
         )

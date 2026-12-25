@@ -341,17 +341,17 @@ def test_bill_card_badge_class_is_kind_not_convocation(db_with_bills):
 
 
 def test_vote_card_bill_link_rendered_client_side():
-    """The vote-card → likumprojekti/<slug>.html internal link.
+    """The vote row → likumprojekti/<slug>.html internal link.
 
     Option-2 (2026-07-17) deleted the SSR vote cards; the vote list is now
-    rendered entirely client-side by assets/bmv1.js::archiveBuildCard, which
+    rendered entirely client-side by assets/bmv1.js::linksHtml, which
     emits the bill link from the compact matrix JSON's `bsl` (bill slug) field.
     The template no longer carries this link, so coverage moves to bmv1.js.
     """
     from pathlib import Path
 
     js = Path("assets/bmv1.js").read_text(encoding="utf-8")
-    # archiveBuildCard builds the internal bill link when a vote carries a slug.
+    # linksHtml builds the internal bill link when a vote carries a slug.
     assert '"likumprojekti/' in js or "'likumprojekti/" in js
 
 

@@ -3,11 +3,11 @@ name: Baiba Braže
 party: Jaunā Vienotība
 role: Saeimas deputāte
 relationship_type: tracked
-positions: 432
+positions: 436
 votes: 222
 contradictions: 0
-mentioned_in: 7511
-last_active: 2026-12-19
+mentioned_in: 7611
+last_active: 2026-12-25
 top_topics:
 - Ukraina un Krievija
 - Aizsardzība un drošība
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (43%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (18%), [[topics/arpolitika|Ārpolitika]] (17%)
-- **30d:** 36 claims, 0.6× bāzes līnija
+- **30d:** 36 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (3 spriedzes), [[persons/janis-dombrava|Jānis Dombrava]] (2 spriedzes), [[persons/edgars-tavars|Edgars Tavars]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

@@ -54,6 +54,7 @@ Centrālais elements ir **JV pozīcija — atšķirīga katrai iniciatīvai**:
 Stabilitātei iniciatīva ir vienīgā pensiju iniciatīva, ko JV monolīti noraidīja (24/24 PRET) — pārējās tika "ielaistas" komisijās ar atturēšanos. Vienlaikus arī PRO un ZZS Stabilitātei iniciatīvai balsoja PRET vai atturējās, kamēr NA un LPV iniciatīvām JV un PRO atturējās bez tieša PRET.
 
 Šī asimetrija norāda uz divām lietām:
+
 1. **JV nav vienotas pozīcijas par 2PL reformu pēc satura** — citādi visās trijās iniciatīvās būtu redzams vienots PAR, PRET vai atturas signāls. Atturēšanās diapazons 14–19 deputātu starpā uzrāda iekšējās domstarpības par to, kas ir pieņemams.
 2. **Stabilitātei iniciatīvas saturs droši vien ir radikālāks** par NA un LPV iniciatīvām — pieprasīta tāda 2PL reforma, ko JV uzskatīja par nepieņemamu pat formālā 1. lasījumā, kamēr NA un LPV varianti tika ielaisti komisijā tālākam darbam.
 

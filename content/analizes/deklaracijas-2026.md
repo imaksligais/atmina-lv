@@ -1,6 +1,6 @@
 ---
 title: "Partiju finansēšana: pilna KNAB analīze"
-description: "30 589 verificēti ziedojumi, 14 partijas, EUR 19M+ — kas finansē Latvijas politiku? Pilna vēsturiskā analīze."
+description: "Kas ziedojis 14 partijām no 2002. gada līdz 2026. gada aprīlim: 30 589 ieraksti par 19,2 milj. € no KNAB datubāzes."
 date: "2026-04-08"
 as_of: "2026-04-08"
 tags: ["KNAB", "ziedojumi", "partiju finanses", "deklarācijas", "cross-reference"]
@@ -12,14 +12,16 @@ image_light: "deklaracijas-2026-light.png"
 
 **Datu avots:** info.knab.gov.lv | **Periods:** 2002–2026
 
+> **Labots 25.12.2026.** Izņemti secinājumi par ģimenēm, saskaņotiem ziedojumiem un politiskajiem blokiem, jo KNAB dati tos nepierāda. Izlaboti četri uzvārdi, 20. vieta ziedotāju tabulā, vairākām partijām ziedojušo skaits, Apvienotā saraksta izdevumu daļa un ZZS ziedojumu koncentrācija. Precizēts, kas ir kopsummā un kur skaitļi ir ziedojumi, nevis ziedotāji. Raksts rāda 2026. gada 8. aprīļa datus; jaunākie skaitļi ir lapā [Partiju finanses](../finanses.html), bet par Saeimas vēlēšanu kampaņu — rakstā [No 2 līdz 28 eiro uz balsi](kampanas-izdevumi-2026.html).
+
 ---
 
 ## 1. Kopējais pārskats
 
 - **30 589 ziedojumi** no KNAB publiskās datubāzes (14 galvenās partijas, bez filtriem)
 - **14 partijas** analizētas (visas Saeimas frakcijas + aktīvākās ārpus Saeimas)
-- **9 137 unikāli ziedotāji**
-- **Kopējā summa: ~EUR 19 167 455** (EUR ieraksti) + **LVL 4 335 187** (vēsturiskie)
+- **9 137 dažādi ziedotāju vārdi** (vienādi vārdi var piederēt dažādiem cilvēkiem)
+- **Kopējā summa: 19 167 455 €**, tajā skaitā 4 335 187 lati, pārrēķināti eiro
 - **323 atmaksas/korekcijas** par kopējo summu EUR −350 822
 - **26 gada pārskati** (2024-2025) un **14 vēlēšanu deklarācijas** analizētas
 
@@ -44,60 +46,46 @@ image_light: "deklaracijas-2026-light.png"
 | 13 | SARAUJ | 72 061 | 163 | 442 |
 | 14 | Stabilitātei! | 66 567 | 458 | 145 |
 
-**Piezīme:** "Zaļais bloks" (ZZS + LZP + LZS) = 9,19M EUR (48 % no kopējā). PRO ir visvairāk ziedotāju (5 662), bet zemākais vidējais ziedojums (113 EUR).
+**Piezīme:** Progresīvajiem ir visvairāk ziedojumu (5 662) un zemākais vidējais ziedojums (113 €).
 
 ---
 
 ## 3. TOP 20 lielākie individuālie ziedotāji
 
+Tabulā ir ziedojumi tikai šīm 14 partijām. Partijas «Vienotība» ziedojumi, ko KNAB uzskaita atsevišķi no JV, nav ieskaitīti.
+
 | # | Persona | Summa (EUR) | Ziedojumi | Partija(-s) |
 |---|---------|-------------|-----------|-------------|
 | 1 | Olafs Berķis | 131 575 | 11 | JV, LA |
 | 2 | Edgars Čeporjus | 129 522 | 25 | LA, LRA |
-| 3 | Ainārs Šcipčinskis | 116 995 | 9 | JV, LA |
+| 3 | Ainārs Ščipčinskis | 116 995 | 9 | JV, LA |
 | 4 | Augusts Brigmanis | 108 163 | 158 | LZS, ZZS |
 | 5 | Andris Ameriks | 101 726 | 9 | GKR |
 | 6 | Aleksandrs Brandavs | 101 090 | 10 | GKR |
 | 7 | Aivars Lembergs | 99 941 | 11 | LZP, LZS, ZZS |
-| 8 | Elmārs Šveders | 95 412 | 25 | LZS, ZZS |
+| 8 | Elmārs Švēde | 95 412 | 25 | LZS, ZZS |
 | 9 | Jānis Berķis | 87 000 | 8 | LA |
 | 10 | Roberts Zīle | 84 445 | 47 | NA |
 | 11 | Andrejs Feldmanis | 78 458 | 7 | GKR |
-| 12 | Dace Puce | 76 608 | 21 | JV, LA |
+| 12 | Dace Pūce | 76 608 | 21 | JV, LA |
 | 13 | Jeļena Pankeviča | 74 240 | 13 | LA |
 | 14 | Kārlis Boldiševics | 73 531 | 60 | LZS, ZZS |
 | 15 | Uldis Mierkalns | 72 429 | 7 | LA |
 | 16 | Jānis Bergs | 71 772 | 5 | JV, PRO |
 | 17 | Aleksandrs Krjačeks | 70 458 | 6 | GKR |
 | 18 | Iveta Grigule | 65 198 | 25 | LZP, LZS, ZZS |
-| 19 | Oļegs Fils | 64 400 | 5 | GKR, LPV, ZZS |
-| 20 | Andris Bērziņš | 63 529 | 82 | GKR, LZS, ZZS |
+| 19 | Oļegs Fiļs | 64 400 | 5 | GKR, LPV, ZZS |
+| 20 | Ričards Zakss | 63 497 | 12 | LZP, ZZS |
 
 ---
 
-## 4. Ģimeņu ziedojumu modeļi
+## 4. Starppartiju ziedotāji
 
-| Uzvārds | Partija | Kopā EUR | Locekļi |
-|---------|---------|----------|---------|
-| Berķis | LA | 240 500 | Olafs (112K), Jānis (87K), Nauris (41,5K) |
-| Čeporjus | LA | 129 722 | Edgars (129K), Andis (500) |
-| Puce | LA | 119 696 | Juris (62K), Dace (48K), Jānis (10K) |
-| Ameriks | GKR | 106 885 | Andris (102K), Agris (5K) |
-| Dandzbergs | MMN | 61 200 | 4 locekļi pa ~15K katrs |
-
-Berķu ģimene — lielākais ģimenes ziedotājs Latvijā, ceturtdaļmiljons vienai partijai. Dandzbergi finansē 45 % no MMN.
+1 015 personas (11 %) ziedojušas vismaz divām no šīm partijām. Piemēram, Arkādijs Suharenko ziedojis 5 partijām (kopā ap 55 000 €), Oļegs Fiļs — 3 partijām (64 400 €).
 
 ---
 
-## 5. Starppartiju ziedotāji
-
-1 073 personas (11,7 %) ziedojušas 2+ partijām. Lielākā daļa — iekšienē politisko bloku (JV↔LA, ZZS↔LZP↔LZS).
-
-Ievērojami: Arkādijs Suharenko — 54 900 EUR 5 partijām. Oļegs Fils — 64 400 EUR 3 partijām.
-
----
-
-## 6. Finanšu veselība 2025
+## 5. Finanšu veselība 2025
 
 | Partija | Ieņēmumi | Izdevumi | Neto | Nauda | Valsts % |
 |---------|----------|---------|------|-------|----------|
@@ -115,39 +103,26 @@ Ievērojami: Arkādijs Suharenko — 54 900 EUR 5 partijām. Oļegs Fils — 64
 | GKR | 67 293 | 93 006 | −25 713 | 1 626 | 0,0 % |
 | MMN | 24 505 | 26 303 | −1 798 | 3 | 0,0 % |
 
-**Izcēlumi:** JV — 760 EUR kontā. LA — 31 EUR. Tikai SARAUJ beidza ar pozitīvu neto.
+**Izcēlumi:** JV gadu beidza ar 760 € naudas atlikumu, LA — ar 31 €. No tabulas partijām tikai SARAUJ ieņēmumi pārsniedza izdevumus.
 
 ---
 
-## 7. Koordinētu ziedojumu modeļi
+## 6. Vienādi mazie ziedojumi
 
-### 7.1. "8 800 EUR klubs" (Latvijas attīstībai)
-
-7 ziedotāji: Pankeviča (jan), Teličens (mar), Esterkins (mai), Zuzāns (aug), Vilkoite (aug), Krieķis (aug), Ļebedevs (nov) — visi tieši 8 800 EUR 2025. gadā.
-
-### 7.2. GKR trio
-
-Dubskis (4.apr), Jasinskis (8.apr), Češeva (15.apr) — 3 × 13 500 EUR = 40 500 EUR 11 dienās.
-
-### 7.3. LZS 15 EUR mašīna
-
-1 141 ziedojumi par tieši 15 EUR no 509 ziedotājiem. Pīķis: 65 cilvēki 2025.03.17.
-
-### 7.4. LPV 35 EUR blics
-
-49 ziedotāji 4.–5. jūnijā 2025, katrs tieši 35 EUR.
+- **LZS:** 1 141 ieraksts pa 15 € ar 509 dažādiem ziedotāju vārdiem, no tiem 65 ieraksti 17.03.2025.
+- **LPV:** 49 maksājumi pa 35 € divās dienās, 04.06.2025. un 05.06.2025.
 
 ---
 
-## 8. Caurspīdīguma problēmas
+## 7. Izdevumi un ieņēmumi
 
-- AS 85 % izdevumu "citi izdevumi" (730K) ar nulli biedru naudām
-- Stabilitātei! negatīvs kapitāls (−94 566) bet saņem 539K no valsts
-- Kampaņu svira: Stabilitātei! 20,7x, AS 16,6x, PRO 8,1x, ZZS 7,5x, JV 5,9x
+- **AS:** 83 % izdevumu (730 187 €) gada pārskatā ir rindā «Citi izdevumi». AS ir partiju apvienība, un [likums](https://likumi.lv/ta/id/36189-politisko-organizaciju-partiju-finansesanas-likums) (7.⁴ pants) ļauj apvienībai valsts finansējumu nodot dalībpartijai. Biedru naudas AS pārskatā nav.
+- **Stabilitātei!:** saistības gada beigās pārsniedza aktīvus par 94 566 €. No valsts partija 2025. gadā saņēma 538 873 €.
+- **2025. gada pašvaldību vēlēšanas:** kampaņas izdevumi pārsniedza deklarācijā norādītos kampaņas ieņēmumus Stabilitātei! 20,7 reizes, AS 16,6, PRO 8,1, ZZS 7,5 un JV 5,9 reizes.
 
 ---
 
-## 9. Ziedojumu koncentrācija
+## 8. Ziedojumu koncentrācija
 
 | Partija | Top 3 (%) | Top 10 (%) |
 |---------|-----------|------------|
@@ -156,14 +131,15 @@ Dubskis (4.apr), Jasinskis (8.apr), Češeva (15.apr) — 3 × 13 500 EUR = 40�
 | GKR | 21,2 % | 38,8 % |
 | SARAUJ | 20,4 % | 44,5 % |
 | PRO | 14,9 % | 34,6 % |
-| ZZS | 3,5 % | 8,2 % |
+| ZZS | 3,5 % | 7,9 % |
 
 ---
 
-## 10. Datu avoti un metodoloģija
+## 9. Datu avoti un metodoloģija
 
 - KNAB ziedojumu datubāze (info.knab.gov.lv) — 14 partiju HTML lapas ar visiem ierakstiem (bez datumu/summu filtriem)
 - KNAB gada pārskati (XLSX) — 2024 un 2025 finanšu pārskati
 - KNAB vēlēšanu deklarācijas (XLSX) — pēdējo vēlēšanu kampaņu deklarācijas
 - Visi EUR kopējie apjomi verificēti pret KNAB footer kopsummām
+- Ziedotāju tabulā un pie vairākām partijām ziedojušajiem cilvēki nošķirti pēc vārda un KNAB publicētās personas koda daļas
 - LVL konvertēts ar fiksēto kursu 1 LVL = 1,42288 EUR

@@ -2,7 +2,7 @@
  * Analīžu lapas skripts (analizes.html).
  * Source: assets/anv1.js → copied to output/atmina/assets/anv1.js.
  *
- * - Cilņu pārslēgšana (Dienas pārskati / Atradumi / Sintēzes / Tematiskās / Tendences)
+ * - Cilņu pārslēgšana (Pārskati / Atradumi / Sintēzes / Tematiskās / Tendences)
  *   ar deleģētu klikšķi uz [data-anal-tab] (nav inline onclick — strikts CSP)
  *   un tastatūru (assets/tabs-v1.js, ielādēts pirms šī faila).
  * - URL-hash dziļsaite (#atradumi / #tematic / #sintezes / #daily / #trends).

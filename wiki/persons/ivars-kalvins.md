@@ -14,6 +14,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 6 claims, 1.1× bāzes līnija
+- **30d:** 5 claims, 0.8× bāzes līnija
 - **Spriedzes:** [[persons/anda-caksa|Anda Čakša]] (1 spriedze)
 <!-- /SYNC-AUTO -->

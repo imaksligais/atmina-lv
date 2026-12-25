@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 9 claims
+- **30d:** 8 claims
 - **Spriedzes:** [[persons/atis-svinka|Atis Švinka]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

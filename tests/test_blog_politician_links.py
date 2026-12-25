@@ -135,8 +135,8 @@ def test_daily_brief_links_that_days_politicians_only(db_path, tmp_path, capfd):
     assert page.count('class="pol-link"') == 4
     assert '<a class="pol-link" href="../politiki/anna-berzina.html"' in page
     assert f"</a> runāja. {SPOKE} atkārtoja." in page
-    # Tabulas šūna, skeleta otrais zars un tikai-pretrunas cilvēks.
-    assert '<td data-label="Politiķis"><a class="pol-link" href="../politiki/karlis-ozols.html"' in page
+    # «Visvairāk runāja» rinda (no tabulas), skeleta otrais zars un tikai-pretrunas cilvēks.
+    assert '<span class="bp-name"><a class="pol-link" href="../politiki/karlis-ozols.html"' in page
     assert '<a class="pol-link" href="../politiki/laura-kalnina.html"' in page
     assert '<a class="pol-link" href="../politiki/peteris-vitols.html"' in page
     # Cits datums, atsaukta pretruna, kandidāts, needs_review — bez saites.

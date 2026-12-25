@@ -166,7 +166,8 @@ def _balsojumi(out: Path) -> None:
     from tests.test_balsojumi_readability import _FIXTURE
 
     _write(out / "balsojumi.html", _env().get_template("balsojumi.html.j2").render(
-        **dict(_MINIMAL_CTX, metrics=dict(_MINIMAL_CTX["metrics"], total=7))))
+        **dict(_MINIMAL_CTX, metrics=dict(_MINIMAL_CTX["metrics"], total=7),
+               vote_topics=["Budžets un finanses", "Droni", "Sociālā politika"])))
     data = json.loads(json.dumps(_FIXTURE))
     for v in data["votes"]:
         v["url"] = f"https://titania.saeima.lv/v/{v['vid']}"
@@ -264,13 +265,19 @@ MEASURE = r"""(sel) => [...document.querySelectorAll(sel)].filter(e => {
 
 # (lapa, cilne vai None, gaidāmais selektors pirms mērīšanas, mērķu selektori, min. saucējs)
 CASES = [
-    ("balsojumi", "balsojumi.html", None, ".vote-card .vote-who",
-     ".vote-links a, .vote-who", 20),
+    ("balsojumi", "balsojumi.html", ".bv-row > summary", ".bv-row .vote-who",
+     ".vote-links a, .vote-who, .bv-row > summary, .bv-sitting > summary", 5),
     ("x", "x.html", None, ".xv1-item",
      ".xv1-item-at, .xv1-item-party, .xv1-item-topic, .xv1-item-link, .xv1-tab", 9),
-    ("personas", "personas.html", None, ".pnv1-card",
-     "a.pnv1-card-stat, a.pnv1-card-x, .pnv1-card-activity, .pnv1-card-source,"
-     " .pnv1-search-input", 14),
+    # Atvērta vairākatlases izvēlne: rindas bija 36 px, «Notīrīt» 34, meklētājs 32.
+    ("izvelne", "balsojumi.html", "#topic-trigger", ".multi-select.open .multi-select-option",
+     ".multi-select.open :is(.multi-select-option, .multi-select-search, .multi-select-clear)", 5),
+    ("x-izvelne", "x.html", "#xv1-persona-select .xv1-select-trigger",
+     ".xv1-select.open .xv1-select-option",
+     ".xv1-select.open :is(.xv1-select-option, .xv1-select-search, .xv1-select-clear)", 3),
+    ("personas", "personas.html", None, ".pnv1-row",
+     ".pnv1-name, .pnv1-search-input, .pnv1-mobile-toggle,"
+     " #pnv1-sort-select .multi-select-trigger", 6),
     ("partijas", "partijas.html", None, ".party-card",
      ".party-card-link, .party-card-social a, .filter-btn", 8),
     ("mediji", "mediji.html", None, ".party-card", ".party-card-link", 2),

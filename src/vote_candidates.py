@@ -33,6 +33,7 @@ from src.party_contradictions import ensure_vec, is_procedural, lexical_overlap
 
 CACHE_PATH = Path("data/_bill_vectors.npz")
 DEFAULT_TOP = 10
+PROCEDURAL_TOP = 5  # tikai procedūras ķēdes atsevišķā blokā pie katras pozīcijas
 COSINE_WEIGHT = 0.75
 LEXICAL_WEIGHT = 0.25
 TOPIC_BONUS = 0.03
@@ -177,9 +178,10 @@ def shortlist(
 
     Likumprojekts, ko pozīcija nosauc ar numuru (`stance`, `quote` vai `reasoning`), iet
     VIRS ranga saraksta ar `named=True` — bet tikai tad, ja deputātam tur ir paša nodota
-    balss. Ja visa ķēde ir procedūra, `procedural_only=True` (T14: tā nav balss pēc būtības);
-    nenosauktas procedūras ķēdes sarakstā joprojām nenonāk. Nosauktie bez paša balss ir
-    `named_without_ballot`.
+    balss. Ja visa ķēde ir procedūra, `procedural_only=True` (T14: tā nav balss pēc būtības).
+    Nenosauktas ķēdes, kur deputāts balsoja tikai nodošanā komisijām vai iekļaušanā darba
+    kārtībā, ir ATSEVIŠĶI `procedural_bills` (kopš 2026-12-23; līdz tam 998/Lm14, 826/Lp14
+    u. c. atrada tikai SQL). Nosauktie bez paša balss ir `named_without_ballot`.
 
     Atgriež `{"positions": [...], "stats": {...}}`; `stats` ir saucēji — cik likumprojektu
     bija izvēlē un cik pozīciju izlaistas bez vektora vai datuma.
@@ -207,12 +209,15 @@ def shortlist(
         named = [k for k in mentioned if k in cast]
         stats["named"] += len(named)
         scores = {}
+        referred = {k: kind for k, v in cast.items() if not bills[k]["substantive"] and k not in named
+                    and (kind := next((x for b in reversed(v) if (x := _referral_kind(b["motif"]))), None))}
         for key, own in cast.items():
-            if key in ballots or key in named:
+            if key in ballots or key in named or key in referred:
                 b = bills[key]
                 days = min((d for d in (_days_apart(pos["stated_at"], v["vote_date"]) for v in own) if d is not None), default=None)
                 scores[key] = score(float(np.dot(vec, vectors[key])), lexical_overlap(text, b["text"]), b["topic"] == pos["topic"], days)
-        ranked = sorted(((s, key) for key, s in scores.items() if key not in named), reverse=True)[:top]
+        ranked = sorted(((s, key) for key, s in scores.items() if key not in named and key not in referred), reverse=True)[:top]
+        procedural = sorted(((scores[k], k) for k in referred), reverse=True)[:PROCEDURAL_TOP]
         out.append({
             "claim_id": cid, "topic": pos["topic"], "stated_at": pos["stated_at"], "stance": pos["stance"],
             "quote": pos["quote"],
@@ -221,6 +226,8 @@ def shortlist(
                        "ballots": cast[key], **mark}
                       for key, mark in [(k, {"named": True, "procedural_only": not bills[k]["substantive"]}) for k in named]
                       + [(key, {}) for _, key in ranked]],
+            "procedural_bills": [{"key": key, "score": round(s, 3), "topic": bills[key]["topic"], "text": bills[key]["text"],
+                                  "ballots": cast[key], "procedural": referred[key]} for s, key in procedural],
         })
     return {"positions": out, "stats": stats}
 

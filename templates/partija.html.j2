@@ -207,7 +207,7 @@
       <div class="topic-tag">{{ t.topic }}</div>
       <div style="margin-top:0.5rem; font-size:0.9rem;">{{ t.description }}</div>
       {% if t.source_url %}<a href="{{ t.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link">Avots ↗</a>{% endif %}
-      {% if t.target_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link">Atbilde ↗</a>{% endif %}
+      {% if t.target_url and t.target_url != t.source_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link">Otrs avots ↗</a>{% endif %}
     </div>
     {% endfor %}
     {% else %}
@@ -227,10 +227,6 @@
       <div class="stat-card">
         <div class="stat-value">{{ knab_summary.donor_count }}</div>
         <div class="stat-label">Ziedotāji</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ knab_summary.alert_count }}</div>
-        <div class="stat-label">Brīdinājumi</div>
       </div>
     </div>
     <a href="../finanses.html" class="chip filter-btn">Skatīt pilnu finanses lapu →</a>

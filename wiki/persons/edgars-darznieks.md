@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (19%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (12%), [[topics/valsts-parvalde|Valsts pārvalde]] (12%)
-- **30d:** 6 claims, 1.2× bāzes līnija
+- **30d:** 6 claims, 1.3× bāzes līnija
 <!-- /SYNC-AUTO -->

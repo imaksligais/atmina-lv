@@ -11,11 +11,11 @@ apgalvotu noraidījumu, kāda nav — tas ir tieši tā klase, kas jau vienreiz
 uzrakstīja "None" sarkanā (labots 2026-08-17). Šie testi piesien trešo zaru.
 
 Virsmas: `templates/index.html.j2` (SSR jaunāko balsojumu tabula) — šeit; un
-`assets/bmv1.js` saraksta kartītes iznākums (`resultDotClass()`) — izpildīts
+`assets/bmv1.js` saraksta kartītes iznākums (`resultClass()`) — izpildīts
 node vidē `tests/test_balsojumi_readability.py::test_unknown_result_never_renders_a_red_badge`.
 Agrākais `resultBadgeClass()` grep tests (Matricas detaļu panelis) izņemts
 2026-10-16 kopā ar Matricu; aizstājēja pārklājums pierādīts ar mutāciju
-(`resultDotClass` neitrālais zars → "is-fail" → readability tests krīt).
+(`resultClass` neitrālais zars → "is-fail" → readability tests krīt).
 """
 
 from pathlib import Path

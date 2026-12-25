@@ -3,7 +3,7 @@
 {% set assets_prefix = "../" %}
 {% from "_macros.html.j2" import pagehead, prv2_card, share_buttons %}
 
-{% block title %}{{ c.politician_name }} · {{ c.severity_lv }}{% if c.topic %} — {{ c.topic }}{% endif %}{% endblock %}
+{% block title %}{{ c.politician_name }} · {{ c.severity_lv }}{% if c.headline or c.topic %} — {{ c.headline or c.topic }}{% endif %}{% endblock %}
 {% block description %}{% if c.summary %}{{ c.summary|word_trunc(160) }}{% else %}{{ c.politician_name }} — {{ c.severity_lv }}{% if c.topic %} par {{ c.topic }}{% endif %}.{% endif %}{% endblock %}
 
 {% block og_title %}{{ c.politician_name }}: {{ c.topic or "pretruna" }}{% endblock %}

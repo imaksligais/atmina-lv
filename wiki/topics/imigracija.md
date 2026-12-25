@@ -1,10 +1,10 @@
 ---
 topic: Imigrācija
-positions: 975
+positions: 997
 votes: 22525
-politicians: 104
+politicians: 105
 contradictions: 0
-last_activity: '2026-12-21 00:00:00'
+last_activity: '2026-12-25 00:00:00'
 top_politicians:
 - '[[persons/janis-dombrava|Jānis Dombrava]]'
 - '[[persons/andris-velps|Andris Velps]]'

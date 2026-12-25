@@ -234,6 +234,10 @@ IBE010:
     hash: 1c585899
     iemesls: aizbraukušo atgriešana
     rada: true
+  778413:
+    hash: b45a9ef2
+    iemesls: atgriešanās no emigrācijas tikai pieminēta
+    rada: false
 IKP010:
   276:
     hash: 60d9aa93
@@ -347,6 +351,10 @@ IRS010m:
   767886:
     hash: fe4c585a
     iemesls: par nodokļu atvieglojumu ģimenēm
+    rada: false
+  778401:
+    hash: 729d1c1f
+    iemesls: par citas valsts datiem
     rada: false
 ISP010c:
   20746:
@@ -525,6 +533,42 @@ NNI030:
   778000:
     hash: 293c9311
     iemesls: pabalstu ietekme uz ienākumu nevienlīdzību ģimenēm ar bērniem
+    rada: true
+  778323:
+    hash: fa9ee778
+    iemesls: nevienlīdzības mazināšana kā mērķis
+    rada: true
+  778324:
+    hash: d6e178ca
+    iemesls: galvenā tēma ir talantu atbalsts un mecenātisms
+    rada: false
+  778325:
+    hash: eabb5874
+    iemesls: par OECD ziņojumu kopumā, ne par nevienlīdzību Latvijā
+    rada: false
+  778417:
+    hash: 6fad9a87
+    iemesls: par Bībeles argumentu, ne par nevienlīdzību Latvijā
+    rada: false
+  778427:
+    hash: 074682e4
+    iemesls: nevienlīdzības mazināšana kā mērķis
+    rada: true
+  778428:
+    hash: 6f3cd770
+    iemesls: kuru nevienlīdzību mazināt un kuru ne
+    rada: true
+  778436:
+    hash: b445d38b
+    iemesls: galvenā tēma ir vidusšķiras veidošanās; nevienlīdzība ir pretstats
+    rada: false
+  778444:
+    hash: 9e5e6ecc
+    iemesls: nevienlīdzības mazināšanas mērķis un sekas
+    rada: true
+  778450:
+    hash: '70861425'
+    iemesls: kad nevienlīdzību mazināt un kad ne
     rada: true
 NVA011m:
   14453:
@@ -763,6 +807,10 @@ PCI021m:
   768011:
     hash: eb03c644
     iemesls: par pasaules ekonomiku
+    rada: false
+  778380:
+    hash: 3e081e28
+    iemesls: galvenā tēma ir algu fonda iesaldēšana; inflācija ir fons
     rada: false
 VFV050:
   18:

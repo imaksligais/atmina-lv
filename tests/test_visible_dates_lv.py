@@ -33,8 +33,8 @@ GROUPS = [
     ("pretrunas.html", ".prv2-foot-meta", LV),
     ("pretrunas/*.html", ".prv2-pane-meta time", LV),
     ("pretrunas/*.html", ".prv2-foot-meta", LV),
-    ("politiki/*.html", ".profile-feed-meta > span:last-child", LV),
-    ("politiki/*.html", ".saites-card-date", LV),
+    ("politiki/*.html", ".profile-feed-date", LV),
+    ("politiki/*.html", ".pp-person-date[datetime]", LV),
     ("politiki/*.html", "td[style*='nowrap']", LV),
     ("politiki/*.html", ".prv2-pane-meta time", LV),
     ("partijas/*.html", ".party-activity-date", LV),
@@ -49,13 +49,13 @@ GROUPS = [
     ("index.html", ".analysis-feat-date", LV),
     ("analizes.html", ".analysis-feat-date", LV),
     ("analizes.html", ".ctx-date", LV),
-    ("blog/*.html", ".brief-pagehead-date", LV),
+    ("blog/*.html", ".bd-meta > span", LV),
     ("blog/*.html", ".brief-footnav-link", LV),
     ("blog.html", ".blog-entry .date", LV),
     # .blog-entry h2 kopš 2026-11-26 rāda pārskata virsrakstu bez datuma — grupa izņemta.
     ("mediji/*.html", ".recent-date", LV),
     ("mediji/*.html", ".fact-foot .muted", LV),
-    ("zinas.html", ".news-card div[style*='font-size:0.82rem'] > span:first-child", LV),
+    ("zinas.html", ".news-card .news-date", LV),
     ("x.html", ".xv1-item-when", LV_SHORT),
 ]
 

@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 2
 votes: 254
 contradictions: 0
-mentioned_in: 62
+mentioned_in: 63
 last_active: 2026-12-03
 top_topics:
 - Saeimas darbs

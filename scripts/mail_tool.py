@@ -6,7 +6,7 @@ Atslēgas: MAIL_USER, MAIL_PASSWORD, IMAP_HOST, IMAP_PORT, SMTP_HOST, SMTP_PORT,
     .venv/Scripts/python.exe scripts/mail_tool.py inbox [--n 10]
     .venv/Scripts/python.exe scripts/mail_tool.py read <uid>
     .venv/Scripts/python.exe scripts/mail_tool.py send --to X --subject S --body-file F [--cc Y] --yes
-    .venv/Scripts/python.exe scripts/mail_tool.py remind      # SessionStart hook: atgādina, ja šodien `inbox` nav skatīts
+    .venv/Scripts/python.exe scripts/mail_tool.py remind      # SessionStart hook: atgādina, ja ir jaunas vēstules un šodien `inbox` nav skatīts
 
 `inbox` atzīmē skatīšanas dienu un lielāko uid failā `.scratch/mail_state.json`.
 
@@ -89,7 +89,7 @@ def cmd_inbox(cfg, n: int) -> None:
 
 
 def cmd_remind() -> None:
-    """SessionStart hook: klusē, ja šodien jau skatīts; tīkla kļūda nav fatāla."""
+    """SessionStart hook: klusē, ja šodien jau skatīts vai jaunu vēstuļu nav; tīkla kļūda (`?`) nav fatāla."""
     st = _state()
     now = dt.datetime.now()
     if st.get("last_check") == now.date().isoformat():
@@ -105,6 +105,8 @@ def cmd_remind() -> None:
         m.logout()
     except Exception:
         pass
+    if new == 0:
+        return
     print(f"[atgādinājums] redakcija@atmina.lv šodien vēl nav skatīta; jaunas vēstules kopš pēdējās reizes: {new}. "
           "Pasaki operatoram un piedāvā palaist `scripts/mail_tool.py inbox`.")
 

@@ -7,7 +7,7 @@ relationship_type: tracked
 positions: 82
 votes: 3849
 contradictions: 0
-mentioned_in: 682
+mentioned_in: 689
 last_active: 2026-12-20
 top_topics:
 - Degviela un enerģētika
@@ -19,6 +19,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/degviela-un-energetika|Degviela un enerģētika]] (32%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (10%), [[topics/valsts-parvalde|Valsts pārvalde]] (7%)
-- **30d:** 17 claims, 5.7× bāzes līnija
+- **30d:** 14 claims, 3.1× bāzes līnija
 - **Spriedzes:** [[persons/maris-kucinskis|Māris Kučinskis]] (1 spriedze)
 <!-- /SYNC-AUTO -->

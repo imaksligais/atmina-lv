@@ -798,6 +798,40 @@ def _match_politician_from_url(url: str) -> int | None:
     return match_politician(name_from_url)
 
 
+# "Vārds Uzvārds: Virsraksts" — the byline form of opinion pieces and interviews.
+_TITLE_AUTHOR = re.compile(r'\s*[«"„“]?([^:]{5,45}?)\s*:\s')
+
+
+def _match_author_from_title(title: str | None, text: str) -> int | None:
+    """The person whose exact full name opens the title («Jana Simanovska: …»).
+
+    An author writes in the first person, so the article body often never names
+    them and match_politicians() finds nobody (backlog/matcher.md, 2026-12-24).
+    People only: «Valsts kontrole: …» may be another country's institution. The
+    rest of the title is not scanned — a name there is a topic, not the author.
+    """
+    m = _TITLE_AUTHOR.match(title or "")
+    if not m:
+        return None
+    db = get_db()
+    try:
+        rows = db.execute(
+            "SELECT id, name, negative_patterns FROM tracked_politicians "
+            "WHERE relationship_type IN ('tracked', 'neutral')"
+        ).fetchall()
+    finally:
+        db.close()
+    name = m.group(1).casefold()
+    hits = [r for r in rows if " " in r["name"] and r["name"].casefold() == name]
+    if len(hits) != 1:
+        return None
+    patterns = json.loads(hits[0]["negative_patterns"] or "[]")
+    haystack = f"{title}\n{text}".casefold()
+    if any(p.casefold() in haystack for p in patterns):
+        return None
+    return hits[0]["id"]
+
+
 def match_politicians(
     text: str, veto_log: list[dict] | None = None
 ) -> list[tuple[int, str]]:

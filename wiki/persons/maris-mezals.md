@@ -22,6 +22,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (24%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (8%), [[topics/valsts-parvalde|Valsts pārvalde]] (7%)
-- **30d:** 11 claims, 1.1× bāzes līnija
+- **30d:** 11 claims, 1.2× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (4 spriedzes), [[persons/baiba-braze|Baiba Braže]] (3 uzbrukumi), [[persons/evika-silina|Evika Siliņa]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

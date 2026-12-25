@@ -1,10 +1,10 @@
 ---
 topic: Koalīcija un partijas
-positions: 1473
+positions: 1476
 votes: 4750
 politicians: 149
-contradictions: 10
-last_activity: '2026-12-21 00:00:00'
+contradictions: 9
+last_activity: '2026-12-25 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/andris-suvajevs|Andris Šuvajevs]]'

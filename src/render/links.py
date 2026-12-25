@@ -20,8 +20,8 @@ from typing import Any
 
 from src.render._common import (
     CLAIM_TYPE_LABEL,
+    PUBLIC_OPPONENT_WHERE,
     TENSION_BADGE,
-    TENSIONS_CAP,
     TENSION_LINK_CLASS,
     TENSION_TYPE_LV,
     _date_sort_key,
@@ -33,7 +33,7 @@ from src.render._common import (
     vote_alignment_data,
 )
 from src.render._common.enrich import ballot_line
-from src.render.politicians_tabs import VOTE_ALIGN_MIN_SHARED, _vote_alignment_for
+from src.render.politicians_tabs import VOTE_ALIGN_MIN_SHARED, _lead_by, _vote_alignment_for
 from src.render.votes_matrix import presence_motif_exclusion_sql
 
 logger = logging.getLogger(__name__)
@@ -85,28 +85,23 @@ def _pair_group(party: str | None, rel: str | None) -> str:
 def _party_pairs(tensions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Group tensions by party → undirected politician pairs (default Saites view).
 
-    Parties alphabetical (``""`` → last, shown as «Bez partijas»), pairs newest
+    Parties alphabetical (``""`` → last, shown as «Partija nav norādīta»), pairs newest
     first by ``last`` (the LV day WE recorded it, not the event date). A
     cross-party pair is listed under BOTH parties; ``count`` is the party's
     tension rows at either end. Known MVP limit: a pair's parties come from its
     first (newest) row, so a party switcher's pair shows under one party only.
     Rows without both pids (hand-built test dicts) are skipped — no anchor.
 
-    The pair link opens the profile whose Saites tab actually SHOWS the pair:
-    a profile lists only its newest ``TENSIONS_CAP`` tensions, and only a shown
-    card carries ``id="saites-<pid>"``. Prefer a side where the pair is among
-    those; otherwise the side with fewer tensions, and the link opens just the
-    Saites tab (2026-10-18 prod: 29 → 6 of 288 pairs had no card). Assumes ``tensions`` is newest-first, as
-    ``_fetch_tensions`` returns it.
+    The pair link opens ``politiki/<slug>.html#saites-<pid>`` on the side with
+    fewer statements, where the row is easier to find. Every pair has a row in
+    both profiles (no cap since 2026-12-24). Assumes ``tensions`` is
+    newest-first, as ``_fetch_tensions`` returns it.
     """
-    per_pid: dict[int, list[frozenset]] = {}
+    per_pid: Counter = Counter()
     for t in tensions:
         if t.get("source_pid") is None or t.get("target_pid") is None:
             continue
-        k = frozenset((t["source_pid"], t["target_pid"]))
-        per_pid.setdefault(t["source_pid"], []).append(k)
-        per_pid.setdefault(t["target_pid"], []).append(k)
-    shown = {pid: set(keys[:TENSIONS_CAP]) for pid, keys in per_pid.items()}
+        per_pid.update((t["source_pid"], t["target_pid"]))
     pairs: dict[frozenset, dict[str, Any]] = {}
     party_count: dict[str, int] = {}
     party_types: dict[str, dict[str, int]] = {}
@@ -129,17 +124,15 @@ def _party_pairs(tensions: list[dict[str, Any]]) -> list[dict[str, Any]]:
         t = p["src"]
         sides = [(t["source_pid"], t["source_name"], t["source_slug"]),
                  (t["target_pid"], t["target_name"], t["target_slug"])]
-        key = frozenset((t["source_pid"], t["target_pid"]))
-        sides.sort(key=lambda s: (key not in shown[s[0]], len(per_pid[s[0]])))
+        sides.sort(key=lambda s: per_pid[s[0]])
         (a_pid, a_name, a_slug), (b_pid, b_name, _) = sides
-        # Pāris nevienā profilā neietilpst griestos → kartītes nav; saite atver
-        # tikai Saites cilni (`anchor` = "saites"), nevis mērķi bez elementa.
         row = {"a_name": a_name, "a_slug": a_slug, "b_name": b_name,
                "pids": (a_pid, b_pid),
                "type_label": TENSION_TYPE_LV.get(t["tension_type"], t["tension_type"]),
-               "anchor": f"saites-{b_pid}" if key in shown[a_pid] else "saites",
+               "anchor": f"saites-{b_pid}",
                # `src` = pāra jaunākais ieraksts: tā apraksts un veids (malas krāsa).
-               "desc": t.get("description") or "",
+               # `by` = runātājs: saite var sākties ar otru cilvēku (48 no 479 pāriem).
+               "desc": t.get("description") or "", "by": _lead_by(t),
                "tone": TENSION_LINK_CLASS.get(t["tension_type"], ""),
                "types": [
                    {"label": TENSION_TYPE_LV.get(tt, tt),
@@ -325,8 +318,8 @@ def _fetch_graph_data(db: sqlite3.Connection) -> dict[str, Any]:
         })
 
     # Balsojumu sakritība: NAV pastāvīgas līnijas. Katram mezglam viņa 3
-    # visvairāk un 3 vismazāk sakrītošie kolēģi (tā pati funkcija un skaitļi
-    # kā profila Saites cilnē); sav1.js tās zīmē tikai izvēlētajam mezglam.
+    # visvairāk un 3 vismazāk sakrītošie kolēģi (profila Saites cilne
+    # rāda visus, pa partijām); sav1.js tās zīmē tikai izvēlētajam mezglam.
     # Globālais top/bottom N bija koalīcijas 99 % pāri un viens atkārtots
     # fakts apakšā (prod 2026-11-22, plāns docs/plans/2026-11-22-saites-v2-posms1-plans.md).
     align = vote_alignment_data(db)
@@ -371,12 +364,11 @@ def render_links(
     # Position claims grouped by politician (for graph detail panel).
     # Vote rows are excluded — the detail panel shows rhetorical stances,
     # not procedural votes.
-    claims_rows = db.execute("""
-        SELECT c.opponent_id, c.topic, c.stance, c.confidence, c.salience,
-               c.source_url, c.stated_at
-        FROM claims c
-        WHERE c.claim_type = 'position'
-        ORDER BY c.stated_at DESC
+    claims_rows = db.execute(f"""
+        SELECT opponent_id, topic, stance, confidence, salience, source_url, stated_at
+        FROM claims
+        WHERE claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}
+        ORDER BY stated_at DESC
     """).fetchall()
     claims_by_pid: dict[int, list[dict]] = {}
     for r in claims_rows:
@@ -555,7 +547,7 @@ def render_links(
     colors = saites_data["partyColors"]
     node_parties = Counter(n["party"] for n in graph_data["nodes"])
     graph_parties = [
-        {"party": p, "label": p or "Bez partijas", "color": colors.get(p) or "", "n": c}
+        {"party": p, "label": p or "Partija nav norādīta", "color": colors.get(p) or "", "n": c}
         for p, c in sorted(node_parties.items(), key=lambda kv: (kv[0] == "", kv[0].casefold()))
     ]
     party_pairs = _party_pairs(tensions)

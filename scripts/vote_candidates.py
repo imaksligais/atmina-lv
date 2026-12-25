@@ -47,20 +47,24 @@ def format_shortlist(name: str, result: dict) -> str:
         lines.append(f"\nPOZĪCIJA {p['claim_id']} ({(p['stated_at'] or '')[:10]}, {p['topic']}): {p['stance']}")
         if p.get("named_without_ballot"):
             lines.append(f"  Pozīcijā nosaukts, bet paša nodotas balss nav: {', '.join(p['named_without_ballot'])}")
-        for i, b in enumerate(p["bills"], 1):
+        def bill(i: int, b: dict, mark: str) -> None:
             own = Counter(v["vote"] for v in b["ballots"])
             dates = sorted({v["vote_date"] for v in b["ballots"]})
             span = dates[0] if len(dates) == 1 else f"{dates[0]}…{dates[-1]}"
-            mixed = " JAUKTA ĶĒDE (T14)" if len(own) > 1 else ""
-            if b.get("named"):
-                mixed += " | NOSAUKTS POZĪCIJĀ"
-            if b.get("procedural_only"):
-                mixed += " | TIKAI PROCEDŪRA (T14) — nav balss par likumprojektu pēc būtības"
+            mixed = (" JAUKTA ĶĒDE (T14)" if len(own) > 1 else "") + mark
             lines.append(f"  {i}. {b['key']} [{b['score']}] {span}, {b['topic']} | paša balsis: "
                          + ", ".join(f"{k}×{n}" for k, n in own.items()) + mixed)
             lines.append(f"     {b['text'][:260]}")
             lines.append(f"     balsojumi: {', '.join(str(v['id']) for v in b['ballots'][:12])}"
                          + (" …" if len(b["ballots"]) > 12 else ""))
+
+        for i, b in enumerate(p["bills"], 1):
+            bill(i, b, (" | NOSAUKTS POZĪCIJĀ" if b.get("named") else "")
+                 + (" | TIKAI PROCEDŪRA (T14) — nav balss par likumprojektu pēc būtības" if b.get("procedural_only") else ""))
+        if p["procedural_bills"]:
+            lines.append("  --- TIKAI PROCEDŪRA (T14): deputāts balsoja tikai par nodošanu vai darba kārtību; viena pati nav pretrunas pamats ---")
+        for i, b in enumerate(p["procedural_bills"], 1):
+            bill(i, b, f" | {b['procedural']}")
     return "\n".join(lines)
 
 

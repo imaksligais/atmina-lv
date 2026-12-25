@@ -182,6 +182,8 @@ _CATEGORY_COLORS = {
     CATEGORY_LV["position_saeima_vote"]: "#dc2626",     # --sev-direct_contradiction
     CATEGORY_LV["position_position"]: "#eab308",        # --sev-minor_shift
     CATEGORY_LV["saeima_vote_saeima_vote"]: "#f97316",  # --sev-reversal
+    CATEGORY_LV["program_promise_saeima_vote"]: "#dc2626",
+    CATEGORY_LV["position_program_promise"]: "#eab308",
 }
 
 

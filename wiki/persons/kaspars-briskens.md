@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 21
 votes: 5053
 contradictions: 0
-mentioned_in: 648
+mentioned_in: 651
 last_active: 2026-10-29
 top_topics:
 - Koalīcija un partijas

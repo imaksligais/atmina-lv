@@ -13,7 +13,7 @@ bash scripts/check.sh                     # Refactor safety net: ruff + pytest +
 
 **Testēšana īsumā** (sīkāk — piezīmes zemāk):
 - **Iterējot** palaid tikai tās uzvedības testu failu, ko maini. Pilno komplektu — vienreiz, pirms saki «gatavs».
-- **Pilnais komplekts = `check.sh`, Git Bash, fonā:** `bash scripts/check.sh > .scratch/check.log 2>&1; echo $?` — ilgst 7–10 min (14.11.: 8,3 min, 4196 testi), tāpēc Claude Code `Bash` rīkā laid ar `run_in_background` (priekšplāna robeža 10 min to nogriež). Pēc noklusējuma 3 xdist darbinieki (`CHECK_PYTEST_WORKERS`; `0` = secīgi, lasāmai tracebackai; vairāk → «os error 1455», atmiņa).
+- **Pilnais komplekts = `check.sh`, Git Bash, fonā:** `bash scripts/check.sh > .scratch/check.log 2>&1; echo $?` — ilgst ~9–10 min, tāpēc Claude Code `Bash` rīkā laid ar `run_in_background` (priekšplāna robeža 10 min to nogriež). Testus `scripts/run_tests.py` laiž divās daļās reizē: faili, kas piemin Playwright, secīgi vienā procesā; pārējie ar 2 darbiniekiem. Krīt, ja krīt kāda daļa vai ja kāds tests nav izpildīts; kopskaits — rindā «==> testi: izpildīti N no N». `CHECK_PYTEST_WORKERS=0` = viss vienā procesā secīgi (20–25 min; lasāmai tracebackai); vairāk par 2 neļauj atmiņa («os error 1455»). Daļu pilnie žurnāli: `.scratch/check-tests/`.
 - **Ne reizē ar:** DB rakstošu aģentu (ekstrakcija, `@brief-writer`, `@graphics-designer` — `tests/conftest.py` sargs skaita rindas un krīt), otru Playwright skrējienu vai būvējumu (dators sastingst — Playwright tikai pa vienam, ar vienu darbinieku).
 - **Testi dzīvo DB neaiztiek** (`tests/conftest.py` § 4–5); tests, kam tā tiešām vajag, sauc `src.db.PRODUCTION_DB_PATH` un izlaižas, ja tās nav.
 - **Iesprūst vai `Page.goto` noildze** → piezīme «check.sh iesprūst» zemāk.

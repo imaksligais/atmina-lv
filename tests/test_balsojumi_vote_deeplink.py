@@ -1,19 +1,14 @@
-"""`balsojumi.html#vote-N` saraksts atver pats, arī ārpus pirmajām 200 kartītēm (2026-10-16).
+"""`balsojumi.html#vote-N` atver balsojumu, arī ja tas nav pēdējā sēdē (2026-10-16, 2026-12-24).
 
-Kļūme, ko šis tests ķer: saite no likumprojekta lapas uz vecu balsojumu
-(ārpus sākuma 200 kartītēm vai tikai pilnajā arhīvā) neatrod kartīti. Agrāk
-saraksts tad pārslēdzās uz Matricas cilni; pēc Matricas izņemšanas tas pats
-uzliek balsojuma sēdes dienas filtru (mēnesis + sēde) un, ja dienā ir >200
-balsojumu, ielādē nākamo lapu līdz mērķim.
+Kļūme, ko šis tests ķer: saite no likumprojekta lapas, pārskata vai X posta uz
+vecu balsojumu neatrod rindu. Mērķis var būt (1) redzama rinda, (2) balsojums cita
+jautājuma rindas iekšienē, (3) vecāka sēde — tad uzliek sēdes filtru (mēnesis +
+sēde) — vai (4) tikai pilnajā arhīvā. Rindai jābūt atvērtai un iezīmētai.
 
-Trešā (Task 2): vecā `?tab=matrix` saite pēc Matricas izņemšanas atver parasto
-sarakstu — `tab` parametrs noņemts, pārējie parametri un hash paliek, lapā nav
-cilņu joslas un Matricas paneļa, konsolē 0 kļūdu.
+Vecā `?tab=matrix` saite atver parasto sarakstu — `tab` noņemts, pārējie parametri
+un hash paliek. Astra #1: novēlota recent atbilde pēc pilnā arhīva ielādes
+nedrīkst pazemināt datus — citādi vecās dienas filtrs deva 0 balsojumu.
 
-Otrā kļūme (Astra #1): novēlota recent atbilde pēc pilnā arhīva ielādes
-pazemināja datus — pēc tam vecās dienas filtrs deva 0 kartīšu.
-
-Plāns: docs/superpowers/plans/archive/2026-10-16-matrica-iznemsana.md § Task 1.
 Fikstūra: 5 vecākās dienas balsojumi (tikai pilnajā) + 205 vidējās dienas +
 20 jaunākās dienas = 230; recent = bez vecākajiem 5. Vecākā un vidējā diena
 ir vienā mēnesī — lai (e) sēdes maiņa paliek tā paša mēneša ietvaros.
@@ -40,8 +35,10 @@ WAIT = 8000                             # ms — mutācija krīt ātri, ne pēc 
 
 # vid = 1000 + pilnā JSON indekss (hronoloģiski augošs).
 VID_OLD = 1002          # tikai pilnajā
-VID_MID_203 = 1007      # vidējās dienas 203. kartīte (dilstošā secībā)
-VID_MID = 1020          # vidējās dienas 190. kartīte; nefiltrētajā sarakstā 210.
+VID_MID_203 = 1007      # vidējās dienas balsojums
+VID_MID = 1020          # vidējās dienas balsojums, ko izmanto pretrunīgo filtru gadījumi
+VID_CHILD = 1212        # jaunākajā dienā, 1214 dokumenta priekšlikums — rindas iekšienē
+VID_PARENT = 1214
 VID_MISSING = 999999999
 VID_NEW_B = 1210        # jaunākās dienas TOPIC_B balsojums — pirmajā renderā ar tema=TOPIC_B
 
@@ -55,6 +52,10 @@ def _fixture_pair():
         # sašaurina sarakstu, bet mērķim (VID_MID, TOPIC_A) neatbilst.
         if day == NEW_DAY and i % 2 == 0:
             v["tp"] = TOPIC_B
+        if 1000 + i in (VID_CHILD, VID_PARENT):
+            v["doc_nr"] = "77/Lm15"
+            if 1000 + i == VID_CHILD:
+                v.update(m="Par priekšlikumu Nr.3. Grozījumi likumā (77/Lm15)", k="a")
         votes.append(v)
     pols = {
         "1": {"n": "Anna Ābele", "f": "JV", "s": "anna-abele", "v": "P" * N_ALL},
@@ -95,7 +96,7 @@ def _site(tmp_path):
                   {"name": "Cilda Cīrule", "faction": "ZZS"}],
         vote_months=["2026-09", "2026-08"],
         vote_sessions=[NEW_DAY, MID_DAY, OLD_DAY],
-        metrics=dict(_MINIMAL_CTX["metrics"], total=N_ALL),
+        metrics={"total": N_ALL},
     )
     html = _env().get_template("balsojumi.html.j2").render(**ctx)
     (out / "balsojumi.html").write_text(html, encoding="utf-8")
@@ -149,9 +150,10 @@ def _wait_highlight(page, vid, case):
     try:
         page.wait_for_function(
             "id => { const el = document.getElementById('vote-' + id);"
-            " return !!el && el.style.outline.indexOf('2px') !== -1; }", arg=vid)
+            " return !!el && el.open && el.classList.contains('is-target')"
+            " && !!el.querySelector('.bv-seats'); }", arg=vid)
     except sync_api.TimeoutError:
-        pytest.fail(f"{case}: kartīte vote-{vid} nav iezīmēta; info «{_info(page)}», "
+        pytest.fail(f"{case}: rinda vote-{vid} nav atvērta un iezīmēta; info «{_info(page)}», "
                     f"adrese {page.url}")
 
 
@@ -165,13 +167,38 @@ def _selected(page, select_id):
 
 
 def _case_0(browser, base):
-    # (0) Saucējs: bez hash pirmā lapa ir 200 no 230 — mērķi ārpus tās eksistē.
+    # (0) Saucējs: bez hash atvērta tikai pēdējā sēde — mērķi ārpus tās eksistē.
     page, counter = _open(browser, base)
-    _wait_info(page, f"Rāda 200 no {N_ALL} balsojumiem.", "(0)")
+    page.wait_for_selector(".bv-row")
     assert counter["full"] == 0, "(0) nefiltrēts sākums nedrīkst ielādēt pilno arhīvu"
-    for vid in (VID_OLD, VID_MID_203, VID_MID):
+    for vid in (VID_OLD, VID_MID_203, VID_MID, VID_CHILD):
         assert page.query_selector(f"#vote-{vid}") is None, \
-            f"(0) vote-{vid} jābūt ārpus pirmās lapas, citādi gadījums ir tukšs"
+            f"(0) vote-{vid} jābūt ārpus pirmā rendera, citādi gadījums ir tukšs"
+    # Dubultklikšķis, kamēr pilnais arhīvs ielādējas, nedrīkst sēdes dublēt.
+    page.evaluate("() => { const b = document.getElementById('votes-archive-more'); b.click(); b.click(); }")
+    page.wait_for_selector(f'.bv-sitting[data-date="{OLD_DAY}"]')
+    page.wait_for_timeout(300)
+    dates = page.eval_on_selector_all(".bv-sitting", "els => els.map(e => e.dataset.date)")
+    assert dates == [NEW_DAY, MID_DAY, OLD_DAY], f"(0) sēdes pēc dubultklikšķa: {dates}"
+    return page
+
+
+def _case_child(browser, base):
+    # (i) Priekšlikums sava likumprojekta rindas iekšienē: atver abas, filtri nemainās.
+    page, counter = _open(browser, f"{base}#vote-{VID_CHILD}")
+    _wait_highlight(page, VID_CHILD, "(i)")
+    assert page.evaluate("([c, p]) => document.getElementById('vote-' + p).open && "
+                         "document.getElementById('vote-' + p).contains(document.getElementById('vote-' + c))",
+                         [VID_CHILD, VID_PARENT]), "(i) priekšlikums nav sava jautājuma rindā"
+    assert page.locator(f"#vote-{VID_CHILD}").is_visible(), "(i) rinda paslēpta aizvērtā blokā"
+    assert urlparse(page.url).query == "" and counter["full"] == 0, f"(i) {page.url}"
+    # Saite tajā pašā lapā uz vecāku sēdi; lietotāja filtrs pēc tam enkuru noņem,
+    # citādi pārlāde filtru pārrakstītu.
+    page.evaluate("v => { location.hash = 'vote-' + v; }", VID_MID)
+    _wait_highlight(page, VID_MID, "(i) hashchange")
+    page.fill("#vote-search", "Nr. 7")
+    page.wait_for_function("() => location.search.includes('q=')")
+    assert urlparse(page.url).fragment == "", f"(i) enkurs palika: {page.url}"
     return page
 
 
@@ -179,7 +206,7 @@ def _case_a_e(browser, base):
     # (a) Vecākās dienas balsojums (tikai pilnajā arhīvā).
     page, counter = _open(browser, f"{base}#vote-{VID_OLD}")
     _wait_highlight(page, VID_OLD, "(a)")
-    _wait_info(page, f"Rāda {N_OLD} no {N_OLD} balsojumiem.", "(a)")
+    _wait_info(page, f"Atbilst {N_OLD} no {N_ALL} balsojumiem.", "(a)")
     u = urlparse(page.url)
     assert u.query == f"menesis=2026-08&sede={OLD_DAY}", f"(a) adrese: {page.url}"
     assert u.fragment == f"vote-{VID_OLD}", f"(a) hash: {page.url}"
@@ -192,7 +219,7 @@ def _case_a_e(browser, base):
     page2, _ = _open(browser, shared)
     try:
         _wait_highlight(page2, VID_OLD, "(a) atkārtota atvēršana")
-        _wait_info(page2, f"Rāda {N_OLD} no {N_OLD} balsojumiem.", "(a) atkārtota atvēršana")
+        _wait_info(page2, f"Atbilst {N_OLD} no {N_ALL} balsojumiem.", "(a) atkārtota atvēršana")
         assert page2.url == shared, f"(a) atkārtota atvēršana mainīja adresi: {page2.url}"
     finally:
         page2.close()
@@ -203,22 +230,22 @@ def _case_a_e(browser, base):
     page.click(f'#session-select .multi-select-option[data-value="{OLD_DAY}"]')
     page.click(f'#session-select .multi-select-option[data-value="{MID_DAY}"]')
     page.wait_for_timeout(300)
-    _wait_info(page, f"Rāda 200 no {N_MID} balsojumiem.", "(e)")
+    _wait_info(page, f"Atbilst {N_MID} no {N_ALL} balsojumiem.", "(e)")
     assert _query(page) == {"menesis": ["2026-08"], "sede": [MID_DAY]}, \
         f"(e) adrese neatbilst lietotāja izvēlei: {page.url}"
     assert _selected(page, "session-select") == [MID_DAY], "(e) sēdes vadīkla"
     assert _selected(page, "month-select") == ["2026-08"], "(e) mēneša vadīkla"
     dates = set(page.eval_on_selector_all(
-        "#votes-archive-cards .vote-card", "els => els.map(e => e.dataset.date)"))
-    assert dates == {MID_DAY}, f"(e) kartītes no citām dienām: {dates}"
+        "#votes-archive-cards .bv-sitting", "els => els.map(e => e.dataset.date)"))
+    assert dates == {MID_DAY}, f"(e) sēdes no citām dienām: {dates}"
     return page
 
 
 def _case_b(browser, base):
-    # (b) Vidējās dienas 203. kartīte → automātiska otrā lapa; recent pietiek.
+    # (b) Gara sēde (205 jautājumi) parādās visa uzreiz; recent pietiek.
     page, counter = _open(browser, f"{base}#vote-{VID_MID_203}")
     _wait_highlight(page, VID_MID_203, "(b)")
-    _wait_info(page, f"Rāda {N_MID} no {N_MID} balsojumiem.", "(b)")
+    _wait_info(page, f"Atbilst {N_MID} no {N_ALL} balsojumiem.", "(b)")
     assert _query(page) == {"menesis": ["2026-08"], "sede": [MID_DAY]}, f"(b) adrese: {page.url}"
     assert counter["full"] == 0, \
         f"(b) diena ir recent shardā — pilnais arhīvs nav vajadzīgs, pieprasīts {counter['full']}×"
@@ -236,7 +263,7 @@ def _case_c(browser, base):
 
 
 def _case_c2(browser, base):
-    # (c2) Pretrunīgi deputāta/meklēšanas/«Tikai dalītie» filtri adresē.
+    # (c2) Pretrunīgi deputāta/meklēšanas/«Frakcija dalījās» filtri adresē.
     page, _ = _open(
         browser, f"{base}?deputats={quote('Anna Ābele')}&q=zzz&dalitie=1#vote-{VID_OLD}")
     _wait_highlight(page, VID_OLD, "(c2)")
@@ -259,9 +286,9 @@ def _case_d(browser, base):
 def _case_d2(browser, base):
     # (d2) Pilnā arhīva ielādes kļūda ≠ «nav atrasts»; bez atkārtotas cilpas.
     page, counter = _open(browser, f"{base}#vote-{VID_OLD}", full_status=500)
-    _wait_info(page, "Balsojumus neizdevās ielādēt: HTTP 500", "(d2)")
+    _wait_info(page, "Nevar ielādēt balsojumus (HTTP 500). Pārlādē lapu.", "(d2)")
     page.wait_for_timeout(300)
-    assert _info(page) == "Balsojumus neizdevās ielādēt: HTTP 500", "(d2) teksts mainījās"
+    assert _info(page) == "Nevar ielādēt balsojumus (HTTP 500). Pārlādē lapu.", "(d2) teksts mainījās"
     assert urlparse(page.url).query == "", f"(d2) adrese mainīta: {page.url}"
     assert counter["full"] == 1, f"(d2) pilnais arhīvs pieprasīts {counter['full']}×"
     return page
@@ -274,7 +301,7 @@ def _case_f(browser, base):
     page.wait_for_function("() => document.getElementById('vote-search') !== null")
     assert len(held) == 1, "(f) recent pieprasījums nav aizturēts"
     page.fill("#vote-search", "likumā")
-    _wait_info(page, f"Rāda 200 no {N_ALL} balsojumiem.", "(f) meklēšana")
+    _wait_info(page, f"Atbilst {N_ALL} no {N_ALL} balsojumiem.", "(f) meklēšana")
     assert counter["full"] == 1, "(f) meklēšana neielādēja pilno arhīvu"
     held[0].continue_()
     page.wait_for_timeout(400)   # novēlotā recent atbilde tiek apstrādāta
@@ -282,7 +309,7 @@ def _case_f(browser, base):
     page.click('#month-select .multi-select-option[data-value="2026-08"]')
     page.click("#session-trigger")
     page.click(f'#session-select .multi-select-option[data-value="{OLD_DAY}"]')
-    _wait_info(page, f"Rāda {N_OLD} no {N_OLD} balsojumiem.", "(f)")
+    _wait_info(page, f"Atbilst {N_OLD} no {N_ALL} balsojumiem.", "(f)")
     return page
 
 
@@ -296,7 +323,7 @@ def _case_g(browser, base):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.goto(f"{base}?tab=matrix&tema={quote(TOPIC_B)}#vote-{VID_NEW_B}")
     _wait_highlight(page, VID_NEW_B, "(g)")
-    _wait_info(page, f"Rāda {N_NEW // 2} no {N_NEW // 2} balsojumiem.", "(g)")
+    _wait_info(page, f"Atbilst {N_NEW // 2} no {N_ALL} balsojumiem.", "(g)")
     u = urlparse(page.url)
     assert parse_qs(u.query) == {"tema": [TOPIC_B]}, f"(g) adrese: {page.url}"
     assert u.fragment == f"vote-{VID_NEW_B}", f"(g) hash: {page.url}"
@@ -309,18 +336,18 @@ def _case_g(browser, base):
 
 
 def _case_h(browser, base):
-    # (h) good-css 5. kārta A3: ritinot sēdes dienas galvene pielīp ZEM lipīgās
-    #     nav (agrāk `top: 0` → paslēpta zem tās, datums nekad neredzams).
-    page, _ = _open(browser, base)
-    _wait_info(page, f"Rāda 200 no {N_ALL} balsojumiem.", "(h)")
+    # (h) good-css 5. kārta A3: ritinot meklēšanas rezultātus, sēdes datums pielīp
+    #     ZEM lipīgās nav (agrāk `top: 0` → paslēpts zem tās, nekad neredzams).
+    page, _ = _open(browser, f"{base}?q=grozijumi")
+    _wait_info(page, f"Atbilst {N_ALL} no {N_ALL} balsojumiem.", "(h)")
     page.evaluate("""() => {
-      const cards = document.querySelectorAll('#votes-archive-cards .vote-card');
+      const cards = document.querySelectorAll('#votes-archive-cards .bv-row');
       window.scrollTo({top: cards[10].getBoundingClientRect().top + window.scrollY, behavior: 'instant'});
     }""")
     page.wait_for_timeout(100)
     g = page.evaluate("""() => {
       const nav = document.querySelector('.nav').getBoundingClientRect();
-      const h = document.querySelector('#votes-archive-cards .vote-day-group');
+      const h = document.querySelector('#votes-archive-cards .bv-sitting-head');
       return {pos: getComputedStyle(h).position, top: h.getBoundingClientRect().top,
               navBottom: nav.bottom, scrollY: window.scrollY};
     }""")
@@ -331,7 +358,7 @@ def _case_h(browser, base):
     return page
 
 
-_CASES = [_case_0, _case_a_e, _case_b, _case_c, _case_c2, _case_d, _case_d2, _case_f, _case_g,
+_CASES = [_case_0, _case_child, _case_a_e, _case_b, _case_c, _case_c2, _case_d, _case_d2, _case_f, _case_g,
           _case_h]
 
 

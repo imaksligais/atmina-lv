@@ -40,8 +40,9 @@
     if (!statsBar || !btn || typeof btn.getBoundingClientRect !== "function") return;
     var bar = statsBar.getBoundingClientRect();
     var box = btn.getBoundingClientRect();
-    if (box.left < bar.left) statsBar.scrollLeft += box.left - bar.left;
-    else if (box.right > bar.right) statsBar.scrollLeft += box.right - bar.right;
+    // 40 px = izbalējošā mala (CSS pp-tabs-edges, 2rem): aktīvā cilne nestāv zem tās.
+    if (box.left < bar.left + 40) statsBar.scrollLeft += box.left - bar.left - 40;
+    else if (box.right > bar.right - 40) statsBar.scrollLeft += box.right - bar.right + 40;
   }
 
   // Pēc lietotāja pārslēgšanas (klikšķis/taustiņš, NE hash-ielāde): ja
@@ -163,30 +164,44 @@
     var hashBtn = document.querySelector('.pp-tabs [data-tab="' + hash + '"]');
     if (hashBtn) showProfileTab(hash, hashBtn);
   } else if (/^(saites-\d+|kur-celi-krustojas)$/.test(hash) && validTabs.has("saites")) {
-    // Dziļā saite uz pāra kartīti (Saites lapa → profils, 2026-10-18):
-    // atver Saites cilni, atstāj adresē #saites-<pid> un ritina uz kartīti
-    // (tikai pāra pirmajai ir id). Nezināms pid → cilne atvērta, bez ritināšanas.
-    // #kur-celi-krustojas = sadaļa «Kur ceļi krustojas» (vietas lapa → profils).
-    var saitesBtn = document.querySelector('.pp-tabs [data-tab="saites"]');
-    if (saitesBtn) {
-      showProfileTab("saites", saitesBtn);
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", "#" + hash);
-      }
-      // Pārlūka paša fragmenta ritināšana notiek, kamēr cilne vēl paslēpta,
-      // tāpēc ritina pēc ielādes; atstarpi zem sticky joslām nosaka CSS
-      // `.saites-card-anchor { scroll-margin-top }` (bez scrollIntoView —
-      // sk. scrollTabIntoView).
-      var card = document.getElementById(hash);
-      var scrollToCard = function () {
-        if (!card) return;
-        var margin = parseFloat(window.getComputedStyle(card).scrollMarginTop) || 0;
-        window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - margin);
-      };
-      if (document.readyState === "complete") window.requestAnimationFrame(scrollToCard);
-      else window.addEventListener("load", function () { window.requestAnimationFrame(scrollToCard); });
-    }
+    openSaitesTarget(hash);
   }
+
+  // Dziļā saite uz cilvēka rindu (saites.html vai Pārskats → #saites-<pid>) vai
+  // sadaļu «Kur ceļi krustojas» (vietas lapa): atver Saites cilni, izvērš rindu
+  // un visu, kas to sakļauj, un ritina līdz tai. Nezināms pid → tikai cilne.
+  function openSaitesTarget(target) {
+    var saitesBtn = document.querySelector('.pp-tabs [data-tab="saites"]');
+    if (!saitesBtn) return;
+    showProfileTab("saites", saitesBtn);
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "#" + target);
+    }
+    var row = document.getElementById(target);
+    for (var el = row; el; el = el.parentElement) {
+      if (el.tagName === "DETAILS") el.open = true;
+    }
+    // Pārlūka paša fragmenta ritināšana notiek, kamēr cilne vēl paslēpta,
+    // tāpēc ritina pēc ielādes; atstarpi zem sticky joslām nosaka CSS
+    // scroll-margin (bez scrollIntoView — sk. scrollTabIntoView).
+    var scrollToRow = function () {
+      if (!row) return;
+      // Klikšķis no Pārskata paslēpa paneli ar fokusu — tas pāriet uz atvērto rindu.
+      var summary = row.querySelector(":scope > summary");
+      if (summary) summary.focus({ preventScroll: true });
+      var margin = parseFloat(window.getComputedStyle(row).scrollMarginTop) || 0;
+      window.scrollTo(0, row.getBoundingClientRect().top + window.scrollY - margin);
+    };
+    if (document.readyState === "complete") window.requestAnimationFrame(scrollToRow);
+    else window.addEventListener("load", function () { window.requestAnimationFrame(scrollToRow); });
+  }
+
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest('a[href^="#saites-"]');
+    if (!link) return;
+    e.preventDefault();
+    openSaitesTarget(link.getAttribute("href").slice(1));
+  });
 
   // Pozīciju tabulas tēmu filtrs.
   var topicFilter = document.getElementById("topic-filter");

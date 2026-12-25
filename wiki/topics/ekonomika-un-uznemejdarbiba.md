@@ -1,14 +1,14 @@
 ---
 topic: Ekonomika un uzņēmējdarbība
-positions: 202
+positions: 215
 votes: 29533
-politicians: 54
+politicians: 56
 contradictions: 0
-last_activity: '2026-12-21 00:00:00'
+last_activity: '2026-12-25 00:00:00'
 top_politicians:
 - '[[persons/karlis-purgailis|Kārlis Purgailis]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/guntars-vitols|Guntars Vītols]]'
-- '[[persons/atis-svinka|Atis Švinka]]'
 - '[[persons/latvijas-banka|Latvijas Banka]]'
+- '[[persons/atis-svinka|Atis Švinka]]'
 ---

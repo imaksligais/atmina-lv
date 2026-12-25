@@ -1,6 +1,6 @@
 ---
 topic: Korupcija un KNAB
-positions: 298
+positions: 299
 votes: 6151
 politicians: 83
 contradictions: 0

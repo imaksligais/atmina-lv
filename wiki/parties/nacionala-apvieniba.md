@@ -1,7 +1,7 @@
 ---
 party: Nacionālā apvienība
 members: 23
-claims: 2140
+claims: 2171
 program_promises: 23
 contradictions: 4
 votes_par: 57936
@@ -17,8 +17,8 @@ top_topics:
 - Imigrācija
 - Aizsardzība un drošība
 - Koalīcija un partijas
-- Ukraina un Krievija
 - Sociālā politika
+- Ukraina un Krievija
 ---
 
 <!-- SYNC-AUTO -->

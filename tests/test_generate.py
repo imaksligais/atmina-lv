@@ -12,34 +12,9 @@ from src.render._common import (
     _initials_from_name,
     _parse_frontmatter,
     _photo_data_uri,
-    _slugify,
 )
 from src.render.votes import _enrich_faction_breakdown
 from src.render._orchestrator import _make_env
-
-
-class TestSlugify:
-    def test_basic_name(self):
-        assert _slugify("Evika Siliņa") == "evika-silina"
-
-    def test_latvian_chars(self):
-        assert _slugify("Āris Šķērslis") == "aris-skerslis"
-
-    def test_all_latvian_diacritics(self):
-        slug = _slugify("āčēģīķļņšūž")
-        assert slug == "acegiklnsuz"
-
-    def test_removes_special_chars(self):
-        assert _slugify("Test (something)") == "test-something"
-
-    def test_empty_string(self):
-        assert _slugify("") == ""
-
-    def test_double_spaces(self):
-        assert _slugify("Jānis  Bērziņš") == "janis--berzins"
-
-    def test_uppercase_latvian(self):
-        assert _slugify("ĀČĒĢĪĶĻŅŠŪŽ") == "acegiklnsuz"
 
 
 class TestInitialsFromName:

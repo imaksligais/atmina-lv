@@ -58,4 +58,4 @@ def test_minister_kind_with_votes_gets_saeima_tab(tmp_path):
     assert "Deputātu klātbūtnes reģistrācija" not in html
     assert shown_count(html, "saeima", "balsojumi") == 100
     # Saites: balsojumu sakritība arī ``minister`` kind profilam ar balsojumiem.
-    assert "Visbiežāk balso vienādi" in html and "Juris Bērzs" in html
+    assert "Ar ko sakrīt balsojumi" in html and "Juris Bērzs" in html

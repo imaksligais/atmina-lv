@@ -57,6 +57,7 @@ Hronoloģijā skaidri izveidojas trīs atsevišķi slāņi, kas pēdējās dien�
 ### 1. Politikas slānis (28.03.–30.04.)
 
 Konkrētu politikas izvēļu kritika:
+
 - **Droni un komunikācija**: Mežals, Dombrava, Lapsa par dronu incidentu reakciju
 - **Iepirkumi un ekipējums**: Lapsa par "konservbundžām" un kazarmu betonu
 - **Dzelzceļa sliedes uz Krieviju**: Zeltīts par vilcināšanu
@@ -68,6 +69,7 @@ Konkrētu politikas izvēļu kritika:
 ### 2. Pārvaldes slānis (11.04.–30.04.)
 
 Ministrijas iekšējās krīzes kritika, kas eskalējas ap **Aivara Puriņa atkāpšanos** 22.04.:
+
 - Divi valsts sekretāri, kas pamet AM trīs gados (Pūces 30.04. izteikums)
 - "Bardaks" raksturojums (Stendzenieks 22.04., 23.04.)
 - "Padomnieku ietekme" (Kļuciņš 23.04.)
@@ -78,6 +80,7 @@ Ministrijas iekšējās krīzes kritika, kas eskalējas ap **Aivara Puriņa atk�
 ### 3. Personīgais slānis (22.04.–30.04.)
 
 Sprūda kā personas politiskā uzticamība un saiknes:
+
 - Hermanis (09.04.): bērnu drošību nedotu Sprūdam
 - Lapsa (22.04., 23.04.): "Kremļa ietekmes aģents" — pirmā tiešā ārvalstu ietekmes apsūdzība
 - Kļaviņš (30.04.): pieprasījums publicēt uzturēšanos Krievijā kopš 1996. gada — formalizē Lapsas insinuāciju kā konkrētu politisku prasību
@@ -144,6 +147,7 @@ Iespējams, visas trīs hipotēzes vienlaikus ir daļēji pareizas. Nākamais p�
 ## Dokumentu bāze
 
 Šī sintēze balstās uz:
+
 - 30+ Sprūda pozīciju ierakstiem (topic = aizsardzība, droni, ārpolitika, ES politika; 2026-02-01 līdz 2026-04-30)
 - 14 political_tensions ierakstiem ar target_pid = 16 (laika periods 2026-03-28 līdz 2026-04-30)
 - 14+ claim ierakstiem no opozīcijas un komentētājiem, kuros stance min Sprūdu vai aizsardzības ministru

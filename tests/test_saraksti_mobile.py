@@ -157,6 +157,8 @@ def test_zinas_filter_without_results_shows_message_and_count(site, browser):
     assert page.inner_text("#mentioned-person-trigger span").strip() == "Visas personas"
     assert page.inner_text("#mentioned-party-trigger span").strip() == "Visas partijas"
     page.goto(f"{base}/zinas.html?persona=Neesoša%20Persona")
+    # Filtrs vispirms ielādē data/zinas.json; līdz tam skaitītājā ir «Ielādē publikācijas…».
+    page.wait_for_function("!document.getElementById('news-count').textContent.includes('Ielādē')")
     assert _count_and_empty(page, "news-count", "news-empty") == {
         "count": "Rāda 0 no 2 publikācijām.", "emptyShown": True}
     page.close()

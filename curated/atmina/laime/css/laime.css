@@ -1,0 +1,137 @@
+@font-face {
+  font-family: "Source Serif 4"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("../fonts/source-serif-4-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Serif 4"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("../fonts/source-serif-4-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0d1014;
+  --text: #e2e4e9;
+  --quiet: #a4abb5;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; block-size: 100%; }
+body {
+  background: var(--bg); color: var(--text); overflow: hidden; overscroll-behavior: none;
+  font: 400 1.125rem/1.5 "Source Serif 4", Georgia, serif;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+main { position: fixed; inset: 0; }
+#skats { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+#liet { position: absolute; inset: 0; touch-action: none; -webkit-touch-callout: none; }
+#liet:focus-visible { outline-offset: -6px; }
+[data-state="done"] #liet { cursor: grab; }
+.drag #liet { cursor: grabbing; }
+
+/* Viena vieta tekstam: sākumā nosaukums, beigās laime. */
+.vieta {
+  position: absolute; inset-inline: 0; inset-block-end: max(3.5vh, calc(env(safe-area-inset-bottom, 0px) + 1rem));
+  margin: 0; padding-inline: 1.25rem; min-block-size: 120px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .5rem;
+  text-align: center; text-wrap: balance; pointer-events: none;
+}
+h1, #laime { margin: 0; font-size: min(clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem), 10.8vw); /* lielam sistēmas tekstam virsraksts neaizsedz formu */ font-weight: 400; line-height: 1.15; letter-spacing: -.01em; }
+.sakums { text-shadow: 0 0 .5em rgb(6 9 11 / .9), 0 0 1.2em rgb(6 9 11 / .8); } /* zem teksta ir gaišais dibens */
+.sakums p { margin: 0; color: var(--quiet); }
+
+.sakums { opacity: 0; transition: opacity .35s var(--out); }
+[data-state="idle"] .sakums, [data-state="heat"] .sakums { opacity: 1; transition-duration: .9s; }
+
+.beigas { visibility: hidden; }
+/* Bez CSS izpludinājuma: tas liešanas beigās raustīja kadrus līdz 300 ms. Mīkstumu dod tvaiks. */
+#laime { opacity: 0; }
+[data-reveal] .beigas { visibility: visible; }
+[data-reveal] #laime { opacity: 1; transition: opacity 1.9s .5s cubic-bezier(.4, 0, .3, 1); }
+
+/* Divas pogu lomas: galvenā (gaišs pildījums) un klusā (tikai teksts). */
+button:is(#dalities, #velreiz, #skana, #sutit, #saglabat, #kopet, #saite, #aizvert, #uznemt, #atpakal, #ierakstam, #stastam) { min-block-size: 44px; padding-inline: 1rem; border-radius: 4px; white-space: nowrap; }
+:is(#velreiz, #skana, #saglabat, #kopet, #saite, #aizvert, #atpakal, #ierakstam, #stastam) { color: var(--text); }
+#skana { color: var(--quiet); }
+:is(#dalities, #sutit, #uznemt), #sutit[hidden] + #saglabat { background: var(--text); color: var(--bg); }
+.darbibas { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.beigas .darbibas { pointer-events: none; opacity: 0; visibility: hidden; margin-block-start: .25rem; }
+[data-state="done"] .beigas .darbibas { pointer-events: auto; opacity: 1; visibility: visible; transition: opacity .6s .5s ease-out; }
+
+/* Atbilde: viena kaste, kurā teikums jau iesākts. Platā ekrānā viss ir vienā rindā un ainai vietu neatņem; šaurā ekrānā tai sava rinda, un pogas zem tās dala to pašu platumu. */
+#redzu {
+  display: flex; align-items: center; gap: .4rem; flex: 1 1 0; min-inline-size: 0; min-block-size: 44px; padding-inline: .75rem;
+  border: 1px solid color-mix(in srgb, var(--text) 45%, var(--bg)); border-radius: 4px; background: var(--bg); color: var(--quiet); white-space: nowrap; cursor: text;
+}
+#redzu:focus-within { border-color: var(--text); outline: 1px solid var(--text); }
+#atbilde { flex: 1 1 0; min-inline-size: 0; inline-size: 0; min-block-size: 42px; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; -webkit-user-select: text; user-select: text; } /* bez user-select iPhone laukā neļauj rakstīt */
+.beigas .darbibas { inline-size: min(100%, 40rem); flex-wrap: nowrap; }
+@media (max-width: 40rem) {
+  .beigas .darbibas { inline-size: min(100%, 24rem); flex-wrap: wrap; font-size: min(1.125rem, 5.6vw); } /* lielam tekstam rindu nekļūst vairāk */
+  #redzu { flex: 1 1 100%; }
+  .beigas :is(#dalities, #velreiz) { flex: 1 1 0; padding-inline: .5em; }
+}
+
+/* Telefonā rakstot: lauks skaņas pogas vietā, jo apakšu aizsedz tastatūra. */
+.raksta #redzu { position: fixed; inset-block-start: max(.5rem, env(safe-area-inset-top, 0px)); inset-inline: 0; margin-inline: auto; inline-size: min(100% - 2.5rem, 24rem); }
+.raksta #skana { visibility: hidden; }
+
+#padoms { margin: 0; color: var(--quiet); font-size: 1rem; opacity: 0; }
+[data-state="done"] #padoms { opacity: 1; transition: opacity .9s 2.2s ease-out; }
+
+/* Fotogrāfa skats: kadrs ir tieši tas, kas nonāks bildē. */
+:is(#kadrs, #foto) { display: none; }
+[data-state="foto"] :is(#kadrs, #foto) { display: block; --augsa: max(.75rem, env(safe-area-inset-top, 0px)); --apaksa: max(.75rem, env(safe-area-inset-bottom, 0px)); }
+[data-state="foto"] :is(.beigas, #skana) { display: none; }
+[data-state="foto"] #liet { cursor: grab; }
+#kadrs {
+  --a: .8; position: absolute; inset-inline: 0; margin-inline: auto; inset-block-start: var(--augsa);
+  block-size: min(100dvh - var(--augsa) - var(--apaksa) - 8rem, (100vw - 2rem) / var(--a)); /* 8rem: divas pogu rindas un sprauga */ aspect-ratio: var(--a); pointer-events: none;
+  outline: 1px solid color-mix(in srgb, var(--text) 55%, transparent); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .62); overflow: visible;
+}
+#kadra-teksts { display: block; inline-size: 100%; block-size: 100%; }
+#kadrs::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; }
+#kadrs.zibsnis::after { animation: zibsnis .45s ease-out; }
+@keyframes zibsnis { from { opacity: .85; } to { opacity: 0; } }
+#foto { position: absolute; inset-inline: 0; margin-inline: auto; inline-size: min(100% - 2rem, 24rem); inset-block-end: var(--apaksa); }
+#foto .darbibas + .darbibas { margin-block-start: .5rem; }
+#foto button { flex: 1 1 0; padding-inline: .5rem; font-size: min(1.125rem, 5.6vw); } /* lielam tekstam divas rindas, lai pogas neaizsedz kadru */
+#foto [aria-pressed="true"] { background: color-mix(in srgb, var(--text) 16%, var(--bg)); }
+
+dialog {
+  margin: auto; padding: 1rem; border: 1px solid #2a2f37; border-radius: 4px; background: var(--bg); color: var(--text);
+  inline-size: min-content; max-inline-size: calc(100vw - 1.5rem); max-block-size: calc(100dvh - 1.5rem); overflow: auto;
+}
+@media (min-width: 40rem) { dialog { min-inline-size: 29rem; } } /* trīs pogas vienā rindā arī zem šaurās stāsta bildes */
+dialog[open] { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+dialog::backdrop { background: rgb(0 0 0 / .72); }
+#ka-saglabat { margin: 0; color: var(--quiet); font-size: 1rem; text-align: center; text-wrap: balance; }
+#kartites-bilde { display: block; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; --a: .8; aspect-ratio: var(--a); inline-size: max(14rem, min(27rem, 100vw - 3.75rem, (100dvh - 11.5rem) * var(--a))); block-size: auto; }
+dialog .darbibas { inline-size: 100%; }
+dialog .darbibas button { flex: 1 1 0; }
+[hidden] { display: none !important; }
+#skana { position: absolute; inset-block-start: max(.5rem, env(safe-area-inset-top, 0px)); inset-inline-start: max(.5rem, env(safe-area-inset-left, 0px)); font-size: 1rem; } /* pa kreisi: pa labi iet kausiņa kāts un ēna */
+button:not(#liet):active { translate: 0 2px; filter: brightness(.8); }
+@media (hover: hover) and (pointer: fine) {
+  #skana:hover { color: var(--text); }
+  :is(#velreiz, #kopet, #saite, #saglabat, #aizvert, #atpakal, #ierakstam, #stastam):hover { text-decoration: underline; text-underline-offset: .3em; }
+  :is(#dalities, #sutit, #uznemt):hover { background: #fff; }
+}
+
+.kluda { display: none; }
+[data-state="error"] :is(#liet, #skana, .sakums, .beigas) { display: none; }
+[data-state="error"] .kluda { display: flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] #laime { transition: opacity .4s linear; }
+  button:not(#liet):active { translate: none; }
+  #kadrs.zibsnis::after { animation: none; }
+}
+
+#skats { opacity: 0; }
+[data-warm] #skats { opacity: 1; transition: opacity .5s ease-out; }

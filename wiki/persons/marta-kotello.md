@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 79
 votes: 0
 contradictions: 0
-mentioned_in: 2636
+mentioned_in: 2667
 last_active: 2026-12-12
 top_topics:
 - Pilsētvide
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/pilsetvide|Pilsētvide]] (86%), [[topics/pasvaldibas|Pašvaldības]] (5%), [[topics/transports|Transports]] (5%)
-- **30d:** 24 claims, 3.7× bāzes līnija
+- **30d:** 23 claims, 3.3× bāzes līnija
 - **Spriedzes:** [[persons/viesturs-kleinbergs|Viesturs Kleinbergs]] (1 spriedze), [[persons/filips-rajevskis|Filips Rajevskis]] (1 spriedze)
 <!-- /SYNC-AUTO -->

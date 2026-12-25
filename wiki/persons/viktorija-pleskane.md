@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 15
 votes: 8181
 contradictions: 1
-mentioned_in: 115
+mentioned_in: 116
 last_active: 2026-11-26
 top_topics:
 - Koalīcija un partijas
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (13%), [[topics/transports|Transports]] (13%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (13%)
-- **30d:** 1 claims, 0.3× bāzes līnija
+- **30d:** 1 claims
 - **Pretrunas:** 1 apstiprināta; pēdējā par [[topics/airbaltic|airBaltic]], 2026-12-01
 <!-- /SYNC-AUTO -->

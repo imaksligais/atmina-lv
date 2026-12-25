@@ -1,0 +1,120 @@
+{% extends "base.html.j2" %}
+{% set active_page = "finanses" %}
+{% set assets_prefix = "" %}
+{% from "_macros.html.j2" import single_select %}
+
+{% block title %}Partiju finanses{% endblock %}
+{% block description %}Partiju ziedojumi, Saeimas vēlēšanu kampaņu izdevumi un gada pārskati no KNAB publiskās datubāzes.{% endblock %}
+
+{% macro eur(v) %}{% if v is none %}–{% else %}{{ v|lv_number }} €{% endif %}{% endmacro %}
+{% macro line(label, v, sub=false) %}<div{% if sub %} class="fnv1-sub"{% endif %}><dt>{{ label }}</dt><dd>{{ eur(v) }}</dd></div>{% endmacro %}
+
+{% block content %}
+<section class="pagehead-section fnv1">
+  <header class="pagehead-header">
+    <div class="pagehead-header-title">
+      <h1 class="pagehead-h1">Partiju finanses</h1>
+      <p class="pagehead-lead">Ziedojumi, vēlēšanu kampaņu izdevumi un gada pārskati no <a href="https://info.knab.gov.lv" target="_blank" rel="noopener">KNAB datubāzes</a>.{% if data_date %} Dati uz {{ data_date|lv_date }}.{% endif %}</p>
+    </div>
+  </header>
+  {% if not groups %}
+  <p>Nav datu.</p>
+  {% else %}
+
+  <div class="fnv1-bar">
+    <h2 class="fnv1-h2">Partijas</h2>
+    {{ single_select("fnv1-sort-select", "Rādīt:", "Rādīt un kārtot pēc", metrics) }}
+  </div>
+  <div class="fnv1-table" id="fnv1-table" data-sort="{{ metrics[0][0] }}">
+    <div class="fnv1-head" aria-hidden="true">
+      <span></span>
+      {% for key, label in metrics %}<span class="fnv1-n" data-k="{{ key }}">{{ label }}</span>
+      {% endfor %}
+      <span></span>
+    </div>
+    {% for title, rows in groups %}
+    <h3 class="fnv1-group">{{ title }}</h3>
+    <div class="fnv1-list">
+      {% for p in rows %}
+      <details class="fnv1-row{% if p[metrics[0][0]] is none %} is-empty{% endif %}" data-name="{{ p.name }}"{% for key, _ in metrics %} data-{{ key }}="{{ p[key] if p[key] is not none else '' }}"{% endfor %}>
+        <summary>
+          <span class="fnv1-name">{{ p.name }}</span>
+          {% for key, label in metrics %}<span class="fnv1-n{% if p[key] is none %} is-none{% endif %}" data-k="{{ key }}"><span class="sr-only">{{ label }}: {% if p[key] is none %}nav datu{% endif %}</span>{% if p[key] is none %}<span aria-hidden="true">–</span>{% else %}{{ p[key]|lv_number }} {{ "%" if key == "valsts" else "€" }}{% endif %}</span>
+          {% endfor %}
+        </summary>
+        <div class="fnv1-more">
+          {% if p.camp %}
+          <div>
+            <h4>{{ election_year }}. gada Saeimas vēlēšanu kampaņa</h4>
+            <dl>
+              {{ line("Ieņēmumi", p.camp.income) }}
+              {{ line("Izdevumi", p.camp.expenses) }}
+              {{ line("Reklāmas izvietošana", p.camp.ads) }}
+              {% for label, v in p.camp.channels %}{{ line(label, v, true) }}{% endfor %}
+            </dl>
+            <a href="{{ p.camp.url }}" target="_blank" rel="noopener">Deklarācija KNAB, {{ p.camp.date|lv_date }} ↗</a>
+          </div>
+          {% endif %}
+          {% if p.rep %}
+          <div>
+            <h4>{{ report_year }}. gada pārskats</h4>
+            <dl>
+              {{ line("Ieņēmumi", p.rep.income) }}
+              {{ line("valsts finansējums", p.rep.state, true) }}
+              {{ line("ziedojumi", p.rep.donations, true) }}
+              {{ line("biedru nauda", p.rep.fees, true) }}
+              {{ line("Izdevumi", p.rep.expenses) }}
+              {{ line("Nauda gada beigās", p.rep.cash) }}
+            </dl>
+            <a href="{{ p.rep.url }}" target="_blank" rel="noopener">Pārskats KNAB, {{ p.rep.date|lv_date }} ↗</a>
+          </div>
+          {% endif %}
+          <div>
+            {% if p.led %}
+            <h4>Ziedojumi un biedru nauda</h4>
+            <dl>
+              {% if p.led.year_refunded %}
+              {{ line(election_year ~ ". gadā saņemts", p.led.year_received) }}
+              {{ line(election_year ~ ". gadā atmaksāts", p.led.year_refunded) }}
+              {% endif %}
+              {{ line("Kopš " ~ p.led.since ~ ". gada, bez atmaksātā", p.led.total) }}
+              <div><dt>Saņemti maksājumi</dt><dd>{{ p.led.payments|lv_number }}</dd></div>
+              {% if p.led.top10 is not none %}<div><dt>10 lielāko ziedotāju daļa</dt><dd>{{ p.led.top10|lv_number }} %</dd></div>{% endif %}
+            </dl>
+            {% endif %}
+            {% if p.members %}<p class="fnv1-members">Dalībpartijas KNAB uzskaita atsevišķi: {{ p.members|join(", ") }}.</p>{% endif %}
+            {% if p.page %}<a href="partijas/{{ p.page }}.html">Partijas lapa</a>{% endif %}
+          </div>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    {# Tikai šaurā skatā: pārējām kolonnām tur nav vietas, un rinda bez skaitļa neko nesaka. #}
+    <button type="button" class="chip fnv1-rest" id="fnv1-rest" hidden></button>
+  </div>
+
+  <h2 class="fnv1-h2 fnv1-h2--next">Lielākie ziedotāji kopš 2002. gada</h2>
+  <ol class="fnv1-donors" role="list">
+    {% for d in donors %}
+    <li><span class="fnv1-donor">{% if d.page %}<a href="politiki/{{ d.page }}.html">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}</span><span class="fnv1-to">{{ d.parties }}</span><span class="fnv1-sum">{{ d.sum|lv_number }} €</span></li>
+    {% endfor %}
+  </ol>
+
+  <div class="fnv1-notes">
+    <h2 class="fnv1-h2">Kā lasīt skaitļus</h2>
+    <p>Ziedojumos ir nauda, mantas vai pakalpojumi un KNAB publicētā biedru nauda. Atmaksātais ir atņemts. Lati pārrēķināti eiro. Jaunākais maksājums ir no {{ last_payment|lv_date }}.</p>
+    <p>Kampaņas ieņēmumi un izdevumi ir no partijas vēlēšanu deklarācijas. Ieņēmumi var atšķirties no KNAB ziedojumu saraksta.</p>
+    <p>KNAB apvienības un to dalībpartijas uzskaita atsevišķi. Apvienība valsts finansējumu drīkst nodot dalībpartijai, tāpēc, saskaitot rindas, vienu naudu var ieskaitīt divreiz.</p>
+    <p>Ziedotājus atšķir pēc vārda un KNAB publicētās personas koda daļas. Vienam cilvēkam ar mainītu uzvārdu var būt divas rindas.</p>
+    <p>Kļūdu vari pieteikt <a href="kontakti.html">redakcijai</a>. Citi dati par publisko naudu: <a href="analizes/nvo-dotacijas-2025.html">NVO dotācijas 2025</a>.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="assets/ms-a11y.js?v={{ assets_version }}"></script>
+<script src="assets/msv1.js?v={{ assets_version }}"></script>
+<script src="assets/fnv1.js?v={{ assets_version }}"></script>
+{% endblock %}

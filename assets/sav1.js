@@ -20,7 +20,7 @@ let graphData = { nodes: [], links: [] };
 let tensionsData = [];
 let contrasByPid = {};
 // Balsojumu sakritība pa mezgliem: {pid: {top: [[pid, agree, total]…], bottom: […]}}
-// (links.py, tā pati _vote_alignment_for kā profilā). Zīmē tikai izvēlētajam.
+// (links.py, _vote_alignment_for). Zīmē tikai izvēlētajam.
 let voteAlign = {};
 // Izcelšanas stāvoklis pārdzīvo grafa pārbūvi (resize).
 var _hl = { nodeId: null, party: null };
@@ -863,7 +863,10 @@ function _initSaitesGraph() {
     } else {
       // Find the matching tension to get source_url + target_url
       var matchTension = tensionsData.find(function(t) {
+        // Apraksts atšķir vairākus vienas tēmas un veida ierakstus — bez tā avots
+        // piederēja citam izteikumam (132 no 910, 2026-12-24).
         return t.topic === d.topic && t.tension_type === d.tension_type &&
+          (t.description || '') === (d.label || '') &&
           t.source_name === sourceName && t.target_name === targetName;
       });
       var tUrl = matchTension ? matchTension.source_url : '';
@@ -895,9 +898,9 @@ function _initSaitesGraph() {
       return (t.source_name === sourceName && t.target_name === targetName) ||
              (t.source_name === targetName && t.target_name === sourceName);
     });
-    // Exclude the one we just showed (by matching topic+type)
+    // Exclude only the one we just showed
     var extra = others.filter(function(t) {
-      return !(t.topic === d.topic && t.tension_type === d.tension_type);
+      return t !== matchTension;
     });
 
     if (extra.length > 0) {

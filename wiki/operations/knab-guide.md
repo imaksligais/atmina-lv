@@ -10,7 +10,7 @@ Pakotnes `__init__.py` re-eksportē publisko virsmu, tāpēc zemāk esošās
 ## Komandas
 
 ```bash
-# Pilna atjaunināšana (pirmā reize ~30 min, inkrementāli ~5 min)
+# Pilna atjaunināšana (~5 min); pēc tam `python -m src.render --only=finanses,partijas`
 .venv/Scripts/python.exe -c "from src.knab import fetch_all; fetch_all()"
 
 # Vaicājumu palīgi
@@ -26,12 +26,19 @@ Pakotnes `__init__.py` re-eksportē publisko virsmu, tāpēc zemāk esošās
 
 | Tabula | Apraksts |
 |--------|----------|
-| `knab_donors` | Unikālas personas (saistītas ar tracked_politicians pēc vārda) |
-| `knab_donations` | Visi individuālie ziedojumi (~73K ieraksti) |
-| `knab_declarations` | Gada pārskati izsekotajām partijām |
+| `knab_donors` | Unikālas personas; saiti ar tracked_politicians (`link_donors_to_politicians()`) palaiž un pārbauda ar roku, jo tā skatās tikai vārdu |
+| `knab_donations` | Visi individuālie maksājumi (62 821 rinda 25.12.2026.); atmaksas ir negatīvas |
+| `knab_declarations` | Gada pārskati un vēlēšanu deklarācijas; labots pārskats ir jauna rinda, lasi ar `latest_declarations()` |
 | `knab_alerts` | Konstatētas anomālijas |
 
-## Anomāliju tipi
+## Kā notiek ielāde (kopš 2026-12-25)
+
+- Ziedojumus vispirms lejupielādē visām izsekotajām partijām, tad aizstāj visu tabulu vienā transakcijā. Sapludināšanas vairs nav: tā pazaudēja 438 574 €.
+- Ja partijai saņemts cits skaits, nekā sola API, ja id atkārtojas vai partijai pazuduši vairāk par 5 % ierakstu, ir `IncompleteSnapshotError` un DB paliek neskarta. Pazudusi partija parasti ir pārdēvēta: izlabo `TRACKED_PARTIES` un `PARTIES` (`src/render/finanses.py`).
+- Pirms ielādes nokopē četras `knab_*` tabulas uz `data/backups/`; paraugs `data/rollback_knab_refresh_2026-12-25.sql`.
+- Lapa `finanses.html` nāk no šīm tabulām (`src/render/finanses.py`). Secinājumus par radniecību vai koordinētiem ziedojumiem tajā neraksti: KNAB tos nepierāda.
+
+## Anomāliju tipi (tikai iekšēji, publiski nerāda)
 
 | Tips | Apraksts |
 |------|----------|

@@ -266,6 +266,15 @@ class TestSaeima15Flags:
     sliedē parādās tukša grupa.
     """
 
+    @staticmethod
+    def _options(html, axis):
+        """[(vērtība, skaits, vai izvēlēta)] no filtra izvēlnes."""
+        import re
+        menu = html[html.index(f'id="pnv1-{axis}-select"'):]
+        menu = menu[:menu.index("\n        </div>")]
+        return [(v, n, "selected" in cls) for cls, v, n in re.findall(
+            r'class="multi-select-option([^"]*)"[^>]*data-value="([^"]+)" data-n="(\d+)"', menu)]
+
     def _render(self, tmp_path):
         import re
 
@@ -286,6 +295,8 @@ class TestSaeima15Flags:
                 (8, "Ministra Aizstājējs", "Jaunā Vienotība", "Saeimas deputāts (mandāts uz laiku)"),
             ],
         )
+        db.executemany("INSERT INTO claims (opponent_id, topic, stated_at) VALUES (?, 'T', '2026-04-17')",
+                       [(7,), (7,), (3,)])
         db.execute("INSERT INTO saeima_votes (id, vote_date, summary) VALUES (1, '2026-04-10', 's')")
         db.executemany(
             "INSERT INTO saeima_individual_votes (vote_id, politician_id, vote) VALUES (1, ?, 'Par')",
@@ -313,11 +324,9 @@ class TestSaeima15Flags:
 
         cards = {
             m.group(1): m.group(0)
-            for m in re.finditer(r'<article class="pnv1-card"[^>]*data-name="([^"]+)"[^>]*>', html)
+            for m in re.finditer(r'<li class="pnv1-row"[^>]*data-name="([^"]+)"[^>]*>', html)
         }
-        rail = dict(re.findall(
-            r'data-axis="saeima15" data-value="(\w+)">.*?pnv1-rail-count">(\d+)<', html, re.S
-        ))
+        rail = {v: n for v, n, _ in self._options(html, "saeima15")}
         return html, cards, rail
 
     def test_cards_flagged_from_data_files(self, tmp_path):
@@ -338,49 +347,32 @@ class TestSaeima15Flags:
         assert rail == {"visi": "8", "ieveleti": str(n_elected), "jauni": str(n_new)}
 
     def test_default_filter_is_all_in_template_and_js(self, tmp_path):
-        # Lapa atveras ar «Visi profili» (operators 2026-11-26; 2026-10-05…11-26 bija
+        # Lapa atveras ar «Visi» (operators 2026-11-26; 2026-10-05…11-26 bija
         # «Ievēlētie» — saite no posta par 14. Saeimu neatrada 14. Saeimas deputātus). Ja JS sākuma stāvoklis un veidnes
-        # is-active poga nesakrīt, filtrs rāda vienu, bet izcelta ir cita poga.
+        # izvēlētā vērtība nesakrīt, filtrs rāda vienu, bet izcelta ir cita izvēle.
         import re
         from pathlib import Path
         html, _, _ = self._render(tmp_path)
-        active = re.findall(
-            r'class="pnv1-rail-row is-active"[^>]* data-axis="saeima15" data-value="(\w+)"', html
-        )
         js = (Path(__file__).resolve().parent.parent / "assets" / "pnv1.js").read_text(encoding="utf-8")
-        js_default = re.search(r'^\s*saeima15: "(\w+)",', js, re.M).group(1)
-        assert active == ["visi"]
-        assert js_default == "visi"
+        assert [v for v, _, on in self._options(html, "saeima15") if on] == ["visi"]
+        assert re.search(r'DEFAULTS = \{.*saeima15: "(\w+)"', js).group(1) == "visi"
 
-    def test_active_chips_live_in_main_column(self, tmp_path):
-        # Nosauktā kļūme (2026-10-05): čipi bija tikai mobilajā joslā (darbvirsmā
-        # paslēpti), tāpēc noklusējuma filtrs «Ievēlētie» nebija ne redzams, ne
-        # noņemams. Tagad viens konteiners .pnv1-main iekšpusē visiem platumiem.
-        html, _, _ = self._render(tmp_path)
-        main_start = html.index('<main class="pnv1-main">')
-        main_end = html.index("</main>", main_start)
-        assert html.count('id="pnv1-active-chips"') == 1
-        assert main_start < html.index('id="pnv1-active-chips"') < main_end
-        assert "pnv1-mobile-chips" not in html
-
-    def test_saeima15_rail_group_comes_first(self, tmp_path):
+    def test_rows_come_sorted_like_the_default_choice(self, tmp_path):
+        # pnv1.js pēc ielādes nepārkārto, ja izvēle nav mainīta — secību dod renderis.
         import re
         html, _, _ = self._render(tmp_path)
-        titles = re.findall(r'<div class="pnv1-rail-title">([^<]+)</div>', html)
-        assert titles == ["15. Saeima", "Kategorija", "Partija", "Koalīcija"]
+        assert 'id="pnv1-table" data-sort="pozicijas"' in html
+        counts = [int(n) for n in re.findall(r'data-positions="(\d+)"', html)]
+        assert len(counts) == 8 and counts[0] == 2 and counts == sorted(counts, reverse=True)
 
     def test_elected_without_votes_is_deputy_with_marker(self, tmp_path):
-        html, cards, _ = self._render(tmp_path)
+        _, cards, _ = self._render(tmp_path)
         assert 'data-category="Deputāti"' in cards["jauna deputāte"]
         assert 'data-category="Valdība"' in cards["ministrs bez mandāta"]
-        assert 'Deputāti · <span title="Jaunā Vienotība">JV</span> · 15. Saeima</div>' in html
 
     def test_category_rail_splits_role_groups(self, tmp_path):
-        import re
         html, cards, _ = self._render(tmp_path)
-        rail = re.findall(
-            r'data-axis="category" data-value="([^"]+)">.*?pnv1-rail-count">(\d+)<', html, re.S
-        )
+        rail = [(v, n) for v, n, _ in self._options(html, "category")]
         # Kanoniskā secība, tukšās grupas (Žurnālisti, Mediji …) nerāda.
         assert rail == [
             ("visas", "8"), ("Deputāti", "4"), ("Valdība", "1"), ("EP deputāti", "1"),
@@ -398,13 +390,14 @@ class TestSaeima15Flags:
         with pytest.raises(FileNotFoundError):
             _load_saeima15_names(tmp_path / "nav.yaml", tmp_path / "nav2.yaml", tmp_path / "nav3.yaml")
 
-    def test_every_card_has_four_stat_slots(self, tmp_path):
+    def test_every_row_has_four_number_slots(self, tmp_path):
         # Nosauktā kļūme (2026-10-09): ne-balsotājam «bals.» šūna izkrita, un
-        # kartītes kolonnas nelīdzinājās ar kaimiņiem (Braže: 3 šūnas pret 4).
+        # kolonnas nelīdzinājās ar kaimiņiem (Braže: 3 šūnas pret 4).
         # «—» = nav attiecināms, nevis maldinošs «0».
         import re
         html, _, _ = self._render(tmp_path)
-        blocks = re.findall(r'<div class="pnv1-card-stats">(.*?)\n          </div>', html, re.S)
-        assert len(blocks) == 8
-        assert all(len(re.findall(r'class="pnv1-card-stat[ "]', b)) == 4 for b in blocks)
-        assert sum('stat-n">—<' in b for b in blocks) == 6  # 2 balsotāji no 8
+        rows = html.split('<li class="pnv1-row"')[1:]
+        assert len(rows) == 8
+        keys = ["pozicijas", "balsojumi", "pretrunas", "aktivitate"]
+        assert all(re.findall(r'class="pnv1-n[^"]*" data-k="(\w+)"', r) == keys for r in rows)
+        assert sum("nav Saeimas balsojumu" in r for r in rows) == 6  # 2 balsotāji no 8

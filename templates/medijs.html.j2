@@ -2,7 +2,7 @@
 {% set active_page = "mediji" %}
 {% set assets_prefix = "../" %}
 
-{% block title %}{{ outlet.name }}{% endblock %}
+{% block title %}{{ outlet.name }}: īpašnieki un finansējums{% endblock %}
 {% block description -%}
 {%- if outlet.description %}{{ outlet.description|word_trunc(200) }}
 {%- else %}{{ outlet.name }}: kuru politiķu teikto šis medijs atspoguļo un kas to izdod.{% endif %}

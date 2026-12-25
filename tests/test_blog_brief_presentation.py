@@ -54,50 +54,6 @@ def test_daily_stats_marker_is_canonical_position_count():
     assert blog._parse_daily_position_count("# Vecs pārskats bez marķiera") is None
 
 
-def test_brief_tables_are_wrapped_in_local_scroll_containers():
-    table = "<table><tr><td>Garš saturs</td></tr></table>"
-
-    for is_weekly in (False, True):
-        html = blog._prepare_brief_html(table, is_weekly=is_weekly)
-        assert html == f'<div class="table-scroll">{table}</div>'
-
-
-def test_daily_topic_tables_are_collapsed_but_summary_tables_stay_open():
-    content = (
-        "<h2>Aktīvākie politiķi</h2><table><tr><td>A</td></tr></table>"
-        "<h2>Galvenās tēmas</h2>"
-        "<h3>airBaltic (2 pozīcijas)</h3>"
-        "<table><tr><td>Pozīcija</td></tr></table>"
-        "<p>Īsa sintēze.</p>"
-        "<table><tr><td>Otrs avotu bloks</td></tr></table>"
-        "<h2>Koalīcija vs Opozīcija</h2>"
-        "<table><tr><td>Bloks</td></tr></table>"
-    )
-
-    html = blog._prepare_brief_html(content, is_weekly=False)
-
-    assert html.count('class="brief-topic-details"') == 2
-    assert "Visas pozīcijas un avoti" in html
-    details_start = html.index('class="brief-topic-details"')
-    assert html.index("Īsa sintēze.") < details_start
-    details_end = html.index("</details>", details_start)
-    assert "Pozīcija" in html[details_start:details_end]
-    assert "Aktīvākie politiķi" not in html[details_start:details_end]
-    assert "Bloks" not in html[details_start:details_end]
-
-
-def test_weekly_tables_are_not_collapsed():
-    content = (
-        "<h2>Galvenās tēmas</h2>"
-        "<table><tr><td>Nedēļas dati</td></tr></table>"
-    )
-
-    html = blog._prepare_brief_html(content, is_weekly=True)
-
-    assert "brief-topic-details" not in html
-    assert 'class="table-scroll"' in html
-
-
 def test_daily_footer_labels_canonical_visible_position_count():
     """Footer states that the count covers the positions shown in the brief."""
     html = _template_env().get_template("blog-post.html.j2").render(

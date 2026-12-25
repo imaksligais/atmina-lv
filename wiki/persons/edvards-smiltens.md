@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 257
 votes: 5863
 contradictions: 1
-mentioned_in: 2534
+mentioned_in: 2539
 last_active: 2026-12-18
 top_topics:
 - Tieslietas

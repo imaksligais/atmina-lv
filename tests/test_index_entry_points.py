@@ -16,6 +16,7 @@ Atstarpēm un izkārtojumam virkņu testus nerakstām.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from jinja2 import Environment
 
@@ -120,3 +121,22 @@ def test_most_contradictions_card_carries_the_disclaimer():
     end = html.find('<div class="rank-card">', start)
     card = html[start:] if end == -1 else html[start:end]
     assert DISCLAIMER in card, "atruna nav “Visvairāk pretrunu” kartītē"
+
+
+def test_laime_link_shows_only_in_its_date_window(render_fixture_db, tmp_path, monkeypatch):
+    """Svētku saite uz laime.html (operators 2026-12-23) ir līdz 6. janvārim
+    ieskaitot. Kļūme: tā paliek sākumlapā pēc svētkiem vai pazūd par agru."""
+    from freezegun import freeze_time
+
+    import src.render._orchestrator as orch
+
+    for name in ("_download_chart_js", "_download_annotation_plugin", "_download_d3"):
+        monkeypatch.setattr(orch, name, lambda dest, *a, **k: Path(dest).write_text("", encoding="utf-8"))
+    shown = {}
+    for day in ("2026-12-22", "2026-12-23", "2027-01-06", "2027-01-07"):
+        with freeze_time(f"{day} 09:00:00"):
+            orch.generate_public_site(db_path=render_fixture_db, output_dir=str(tmp_path), only={"dashboard"})
+        html = (tmp_path / "atmina" / "index.html").read_text(encoding="utf-8")
+        shown[day] = 'class="hero-laime" href="laime.html"' in html
+    assert shown == {"2026-12-22": False, "2026-12-23": True, "2027-01-06": True, "2027-01-07": False}
+    assert (tmp_path / "atmina" / "laime.html").is_file()

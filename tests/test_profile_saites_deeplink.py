@@ -1,5 +1,5 @@
 """Dziļā saite ``politiki/<slug>.html#saites-<pid>`` atver Saites cilni un
-ritina uz pāra kartīti (Saites redizains, Task A2, 2026-10-18).
+atver otra cilvēka rindu (2026-10-18; rindas pa cilvēkiem kopš 2026-12-24).
 
 Kļūme, ko šis tests ķer: Saites lapa (A3) ved lasītāju uz profila kartīti
 ar ``#saites-<pid>``, bet ``ppv1.js`` hash pazina tikai cilņu vārdus —
@@ -7,8 +7,8 @@ ar ``#saites-<pid>``, bet ``ppv1.js`` hash pazina tikai cilņu vārdus —
 paslēptā panelī. Lasītājs redz profila sākumu, nevis saikni, uz kuru
 klikšķināja.
 
-Review Focus 3: pārim ir divas kartītes, ``id`` ir tikai pirmajai — saite
-ved uz to. Nezināms pid → cilne tomēr atveras, bez kļūdas.
+Mērķa rinda var stāvēt aiz «Vēl N cilvēki» — arī to jāatver. Nezināms pid →
+cilne tomēr atveras, bez kļūdas.
 
 Brauc īstu profila lapu pārlūkā (Playwright, Chromium), renderētu ar
 ``render_politicians`` no sīkas DB.
@@ -46,8 +46,8 @@ def _site(tmp_path):
             (1, 'A Kalns', 'JV', 'tracked'),
             (2, 'B Ozols', 'ZZS', 'tracked'),
             (3, 'C Liepa', 'AS', 'tracked');
-        -- Trīs uzbrukumi ar C Liepu stāv pirms spriedzēm → B Ozola kartīte
-        -- ir zem pirmā ekrāna; pārim A–B divas kartītes (id tikai pirmajai).
+        -- Pārim A–B divi izteikumi = viena rinda; tā ir vecākā no 14, tāpēc
+        -- sākumā stāv sakļauta aiz «Vēl N cilvēki».
         INSERT INTO political_tensions
             (source_pid, target_pid, topic, description, tension_type, created_at) VALUES
             (1, 3, 'Ekonomika', 'Uzbrukums viens', 'uzbrukums', '2026-10-10 10:00:00'),
@@ -56,6 +56,12 @@ def _site(tmp_path):
             (1, 2, 'Budžets', 'Spriedze viena', 'spriedze', '2026-10-07 10:00:00'),
             (2, 1, 'Budžets', 'Spriedze otrā', 'spriedze', '2026-10-06 10:00:00');
     """)
+    for i in range(10, 22):
+        db.execute("INSERT INTO tracked_politicians (id, name, party, relationship_type)"
+                   " VALUES (?, ?, 'AS', 'tracked')", (i, f"P{i} Kārkls"))
+        db.execute("INSERT INTO political_tensions (source_pid, target_pid, topic, description,"
+                   " tension_type, created_at) VALUES (1, ?, 'Vide', 'Kritizē.', 'spriedze',"
+                   " '2026-10-11 10:00:00')", (i,))
     db.commit()
     out = tmp_path / "site" / "atmina"
     out.mkdir(parents=True)
@@ -91,9 +97,9 @@ def _in_viewport(page, selector):
 def test_saites_hash_opens_tab_and_scrolls_to_pair_card(tmp_path):
     out = _site(tmp_path)
     html = (out / "politiki" / "a-kalns.html").read_text(encoding="utf-8")
-    # Pārim A–B tieši viens enkurs, lai gan kartītes ir divas.
+    # Pārim A–B viens enkurs, lai gan izteikumi ir divi.
     assert html.count('id="saites-2"') == 1
-    assert html.count("Spriedze viena") == 1 and html.count("Spriedze otrā") == 1
+    assert "Spriedze viena" in html and "Spriedze otrā" in html
 
     handler = functools.partial(_QuietHandler, directory=str(out))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -118,13 +124,15 @@ def test_saites_hash_opens_tab_and_scrolls_to_pair_card(tmp_path):
             # ekrāna — citādi «redzama skatlogā» neko nepierāda.
             page = _page(base + "#saites")
             assert page.get_attribute("#tab-btn-saites", "aria-selected") == "true"
-            assert not _in_viewport(page, "#saites-2"), "kartīte jau pirmajā ekrānā"
+            assert not page.is_visible("#saites-2"), "rinda jau redzama — sakļautais gadījums tukšs"
 
             # Dziļā saite uz pāri: cilne atvērta, kartīte skatlogā.
             page = _page(base + "#saites-2")
             assert page.get_attribute("#tab-btn-saites", "aria-selected") == "true"
             assert "active" in page.get_attribute("#tab-btn-saites", "class")
             assert page.is_visible("#saites-2")
+            assert page.evaluate("document.getElementById('saites-2').open")
+            assert page.evaluate("document.activeElement.parentElement.id") == "saites-2"
             # Kartīte skatlogā UN nav paslēpta zem sticky cilņu joslas (390 px
             # josla pielīp pie top:69px; pārlūka paša :target ritināšana to
             # pārklātu).

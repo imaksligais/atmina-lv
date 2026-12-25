@@ -128,9 +128,9 @@ TAP_TARGETS = """(sel) => [...document.querySelectorAll(sel)].filter(e => {
     return [e.className || e.textContent.trim(), Math.round(h)];
   })"""
 
-SAITES_HEAD = """() => [...document.querySelectorAll('.saites-card')].map(c => {
-    const date = c.querySelector('.saites-card-date');
-    const names = [...c.querySelectorAll('strong')];
+SAITES_HEAD = """() => [...document.querySelectorAll('.pp-person')].map(c => {
+    const date = c.querySelector('.pp-person-date');
+    const names = [...c.querySelectorAll('.pp-person-name')];
     const lh = date ? parseFloat(getComputedStyle(date).lineHeight) || 16 : 0;
     return {hasDate: !!date,
             dateOneLine: !!date && date.getBoundingClientRect().height < lh * 1.5,
@@ -142,8 +142,8 @@ SAITES_HEAD = """() => [...document.querySelectorAll('.saites-card')].map(c => {
 def test_phone_profile_links_are_tappable_and_saites_header_fits(tmp_path):
     """Profils telefonā (good-css 4. kārta, 2026-10-20). Kļūmes, ko ķer:
     (1) atsevišķās saites — «Avots ↗» laika līnijā un Pozīciju kartītē,
-    «Skatīt profilu →» saišu kartītē — bija 17 px augstas, pirksts tās
-    netrāpa (vajag ≥ 44 px); (2) saišu kartītes galvene bija
+    avoti un profils cilvēka rindā cilnē «Saites» — bija 17 px augstas, pirksts tās
+    netrāpa (vajag ≥ 44 px); (2) saišu rindas galvene bija
     ``space-between`` rinda četriem gabaliem: 390 px platumā datums lūza
     «2026-10-/05», bultiņa karājās starp diviem divrindu vārdiem."""
     from tests.test_profile_tabs_keyboard import _seed
@@ -181,8 +181,9 @@ def test_phone_profile_links_are_tappable_and_saites_header_fits(tmp_path):
         sizes = {}
         for tab, sel in [("timeline", "#tab-timeline .pp-tl-link"),
                          ("pozicijas", "#claims-table td a"),
-                         ("saites", "#tab-saites .saites-card a")]:
+                         ("saites", "#tab-saites .pp-person a, #tab-saites summary")]:
             page.click(f'.pp-tabs [data-tab="{tab}"]')
+            page.evaluate("document.querySelectorAll('.pp-person').forEach(d => { d.open = true; })")
             sizes[tab] = page.evaluate(TAP_TARGETS, sel)
         heads = page.evaluate(SAITES_HEAD)
         page_w = page.evaluate("document.documentElement.scrollWidth")

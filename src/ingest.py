@@ -34,6 +34,7 @@ from src.matcher import (  # noqa: F401 — re-export shim
     _clear_politician_cache,
     _latvian_surname_inflections,
     _load_politician_forms,
+    _match_author_from_title,
     _match_politician_from_url,
     _surname_has_person_context,
     assign_unmatched_documents,
@@ -862,6 +863,10 @@ async def _ingest_source(
                     url_pid = _match_politician_from_url(article_url)
                     if url_pid:
                         politician_links = [(url_pid, "subject")]
+                if not source_opponent_id:
+                    author_pid = _match_author_from_title(item.get("title"), item_text)
+                    if author_pid and author_pid not in {p for p, _ in politician_links}:
+                        politician_links = [*politician_links, (author_pid, "subject")]
 
                 # Keyword filter: skip items without political relevance
                 # (only for sources flagged with keyword_filter: true)

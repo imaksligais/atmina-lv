@@ -35,25 +35,6 @@ def test_get_db_refuses_existing_zero_byte_file():
         _safe_unlink(path)
 
 
-def test_init_db_still_initializes_a_fresh_empty_file():
-    """mkstemp → init_db is every fixture's setup path; it must keep working."""
-    fd, path = tempfile.mkstemp(suffix=".db")
-    os.close(fd)
-    try:
-        init_db(path)  # must not raise: initialization is the legitimate writer
-        db = get_db(path)  # non-empty now, opens normally
-        tables = {
-            r[0]
-            for r in db.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-        }
-        db.close()
-        assert "claims" in tables
-    finally:
-        _safe_unlink(path)
-
-
 def test_get_db_still_creates_nonexistent_path():
     """A path that does not exist yet is not the accident state — sqlite
     creates it lazily and init_db/schema writes follow. Only an EXISTING

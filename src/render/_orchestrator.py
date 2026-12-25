@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import logging
 import shutil
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -60,12 +61,14 @@ from src.render._common import (
     _resolve_assets_version,
     _safe_json_filter,
     _safe_url_filter,
+    _slugify,
 )
 from src.render._common import og_render
 from src.render._common.text import word_truncate
 from src.render.analyses import _draft_analysis_image_stems, _load_analyses, render_analyses
 from src.render.bills import _fetch_bills, render_bills, render_bills_index
 from src.render.blog import _fetch_blog_posts, _fetch_context_notes, render_blog
+from src.render.daily_brief import brief_vote_pictures, contradictions_by_day
 from src.render.feed import write_feed
 from src.render.contradictions import (
     _fetch_contradictions,
@@ -90,12 +93,15 @@ from src.render.positions import _fetch_claims, render_positions
 from src.render.saeima import render_saeima
 from src.render.search_index import render_search_index
 from src.render.statistika import render_statistika
+from src.render.finanses import render_finanses
 from src.render.syntheses import _load_syntheses, _map_syntheses_to_politicians, render_syntheses
 from src.render.tensions import _fetch_tensions, render_tensions
+from src.render.gads import GADS_PUBLISHED, render_gads
 from src.render.valdiba import VALDIBA_PUBLISHED, render_valdiba
 from src.render.tafeles import nonbreaking_numbers, render_tafeles
 from src.render.votes import _fetch_votes, render_votes
 from src.render.x import render_x
+from src.topic_map import get_all_group_names
 
 # Asset/chrome plumbing — carved out to src/render/_assets.py (phase 5.7).
 # Re-imported here so the historical import path
@@ -139,6 +145,8 @@ KNOWN_DOMAINS = frozenset({
     "x",            # X/Twitter timeline
     "spriedzes",    # spriedzes.html (political tensions)
     "valdiba",      # valdiba.html (Ministru kabinets + pozīcijas nozarē)
+    "gads",         # 2026.html (gada atskats)
+    "finanses",     # finanses.html (KNAB dati)
     "saites",       # saites.html (force-graph)
     "statistika",   # statistika.html + statistika/<tabula>.html (arī ar pozicijas)
     "blog",         # blog.html + blog/<slug>.html (daily + weekly briefs)
@@ -442,7 +450,7 @@ def _generate_public_site(
     )
     logger.info("Copied %d synthesis images", synthesis_copied)
 
-    # Curated one-off pages (finanses, analizes/*) — frozen CONTENT, NOT
+    # Curated one-off pages (analizes/*, laime) — frozen CONTENT, NOT
     # regenerated, copied from the git-tracked curated/atmina/ overlay so a
     # clean rebuild + rsync --delete deploy preserves them. Their <nav> chrome
     # is re-synced from base.html.j2 at copy time (see _copy_curated) so the
@@ -621,6 +629,13 @@ def _generate_public_site(
     if VALDIBA_PUBLISHED and _want("valdiba") or (only is not None and "valdiba" in only):
         render_valdiba(env, db, atmina_dir)
 
+    # Gada atskats. Kamēr nav GADS_PUBLISHED, lapa rodas tikai ar --drafts.
+    if _want("gads"):
+        if GADS_PUBLISHED or include_drafts:
+            render_gads(env, db, atmina_dir, contradictions)
+        elif only is not None:
+            print("[gads] 2026.html izlaista: nav publicēta (priekšskatījumam --drafts)", file=sys.stderr)
+
     # Kopīgās vietas (Saites v2, 2. posms): aprēķina VIENREIZ un uzbūvē
     # vietas/<slug>.html katrā renderā, kas skar Saites lapu vai profilus — tā
     # neviens profils nesaitē uz vietu, kuras lapas kokā nav.
@@ -635,7 +650,8 @@ def _generate_public_site(
     if _want("saites"):
         render_links(env, db, atmina_dir, tensions, places=places)
 
-    # Finanses page is manually curated — see OppTracker/Deklare2/finanses_content.html
+    if _want("finanses"):
+        render_finanses(env, db, atmina_dir)
 
     # 6. Analīzes combined index — already rendered by render_dashboard
     # (block #1 above) since it shares context with index.html hero.
@@ -646,10 +662,16 @@ def _generate_public_site(
         _politician_summaries(db, politicians) if _want("blog") or _want("analizes") else None
     )
     if _want("blog"):
+        vote_pictures, vote_problems = brief_vote_pictures(db, blog_posts)
+        print(f"[blog] balsojuma attēli: {len(vote_pictures)}; nederīgi marķieri: "
+              f"{'; '.join(vote_problems) or '0'}", file=sys.stderr)
         render_blog(env, atmina_dir, blog_posts,
                     latest_analysis=analyses[0] if analyses else None,
                     pol_summaries=pol_summaries,
-                    day_politician_ids=brief_day_politician_ids(db))
+                    day_politician_ids=brief_day_politician_ids(db),
+                    vote_pictures=vote_pictures,
+                    day_contradictions=contradictions_by_day(contradictions),
+                    topic_pages=frozenset(map(_slugify, get_all_group_names())))
 
     # 9b. feed.xml — visos domēnos, kuros blog_posts ir ielādēts (_heavy_fetch_plan).
     # Arī `analizes`: jauns Atradums citādi plūsmā neparādās līdz pilnam renderim.
@@ -799,10 +821,12 @@ def _generate_sitemap(
         "saites.html", "finanses.html", "analizes.html", "temas.html",
         "spriedzes.html", "about.html", "kontakti.html", "blog.html", "likumi.html",
         "likumprojekti.html",
-        "statistika.html", "saeima.html", "atbalsts.html",
+        "statistika.html", "saeima.html", "atbalsts.html", "laime.html",
     ]
     if VALDIBA_PUBLISHED:
         root_pages.append("valdiba.html")
+    if GADS_PUBLISHED:
+        root_pages.append("2026.html")
     for p in root_pages:
         urls.append(f"{BASE_URL}/{p}")
 

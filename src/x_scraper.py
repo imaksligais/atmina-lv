@@ -469,6 +469,9 @@ async def fetch_tweets_by_ids(tweet_ids: list[str]) -> dict[str, dict]:
             pool.report_rate_limit(slot, reset_time + 2)
             logger.warning("fetch_tweets_by_ids: slot %d rate-limited, trying next", slot)
             continue
+        except DEAD_ACCOUNT_ERRORS as e:
+            _park_dead_slot(pool, slot, f"{len(tweet_ids)} ids", e, "fetch_tweets_by_ids")
+            continue
         except (NotFound, UserNotFound, UserUnavailable) as e:
             logger.warning("fetch_tweets_by_ids: %s", e)
             return {}
@@ -640,7 +643,9 @@ async def fetch_all_x_accounts(accounts: list[dict], delay: float = REQUEST_DELA
             logger.exception("@%s: timeline failed", handle)
             tweets, complete = [], False
         try:
-            replies = await fetch_user_replies(handle, limit=10, known_users=known_users)
+            # 40 = visa pirmā lapa: X tik un tā atdod ~20 ierakstus vienā pieprasījumā,
+            # un ar 10 aktīvāko rakstītāju dienas atbildes pazuda (2026-12-23: 8 kontiem 11 tvīti).
+            replies = await fetch_user_replies(handle, limit=40, known_users=known_users)
             last_batch_foreign_skipped += last_replies_foreign_skipped
             last_batch_before_floor += last_replies_before_floor
         except Exception:

@@ -208,6 +208,24 @@
         </div>
 {%- endmacro %}
 
+{#- single_select — tā pati izvēlne vienai vērtībai: bez meklētāja, izvēle to
+    aizver (msv1.js `single: true`).
+      key     — nemainīgais pogas vārds («Grupēt:»); label — saraksta nosaukums
+      options — [(vērtība, teksts[, skaits])]; pirmā ir noklusējums; skaits → data-n -#}
+{% macro single_select(id, key, label, options) -%}
+<div class="multi-select multi-select--compact multi-select--single" id="{{ id }}">
+          <div class="multi-select-trigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
+            <span>{{ key }} <span class="multi-select-value">{{ options[0][1]|lower }}</span></span>
+            <span class="arrow" aria-hidden="true">▼</span>
+          </div>
+          <div class="multi-select-dropdown" role="listbox" aria-label="{{ label }}">
+            {% for opt in options %}
+            <div class="multi-select-option{% if loop.first %} selected{% endif %}" role="option" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="-1" data-value="{{ opt[0] }}"{% if opt|length > 2 %} data-n="{{ opt[2] }}"{% endif %}>{{ opt[1] }}</div>
+            {% endfor %}
+          </div>
+        </div>
+{%- endmacro %}
+
 {#- share_buttons — «Dalīties» + «Kopēt saiti» (assets/chrome-v1.js): telefonā
     «Dalīties» atver sistēmas dalīšanās izvēlni (navigator.share), citur — X.
     Ikonas — CSS maskas, lai pogas teksts paliek tikai vārds.

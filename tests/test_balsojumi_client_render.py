@@ -1,4 +1,4 @@
-"""balsojumi.html: SSR vote-card path deleted, archive renderer is the only card path.
+"""balsojumi.html: no SSR vote rows; the archive renderer (bmv1.js) is the only path.
 
 "Option 2" (2026-07-17): the vote list no longer SSRs the newest 200 cards
 (~25 KB/card × 200 → 6.4 MB page). The compact matrix JSON + assets/bmv1.js
@@ -33,10 +33,9 @@ _MINIMAL_CTX = dict(
     deputies=[],
     vote_sessions=[],
     vote_months=[],
-    metrics={
-        "total": 0, "last_week": 0,
-        "accepted": 0, "rejected": 0, "other_result": 0,
-    },
+    session_alias={},
+    split_factions=["JV"],
+    metrics={"total": 0},
 )
 
 
@@ -59,7 +58,7 @@ def test_no_ssr_vote_card_loop():
     # No SSR `{% for v in votes[...] %}` card loop in the template source.
     assert "{% for v in votes[" not in raw
     # No SSR-rendered vote card in the output.
-    assert 'class="vote-card"' not in html
+    assert 'class="bv-row' not in html
 
 
 def test_template_does_not_reference_tracked_votes():

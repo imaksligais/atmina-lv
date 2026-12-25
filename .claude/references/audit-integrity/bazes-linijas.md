@@ -52,6 +52,8 @@ Pārnesē semantika netika mainīta. Kur promptā bija tikai proza, skripts to l
 
 **13.** 2026-08-04: `checked=54 match=54 stale=0 missing=0`, kontrole 25/25. 06-13 atlikums bija 167/167 stale ar derīgu kontroli (slēgts 2026-08-04). Kopš 2026-09-07 `saeima_vote` izslēgti.
 
+**12./15.** Kopš 2026-12-22 `speaks()` prasa runas aktu, ne pieminējumu, un politiķa paša tvītā runātājs ir autors. Tie paši 4856 doki (90 d): 542 → 436 inversijas, 793 → 664 pāri; ar glabātu pozīciju 38 % → 43 % pāru. Visi 238 noņemtie pāri paliek atgūšanas rindā (`recovery_survey`, `beside_subject`), jo tās signāls ir plašāks.
+
 **14.** 2026-08-02 (pēc tīrīšanas): `checked=6465 flagged=0`. Pirms: `flagged=49` — 39 tieši 2.0 (2026-03-26 ×28, 2026-04-01 ×11), lieko 4 087 rindu = 100 % no 11. delta. `missing` tad bija 0 un tam jāpaliek 0.
 
 **16.** Četras formas bija sakrājušās (`dienas analīze`, `dienas pārskats`, `dienas parskats`, kails `daily` — id 192), `LIKE 'dienas analīze %'` redzēja 70 no 119. 2026-08-04: `checked=119 flagged=0` — id 131 (`dienas pārskats 2026-04-14`, tas pats pārskats kā id 135) dzēsts ar operatora lēmumu (`data/rollback_brief131_dedup_2026-08-04.sql`, kopā ar attēla rindu #4, FK).

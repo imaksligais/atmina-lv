@@ -6,10 +6,62 @@
 
 Skaitlis bez vaicājuma nav skaitlis: ja ieraksts nes skaitli, tajā pašā rindā stāv arī tā izcelsme.
 
+## 2026-12-25 (3) — Dienas pārskats datorā: ziņas pilnā platumā, pretruna pirms skaitļiem
+- Operators pēc bildēm izvēlējās B: attēla dienā «Vēl šajā dienā» iet pilnā platumā zem teksta un attēla, balsojuma dienā paliek kreisajā kolonnā. Pretrunas stāv pirms «Visvairāk runāja», balsojuma paraksts virs pusloka. Noteikumi: `ui-conventions.md` § Dienas pārskata lapa.
+- Pirmā punkta ievads vairs neatkārto «Galveno tēzi» (`.claude/agents/brief-writer.md` 27. punkts); attiecas uz nākamajiem pārskatiem. Tests: `test_daily_page_through_the_real_renderer`.
+
+## 2026-12-25 (2) — Partiju finanses: lapa no datubāzes, bez secinājumiem par cilvēkiem
+- Operators pēc parauga: «jā, būvē pēc parauga un atjauno KNAB datus bet vispirms izskati kritiski pats un ar astra 6.3». Roku rakstītā lapa izņemta; 9 «atklājumi» neturējās pretī avotam ([audits](../docs/audits/2026-12-25-finanses.md)).
+- Lapā ir tikai KNAB skaitļi: radniecību, koordināciju un «bankrotu» neraksta, atmaksātais ir atņemts, trūkstošs skaitlis ir «–», ne 0. Kods `src/render/finanses.py`, domēns `finanses`; no partiju lapām izņemti «Brīdinājumi». Tests: `test_render_finanses.py`.
+- KNAB ielāde aizstāj visu ziedojumu tabulu, nevis sapludina, un nepilnu atbildi atsaka; ziedotājus ar politiķiem automātiski vairs nesasaista (`knab-guide.md`). Tests: `test_knab.py`.
+
+## 2026-12-25 — Profilu saraksts: rinda uz cilvēku kastītes vietā
+- Operators pēc parauga («izskati kritiski ar astra 6.3 un tad sāc»): 269 kastītes un sānu josla → rindas ar izvēlnēm. No saraksta izņemts X konts, dokumentu skaits, avota saite un kopskaitļi; tie ir profilā.
+- Secība pēc noklusējuma: pozīciju skaits (agrāk pēdējā aktivitāte). Noteikumi: `ui-conventions.md` § Personas lapa. Tests: `test_search_fold.py::profili`, `test_personas_v2.py`.
+
+## 2026-12-24 (4) — Sarkanajam tekstam savs tonis, visi burti `rem`
+- Tumšajā tēmā saites zem peles bija #B71C1C uz tumša fona (2,2–2,9:1). Tekstam tagad ir `--accent-highlight-text`; `--accent-highlight` paliek malām un pildījumam. Gaišajā tēmā tonis nemainās.
+- `font-size` stilos ir `rem`, ne px (izņēmumi: SVG un tāfeles); 200 % tekstam robežas ir `em` vai konteinera `rem`. Noteikums: `ui-conventions.md` § Tēmas. Tests: `test_homepage_links_readable_on_hover_and_text_follows_reader_size`.
+
+## 2026-12-24 (3) — Raksta autoru piesaista arī pēc virsraksta sākuma
+- «Vārds Uzvārds: …» virsraksta sākumā dod `subject` saiti, ja vārds precīzi sakrīt ar vienu izsekotu personu un neviens `negative_patterns` paterns nav tekstā. Iestādes un vārds citur virsrakstā neder (T1). Kods: `src/matcher.py::_match_author_from_title`, tikai jaunu rakstu ielādē (`src/ingest.py`). Tests: `test_article_author_named_only_in_title_is_linked`.
+- Šaubu risināšanai sarunu līdz sākumam nolasa ar `fetch_tweets_by_ids()` (kopš šodienas izlaiž apturēto X kontu); 24.12. tā atrisināja 12 no 16 `NEEDS_REVIEW`.
+
+## 2026-12-24 (2) — Balsojumu lapa: sēdes protokols, viena rinda uz jautājumu
+- Operatora lūgums uztaisīt sadaļu labāku. Lapu atver pēdējā sēde, sadalīta pēc iznākuma; 17.12. sēdes 113 balsojumi ir 36 rindās. Noteikumi: `ui-conventions.md` § Balsojumi. Publicēta tajā pašā dienā (deploy `e7093d69`).
+- Secība sadaļā ir skaitlis (mazākās puses balsis), tāpēc «svarīga balsojuma» definīcija joprojām nav pieņemta (`backlog/vietne-ui.md`, Bloks 3).
+- «Dalījās» vairs neskaita «nebalsoja»: tādu balsojumu ir 1488, ne 3035; 1 209 no agrākajiem neviens zīmētajā frakcijā nebija balsojis citādi (skaitīts visā `balsojumi-matrica.json`).
+- No galvenes izņemti skaitļi «Pieņemti / Noraidīti / Cits iznākums / Pēdējā nedēļā»; paliek kopskaits. Tests: `test_balsojumi_{readability,seats,vote_deeplink,url_filters}.py`.
+
+## 2026-12-24 — Dienas pārskats: galvenā ziņa ar balsojumu, pārējais atveramās rindās
+- Operatora lēmums pēc skices («jā, būvē dienas pārskatu pēc skices»). Lapu saliek `src/render/daily_brief.py` no gatavā HTML; glabātais teksts un publicēšanas hešs nemainās, tāpēc jaunais izskats attiecas uz visiem 261 dienas pārskatiem.
+- Balsojuma attēlu liek marķieris `<!-- BALSOJUMS: id | teikums -->` (`brief-writer.md` 26. punkts) vai vienīgais saturiskais balsojums, ko citē galvenā ziņa; priekšlikumi un procedūra automātiski neder (T14). Likumi: `ui-conventions.md` § Dienas pārskata lapa. Tests: `tests/test_daily_brief_page.py`.
+- `zinas.html` nes 100 jaunākās publikācijas, pārējās `data/zinas.json` (telefona simulācijā 7 s → 1 s). Gada lapa `2026.html` ir gatava, bet izslēgta: `GADS_PUBLISHED = False` (`src/render/gads.py`).
+
+## 2026-12-23 (3) — «Laimes liešana»: `laime.html` ar īso adresi `/laime`
+- Operatora lēmums: svētku lapa dzīvo atmina.lv. Politiķu citātu tajā nav, datubāzi tā neizmanto; apzināti bez vietnes izvēlnes un kājenes.
+- Avots ir atsevišķs projekts; `curated/atmina/laime/` un `laime.html` ar roku nelabo, bet aizstāj ar jaunu komplektu (failiem ir `?v=` pēc satura).
+- Sākumlapā uz to ved alvas piliens «Izlej laimi» tikai 23.12.–6.01. (`LAIME_LINK_DATES`, `src/render/_common/constants.py`); tests — `tests/test_index_entry_points.py`.
+- `/laime` rinda `assets/_redirects` paliek, kamēr lapa ir dzīva: adrese ir ierakstīta bildēs, ko cilvēki sūta tālāk.
+
+## 2026-12-23 — Partijas programmas solījums drīkst būt politiķa pretrunas viena puse
+- Operatora lēmums. Līdz šim vajadzēja paša vārdus. Noteikumi: `.claude/agents/contradiction-hunter.md` Step 1 4. punkts; latiņa — `quality-bars.md` § Pretruna; smaguma griesti pie >80 % frakcijas nemainās.
+- Kods (`src/contradiction_check.py`) atsaka citas partijas programmu, divus solījumus vienā pārī un tekstu, kas nepasaka «programma». Lapā puse saucas «Partijas programma», pāris — «Solījums pret balsojumu» (`src/contradiction_labels.py`). Tests: `tests/test_check_contradiction.py`.
+
+## 2026-12-23 (2) — Mednieka saraksts rāda procedūras ķēdes; X atbildes ņem visu lapu
+- `shortlist()` zem katras pozīcijas liek atsevišķu bloku «TIKAI PROCEDŪRA (T14)», līdz 5 ķēdēm (operatora «droši vari darīt»). Mērs: pretrunas #89 pozīcijai tagad redzamas visas četras agrāk neredzētās Satversmes ķēdes (836, 826, 977/Lp14, 51/Lp15). T14 nemainās: tā nav balss pēc būtības.
+- X partija ņem visu pirmo atbilžu lapu (`limit=40`), ne 10 jaunākās; pieprasījumu skaits tas pats (`src/x_scraper.py::fetch_all_x_accounts`).
+- Sākumlapas 28 dienu līkne stenogrammas pozīcijas skaita sēdes dienā. Katrai galvenajai lapai ir savs apraksts (`tests/test_page_descriptions.py`).
+
+## 2026-12-22 (2) — Testi divās daļās; `find_inversions` prasa runas aktu
+- `check.sh` testus laiž caur `scripts/run_tests.py`: pārlūka faili secīgi, pārējie ar 2 darbiniekiem, kopā 3 procesi (vairāk neļauj atmiņa). Krīt arī tad, ja kāds tests nav izpildīts vai pārlūku palaiž otrajā daļā. `CHECK_PYTEST_WORKERS` lielāks par 2 vairs nedarbojas; `0` = secīgi. Kopš 23.12. sintēžu attēlu variantus testos saspiež vienreiz (`tests/_image_variant_cache.py`): bija 301 no 766 testu procesora sekundēm. Pārskatā dzēsti 19 dublikāti (316 mutācijas, nevienu nenoķēra tikai kāds no tiem).
+- `speaks()` (`src/quoted_speaker.py`): vārds tajā pašā teikumā ar runas verbu un ne aiz «, ka»; politiķa paša tvītā runā autors. «Iepriekš paudis» skaitās tikai subjektam: pie pieminētā pozīciju deva 4 no 88 pāriem. Skaitļi un vaicājums: `.claude/references/audit-integrity/bazes-linijas.md` § 12./15.
+- Vektoru audita slieksnis pilnajā režīmā (`--all`) ir 0,999999, ne 0,9999: tas palaida garām 36 no 300 vienas galotnes labojumiem.
+
 ## 2026-12-22 — 21 operatora lēmums: stenogrammas rutīnā, VAD paterni, pretrunas #13 un #34
 - **Stenogrammas (D fāze):** rutīnas solis 2e (`src/routine.py::_check_transcripts`); sēdes pozīcijas dienas pārskata skeletā nonāk tikai sēdes dienā, nekad apstrādes dienā (`src/briefs.py::_NOT_TRANSCRIPT_SQL`, `tests/test_transcripts.py`). Simulācija ar 10.12. sēdi: 71 pozīcija pirms, 0 pēc, citas nezūd.
 - **VAD paterni:** 11 iestāžu paterni pārcelti uz `vad_negative_patterns`; `negative_patterns` ir tikai ziņu vārdabrāļiem. `declaration_kind` kartējums ir viens: `norm_declaration_kind()`.
-- **Pretrunas:** #13 atsaukta — vispārīga retorika nav izteikums par balsojuma jautājumu; #34 pazemināta uz `minor_shift`.
+- **Pretrunas:** #13 atsaukta — vispārīga retorika nav izteikums par balsojuma jautājumu; #34 pazemināta uz `minor_shift`, tajā pašā dienā atsaukta kopā ar #8 (tas pats 929/Lm14; `scripts/_fix_pretrunas_8_34_548280_2026_12_22.py`).
 - **Iesniedzēji:** titania rakstību («Valsts Prezidents», komati) pielīdzina `canonical_submitter()`; statusi un pierādījumi — `docs/arhivs/handoffs/HANDOFF-2026-12-22-lemumi.md`.
 
 ## 2026-12-19 — Statistikas lapas: salīdzinājums ar gadu iepriekš, bez vērtējuma krāsām

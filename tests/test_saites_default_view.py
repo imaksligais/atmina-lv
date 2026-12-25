@@ -195,6 +195,17 @@ def test_full_graph_loads_only_on_demand_and_selection_works_by_tap(saites_site)
     assert page.locator(".detail-stat-btn[aria-pressed='true']").get_attribute("data-section") == "saites"
     assert "Visbiežāk balso vienādi" in page.locator("#detail-content").text_content()
     assert "100 %" in page.locator(".detail-vote-list").inner_text()
+    # Divi vienas tēmas un veida izteikumi: panelī stāv ŠĪ izteikuma avots, un otrs
+    # paliek redzams zem tā (Astra 2026-12-24: 132 no 910 saitēm bija svešs avots).
+    page.evaluate("""() => {
+      const t = tensionsData.find(t => t.description === 'Ābele kritizē Bērziņu.');
+      tensionsData.unshift({...t, description: 'Cits izteikums.', source_url: 'https://ex.lv/cits'});
+      d3.selectAll('#graph-svg g').filter(d => d && d.label === t.description).dispatch('click');
+    }""")
+    card = page.locator("#detail-content .detail-link-card")
+    assert card.first.locator(".link-footer a").first.get_attribute("href") == "https://ex.lv/1"
+    assert "Cits izteikums." in page.locator("#detail-content").inner_text()
+    page.evaluate("d3.selectAll('#graph-svg g').filter(d => d && d.id === 1 && d.name).dispatch('click')")
     # Partiju leģenda: JV izceļ 2 JV mezglus, otrs spiediens noņem.
     jv = page.locator(".graph-party-btn[data-party='JV']")
     jv.click()
@@ -205,35 +216,22 @@ def test_full_graph_loads_only_on_demand_and_selection_works_by_tap(saites_site)
     assert page.evaluate(dimmed) == 0
 
 
-def test_pair_link_opens_the_profile_that_shows_the_pair(monkeypatch):
-    """Kļūme: pāra saite veda uz autora profilu, bet profils rāda tikai jaunākās
-    TENSIONS_CAP kartītes — vecāks pāris tur nav, `#saites-<pid>` neko neatrod
-    (2026-10-18 prod: 29 no 288 pāriem). Saitei jāved uz otra politiķa profilu,
-    kur šis pāris IR redzams."""
+def test_pair_link_opens_the_profile_where_the_row_is_easier_to_find():
+    """Pāra rinda ir abos profilos (kopš 2026-12-24 bez griestiem); saite ved uz to
+    pusi, kurā ir mazāk izteikumu, nevis uz premjera 77 cilvēku sarakstu."""
     import src.render.links as links_mod
 
-    monkeypatch.setattr(links_mod, "TENSIONS_CAP", 1)
-    row = dict(source_party="AS", target_party="JV", tension_type="spriedze")
-    tensions = [  # jaunākā pirmā, kā _fetch_tensions
-        dict(row, source_pid=1, source_name="X", source_slug="x",
-             target_pid=2, target_name="Y", target_slug="y", date="2026-10-02"),
-        dict(row, source_pid=1, source_name="X", source_slug="x",
-             target_pid=3, target_name="Z", target_slug="z", date="2026-10-01"),
+    row = dict(source_party="AS", target_party="JV", tension_type="spriedze",
+               source_pid=1, source_name="X", source_slug="x")
+    tensions = [
+        dict(row, target_pid=2, target_name="Y", target_slug="y", date="2026-10-02"),
+        dict(row, target_pid=3, target_name="Z", target_slug="z", date="2026-10-01"),
     ]
     pairs = {(r["a_slug"], r["anchor"]) for p in links_mod._party_pairs(tensions) for r in p["pairs"]}
-    assert ("z", "saites-1") in pairs   # X profilā rādīts tikai X–Y → X–Z saite ved uz Z
-
-    # Pāris, kas neietilpst NEVIENĀ profilā → saite atver tikai cilni, ne
-    # `#saites-<pid>` bez elementa (Astra 2. kārta, prod 6 pāri).
-    newer_p = dict(row, source_pid=10, source_name="P", source_slug="p",
-                   target_pid=20, target_name="Q", target_slug="q", date="2026-10-05")
-    newer_w = dict(row, source_pid=98, source_name="V", source_slug="v",
-                   target_pid=99, target_name="W", target_slug="w", date="2026-10-09")
-    hidden = dict(row, source_pid=10, source_name="P", source_slug="p",
-                  target_pid=99, target_name="W", target_slug="w", date="2026-08-01")
-    rows = links_mod._party_pairs([newer_w, newer_p, hidden])
-    anchors = {frozenset((r["a_name"], r["b_name"])): r["anchor"] for p in rows for r in p["pairs"]}
-    assert anchors[frozenset(("P", "W"))] == "saites", anchors
+    assert pairs == {("y", "saites-1"), ("z", "saites-1")}
+    # Rinda sākas ar «Y», bet runā X — bez vārda teiktais izskatās pēc Y vārdiem.
+    said = links_mod._party_pairs([dict(tensions[0], description="Uzsver, ka …")])[0]["pairs"][0]
+    assert said["by"] == "X"
 
 
 def test_party_less_people_are_grouped_by_kind_not_lumped():

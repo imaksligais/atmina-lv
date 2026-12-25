@@ -20,6 +20,7 @@ def make_db() -> sqlite3.Connection:
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    db.execute("ALTER TABLE documents ADD COLUMN title TEXT")  # migrācijas kolonna, schema.sql tās nav
     return db
 
 

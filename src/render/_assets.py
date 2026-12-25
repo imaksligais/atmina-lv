@@ -379,12 +379,13 @@ _FROZEN_ASSET_V_RE = re.compile(
 def _copy_curated(curated_root: Path, atmina_dir: Path) -> int:
     """Overlay frozen one-off curated pages onto the build output.
 
-    ``finanses.html`` + ``analizes/*`` are unique analyses generated ONCE,
+    ``analizes/*`` + ``laime`` are unique pages generated ONCE,
     NOT per build — ``generate_public_site`` deliberately does not render them.
     They live as frozen snapshots under ``curated/atmina/`` (git-tracked) and
     are copied through each build, so a clean rebuild + rsync ``--delete``
     deploy preserves them instead of wiping them. Nested subtrees are
-    preserved. (Statistika was frozen here until 2026-12-19; now it renders.)
+    preserved. (Statistika was frozen here until 2026-12-19 and finanses until
+    2026-12-25; now they render.)
 
     The page CONTENT is frozen, but each ``.html`` page's ``<nav>`` + ``<footer>``
     chrome is re-rendered from base.html.j2 at copy time (see

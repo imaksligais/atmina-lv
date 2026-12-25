@@ -26,6 +26,10 @@ kartītēm (`td[data-label]`, 2026-09-08), profila pozīcijas — arī. Kartīte
 tabula, tāpēc 390 px skaita tikai tabulas, kurām galvene joprojām redzama un
 `display: table`.
 
+Profilā (`.pp .profile-tab`, 2026-12-24) tabulas malējā šūna ir bez ārējās
+atkāpes, lai teksts sākas uz vienas malas ar virsrakstu un cilnēm. Paraksts tur
+ņem blakus šūnas atkāpi TIKAI tad, ja malējā ir tieši 0 — cita vērtība krīt.
+
 Izņēmumi ar citu lomu: `.syn-matrix` (divu asu matrica ar ķeksīšiem, lipīga
 galvene un kolonna). Fikstūra: koplietotais `rendered_site` (īstais renderētājs
 uz iesaldētās fikstūras DB + curated/ momentuzņēmumi). Katra lapa izdrukā
@@ -55,7 +59,6 @@ PAGES = [
     "partijas/as.html",
     "politiki/andris-kulbergs.html",
     "index.html",
-    "finanses.html",
     "statistika/DSV010m.html",
 ]
 EXCEPT_SEL = ".syn-matrix"
@@ -67,7 +70,11 @@ COLLECT = r"""(exceptSel) => {
     for (let p = t.parentElement; p; p = p.parentElement) if (p.hidden) p.hidden = false;
   });
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const S = (e, props) => { const s = getComputedStyle(e); return props.map(p => s[p]).join(' '); };
+  const S = (e, props) => {
+    const s = getComputedStyle(e), next = e.nextElementSibling;
+    const flush = e.closest('.pp .profile-tab') && !e.previousElementSibling && next && s.paddingLeft === '0px';
+    return props.map(p => (flush && p === 'paddingLeft' ? getComputedStyle(next) : s)[p]).join(' ');
+  };
   const TH = ['fontSize', 'fontWeight', 'letterSpacing', 'textTransform', 'paddingTop',
               'paddingLeft', 'borderBottomWidth', 'borderBottomColor', 'backgroundColor', 'color'];
   const TD = ['fontSize', 'paddingTop', 'paddingLeft', 'borderBottomWidth', 'borderBottomColor'];
@@ -161,8 +168,9 @@ def test_denominators(measured):
               f" ar galveni {sum(t['th'] is not None for t in tables)}")
         per_view[(theme, width)] += len(tables)
     print(f"\ntabulas skatā: {dict(per_view)}")
-    # 2026-10-23: 48 tabulas datorā, 12 telefonā (pārējās tur ir kartītes).
-    floor = {1280: 40, 390: 8}
+    # 2026-12-25: 36 tabulas datorā, 7 telefonā (pārējās tur ir kartītes); finanšu
+    # lapai tabulu vairs nav, tāpēc robeža zemāka nekā 2026-10-23 (48 un 12).
+    floor = {1280: 32, 390: 6}
     low = [f"{t}/{w}: {n}" for (t, w), n in per_view.items() if n < floor[w]]
     assert len(per_view) == 4 and not low, f"fikstūra neko nepārbauda: {low}"
 

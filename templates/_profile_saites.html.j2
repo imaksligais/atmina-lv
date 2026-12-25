@@ -1,0 +1,151 @@
+{#- Profila cilne «Saites» (2026-12-24): viena rinda uz CILVĒKU.
+    Konteksts: saites_data (src/render/politicians_tabs.py::_fetch_saites_for_profile),
+    politician. Rindas id="saites-<pid>" ir mērķis, uz ko ved saites.html;
+    to un `#kur-celi-krustojas` atver assets/ppv1.js. -#}
+{%- set who = politician.name if politician.profile_kind == 'organization' else politician.name.split()[-1] %}
+{%- set sd = saites_data %}
+
+{% macro marks(kinds, text) -%}
+<span class="pp-marks"><span class="sr-only">{{ text }}</span>{% for k in kinds %}<i class="pp-mark-{{ k }}" aria-hidden="true"></i>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro face(p) -%}
+<span class="pp-face" aria-hidden="true">{% if p.has_photo %}<img src="../assets/photos/{{ p.slug }}.jpg" alt="" width="44" height="44" loading="lazy" decoding="async">{% else %}{{ p.name[0] }}{% endif %}</span>
+{%- endmacro %}
+
+{% macro person(p) -%}
+<details class="pp-person" id="saites-{{ p.pid }}">
+  <summary>
+    <span class="pp-person-row">
+      {{ face(p) }}
+      <span class="pp-person-who"><span class="pp-person-name">{{ p.name }}</span>{% if p.party %} <span class="pp-person-party">{{ p.party_short }}</span>{% endif %}</span>
+      <span class="pp-person-lead">{% if p.lead_by %}<b>{{ p.lead_by }}:</b> {% endif %}{{ p.entries[0].description }}</span>
+      <span class="pp-person-mine{% if not p.mine %} pp-person-none{% endif %}"><span class="pp-person-label" aria-hidden="true">{{ who }} saka</span>{{ marks(p.mine, who ~ " saka: " ~ p.mine_text) }}</span>
+      <span class="pp-person-theirs{% if not p.theirs %} pp-person-none{% endif %}"><span class="pp-person-label" aria-hidden="true">{{ p.surname }} saka</span>{{ marks(p.theirs, p.surname ~ " saka: " ~ p.theirs_text) }}</span>
+      <time class="pp-person-date" datetime="{{ p.last }}">{{ p.last|lv_date }}</time>
+    </span>
+  </summary>
+  <div class="pp-person-body">
+    <ol class="pp-tl">
+      {%- for e in p.entries %}
+      <li class="pp-tl-item">
+        <time class="pp-tl-date" datetime="{{ e.day }}">{{ e.day|lv_date }}</time>
+        <div class="pp-tl-body">
+          <h3 class="pp-tl-title">{% if e.both %}{{ who }} un {{ p.surname }}{% else %}{{ who if e.mine else p.surname }}{% endif %}<span class="pp-tl-meta"> · <i class="pp-mark-{{ e.kind }}" aria-hidden="true"></i> {{ e.label }}{% if e.topic %} · {{ e.topic }}{% endif %}</span></h3>
+          <p class="pp-tl-detail">{{ e.description }}</p>
+          {% if e.source_url %}<a class="pp-tl-link" href="{{ e.source_url | safe_url }}" target="_blank" rel="noopener">Avots ↗</a>{% endif %}
+          {% if e.target_url %}<a class="pp-tl-link" href="{{ e.target_url | safe_url }}" target="_blank" rel="noopener">Otrs avots ↗</a>{% endif %}
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+    <p class="pp-person-facts">
+      {%- if p.votes %}<span>Saeimā nobalsojuši vienādi {{ p.votes.pct }} % gadījumu ({{ p.votes.agree|lv_number }} no {{ p.votes.total|lv_number }})</span>{% endif %}
+      {%- if p.places %}<span class="saites-card-shared">{{ "Kopīgā vieta" if p.places|length == 1 else "Kopīgās vietas" }}: {% for sp in p.places %}{% if not loop.first %}; {% endif %}<a href="../vietas/{{ sp.slug }}.html">{{ sp.name }}</a>{% endfor %}</span>{% endif %}
+      <a href="{{ p.slug }}.html">{{ p.name }}: profils →</a>
+    </p>
+  </div>
+</details>
+{%- endmacro %}
+
+{%- if sd.people %}
+<section class="pp-block" aria-labelledby="pp-say-h">
+  <h2 class="pp-h2" id="pp-say-h">Ko viens par otru saka</h2>
+  <ul class="pp-legend">
+    <li>Viena zīme ir viens izteikums:</li>
+    {%- for k in sd.kinds %}
+    <li><i class="pp-mark-{{ k.key }}" aria-hidden="true"></i> {{ k.label }}{% if k.key == "konflikts" %} (izteikušies abi){% endif %}</li>
+    {%- endfor %}
+  </ul>
+  <div class="pp-people">
+    <div class="pp-people-head" aria-hidden="true">
+      <span class="pp-person-mine">{{ who }} saka <b>{{ sd.said|lv_number }}</b></span>
+      <span class="pp-person-theirs">Citi saka <b>{{ sd.heard|lv_number }}</b></span>
+      <span class="pp-person-date">Jaunākais</span>
+    </div>
+    {% for p in sd.people[:sd.visible] %}{{ person(p) }}{% endfor %}
+    {%- set rest = sd.people[sd.visible:] %}
+    {%- if rest %}
+    <details class="pp-people-rest">
+      <summary>Vēl {{ rest|length }} {{ rest|length|lv_plural("cilvēks", "cilvēki") }}</summary>
+      {% for p in rest %}{{ person(p) }}{% endfor %}
+    </details>
+    {%- endif %}
+  </div>
+</section>
+{%- endif %}
+
+{%- if sd.vote_parties %}
+<section class="pp-block" aria-labelledby="pp-votes-h">
+  <h2 class="pp-h2" id="pp-votes-h">Ar ko sakrīt balsojumi</h2>
+  <p class="pp-note">Katrs punkts ir deputāts, arī bijušais. Jo tālāk pa labi, jo biežāk abi Saeimā nobalsojuši vienādi. Rādīti tie, kam ir profils un vismaz 100 kopīgu balsojumu; partija ir pašreizējā.</p>
+  <div class="pp-votes">
+    <div class="pp-votes-head" aria-hidden="true">
+      <span class="pp-votes-axis">{% for t in sd.axis %}<span style="inset-inline-start: {{ t.x }}%">{{ t.value }} %</span>{% endfor %}</span>
+      <span class="pp-votes-avg">Vidēji</span>
+    </div>
+    {%- for v in sd.vote_parties %}
+    <details class="pp-votes-party" style="--party-color: {{ v.color }}">
+      <summary>
+        <span class="pp-votes-row">
+          <span class="pp-votes-name">{% if v.short %}<span class="pp-party-chip" aria-hidden="true">{{ v.short }}</span>{% endif %}<span class="pp-votes-full">{{ v.name }}</span> <span class="pp-votes-n">{{ v.people|length }}<span class="sr-only"> {{ v.people|length|lv_plural("deputāts", "deputāti") }}</span></span></span>
+          <svg class="pp-votes-strip" aria-hidden="true">
+            {%- for t in sd.axis %}<line x1="{{ t.x }}%" x2="{{ t.x }}%" y1="0" y2="100%"/>{% endfor %}
+            {%- for d in v.people %}<circle cx="{{ d.x }}%" cy="{{ d.y }}" r="4"><title>{{ d.name }}: {{ d.pct }} %</title></circle>{% endfor %}
+          </svg>
+          <span class="pp-votes-avg"><span class="sr-only">vidēji </span>{{ v.avg }} %</span>
+        </span>
+      </summary>
+      <ul class="pp-votes-people">
+        {%- for d in v.people %}
+        <li><a href="{{ d.slug }}.html">{{ d.name }}</a><span>{{ d.agree|lv_number }} no {{ d.total|lv_number }}</span><b>{{ d.pct }} %</b></li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- endfor %}
+  </div>
+</section>
+{%- endif %}
+
+{%- if sd.crossings %}
+{#- «Kur ceļi krustojas» (Saites v2, 2. posms): neitrāli fakti. Visa rinda ved uz
+    vietas lapu, kur ir avoti. #}
+<section class="pp-block" id="kur-celi-krustojas">
+  <h2 class="pp-h2">Kur ceļi krustojas</h2>
+  <p class="pp-note">Saeimas komisijas un delegācijas, kurās tajā pašā laikā bija arī citi izsekoti politiķi, un organizācijas, kurās amatu tā paša gada deklarācijās norādījuši arī citi. Avoti ir katras vietas lapā.</p>
+  <ul class="places-list places-list-profile">
+    {%- for c in sd.crossings %}
+    <li class="places-row">
+      <a class="places-name" href="../vietas/{{ c.slug }}.html">{{ c.name }}</a>
+      <span class="places-role">{{ c.role }}</span>
+      <span class="places-when">{{ c.when }}</span>
+      <span class="places-with">{{ "Tā paša gada deklarācijās arī" if c.kind == "organizacija" else "Tajā pašā laikā arī" }}: {{ c.others|join(", ") }}{% if c.others_more %} un vēl {{ c.others_more }}{% endif %}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endif %}
+
+{%- if sd.commentary_about %}
+<section class="pp-block" aria-labelledby="pp-about-h">
+  <h2 class="pp-h2" id="pp-about-h">Žurnālistu un analītiķu komentāri</h2>
+  <ol class="pp-tl">
+    {%- for c in sd.commentary_about %}
+    <li class="pp-tl-item">
+      <time class="pp-tl-date">{{ (c.stated_at or c.created_at)|lv_date }}</time>
+      <div class="pp-tl-body">
+        <h3 class="pp-tl-title">{% if c.speaker_handle %}<a href="https://x.com/{{ c.speaker_handle }}" target="_blank" rel="noopener">@{{ c.speaker_handle }}</a>{% else %}{{ c.speaker_name }}{% endif %}{% if c.topic %}<span class="pp-tl-meta"> · {{ c.topic }}</span>{% endif %}</h3>
+        <p class="pp-tl-detail">{{ c.stance }}</p>
+        {% if c.source_url %}<a class="pp-tl-link" href="{{ c.source_url | safe_url }}" target="_blank" rel="nofollow noopener">Avots ↗</a>{% endif %}
+      </div>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endif %}
+
+{%- if not sd.people and not sd.vote_parties and not sd.crossings and not sd.commentary_about %}
+<p class="pp-muted">Nav saišu datu.</p>
+{%- endif %}
+
+<a class="pp-more" href="../saites.html">Visu politiķu saites →</a>

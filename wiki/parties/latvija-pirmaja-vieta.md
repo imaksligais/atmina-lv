@@ -1,7 +1,7 @@
 ---
 party: Latvija Pirmajā Vietā
 members: 23
-claims: 992
+claims: 1005
 program_promises: 23
 contradictions: 3
 votes_par: 47679

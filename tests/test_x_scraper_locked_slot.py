@@ -73,3 +73,22 @@ def test_locked_and_suspended_slots_fall_through_to_a_working_one(monkeypatch):
     assert len(tweets) == 2, f"expected 2 tweets from the working slot, got {len(tweets)}"
     # The dead slots are parked, so the next handle does not hit them again.
     assert pool.get_next_slot() == 2
+
+
+def test_fetch_by_ids_moves_past_a_suspended_slot(monkeypatch):
+    """2026-12-24: the first slot was the suspended account and all 27 ids came back empty."""
+    class Dead:
+        async def get_tweets_by_ids(self, ids):
+            raise AccountSuspended("Your account is suspended")
+
+    class Good:
+        async def get_tweets_by_ids(self, ids):
+            return [FakeTweet(i) for i in ids]
+
+    pool = _pool([Dead(), Good()])
+
+    async def fake_pool():
+        return pool
+
+    monkeypatch.setattr(xs, "get_pool", fake_pool)
+    assert set(asyncio.run(xs.fetch_tweets_by_ids(["100", "101"]))) == {"100", "101"}

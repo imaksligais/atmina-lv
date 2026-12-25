@@ -3,11 +3,11 @@ name: Inese Lībiņa-Egnere
 party: Jaunā Vienotība
 role: Saeimas deputāte, JV frakcijas vadītāja, bijusī tieslietu ministre
 relationship_type: tracked
-positions: 55
+positions: 56
 votes: 1248
 contradictions: 0
-mentioned_in: 704
-last_active: 2026-12-18
+mentioned_in: 711
+last_active: 2026-12-25
 top_topics:
 - Koalīcija un partijas
 - Sabiedriskie mediji

@@ -66,22 +66,16 @@ echo "==> ruff check"
 # without this a third-party site being down fails OUR publish gate (and costs
 # ~64s of ~260s every run). CI already does this right. Full run:
 # CHECK_PYTEST_MARKERS="" bash scripts/check.sh  (see weekly-routine.md)
-# Parallel by default (pytest-xdist, 2026-10-01: 5 min 37 s -> ~1 min 45 s on 6
-# cores). CHECK_PYTEST_WORKERS=0 runs serially, e.g. to read a traceback in order.
-# Default 3, not auto (=6 here), 2026-10-29: each worker holds ~1-2 GB and the
-# Windows commit limit is fixed at 48 GB with other apps holding ~37 GB, so 6
-# workers ran into "os error 1455" (paging file too small); 3 left >=4.4 GB.
+# Testi iet divās daļās reizē (2026-12-22): pārlūka testi secīgi vienā procesā,
+# pārējie ar 2 xdist darbiniekiem — 7–8 min, secīgi 20–25. Kopā 3 procesi, jo
+# katrs tur ~1–2 GB un vairāk beidzas ar «os error 1455». Dalījums, kopskaita
+# pārbaude un CHECK_PYTEST_WORKERS (0 = viss secīgi): scripts/run_tests.py.
 # Pamests pytest koks no pārtraukta skrējiena nogāž šo ar `EEE` / access
 # violation (2026-11-11) — aptur to pirms sākuma. Sīkāk: kill_stale_pytest.sh.
 echo "==> pamestie pytest procesi"
 bash "$(dirname "$0")/kill_stale_pytest.sh" "$PY"
 
-XDIST=()
-if "$PY" -c "import xdist" 2>/dev/null && [ "${CHECK_PYTEST_WORKERS-3}" != "0" ]; then
-    XDIST=(-n "${CHECK_PYTEST_WORKERS-3}")
-fi
-echo "==> pytest -q -m \"${CHECK_PYTEST_MARKERS-not slow}\" ${XDIST[*]}"
-"$PY" -m pytest tests -q -m "${CHECK_PYTEST_MARKERS-not slow}" "${XDIST[@]}"
+"$PY" scripts/run_tests.py
 
 # Narrow render smoke — confirms templates + DB read path + REAL output/ write
 # stay wired. Defaults to the dashboard+blog domains (the most refactor-fragile

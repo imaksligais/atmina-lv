@@ -1,7 +1,7 @@
 ---
 party: MMN
 members: 9
-claims: 699
+claims: 704
 program_promises: 25
 contradictions: 1
 votes_par: 4310

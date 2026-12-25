@@ -1,7 +1,7 @@
 ---
 party: JKP
 members: 2
-claims: 127
+claims: 130
 program_promises: 23
 contradictions: 0
 votes_par: 0

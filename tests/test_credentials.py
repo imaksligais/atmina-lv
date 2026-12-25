@@ -72,14 +72,14 @@ def test_service_name_is_the_legacy_politracker_namespace():
 def test_verify_all_reports_every_known_key(fake_keyring):
     out = credentials.verify_all()
     assert set(out) == set(credentials.KNOWN_KEYS)
-    assert len(out) == len(credentials.KNOWN_KEYS) == 15   # saucējs, ne "kaut kas" (15: +typesafe_api_key 2026-09-18)
+    assert len(out) == len(credentials.KNOWN_KEYS) == 4   # saucējs, ne "kaut kas" (2026-12-25: 11 vārdi, ko kods nelasa, izņemti)
     assert set(out.values()) == {False}
 
 
 def test_verify_all_flips_only_the_key_that_was_set(fake_keyring):
-    credentials.set_credential("dashboard_password", DUMMY)
+    credentials.set_credential("typesafe_api_key", DUMMY)
     out = credentials.verify_all()
-    assert out["dashboard_password"] is True
+    assert out["typesafe_api_key"] is True
     assert sum(out.values()) == 1
 
 
@@ -89,8 +89,8 @@ def test_verify_all_treats_an_empty_string_as_present(fake_keyring):
     Tukša vērtība keyring rādās kā SET, un preflight to nesauc par trūkstošu.
     Pinēts, jo tieši šī forma padara "viss iestatīts" par nepatiesu zaļu.
     """
-    credentials.set_credential("session_secret", "")
-    assert credentials.verify_all()["session_secret"] is True
+    credentials.set_credential("telegram_bot_token", "")
+    assert credentials.verify_all()["telegram_bot_token"] is True
 
 
 def test_removed_platform_keys_stay_removed(fake_keyring):

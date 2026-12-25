@@ -1,9 +1,10 @@
 {% extends "base.html.j2" %}
 {% set active_page = "pretrunas" %}
 {% set assets_prefix = "" %}
-{% from "_macros.html.j2" import pagehead, metric, prv2_card, multi_select, ms_option, share_buttons %}
+{% from "_macros.html.j2" import pagehead, metric, prv2_card, multi_select, ms_option, single_select, share_buttons %}
 
 {% block title %}Pretrunas{% endblock %}
+{% block description %}Gadījumi, kad politiķa teiktais nesakrīt ar viņa balsojumu vai agrāk teikto. Abas puses ar datumu, avotu un kontekstu.{% endblock %}
 
 {% block content %}
 <section class="pagehead-section">
@@ -20,17 +21,19 @@
           <button type="button" class="chip prv2-chip sev-all active" data-sev="all" aria-pressed="true">
             Visas <span class="prv2-chip-n chip-n">{{ contradictions | length }}</span>
           </button>
-          <button type="button" class="chip prv2-chip sev-direct_contradiction" data-sev="direct_contradiction" aria-pressed="false">
-            Tiešas pretrunas <span class="prv2-chip-n chip-n">{{ sev_counts.direct_contradiction }}</span>
+          {#- Veids bez ierakstiem pogu nedabū. #}
+          {% for sev, label in [("direct_contradiction", "Tiešas pretrunas"), ("reversal", "Nostājas maiņas"), ("minor_shift", "Nelielas novirzes")] if sev_counts[sev] %}
+          <button type="button" class="chip prv2-chip sev-{{ sev }}" data-sev="{{ sev }}" aria-pressed="false">
+            {{ label }} <span class="prv2-chip-n chip-n">{{ sev_counts[sev] }}</span>
           </button>
-          <button type="button" class="chip prv2-chip sev-reversal" data-sev="reversal" aria-pressed="false">
-            Nostājas maiņas <span class="prv2-chip-n chip-n">{{ sev_counts.reversal }}</span>
-          </button>
-          <button type="button" class="chip prv2-chip sev-minor_shift" data-sev="minor_shift" aria-pressed="false">
-            Nelielas novirzes <span class="prv2-chip-n chip-n">{{ sev_counts.minor_shift }}</span>
-          </button>
+          {% endfor %}
         </div>
+        {# Tikai telefonā (style.css): atver izvēlnes, grupēšanu un kārtošanu. #}
+        <button type="button" class="chip prv2-filter-toggle" id="register-filters" aria-expanded="false" aria-controls="register-selects register-views">
+          Filtri <span class="chip-n" id="register-filters-n" hidden></span><span class="arrow" aria-hidden="true">▼</span>
+        </button>
 
+        <div class="prv2-selects" id="register-selects">
         {% call multi_select("party-select", "Visas partijas", "Meklēt partijas", compact=true) %}
             {% for party in parties %}
             {{ ms_option(party) }}
@@ -42,26 +45,15 @@
             {{ ms_option(person) }}
             {% endfor %}
         {%- endcall %}
+        </div>
+        <span class="prv2-count" id="register-count" aria-live="polite"></span>
       </div>
 
-      <div class="prv2-toolbar-row prv2-toolbar-view">
-        <div class="prv2-view-group">
-        <span class="prv2-view-label" id="group-label">Grupēt</span>
-        <div class="prv2-seg seg-ctl" id="group-filter" role="group" aria-labelledby="group-label">
-          <button type="button" class="seg-ctl-btn prv2-seg-btn active" aria-pressed="true" data-group="chrono">Hronoloģiski</button>
-          <button type="button" class="seg-ctl-btn prv2-seg-btn" aria-pressed="false" data-group="person">Pa personām</button>
-          <button type="button" class="seg-ctl-btn prv2-seg-btn" aria-pressed="false" data-group="topic">Pa tēmām</button>
-        </div>
-        </div>
-        <div class="prv2-view-group">
-        <span class="prv2-view-label" id="sort-label">Kārtot</span>
-        <div class="prv2-seg seg-ctl" id="sort-filter" role="group" aria-labelledby="sort-label">
-          <button type="button" class="seg-ctl-btn prv2-seg-btn active" aria-pressed="true" data-sort="new">Jaunākās</button>
-          <button type="button" class="seg-ctl-btn prv2-seg-btn" aria-pressed="false" data-sort="salience">Nozīmīgākās</button>
-        </div>
-        </div>
-        <span class="prv2-toolbar-spacer"></span>
-        <span class="prv2-count" id="register-count" aria-live="polite"></span>
+      <div class="prv2-views" id="register-views">
+        {{ single_select("group-select", "Grupēt:", "Grupēt",
+            [("chrono", "Pēc laika"), ("person", "Pa personām"), ("topic", "Pa tēmām")]) }}
+        {{ single_select("sort-select", "Vispirms", "Kārtot",
+            [("new", "Jaunākās"), ("salience", "Nozīmīgākās")]) }}
       </div>
     </div>
 

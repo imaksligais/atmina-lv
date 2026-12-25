@@ -20,7 +20,8 @@
 //     onChange: applyFilters,        // pēc etiķetes atjaunošanas
 //     maxNamed: 2,                   // cik vērtības rādīt etiķetē pa vārdam
 //     display: function (v) { return v; },  // vērtība → etiķetes teksts
-//   });
+//     single: true,                  // viena vērtība (makro single_select): izvēle
+//   });                              // aizver sarakstu; pirmā opcija = noklusējums
 //   api.updateLabel(); api.setSelection(['A', 'B']); api.options; api.root
 // Atgriež null, ja saknes nav lapā.
 (function () {
@@ -74,6 +75,8 @@
     var maxNamed = opts.maxNamed || 2;
     var display = opts.display || function (v) { return v; };
     var onChange = opts.onChange || function () {};
+    var single = !!opts.single;
+    var valueEl = root.querySelector(".multi-select-value");
     var selectionEl = fam.selectionOnRoot ? root : trigger;
 
     bindOutsideClick();
@@ -95,6 +98,14 @@
       opt.addEventListener("click", function (e) {
         e.stopPropagation();
         var v = opt.dataset.value;
+        if (single) {
+          var changed = !selected.has(v);
+          setSelection([v]);
+          root.classList.remove("open");
+          trigger.focus();
+          if (changed) onChange();
+          return;
+        }
         if (selected.has(v)) { selected.delete(v); opt.classList.remove("selected"); }
         else { selected.add(v); opt.classList.add("selected"); }
         updateLabel();
@@ -111,6 +122,14 @@
     });
 
     function updateLabel() {
+      if (single) {
+        var chosen = root.querySelector(fam.option + ".selected");
+        // Tikai pirmais burts, un saīsinājums paliek («EP deputāti»).
+        var t = chosen.textContent;
+        valueEl.textContent = /^\p{Lu}{2}/u.test(t) ? t : t.charAt(0).toLocaleLowerCase("lv") + t.slice(1);
+        selectionEl.classList.toggle("has-selection", chosen !== options[0]);
+        return;
+      }
       if (selected.size === 0) {
         label.textContent = opts.allLabel;
         selectionEl.classList.remove("has-selection");

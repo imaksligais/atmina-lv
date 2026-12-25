@@ -7,7 +7,7 @@ relationship_type: tracked
 positions: 95
 votes: 999
 contradictions: 0
-mentioned_in: 1020
+mentioned_in: 1022
 last_active: 2026-12-11
 top_topics:
 - Budžets un finanses

@@ -15,7 +15,11 @@ window.addEventListener('DOMContentLoaded', function() {
   if (!trendsEl) return;
   var td = JSON.parse(trendsEl.textContent);
   var cssVar = function(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
-  var topicLabels = td.topics.labels.slice(0, 10);
+  // Garu tēmas nosaukumu diagramma telefonā nogriež kreisajā malā — dala divās rindās.
+  var topicLabels = td.topics.labels.slice(0, 10).map(function(t) {
+    var cut = t.length > 20 ? t.lastIndexOf(' ', 20) : -1;
+    return cut > 0 ? [t.slice(0, cut), t.slice(cut + 1)] : t;
+  });
   var polLabels = td.politicians.labels.slice(0, 10);
   var polSlugs = td.politicians.slugs.slice(0, 10);
   var topicColors = td.topics.colors.slice(0, 10).map(muteForPaper);
@@ -89,7 +93,7 @@ window.addEventListener('DOMContentLoaded', function() {
         },
         onClick: function(e, elements) {
           if (elements.length > 0) {
-            var topic = topicLabels[elements[0].index];
+            var topic = td.topics.labels[elements[0].index];
             window.location.href = 'pozicijas.html?tema=' + encodeURIComponent(topic);
           }
         },

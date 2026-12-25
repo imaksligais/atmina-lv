@@ -46,8 +46,8 @@ def test_one_card_per_document(tmp_path):
     assert names == ["Andris Kulbergs", "Dace Melbārde", "Jānis Komentētājs"]
     # politiķi alfabētiski pirms komentētājiem; komentētājam karodziņš
     assert cards_a[0]["persons"][2]["is_commentator"] is True
-    assert cards_a[0]["persons_str"] == "Andris Kulbergs|Dace Melbārde|Jānis Komentētājs"
-    assert cards_a[0]["parties_str"] == "Apvienotais saraksts|Nacionālā apvienība"
+    assert [p["party"] for p in cards_a[0]["persons"]] == [
+        "Apvienotais saraksts", "Nacionālā apvienība", None]
     db.close()
 
 

@@ -20,5 +20,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/nvo-un-pilsoniska-sabiedriba|NVO un pilsoniskā sabiedrība]] (19%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/imigracija|Imigrācija]] (11%)
-- **30d:** 8 claims, 1.6× bāzes līnija
+- **30d:** 5 claims, 0.8× bāzes līnija
 <!-- /SYNC-AUTO -->

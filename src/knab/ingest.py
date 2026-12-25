@@ -12,8 +12,8 @@ HTML parsēšanas palīgi ``parse.py`` ir LEGACY un vairs netiek sasniegti.
 """
 
 import re
-import sys
 import time
+from collections import Counter
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
@@ -23,7 +23,6 @@ from src.db import get_db, log_action, now_lv
 from src.knab.parse import (
     API_BASE,
     KNAB_BASE,
-    LEGACY_CUTOFF_DATE,
     LVL_TO_EUR_RATE,
     RATE_LIMIT_SECONDS,
     TRACKED_PARTIES,
@@ -130,320 +129,86 @@ def _upsert_donor(db, name: str, pid_masked: str) -> int:
     return db.execute("SELECT last_insert_rowid()").fetchone()[0]
 
 
-def _legacy_donation_exists(db, d: dict) -> bool:
-    """Return True if *d* is already in the DB under a LEGACY synthetic key.
-
-    The pre-2026-07 HTML scrape stored ``knab_id`` as a synthetic
-    ``{date}-{donor}-{amount}-{party}`` string, so the new API's ``public_id``
-    key can never collide with it via INSERT OR IGNORE.  Without this guard a
-    full API re-fetch would re-insert every one of the ~30k legacy donations.
-
-    Only records dated on/before ``LEGACY_CUTOFF_DATE`` can possibly be legacy
-    duplicates (the last legacy scrape ran 2026-04-08); anything newer is safe
-    to insert directly.  Legacy donor names are stored mixed-case while the API
-    returns UPPERCASE, so the name/party match is case-insensitive.
-
-    Amount matches on EITHER of two signals: ``amount_eur`` within a cent, OR
-    the ORIGINAL amount (pre-conversion) being equal with the same currency.
-    The second signal is required for LVL-era rows: the legacy HTML scrape
-    converted LVL->EUR with slightly different rounding than
-    ``LVL_TO_EUR_RATE`` (20000 LVL -> 28457.60 legacy vs 28457.44 API), so any
-    LVL donation over ~1400 LVL drifts past the cent tolerance — on the first
-    API refresh (2026-07-24) that duplicated 1221 rows before this branch
-    existed (cleanup: data/fix_knab_lvl_dupe_donations_2026-07-24.sql).
-    """
-    if d["date"] > LEGACY_CUTOFF_DATE:
-        return False
-    # Narrow with SQL on the date, then compare text fields in Python:
-    # SQLite's built-in UPPER() folds ASCII only, so "Krištopans" vs
-    # "KRIŠTOPANS" would not match at the SQL layer.
-    rows = db.execute(
-        """SELECT party, donor_name, amount_eur, currency, original_amount
-           FROM knab_donations WHERE date = ?""",
-        (d["date"],),
-    ).fetchall()
-    party_u = d["party"].upper()
-    name_u = d["donor_name"].upper()
-    orig = d.get("original_amount")
-    for r in rows:
-        if r["party"].upper() != party_u or r["donor_name"].upper() != name_u:
-            continue
-        if abs(r["amount_eur"] - d["amount_eur"]) < 0.01:
-            return True
-        if (
-            orig is not None
-            and (r["currency"] or "EUR") == d.get("currency", "EUR")
-            and _parse_original_amount(r["original_amount"]) == round(float(orig), 2)
-        ):
-            return True
-    return False
+class IncompleteSnapshotError(RuntimeError):
+    """KNAB atbilde nav pilna vai nav ticama — DB paliek neskarta."""
 
 
-def _parse_original_amount(value) -> float | None:
-    """Parse a stored ``original_amount`` into a rounded float.
-
-    Legacy HTML-era rows stored display strings like ``'LVL 20000.00'``;
-    API-era rows store plain floats.  Returns None when unparseable.
-    """
-    if value is None:
-        return None
-    if isinstance(value, (int, float)):
-        return round(float(value), 2)
-    m = re.search(r"-?[\d.]+", str(value).replace("\xa0", "").replace(" ", "").replace(",", "."))
-    try:
-        return round(float(m.group(0)), 2) if m else None
-    except ValueError:
-        return None
+# Partijai pazudis vairāk par šo daļu ierakstu → apstājas, nevis dzēš.
+MAX_PARTY_SHRINK = 0.05
 
 
-def _donation_content_key(
-    party: str, donor_code: str, donor_name: str, date: str, amount_eur
-) -> tuple:
-    """Stable content identity for a donation.
-
-    Returns ``(normalized party, donor code, date, signed amount in whole
-    cents)``.  ``donor_code`` is ``donor_pid_masked`` (person code or reg.
-    no.); when it is empty, the normalized donor name stands in so code-less
-    rows do not collapse across different donors.  Party/name are folded to
-    upper case in Python (Unicode-aware, unlike SQLite's ASCII-only UPPER) so
-    legacy mixed-case and API UPPERCASE rows match; the signed amount is
-    compared in whole cents to dodge float representation noise.
-    """
-    party_norm = " ".join((party or "").upper().split())
-    code = (donor_code or "").strip()
-    if not code:
-        code = " ".join((donor_name or "").upper().split())
-    amount_cents = int(round(float(amount_eur) * 100))
-    return (party_norm, code, date, amount_cents)
+def _donor_key(name: str, code: str) -> tuple[str, str]:
+    """KNAB vienu cilvēku raksta gan «Dace Pūce», gan «DACE PŪCE»."""
+    return " ".join((name or "").upper().split()), (code or "").strip()
 
 
-def _content_rows_by_key(db, key: tuple) -> list:
-    """Stored post-cutoff ``knab_donations`` rows whose content identity == *key*.
-
-    The ``date > LEGACY_CUTOFF_DATE`` filter keeps legacy synthetic-key rows out
-    of reconciliation: those are only ever deduplicated via
-    ``_legacy_donation_exists``, never re-keyed or deleted.
-    """
-    rows = db.execute(
-        "SELECT id, knab_id, party, donor_name, donor_pid_masked, date, amount_eur "
-        "FROM knab_donations WHERE date = ? AND date > ?",
-        (key[2], LEGACY_CUTOFF_DATE),
-    ).fetchall()
-    return [
-        r for r in rows
-        if _donation_content_key(
-            r["party"], r["donor_pid_masked"], r["donor_name"],
-            r["date"], r["amount_eur"],
-        ) == key
-    ]
-
-
-def _refresh_mutable_fields(db, row_id: int, d: dict) -> None:
-    """Adopt the mutable source fields of *d* onto an existing donation row.
-
-    ``knab_id`` and ``donation_type`` are the fields KNAB is known to mutate
-    (re-keying a record, or reclassifying its type); ``detail_url`` is derived
-    from ``knab_id`` and refreshed alongside.  Content-identity fields (party,
-    donor, date, amount) are intentionally left alone: had they changed, the
-    row would not have matched on content identity in the first place.
-    """
-    db.execute(
-        "UPDATE knab_donations SET knab_id = ?, donation_type = ?, detail_url = ? WHERE id = ?",
-        (d["knab_id"], d["donation_type"], d.get("detail_url", ""), row_id),
-    )
-
-
-def _content_key_of(d: dict) -> tuple:
-    """Content-identity key of an incoming donation dict."""
-    return _donation_content_key(
-        d["party"], d.get("donor_pid_masked", ""), d["donor_name"],
-        d["date"], d["amount_eur"],
-    )
-
-
-def _row_content_matches(row, d: dict) -> bool:
-    """True if stored *row* has the same content identity as incoming *d*."""
-    return (
-        _donation_content_key(
-            row["party"], row["donor_pid_masked"], row["donor_name"],
-            row["date"], row["amount_eur"],
-        )
-        == _content_key_of(d)
-    )
-
-
-def _warn_skipped(reason: str, d: dict) -> None:
-    """Report a record ``_store_donations`` deliberately did not store."""
-    print(
-        f"[KNAB] skip donation ({reason}): party={d.get('party')!r} "
-        f"knab_id={d.get('knab_id')!r} date={d.get('date')!r} "
-        f"amount={d.get('amount_eur')!r}",
-        file=sys.stderr,
-    )
-
-
-def _insert_donation(db, d: dict) -> int:
-    """Insert *d* as a brand-new donation row; returns 1 if inserted, else 0."""
-    donor_id = _upsert_donor(db, d["donor_name"], d.get("donor_pid_masked", ""))
-    db.execute(
-        """INSERT OR IGNORE INTO knab_donations
-           (knab_id, donor_id, party, donation_type, amount_eur, currency,
-            original_amount, donor_name, donor_pid_masked, date, detail_url, scraped_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (
-            d["knab_id"],
-            donor_id,
-            d["party"],
-            d["donation_type"],
-            d["amount_eur"],
-            d.get("currency", "EUR"),
-            d.get("original_amount"),
-            d["donor_name"],
-            d.get("donor_pid_masked", ""),
-            d["date"],
-            d.get("detail_url", ""),
-            now_lv(),
-        ),
-    )
-    return db.execute("SELECT changes()").fetchone()[0]
-
-
-def _warn_deleted(row) -> None:
-    """Report a stale same-content row the reconciliation deleted."""
-    print(
-        f"[KNAB] delete stale donation (id {row['id']}, knab_id={row['knab_id']!r}, "
-        f"date={row['date']!r}, amount={row['amount_eur']!r}): superseded by the "
-        f"complete incoming set",
-        file=sys.stderr,
-    )
-
-
-def _store_donations(db, donations: list[dict], complete: bool = True) -> int:
-    """Store parsed donations with authoritative multiset reconciliation.
-
-    KNAB's ``public_id`` (stored as ``knab_id``) and ``donation_type`` are
-    MUTABLE: KNAB re-keys a record (new ``public_id``) when it reclassifies it,
-    so a plain ``INSERT OR IGNORE`` on ``knab_id`` duplicates a re-keyed row
-    (the LATVIJA PIRMĀ 2026-08-14 case: four re-keyed rows + three type changes
-    would have fabricated +330654.32 net).
-
-    Per incoming record, in order:
-
-      1. falsy ``knab_id`` -> skip (a record with no stable id must never
-         re-key or null a stored row's identity);
-      2. same ``knab_id`` stored and content identity matches -> refresh
-         mutable fields in place (non-destructive: the id is unchanged);
-      3. same ``knab_id`` stored but content identity DIFFERS -> skip and warn
-         (KNAB re-using a public_id for different content is an anomaly, never
-         a licence to mutate the wrong row);
-      4. legacy-cutoff content guard -> skip (pre-2026-04-08 rows already
-         stored under synthetic keys);
-      5. otherwise the record is a *candidate* (a new id).
-
-    Then, grouped by content key ``(normalized party, donor code, date, signed
-    amount in whole cents)``:
-
-    * **complete=True** — the incoming set is authoritative.  For each content
-      key the stored post-cutoff rows are split into *live* (id still present
-      in this batch, already refreshed) and *dead* (id gone upstream).  The
-      candidate ids pair deterministically 1:1 with the dead rows (ascending
-      row id), re-keying them in place; excess candidates insert; excess dead
-      rows are deleted.  The result is exactly the complete incoming id
-      multiset, so genuine duplicates are preserved and stale duplicates —
-      including ones a previous partial batch left behind — converge away.
-
-    * **complete=False** — fail safe.  No re-key and no delete ever run on
-      incomplete data.  An *ambiguous* candidate (its content already matches a
-      stored row — it may be a re-key whose old id sits on an unfetched page, or
-      a genuine duplicate) is skipped and deferred to a later complete batch; a
-      genuinely new candidate (content matches nothing) still inserts, so
-      partial runs keep making progress.
-
-    Reconciliation only touches post-cutoff rows (``date > LEGACY_CUTOFF_DATE``):
-    legacy synthetic-key rows are never re-keyed or deleted, only deduplicated
-    via the legacy guard above.
-
-    Returns the count of newly inserted records (re-keys, refreshes and
-    deletions are not counted).
-    """
+def _check_snapshot(db, donations: list[dict]) -> None:
+    """Atsakās, ja jaunā kopa ir mazāka, nekā esošā DB ļauj ticēt."""
     if not donations:
-        return 0
+        raise IncompleteSnapshotError("KNAB neatdeva nevienu ziedojumu")
+    ids = {d["knab_id"] for d in donations}
+    if None in ids or "" in ids or len(ids) != len(donations):
+        raise IncompleteSnapshotError(
+            f"{len(donations)} ierakstiem ir tikai {len(ids)} derīgi public_id"
+        )
+    incoming = Counter(d["party"].upper() for d in donations)
+    stored = Counter(
+        r["party"].upper() for r in db.execute("SELECT party FROM knab_donations")
+    )
+    shrunk = {
+        party: (n, incoming[party])
+        for party, n in stored.items()
+        if incoming[party] < n - max(5, n * MAX_PARTY_SHRINK)
+    }
+    if shrunk:
+        raise IncompleteSnapshotError(f"partijām pazuduši ieraksti (bija, ir): {shrunk}")
 
-    live_ids = {d["knab_id"] for d in donations if d.get("knab_id")}
 
-    # --- Read-only classification pass --------------------------------------
-    # Classify every record against the DB BEFORE any mutation so the live/dead
-    # split is planned against a stable state.
-    refreshes = []     # (row_id, d): same knab_id + matching content
-    cand_by_key = {}   # content key -> [candidate dicts in incoming order]
-    incoming_keys = set()  # content keys of records counted in the multiset
-    seen_ids = {}      # knab_id -> content key of first occurrence this batch
+def _replace_donations(db, donations: list[dict]) -> int:
+    """Aizstāj visu ``knab_donations`` saturu ar pilno KNAB kopu vienā transakcijā.
 
-    for d in donations:
-        knab_id = d.get("knab_id")
-        if not knab_id:
-            _warn_skipped("missing public_id", d)
-            continue
+    KNAB maina ``public_id``, veidu un vecus ierakstus, un viena diena var saturēt
+    vairākus pilnīgi vienādus īstus maksājumus. Sapludināšana pēc satura to
+    nespēja atšķirt: 2026-12-25 izmēģinājums beidzās 438 574 € zem KNAB kopsummas
+    (docs/audits/2026-12-25-finanses.md). Kopa ir pilna un maza, tāpēc to aizstāj.
 
-        key = _content_key_of(d)
-        if knab_id in seen_ids:
-            if seen_ids[knab_id] != key:
-                _warn_skipped("public_id reused with different content", d)
-            continue
-        seen_ids[knab_id] = key
-
-        existing = db.execute(
-            "SELECT id, party, donor_name, donor_pid_masked, date, amount_eur "
-            "FROM knab_donations WHERE knab_id = ?",
-            (knab_id,),
-        ).fetchone()
-        if existing:
-            if _row_content_matches(existing, d):
-                refreshes.append((existing["id"], d))
-                incoming_keys.add(key)
-            else:
-                _warn_skipped("public_id content collision", d)
-            continue
-
-        if _legacy_donation_exists(db, d):
-            continue
-
-        cand_by_key.setdefault(key, []).append(d)
-        incoming_keys.add(key)
-
-    # --- Apply refreshes (same-id; always safe) -----------------------------
-    for row_id, d in refreshes:
-        _refresh_mutable_fields(db, row_id, d)
-
-    # --- Reconcile candidates ----------------------------------------------
-    total_new = 0
-    if complete:
-        for key in incoming_keys:
-            dead = sorted(
-                (r for r in _content_rows_by_key(db, key)
-                 if r["knab_id"] not in live_ids),
-                key=lambda r: r["id"],
+    ``knab_donors`` rindas un to saites ar politiķiem paliek. Atgriež rindu skaitu.
+    """
+    _check_snapshot(db, donations)
+    scraped_at = now_lv()
+    # Saistītā rinda pirmā: dažādi rakstītam vārdam paliek tā, kurai ir politiķis.
+    donor_ids: dict[tuple[str, str], int] = {}
+    for r in db.execute(
+        "SELECT id, name, personal_id_masked FROM knab_donors "
+        "ORDER BY politician_id IS NULL, id"
+    ):
+        donor_ids.setdefault(_donor_key(r["name"], r["personal_id_masked"]), r["id"])
+    try:
+        db.execute("DELETE FROM knab_donations")
+        for d in donations:
+            key = _donor_key(d["donor_name"], d["donor_pid_masked"])
+            if key not in donor_ids:
+                donor_ids[key] = _upsert_donor(db, d["donor_name"], d["donor_pid_masked"])
+            db.execute(
+                """INSERT INTO knab_donations
+                   (knab_id, donor_id, party, donation_type, amount_eur, currency,
+                    original_amount, donor_name, donor_pid_masked, date, detail_url, scraped_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    d["knab_id"], donor_ids[key], d["party"], d["donation_type"],
+                    d["amount_eur"], d["currency"], d["original_amount"],
+                    d["donor_name"], d["donor_pid_masked"], d["date"],
+                    d["detail_url"], scraped_at,
+                ),
             )
-            cands = cand_by_key.get(key, [])
-            n = min(len(cands), len(dead))
-            for i in range(n):
-                _refresh_mutable_fields(db, dead[i]["id"], cands[i])
-            for d in cands[n:]:
-                total_new += _insert_donation(db, d)
-            for r in dead[n:]:
-                db.execute("DELETE FROM knab_donations WHERE id = ?", (r["id"],))
-                _warn_deleted(r)
-    else:
-        for key, cands in cand_by_key.items():
-            if _content_rows_by_key(db, key):
-                for d in cands:
-                    _warn_skipped("ambiguous candidate on partial batch", d)
-            else:
-                for d in cands:
-                    total_new += _insert_donation(db, d)
-
-    db.commit()
-    return total_new
+        n = db.execute("SELECT COUNT(*) FROM knab_donations").fetchone()[0]
+        if n != len(donations):
+            raise IncompleteSnapshotError(f"ierakstītas {n} no {len(donations)} rindām")
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+    return n
 
 
 def _fetch_all_parties(client: httpx.Client) -> list[dict]:
@@ -499,98 +264,67 @@ def _payment_to_donation(pay: dict) -> dict:
     }
 
 
+def _fetch_party_payments(
+    party: dict, client: httpx.Client, per_page: int = 500, delay: float = RATE_LIMIT_SECONDS
+) -> list[dict]:
+    """Visi vienas partijas maksājumi; kļūda, ja skaits nesakrīt ar API ``total``."""
+    rows: list[dict] = []
+    page = 1
+    while True:
+        data = _fetch_json(
+            f"{API_BASE}/payments?party_public_id={party['public_id']}"
+            f"&page={page}&limit={per_page}",
+            client,
+        )
+        payments = data.get("payments", [])
+        rows.extend(_payment_to_donation(p) for p in payments)
+        paging = data["pagination"]
+        if page >= paging["totalPages"] or not payments:
+            break
+        page += 1
+        time.sleep(delay)
+    if len(rows) != paging["total"]:
+        raise IncompleteSnapshotError(
+            f"{party.get('name')}: saņemti {len(rows)} no {paging['total']} maksājumiem"
+        )
+    return rows
+
+
 def fetch_all_donations(
     db_path: str | None = None,
     per_page: int = 500,
     delay: float = RATE_LIMIT_SECONDS,
-    max_pages: int = 0,
 ) -> int:
-    """Main entry point: page through the KNAB JSON payments API per party.
+    """Lejupielādē visu izsekoto partiju maksājumus un aizstāj tabulu.
 
-    Fetches ``/api/parties``, keeps only tracked parties, then pages through
-    ``/api/payments?party_public_id=...`` (1-indexed) for each.  ``max_pages``,
-    when > 0, caps the TOTAL number of payment pages fetched across the whole
-    run (its "quick test" purpose is preserved).  Logs action when done.
-    Returns total count of newly inserted records.
+    DB tiek aiztikta tikai pēc tam, kad visas partijas saņemtas pilnībā.
+    Atgriež saglabāto rindu skaitu.
     """
-    db = get_db(db_path)
-
     headers = {"User-Agent": "atmina.lv political transparency research"}
-    total_new = 0
-    pages_fetched = 0
-
+    donations: list[dict] = []
     with httpx.Client(headers=headers, follow_redirects=True) as client:
         parties = _fetch_all_parties(client)
         tracked = [p for p in parties if _is_tracked_party(p.get("name", ""))]
-        print(
-            f"[KNAB] Donations: {len(tracked)}/{len(parties)} tracked parties, "
-            f"limit {per_page}/page"
-        )
-
+        print(f"[KNAB] Donations: {len(tracked)}/{len(parties)} tracked parties")
         for party in tracked:
-            pid = party["public_id"]
-            page = 1
-            party_donations: list[dict] = []
-            complete = True
-            while True:
-                if max_pages > 0 and pages_fetched >= max_pages:
-                    complete = False
-                    break
-                if pages_fetched > 0 and delay > 0:
-                    time.sleep(delay)
+            time.sleep(delay)
+            donations.extend(_fetch_party_payments(party, client, per_page, delay))
 
-                url = (
-                    f"{API_BASE}/payments?party_public_id={pid}"
-                    f"&page={page}&limit={per_page}"
-                )
-                data = _fetch_json(url, client)
-                pages_fetched += 1
-
-                payments = data.get("payments", [])
-                party_donations.extend(_payment_to_donation(p) for p in payments)
-
-                total_pages = data.get("pagination", {}).get("totalPages", page)
-                if page >= total_pages:
-                    # Fail-closed completeness check: a FULL final page means the
-                    # server may have capped `limit` below `per_page` while
-                    # reporting totalPages for the requested size, silently
-                    # truncating the set.  Treat as incomplete so the destructive
-                    # re-key/delete never runs against a truncated batch.
-                    if len(payments) == per_page:
-                        complete = False
-                    break
-                if not payments:
-                    # An empty page while totalPages still claims more is a
-                    # transient API response; the batch is incomplete, so the
-                    # content re-key step must not run against it.
-                    complete = False
-                    break
-                page += 1
-
-            # Store one party at a time so ``_store_donations``' live_ids span
-            # the party's whole page set, and pass the completeness signal so a
-            # partial batch (cut by max_pages or an empty page) never re-keys.
-            total_new += _store_donations(db, party_donations, complete=complete)
-
-            if max_pages > 0 and pages_fetched >= max_pages:
-                break
-
-    db.close()
+    db = get_db(db_path)
+    try:
+        before = db.execute("SELECT COUNT(*) FROM knab_donations").fetchone()[0]
+        stored = _replace_donations(db, donations)
+    finally:
+        db.close()
 
     log_action(
         action="knab_fetch_donations",
         status="success",
-        details={
-            "pages": pages_fetched,
-            "new_records": total_new,
-            "per_page": per_page,
-            "tracked_parties": len(tracked),
-        },
+        details={"rows_before": before, "rows": stored, "tracked_parties": len(tracked)},
         db_path=db_path,
     )
-
-    print(f"[KNAB] Done: {total_new} new donations from {pages_fetched} pages")
-    return total_new
+    print(f"[KNAB] Done: {stored} donations (before: {before})")
+    return stored
 
 
 # ---------------------------------------------------------------------------
@@ -614,27 +348,33 @@ def _is_tracked_party(party_name: str) -> bool:
     return False
 
 
-def _declaration_content_exists(db, d: dict) -> bool:
-    """True if a declaration with the same ``(party, declaration_type, year)``
-    already exists.  Legacy rows keep their old synthetic knab_id, so the API's
-    ``public_id`` key would slip past INSERT OR IGNORE; this content-level guard
-    is what actually deduplicates a re-fetch.  Party match is case-insensitive
-    for the same reason as donations.
+def _declaration_known(db, d: dict) -> bool:
+    """Vai tieši šis iesniegums jau ir DB.
+
+    Partija to pašu pārskatu var iesniegt atkārtoti ar jaunu ``public_id``; tas
+    ir jauns iesniegums, un lasītāji ņem jaunāko (``queries.latest_declarations``).
+    Vecajām HTML laika rindām ir sintētisks ``DDMMGGGG-skaitlis`` id, tāpēc tās
+    atpazīst pēc partijas, veida, gada un iesniegšanas dienas.
     """
-    # Narrow on the exact-match fields in SQL; fold party case in Python
-    # (SQLite UPPER() is ASCII-only, so diacritic party names would slip past).
     rows = db.execute(
-        """SELECT party FROM knab_declarations
-           WHERE declaration_type = ? AND year = ?""",
-        (d["declaration_type"], d["year"]),
+        """SELECT knab_id, party, date FROM knab_declarations
+           WHERE knab_id = ? OR (declaration_type = ? AND year = ?)""",
+        (d["knab_id"], d["declaration_type"], d["year"]),
     ).fetchall()
-    party_u = d["party"].upper()
-    return any(r[0].upper() == party_u for r in rows)
+    return any(
+        r["knab_id"] == d["knab_id"]
+        or (
+            re.fullmatch(r"\d{8}-\d+", r["knab_id"] or "")
+            # SQLite UPPER() ir tikai ASCII, tāpēc partiju salīdzina Python.
+            and r["party"].upper() == d["party"].upper()
+            and r["date"] == d.get("date")
+        )
+        for r in rows
+    )
 
 
 def _store_declarations(db, declarations: list[dict]) -> int:
-    """Store parsed declarations with content-level dedup on
-    ``(party, declaration_type, year)``.
+    """Store parsed declarations that ``_declaration_known`` does not recognise.
 
     Each dict may carry the financial detail fields (income_*/expenses_*/
     raw_data); when present they are written on INSERT so no separate detail
@@ -642,7 +382,7 @@ def _store_declarations(db, declarations: list[dict]) -> int:
     """
     total_new = 0
     for d in declarations:
-        if _declaration_content_exists(db, d):
+        if _declaration_known(db, d):
             continue
         db.execute(
             """INSERT OR IGNORE INTO knab_declarations
@@ -744,8 +484,8 @@ def fetch_all_declarations(
 
                 for rec in tracked_recs:
                     d = _record_to_declaration(rec, spa_route)
-                    # Skip the detail fetch when we already have this content.
-                    if _declaration_content_exists(db, d):
+                    # Skip the detail fetch when we already have this submission.
+                    if _declaration_known(db, d):
                         continue
                     if delay > 0:
                         time.sleep(delay)

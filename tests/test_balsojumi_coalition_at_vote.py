@@ -38,10 +38,10 @@ def _data():
     data = copy.deepcopy(_FIXTURE)
     data["coalitions"] = [["JV", "PRO", "ZZS"], ["AS", "JV", "NA", "ZZS"]]
     data["factions"] = [
-        {"f": "JV", "c": "#3b82f6", "cs": "coalition", "m": [1]},
-        {"f": "ZZS", "c": "#84cc16", "cs": "coalition", "m": [2]},
-        {"f": "AS", "c": "#1e3a8a", "cs": "coalition", "m": []},
-        {"f": "PRO", "c": "#e11d48", "cs": "opposition", "m": []},
+        {"f": "JV", "cs": "coalition", "m": [1]},
+        {"f": "ZZS", "cs": "coalition", "m": [2]},
+        {"f": "AS", "cs": "coalition", "m": []},
+        {"f": "PRO", "cs": "opposition", "m": []},
     ]
     for v in data["votes"]:
         v["co"] = 1
@@ -52,9 +52,11 @@ def _data():
     return data
 
 
-_GROUPS_JS = """(id) => Array.from(document.querySelectorAll('#' + id + ' .vote-fgroup')).map(
-  g => [g.querySelector('.vote-fglabel').textContent,
-        Array.from(g.querySelectorAll('.vote-fname')).map(n => n.textContent)])"""
+_GROUPS_JS = """(vid) => { const box = document.createElement('div');
+  box.innerHTML = window.balsojumiDetail(vid, [], {});
+  return Array.from(box.querySelectorAll('.bv-factions tbody')).map(
+    g => [g.querySelector('.bv-fgroup').textContent,
+          Array.from(g.querySelectorAll('[data-faction]')).map(n => n.dataset.faction)]); }"""
 
 
 def test_vote_card_groups_by_the_coalition_in_office_that_day(tmp_path):
@@ -74,22 +76,22 @@ def test_vote_card_groups_by_the_coalition_in_office_that_day(tmp_path):
                 pytest.skip(f"Chromium nav pieejams: {exc}")
             page = browser.new_page(viewport={"width": 1280, "height": 900})
             page.goto(base)
-            assert _info(page) == "Rāda 7 no 7 balsojumiem."
+            page.wait_for_selector(".bv-factions")   # pirmais jautājums datorā ir atvērts
+            assert _info(page) == ""
 
-            groups = lambda vid: dict(page.evaluate(_GROUPS_JS, f"vote-{vid}"))  # noqa: E731
+            groups = lambda vid: dict(page.evaluate(_GROUPS_JS, vid))  # noqa: E731
 
             silina = groups(1000)
             assert "PRO" in silina["Koalīcija"], silina
             assert "AS" in silina["Opozīcija"], silina
-            assert silina["Ārpus frakcijām"] == ["ārpus"]
+            assert silina["Ārpus frakcijām"] == ["ārpusfrakciju"]
 
             now = groups(1005)
             assert "AS" in now["Koalīcija"] and "PRO" in now["Opozīcija"], now
 
             # Pirms pirmā zināmā perioda: viena grupa, bez koalīcijas/opozīcijas.
             before = groups(1002)
-            assert list(before) == ["Frakcijas"], before
-            assert before["Frakcijas"] == ["JV", "PRO", "AS", "ārpus"]
+            assert before == {"Frakcijas": ["JV", "PRO", "AS"], "Ārpus frakcijām": ["ārpusfrakciju"]}
             browser.close()
     finally:
         server.shutdown()

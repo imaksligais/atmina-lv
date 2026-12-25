@@ -144,6 +144,15 @@ def test_monthly_chart_counts_positions_speeches_questions_never_votes(tmp_path)
     assert len(legend) == 3
     assert "alsojum" not in chart
 
+    # Sērija bez datiem leģendu neaizņem (2026-12-24: ministram bez mandāta
+    # leģenda solīja debates un jautājumus, kuru grafikā nav).
+    db.execute("DELETE FROM saeima_debate_speeches")
+    db.execute("DELETE FROM saeima_question_politicians")
+    db.commit()
+    chart = _section(_render(db, tmp_path), 'class="pp-chart"', "</figure>")
+    assert re.findall(r'pp-key-(\w+)', chart) == ["pos"]
+    assert re.findall(r'data-counts="([^"]+)"', chart)[-1] == "2"
+
 
 def test_positions_count_shown_once_when_documents_tile_also_links_to_positions(tmp_path):
     """Politiķim «Dokumenti» flīze rezervē ved uz «Pozīcijas» cilni. 2026-11-28 tā
@@ -207,9 +216,9 @@ def _render_kind(db, tmp_path, kind, pid=1, name="Anna Ozola", slug="anna-ozola"
     return (out / "politiki" / f"{slug}.html").read_text(encoding="utf-8")
 
 
-def test_saites_tab_count_is_real_total_not_list_cap(tmp_path):
-    # Nosauktā kļūme (2026-10-07): spriedžu saraksts griests pie 20, un cilnes
-    # skaitlis skaitīja saraksta garumu — 25 saitēm cilne rādīja «20».
+def test_saites_tab_counts_people_and_shows_every_statement(tmp_path):
+    # Nosauktā kļūme (2026-12-24): cilnes skaitlis saskaitīja izteikumus, balsojumu
+    # rindas un kopīgās vietas; agrāk (2026-10-07) saraksts bija griests pie 20.
     db = _db(tmp_path)
     for i in range(25):
         db.execute("INSERT INTO political_tensions (source_pid, target_pid, topic, description,"
@@ -218,10 +227,27 @@ def test_saites_tab_count_is_real_total_not_list_cap(tmp_path):
     db.commit()
 
     html = _render(db, tmp_path)
-    assert re.search(r'id="tab-btn-saites"[^>]*>.*?<span class="pp-tab-count">25</span>',
+    assert re.search(r'id="tab-btn-saites"[^>]*>.*?<span class="pp-tab-count">1</span>',
                      html, re.S)
-    saites = _section(html, 'id="tab-saites"', "Skatīt pilnajā kartē")
-    assert "Rādīti jaunākie 20 no 25 uzbrukumu, spriedžu un atbalsta ierakstiem" in saites
+    saites = _section(html, 'id="tab-saites"', "Visu politiķu saites")
+    assert saites.count('<p class="pp-tl-detail">Spriedze ') == 25
+    assert "saka <b>25</b>" in saites
+
+
+def test_saites_row_shows_when_it_was_said_not_when_we_recorded_it(tmp_path):
+    # Nosauktā kļūme (Astra, 2026-12-24): 31.08. raksts profilā stāvēja ar 20.09.;
+    # viens un tas pats URL divreiz izskatījās pēc atbildes.
+    db = _db(tmp_path)
+    db.execute("INSERT INTO documents (id,content,content_hash,platform,source_domain,source_url,"
+               "scraped_at,published_at) VALUES (1,'T','h1','web','delfi.lv','https://delfi.lv/1',"
+               "'2026-09-01 08:00:00','2026-08-31T23:30:00+03:00')")
+    db.execute("INSERT INTO political_tensions (source_pid, target_pid, topic, description, tension_type,"
+               " source_url, target_url, created_at) VALUES (1, 2, 'Vide', 'Pārmet.', 'uzbrukums',"
+               " 'https://delfi.lv/1', 'https://delfi.lv/1', '2026-09-20 10:00:00')")
+    db.commit()
+    saites = _section(_render(db, tmp_path), 'id="tab-saites"', "Visu politiķu saites")
+    assert "31.08.2026" in saites and "20.09.2026" not in saites
+    assert saites.count('href="https://delfi.lv/1"') == 1
 
 
 def test_profile_with_only_news_opens_on_news_and_hides_zero_tabs(tmp_path):
@@ -246,9 +272,9 @@ def test_profile_with_only_news_opens_on_news_and_hides_zero_tabs(tmp_path):
     assert "Ziņas teksts numur 0" in pubs
 
 
-def test_latest_activity_vote_renders_as_session_day_not_one_motif(tmp_path):
+def test_overview_starts_with_the_session_day_not_one_motif(tmp_path):
     # Nosauktā kļūme (2026-10-07, T14): ja jaunākais notikums ir balsojums,
-    # «Pēdējā aktivitāte» rādīja viena balsojuma motīvu kā nostāju.
+    # Pārskata pirmā rinda rādīja viena balsojuma motīvu kā nostāju.
     db = _db(tmp_path)
     db.execute(
         "INSERT INTO documents (id,content,content_hash,platform,source_domain,source_url,"
@@ -263,10 +289,9 @@ def test_latest_activity_vote_renders_as_session_day_not_one_motif(tmp_path):
     db.commit()
 
     html = _render(db, tmp_path)
-    # Citu signālu bloku šeit nav (nav pretrunu, viena pozīcija), tāpēc
-    # griezums līdz Laika līnijas cilnei ir tikai šis bloks.
-    block = _section(html, 'class="parskats-block parskats-block-activity"', "<!-- Timeline tab")
+    block = _section(html, 'class="pp-ov-activity"', "</li>")
     assert "Saeimas sēde" in block and "3 balsojumi" in block
     assert "Par procedūras priekšlikumu" not in block
     assert ">Par<" not in block
     assert 'data-tab-link="saeima"' in block
+    assert "Pēdējā aktivitāte" not in html  # tas pats fakts otrreiz

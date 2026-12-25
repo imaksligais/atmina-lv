@@ -30,6 +30,9 @@ CATEGORY_LV: dict[str, str] = {
     "position_position": "Retorikas maiņa",
     "position_saeima_vote": "Vārdi pret darbiem",
     "saeima_vote_saeima_vote": "Balsojuma maiņa",
+    # Partijas programmas solījums kā viena puse (operatora lēmums 2026-12-23).
+    "program_promise_saeima_vote": "Solījums pret balsojumu",
+    "position_program_promise": "Solījums pret vārdiem",
 }
 
 

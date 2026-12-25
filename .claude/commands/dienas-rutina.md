@@ -46,7 +46,7 @@ Pirms pārskata glabāšanas izlasi [`quality-bars.md`](../../wiki/operations/qu
 |---|---|
 | pēc ekstrakcijas UN atgūšanas | 2d `@stance-checker` + `resolve_needs_review.py --list` + `saites_proposals.py --days 1` |
 | pēc `@brief-writer` | vispirms `wiki_sync()` (9. solis; citādi korektors krīt uz nesinhronizētām lapām) un `check_brief_draft.py`, tad `@quality-reviewer` + `@graphics-designer` |
-| kad 1. korektūras kārta UN attēls ir gatavi | `CHECK_PYTEST_WORKERS=0 bash "scripts/check.sh"` **viens pats** (§ Kvalitātes vārti) |
+| kad 1. korektūras kārta UN attēls ir gatavi | `bash "scripts/check.sh"` **viens pats** (§ Kvalitātes vārti) |
 | beigās | viens `AskUserQuestion` ar visu izlemjamo → viens renders ar visiem domēniem → deploy |
 
 ## Soļi
@@ -166,7 +166,7 @@ Katram tekstam pirms glabāšanas pārbaudi gramatiku un stilu, diakritikai jāb
 
 `lint_lv_style` bez atradumiem korektūru neaizstāj; pierādījums ir § H tabula ar saucēju.
 
-**Testi — `CHECK_PYTEST_WORKERS=0 bash "scripts/check.sh"`, viens pats, fonā** (~20–25 min):
+**Testi — `bash "scripts/check.sh"`, viens pats, fonā** (~9–10 min; testus pats dala divās daļās un saskaita — skaitlis `--tests-passed` ir rindā «==> testi: … izturēti N»):
 - reizē neiet neviens aģents, arī korektors un advisor aizstājējs: pietrūkst atmiņas, un DB sargs jaunu rindu nolasa kā testa noplūdi;
 - drīkst mainīt esošu rindu (jau pārbaudīts `apply_brief_fixes.py`, `wiki_sync()`), nedrīkst pievienot jaunu (piezīme, spriedze, pretruna, pēda, attēls);
 - rezultātu lasi no pēdējās rindas («all checks passed» vai «CHECK FAILED»).

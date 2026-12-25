@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (31%), [[topics/pilsetvide|Pilsētvide]] (22%), [[topics/transports|Transports]] (12%)
-- **30d:** 7 claims, 0.6× bāzes līnija
+- **30d:** 7 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/viktors-valainis|Viktors Valainis]] (3 uzbrukumi), [[persons/maris-sprindzuks|Māris Sprindžuks]] (2 spriedzes)
 <!-- /SYNC-AUTO -->

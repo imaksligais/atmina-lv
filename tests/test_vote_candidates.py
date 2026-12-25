@@ -14,7 +14,9 @@ Failures named first:
 5. The position NAMES a bill by number, but only in `reasoning`, and the bill is
    ranked low or is procedure-only — so it never reaches the list (04.12.2026:
    Stepaņenko 17/Lp15, Jurēvics 15/Lp15). A named bill with the deputy's own
-   ballot goes on top, marked; an unnamed procedure-only chain still stays out.
+   ballot goes on top, marked. An UNNAMED referral-only chain used to be left out
+   altogether (998/Lm14, 826/Lp14 found only by SQL); since 2026-12-23 it stands
+   in its own marked block after the ranked list, never inside it.
 6. The brief says something about a vote that no row says (04.12.2026: «nolēma
    turpināt izskatīt» came from the bill summary; «1. lasījumā» was dropped and
    put back across three review rounds). The skeleton prints one fact line per
@@ -59,7 +61,7 @@ def env(tmp_path, monkeypatch):
         (4, "Grozījumi klimata fonda likumā (44/Lp14), 2.lasījums", "2026-03-01", "u4", "44/Lp14", "Klimata ministrijas fonds."),
         # Sēdes vadība bez numura: 13.11. rutīnā tādi ierindojās Šlesera sarakstā.
         (5, "Par sēdes pārtraukumu", "2026-03-01", "u5", None, "Pārtraukums pirms klimata ministrijas likuma."),
-        # Vēl viena tikai-procedūras ķēde ar paša balsi, ko pozīcija NEnosauc — tai sarakstā nav jābūt.
+        # Vēl viena tikai-procedūras ķēde ar paša balsi, ko pozīcija NEnosauc — tikai atsevišķajā blokā.
         (6, "Grozījumi klimata nodokļa likumā (55/Lp14), nodošana komisijām", "2026-02-01", "u6", "55/Lp14", "Klimata ministrijas nodoklis."),
     ]
     for vid, motif, day, url, nr, summary in votes:
@@ -89,7 +91,7 @@ def env(tmp_path, monkeypatch):
     return cid
 
 
-def test_the_bill_the_position_speaks_of_comes_first_and_procedure_is_left_out(env, capsys):
+def test_the_bill_the_position_speaks_of_comes_first_and_procedure_stands_apart(env, capsys):
     assert script.main(["1", "--claims", str(env)]) == 0
     out = capsys.readouterr().out
     assert "likumprojekti ar paša nodotu balsi 2" in out  # 11 un 22; 33, 55 un sēdes pārtraukums ir procedūra, 44 nav paša balss
@@ -98,9 +100,13 @@ def test_the_bill_the_position_speaks_of_comes_first_and_procedure_is_left_out(e
     assert "NOSAUKTS POZĪCIJĀ" in named and "TIKAI PROCEDŪRA (T14)" in named
     assert out.index("1. 33/Lp14") < out.index("2. 11/Lp14") < out.index("3. 22/Lp14") and "paša balsis: Par×1" in out
     assert "NOSAUKTS" not in out.split("2. 11/Lp14")[1]
+    # 55/Lp14 pozīcija nenosauc: rangā tā nav, bet ir zem atzīmes, kas saka, ka tā nav balss pēc būtības.
+    merits, procedure = out.split("--- TIKAI PROCEDŪRA (T14)")
+    assert "55/Lp14" not in merits and "1. 55/Lp14" in procedure and "tikai nodošana komisijām (procedurāls)" in procedure
+    assert "33/Lp14" not in procedure  # nosauktais neatkārtojas
     # 44/Lp14 arī nosaukts, bet paša balss nav — tikai piezīme, ne kandidāts.
     assert "paša nodotas balss nav: 44/Lp14" in out and ". 44/Lp14" not in out
-    assert "55/Lp14" not in out and "vote:5" not in out  # nenosaukta procedūra paliek ārā (T14)
+    assert "vote:5" not in out  # sēdes vadība paliek ārā
 
 
 def test_sitting_day_votes_are_put_next_to_the_older_positions_they_touch(env, capsys):

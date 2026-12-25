@@ -1,8 +1,8 @@
 ---
 topic: airBaltic
-positions: 439
+positions: 441
 votes: 2255
-politicians: 85
+politicians: 86
 contradictions: 1
 last_activity: '2026-12-18 00:00:00'
 top_politicians:

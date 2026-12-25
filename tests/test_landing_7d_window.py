@@ -67,6 +67,21 @@ def test_landing_stats_count_seven_calendar_days(db):
     assert stats["votes_7d"] == 1
 
 
+def test_landing_vote_counts_exclude_attendance_registration(db):
+    """Sākumlapa rādīja 8781 «bals.», balsojumi.html 8170: starpība bija
+    klātbūtnes reģistrācijas un kvoruma pārbaudes, kas nav balsojumi (2026-12-22)."""
+    from src.render.dashboard import _fetch_stats
+
+    for i, motif in enumerate(("Deputātu klātbūtnes reģistrācija", "Kvoruma pārbaude"), start=10):
+        db.execute(
+            "INSERT INTO saeima_votes (id, motif, vote_date, vote_time, total_par, total_pret, "
+            "total_atturas, result, url) VALUES (?, ?, ?, '09:00:00', 0, 0, 0, 'Noraidīts', ?)",
+            (i, motif, _day(1), f"u{i}"),
+        )
+    stats = _fetch_stats(db)
+    assert (stats["votes"], stats["votes_7d"]) == (2, 1)
+
+
 def test_most_active_7d_uses_the_same_window(db):
     from src.render.rankings import _most_active_7d
 

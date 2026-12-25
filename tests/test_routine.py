@@ -1140,6 +1140,29 @@ class TestRoutineStatusUsesTheRoutineDay:
         db.close()
 
 
+def test_print_routine_names_a_failed_info_block(empty_routine_db, monkeypatch, capsys):
+    """Informatīvs bloks, kas kļūdā pazūd, izskatās kā «nav ko ziņot»."""
+    import src.db as dbmod
+    import src.routine as routine
+
+    def boom(*_a, **_k):
+        raise RuntimeError("tīši")
+
+    monkeypatch.setattr(dbmod, "DB_PATH", empty_routine_db)
+    monkeypatch.setattr(routine, "check_routine",
+                        lambda d: {"all_complete": True, "steps": {}})
+    monkeypatch.setattr("src.csp.freshness.freshness_line", lambda: "CSP-RINDA")
+    monkeypatch.setattr(routine, "vestnesis_acts_for", boom)
+    monkeypatch.setattr("src.coverage.compute_coverage", boom)
+    monkeypatch.setattr("src.x_pool.COOKIES_DIR", None)
+
+    routine.print_routine("2026-09-23")
+
+    out = capsys.readouterr().out
+    for block in ("VĒSTNEŠA AKTI", "X/Twitter pool", "PĀRKLĀJUMS"):
+        assert any(block in line and "KĻŪDA" in line for line in out.splitlines()), block
+
+
 class TestWikiSyncStepUsesTheRoutineDay:
     """Step 9 compares against the ROUTINE day (05:00 LV cut), not the calendar day.
 

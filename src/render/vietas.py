@@ -24,6 +24,7 @@ from typing import Any, Optional
 from src.lv_text import slugify
 from src.profile_kind import CURRENT_TERM_START
 from src.saeima.convocation import SAEIMA_CONVOCATION
+from src.render._common.constants import PUBLIC_PROFILE_WHERE
 from src.render.vad import declaration_label
 
 logger = logging.getLogger(__name__)
@@ -317,8 +318,7 @@ def _pairs(members: list[Member], kind: str) -> dict[int, list[tuple[Member, str
 
 def _politicians(db: sqlite3.Connection) -> dict[int, dict[str, Any]]:
     rows = db.execute(
-        "SELECT id, name, COALESCE(party, '') FROM tracked_politicians "
-        "WHERE COALESCE(relationship_type, '') != 'inactive'"
+        f"SELECT id, name, COALESCE(party, '') FROM tracked_politicians WHERE {PUBLIC_PROFILE_WHERE}"
     ).fetchall()
     return {r[0]: {"name": r[1], "slug": slugify(r[1]), "party": r[2]} for r in rows}
 

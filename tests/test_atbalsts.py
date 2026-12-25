@@ -52,7 +52,7 @@ def site(tmp_path_factory, render_fixture_db):
             mp.setattr(orch, name, lambda *a, **k: None)
         orch.generate_public_site(
             db_path=db_path, output_dir=str(out),
-            only={"static", "blog", "analizes", "sintezes", "statistika"},
+            only={"static", "blog", "analizes", "sintezes", "statistika", "finanses"},
         )
     return out / "atmina"
 
@@ -79,13 +79,14 @@ def test_support_link_and_line_on_every_surface(site):
     for stem in blog:
         page = read(f"blog/{stem}.html")
         assert page.count(LINE) == 1, stem
-        # Aiz ievada, pirms pārējā satura: dienas pārskatā starp 1. un 2. sadaļu,
+        # Aiz ievada, pirms pārējā satura: dienas pārskatā aiz dienas ziņām, pirms tēmām,
         # nedēļas stāstos tieši pirms «Īsumā».
         before, after = page.split(LINE)
         if stem.startswith("nedela-"):
             assert "Otrais stāsts</h2>" in before and "Īsumā</h2>" in after, stem
         else:
-            assert before.count("<h2") == 1 and "Galvenais</h2>" in before, stem
+            assert "brief-lead" in before and "brief-topics" not in before, stem
+            assert "brief-topics" in after, stem
 
     analyses = has_line("analizes")
     from src.render.analyses import _load_analyses

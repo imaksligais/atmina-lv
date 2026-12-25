@@ -29,6 +29,7 @@ from src.support import norm, unverbatim_quotes
 
 ERROR = "KĻŪDA"
 CHECK = "PĀRBAUDI"
+PROMISE = "program_promise"
 
 def validate_extra_sources(sources: list[dict] | None) -> None:
     if sources is None:
@@ -144,6 +145,12 @@ def _vote_facts(db: sqlite3.Connection, vote: sqlite3.Row, pid: int, party: str 
     }
 
 
+def _promise_party(db: sqlite3.Connection, party_id: int | None) -> tuple[str, ...]:
+    """Partijas nosaukumi, ar kādiem to pieraksta `tracked_politicians.party`."""
+    row = db.execute("SELECT name, short_name FROM parties WHERE id = ?", (party_id,)).fetchone()
+    return tuple(n for n in row if n) if row else ()
+
+
 def _side(db: sqlite3.Connection, claim_id: int, pid: int, party: str | None) -> dict[str, Any]:
     c = db.execute("SELECT * FROM claims WHERE id = ?", (claim_id,)).fetchone()
     if c is None:
@@ -158,6 +165,7 @@ def _side(db: sqlite3.Connection, claim_id: int, pid: int, party: str | None) ->
         "review_status": c["review_status"],
         "third_party": c["speaker_id"] is not None and c["speaker_id"] != c["opponent_id"],
         "wrong_politician": c["opponent_id"] != pid,
+        "promise_party": _promise_party(db, c["party_id"]) if c["claim_type"] == PROMISE else (),
         "doc_text": "",
         "doc_date": None,
         "vote": None,
@@ -273,7 +281,12 @@ def check_text(
         if s.get("missing"):
             out.append(Problem(ERROR, "claim", f"pozīcija {s['claim_id']} neeksistē"))
             continue
-        if s["wrong_politician"]:
+        if s["claim_type"] == PROMISE:
+            # Solījums pieder partijai; `opponent_id` ir tikai saraksta līderis (Datu kontrakts #4a),
+            # tāpēc to salīdzina ar politiķa partiju (operatora lēmums 2026-12-23).
+            if sheet["party"] not in s["promise_party"]:
+                out.append(Problem(ERROR, "programma", f"pozīcija {s['claim_id']} ir citas partijas programmas solījums ({', '.join(s['promise_party']) or 'partija nav zināma'}), politiķa partija DB: {sheet['party']}"))
+        elif s["wrong_politician"]:
             out.append(Problem(ERROR, "claim", f"pozīcija {s['claim_id']} pieder citam politiķim"))
         if s["third_party"]:
             out.append(Problem(ERROR, "claim", f"pozīcija {s['claim_id']} ir trešās personas komentārs, ne paša vārdi"))
@@ -283,8 +296,14 @@ def check_text(
             out.append(Problem(ERROR, "balsojums", f"balsojuma pozīcijai {s['claim_id']} nav rindas `saeima_votes`"))
         if s["vote"] and s["vote"]["own"] is None:
             out.append(Problem(ERROR, "balss", f"balsojumā {s['vote']['id']} politiķim nav balss rindas"))
-        if s["claim_type"] == "position" and s["quote"] and unverbatim_quotes(f"«{s['quote']}»", s["doc_text"]):
+        if s["claim_type"] in ("position", PROMISE) and s["quote"] and unverbatim_quotes(f"«{s['quote']}»", s["doc_text"]):
             out.append(Problem(CHECK, "citāts", f"pozīcijas {s['claim_id']} `quote` nav burtiski avota tekstā (pārstāsts?)"))
+
+    promises = [s for s in sides if s.get("claim_type") == PROMISE]
+    if promises and not re.search(r"programm", main, re.IGNORECASE):
+        out.append(Problem(ERROR, "programma", "teksts nepasaka, ka solījums ir partijas programmā, ne politiķa paša vārdi"))
+    if len(promises) == 2:
+        out.append(Problem(ERROR, "programma", "abas puses ir programmas solījumi — nav politiķa rīcības vai vārdu"))
 
     # Pēdiņās tikai burtiski avota vārdi.
     sources = [e.get("text", "") for e in extra_sources or []]

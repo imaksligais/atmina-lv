@@ -2,7 +2,7 @@
 
 Tīra funkcija bez DB. Saiti saņem tikai izsaucēja padotie cilvēki, un tikai
 PILNAIS vārds burtiski ar vārdu robežām — uzvārdu un locījumu meklēšanas nav
-(T1). Saistīta tiek pirmā derīgā pieminēšana: ne `<a>`, virsraksta, `code`
+(T1). Saistīta tiek pirmā derīgā pieminēšana: ne `<a>`, virsraksta, `summary`, `code`
 vai `pre` iekšā. HTMLParser tikai atrod vietu; saite tiek iešūta oriģinālajā
 virknē, tāpēc entītijas un pārējais HTML paliek burtiski.
 """
@@ -14,7 +14,7 @@ import re
 from html.parser import HTMLParser
 from typing import Any
 
-_SKIP_TAGS = frozenset({"a", "h1", "h2", "h3", "h4", "h5", "h6", "code", "pre", "script", "style"})
+_SKIP_TAGS = frozenset({"a", "h1", "h2", "h3", "h4", "h5", "h6", "code", "pre", "script", "style", "summary"})
 
 
 class _TextFinder(HTMLParser):
@@ -52,7 +52,7 @@ class _TextFinder(HTMLParser):
                 self._todo.remove(item)
 
 
-def _anchor(person: dict[str, Any], text: str, href_prefix: str) -> str:
+def person_anchor(person: dict[str, Any], text: str, href_prefix: str = "../politiki/") -> str:
     attrs = [
         ("class", "pol-link"),
         ("href", f"{href_prefix}{person['slug']}.html"),
@@ -79,7 +79,7 @@ def link_politicians(
     finder.close()
     out = html
     for start, end, person in sorted(finder.hits, key=lambda h: h[0], reverse=True):
-        out = out[:start] + _anchor(person, out[start:end], href_prefix) + out[end:]
+        out = out[:start] + person_anchor(person, out[start:end], href_prefix) + out[end:]
     linked = {id(h[2]) for h in finder.hits}
     report = {
         "resolved": len(people),

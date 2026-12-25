@@ -111,15 +111,53 @@ def test_search_without_diacritics_finds_names(tmp_path, monkeypatch):
 
             def personas():  # kartīšu meklētājs
                 page.goto(f"{base}/personas.html")
-                assert len(page.evaluate(VISIBLE, ".pnv1-card")) == len(PEOPLE)
+                assert len(page.evaluate(VISIBLE, ".pnv1-row")) == len(PEOPLE)
                 page.fill("#pnv1-search", "silina")
-                shown = page.evaluate(VISIBLE, ".pnv1-card")
+                shown = page.evaluate(VISIBLE, ".pnv1-row")
                 assert len(shown) == 1 and "Siliņa" in shown[0], shown
                 page.fill("#pnv1-search", "Siliņa")  # ar garumzīmēm arī
-                assert len(page.evaluate(VISIBLE, ".pnv1-card")) == 1
+                assert len(page.evaluate(VISIBLE, ".pnv1-row")) == 1
                 # Filtra čips rāda TO, ko lasītājs ierakstīja, ne locīto vaicājumu.
                 chips = page.evaluate(VISIBLE, "#pnv1-active-chips .pnv1-chip")
                 assert any("Siliņa" in c for c in chips), chips
+
+            def profili():  # filtri, čipi, kārtošana un tastatūra telefonā un datorā
+                names = lambda: page.evaluate(VISIBLE, ".pnv1-name")  # noqa: E731
+                pick = lambda k, v: (page.click(f"#pnv1-{k}-select .multi-select-trigger"),  # noqa: E731
+                                     page.click(f'#pnv1-{k}-select [data-value="{v}"]'))
+                for width in (1280, 390):
+                    page.set_viewport_size({"width": width, "height": 900})
+                    page.goto(f"{base}/personas.html")
+                    if width == 390:
+                        page.click("#pnv1-filters-toggle")
+                    pick("party", "Jaunā Vienotība")
+                    page.keyboard.press("Escape")
+                    assert sorted(names()) == ["Anna Ozola", "Evika Siliņa"], names()
+                    # Skaitļi pie izvēlēm seko pārējiem filtriem, ne savam.
+                    n = page.evaluate("""[...document.querySelectorAll(
+                        '#pnv1-category-select [data-n], #pnv1-party-select [data-n]')]
+                        .map(o => o.dataset.value + ' ' + o.dataset.n)""")
+                    assert {"visas 2", "Jaunā Vienotība 2", "Nacionālā apvienība 1"} <= set(n), n
+                    # Čips redzams arī aizvērtam panelim, un × filtru noņem.
+                    if width == 390:
+                        page.click("#pnv1-filters-toggle")
+                        assert page.inner_text("#pnv1-filters-n") == "1"
+                    page.click("#pnv1-active-chips .chip-x")
+                    assert len(names()) == 3
+                    pick("sort", "alfabets")
+                    assert names() == ["Pēteris Kalns", "Anna Ozola", "Evika Siliņa"], names()
+                    # Telefonā rindā viens fokusa mērķis (profils); datorā arī skaitļu saites.
+                    # Kārtots pēc ieraksta, jo fikstūrā tikai tam ir vērtība (tātad saite).
+                    pick("sort", "aktivitate")
+                    stops = page.evaluate("""[...document.querySelectorAll('.pnv1-row a')]
+                        .filter(a => a.getClientRects().length > 0).length""")
+                    assert (stops == 3) if width == 390 else (stops > 3), (width, stops)
+                    # Tukšs rezultāts: poga visu atjauno, un fokuss nepazūd.
+                    page.fill("#pnv1-search", "zzz")
+                    assert names() == [] and page.inner_text("#pnv1-count") == "0 profili"
+                    page.click("#pnv1-reset")
+                    assert len(names()) == 3
+                    assert page.evaluate("document.activeElement.id") == "pnv1-search"
 
             def x():  # personu filtra meklēšana nolaižamajā sarakstā
                 page.goto(f"{base}/x.html")
@@ -137,7 +175,7 @@ def test_search_without_diacritics_finds_names(tmp_path, monkeypatch):
                 assert all("vēlēšanu" in s.lower() for s in shown), shown
 
             failures = []
-            for case in (personas, x, likumi):
+            for case in (personas, profili, x, likumi):
                 try:
                     case()
                 except AssertionError as exc:

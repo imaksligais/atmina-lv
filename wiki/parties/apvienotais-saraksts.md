@@ -1,9 +1,9 @@
 ---
 party: Apvienotais saraksts
 members: 55
-claims: 3007
+claims: 3062
 program_promises: 23
-contradictions: 16
+contradictions: 17
 votes_par: 72314
 votes_pret: 14814
 votes_atturas: 6464
@@ -14,8 +14,8 @@ top_politicians:
 - Māris Kučinskis
 - Edgars Tavars
 top_topics:
-- Valsts pārvalde
 - Budžets un finanses
+- Valsts pārvalde
 - Koalīcija un partijas
 - Aizsardzība un drošība
 - Ukraina un Krievija

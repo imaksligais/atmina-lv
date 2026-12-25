@@ -15,6 +15,7 @@
    Pēc 6 jaunākajām pārējās aiz <details> «vēl N» — bez JS; ppv1.js
    deleģētais klikšķis strādā arī ar slēptajām pogām. #}
 {% macro vad_tab(v, first) %}<button class="vad-year-tab chip{% if first %} active{% endif %}" data-decl-id="{{ v.declaration_id }}">{{ v.label }}</button>{% endmacro %}
+<div class="vad-years">
 <div class="vad-year-tabs chip-row" role="group" aria-label="Deklarācijas gads">
   {% for v in vad_data[:6] %}
   {{ vad_tab(v, loop.first) }}
@@ -30,6 +31,7 @@
   </div>
 </details>
 {% endif %}
+</div>
 
 {% for v in vad_data %}
 <div class="vad-decl" id="vad-decl-{{ v.declaration_id }}" {% if not loop.first %}style="display:none;"{% endif %}>

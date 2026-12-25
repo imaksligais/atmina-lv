@@ -7,7 +7,7 @@
   <a class="saites-pair" href="politiki/{{ r.a_slug }}.html#{{ r.anchor }}">{{ r.a_name }} <span class="saites-pair-sep" aria-hidden="true">↔</span><span class="sr-only"> un </span> {{ r.b_name }}</a>
   <span class="saites-pair-count"><span class="saites-pair-n">{{ r.n }}</span> {{ r.n|lv_plural("saikne", "saiknes") }}</span>
   {%- if r.desc %}
-  <p class="saites-pair-desc">{{ r.desc }}</p>
+  <p class="saites-pair-desc">{% if r.by %}<b>{{ r.by }}:</b> {% endif %}{{ r.desc }}</p>
   {%- endif %}
   <span class="saites-pair-meta">
     {%- for ty in r.types %}<span class="badge {{ ty.badge }}">{{ ty.label }}{% if r.types|length > 1 %} {{ ty.n }}{% endif %}</span>{% endfor %}
@@ -27,6 +27,7 @@
 {%- endmacro %}
 
 {% block title %}Saites{% endblock %}
+{% block description %}Kurš politiķis par kuru izsakās: uzbrukumi, atbalsts un nostāju konflikti vienā tīklā ar saitēm uz avotiem.{% endblock %}
 
 {% block content %}
 <section class="pagehead-section">
@@ -65,7 +66,7 @@
         <li class="saites-newest-row{% if loop.first %} saites-newest-lead{% endif %}">
           <a class="saites-newest-names" href="politiki/{{ r.a_slug }}.html#{{ r.anchor }}">{{ r.a_name }} <span class="saites-pair-sep" aria-hidden="true">↔</span><span class="sr-only"> un </span> {{ r.b_name }}</a>
           {%- if r.desc %}
-          <p class="saites-newest-desc">{{ r.desc }}</p>
+          <p class="saites-newest-desc">{% if r.by %}<b>{{ r.by }}:</b> {% endif %}{{ r.desc }}</p>
           {%- endif %}
           <span class="saites-newest-type">{{ r.type_label }}</span>
           <span class="saites-newest-date">ierakstīts <time datetime="{{ r.last }}">{{ r.last|lv_date }}</time></span>
@@ -95,7 +96,7 @@
         {%- for p in party_pairs %}
         <tbody class="saites-party" data-party="{{ p.party }}">
           <tr class="saites-party-row">
-            <th scope="row"><button type="button" class="saites-party-toggle" aria-expanded="true" aria-controls="saites-pp-{{ loop.index }}"><span class="saites-party-name">{% for part in (p.party or "Bez partijas").split("/") %}{% if not loop.first %}/<wbr>{% endif %}{{ part }}{% endfor %}</span></button></th>
+            <th scope="row"><button type="button" class="saites-party-toggle" aria-expanded="true" aria-controls="saites-pp-{{ loop.index }}"><span class="saites-party-name">{% for part in (p.party or "Partija nav norādīta").split("/") %}{% if not loop.first %}/<wbr>{% endif %}{{ part }}{% endfor %}</span></button></th>
             <td class="num saites-party-count">{{ p.count }}</td>
             {%- for tt, long, short in party_cols %}
             <td class="num">{{ p.types.get(tt, 0) or "–" }}</td>

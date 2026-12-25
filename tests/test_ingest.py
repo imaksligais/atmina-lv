@@ -171,22 +171,6 @@ def test_form_derivation_fallback_for_empty_forms(fixture_db):
 
 
 import pytest
-from src.ingest import extract_twitter_author_handle
-
-
-@pytest.mark.parametrize("url,expected", [
-    ("https://x.com/KasparsH/status/2045853390337405314", "kasparsh"),
-    ("https://x.com/BensLatkovskis/status/2045830485486535043", "benslatkovskis"),
-    ("https://twitter.com/guntarsv/status/12345", "guntarsv"),
-    ("https://x.com/3DCADLV/status/2045881576060285028", "3dcadlv"),
-    ("https://x.com/Braze_Baiba/status/2045782645716537801?s=20", "braze_baiba"),
-    ("https://x.com/Braze_Baiba/status/2045782645716537801/", "braze_baiba"),
-    ("https://www.la.lv/par-partiku-maksasim", None),
-    ("", None),
-    (None, None),
-])
-def test_extract_twitter_author_handle(url, expected):
-    assert extract_twitter_author_handle(url) == expected
 
 
 # --- link_politicians_to_documents — URL author handle downgrade ------------
@@ -1068,3 +1052,61 @@ def test_www_prefix_removal_does_not_eat_leading_w(monkeypatch):
     monkeypatch.setattr(rules, "_SOCIAL_DOMAINS", rules._SOCIAL_DOMAINS | {"wp.lv"})
     url = "https://www.wp.lv/sports/futbols/raksts"
     assert _irs(url) is True
+
+def test_article_author_named_only_in_title_is_linked(tmp_db, monkeypatch):
+    """Viedokļraksta autors ir tikai virsrakstā — bez saites viņa raksts nenonāk
+    ekstrakcijas rindā (2026-12: Vaidere 188645, Siliņa 179765, Simanovska 189454)."""
+    import asyncio
+    import src.db as db_mod
+    import src.ingest as ing
+
+    for pid, name, rel, neg in (
+        (901, "Jana Testovska", "tracked", None),
+        (902, "Ansis Citkovs", "tracked", None),
+        (903, "Testa kontrole", "organization", None),
+        (904, "Pēteris Vārdabrālis", "tracked", '["hokejists"]'),
+    ):
+        tmp_db.execute(
+            "INSERT INTO tracked_politicians (id, name, name_forms, relationship_type, negative_patterns) "
+            "VALUES (?, ?, ?, ?, ?)", (pid, name, f'["{name}"]', rel, neg))
+    tmp_db.commit()
+    articles = {
+        "autors": ("Jana Testovska: Meži kļūst jaunāki",
+                   "Gandrīz puse mežu Latvijā ir jaunāki par valsts neatkarību, un par ciršanu lems Saeima. "),
+        "blakus": ("Jana Testovska: Kam vajadzīga reforma?",
+                   "Skolu tīkla reformu ministrijā vada Ansis Citkovs, bet pašvaldības gaida naudu autobusiem. "),
+        "temats": ("Vai Jana Testovska: likums par ostām mainīsies",
+                   "Ostu pārvalžu padomes nākamgad iecels valdība, un kravu apjoms turpina sarukt. "),
+        "iestade": ("Testa kontrole: Slimnīcu uzskaite ir nepilnīga",
+                    "Revīzijā atklāts, ka slimnīcas gultasvietas skaita trīs dažādos reģistros ar kļūdām. "),
+        "vardabralis": ("Pēteris Vārdabrālis: Pavasarī atgriezīšos",
+                        "Izlases hokejists pēc savainojuma trenējas atsevišķi un cer uz pasaules čempionātu. "),
+    }
+    items = [{"text": text * 4, "url": f"https://example.lv/{key}", "title": title}
+             for key, (title, text) in articles.items()]
+
+    async def scrape(url, tier, mode):  # noqa: ARG001
+        return items
+
+    real_insert = db_mod.insert_document
+    path = tmp_db.execute("PRAGMA database_list").fetchone()[2]
+    monkeypatch.setattr(ing, "insert_document", lambda *a, **k: real_insert(*a, **{**k, "db_path": path}))
+    monkeypatch.setattr(ing, "scrape_source", scrape)
+    monkeypatch.setattr(ing, "_passes_keyword_filter", lambda t: True)
+    monkeypatch.setattr(ing, "_detect_language", lambda t: ("lv", 1.0))
+    monkeypatch.setattr(ing, "_reset_failures", lambda sid: None)
+    monkeypatch.setattr(ing, "log_action", lambda *a, **k: None)
+    result = asyncio.run(ing._ingest_source(
+        {"url": "https://example.lv/rss", "name": "Testa avots", "tier": 1, "rate_limit_seconds": 0},
+        None, False, {}))
+    assert result["documents"] == len(items), result
+
+    links = {key: set() for key in articles}
+    for url, pid, role in tmp_db.execute(
+        "SELECT d.source_url, dp.politician_id, dp.role FROM document_politicians dp "
+        "JOIN documents d ON d.id = dp.document_id"
+    ):
+        links[url.rsplit("/", 1)[1]].add((pid, role))
+    assert links["autors"] == {(901, "subject")}
+    assert links["blakus"] == {(901, "subject"), (902, "subject")}
+    assert links["temats"] == links["iestade"] == links["vardabralis"] == set()

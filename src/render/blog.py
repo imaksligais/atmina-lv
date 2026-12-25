@@ -32,6 +32,7 @@ import re
 import sqlite3
 import sys
 from datetime import datetime, timedelta
+from html import escape
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +48,7 @@ from src.briefs import (
     parse_visual_brief,
     strip_visual_brief_block,
 )
+from src.image_variants import variant_filename
 from src.render._common import (
     BASE_URL,
     _clean_context_note,
@@ -58,6 +60,11 @@ from src.render._common import (
 )
 from src.render._common.politician_links import link_politicians
 from src.render._common.text import word_truncate
+from src.render.daily_brief import (
+    FOOTER_ROUTINE_DAY_FROM,
+    build_daily_html,
+    collapse_repeated_sources,
+)
 from src.render.votes_matrix import presence_motif_exclusion_sql
 from src.saeima.vote_url_map import rewrite_parentid_vote_urls
 
@@ -140,53 +147,6 @@ def _parse_daily_position_count(content: str) -> int | None:
 
 
 
-_DAILY_TOPICS_H2_RE = re.compile(
-    r"<h2(?:\s[^>]*)?>\s*Galvenās tēmas\s*</h2>", re.IGNORECASE
-)
-_NEXT_H2_RE = re.compile(r"<h2(?:\s[^>]*)?>", re.IGNORECASE)
-_TABLE_RE = re.compile(r"<table\b.*?</table>", re.IGNORECASE | re.DOTALL)
-
-
-def _collapse_daily_topic_tables(content_html: str) -> str:
-    """Collapse only the full claim tables in the daily topic section."""
-    heading = _DAILY_TOPICS_H2_RE.search(content_html)
-    if heading is None:
-        return content_html
-    next_heading = _NEXT_H2_RE.search(content_html, heading.end())
-    end = next_heading.start() if next_heading else len(content_html)
-    section = content_html[heading.end():end]
-    topic_chunks = re.split(r"(?=<h3(?:\s[^>]*)?>)", section, flags=re.IGNORECASE)
-    collapsed: list[str] = []
-    for chunk in topic_chunks:
-        tables = list(_TABLE_RE.finditer(chunk))
-        if not tables:
-            collapsed.append(chunk)
-            continue
-        body: list[str] = []
-        details: list[str] = []
-        pos = 0
-        for table in tables:
-            body.append(chunk[pos:table.start()])
-            details.append(
-                '<details class="brief-topic-details">'
-                '<summary>Visas pozīcijas un avoti</summary>'
-                f'{table.group(0)}</details>'
-            )
-            pos = table.end()
-        body.append(chunk[pos:])
-        collapsed.append("".join(body + details))
-
-    section = "".join(collapsed)
-    return content_html[:heading.end()] + section + content_html[end:]
-
-
-def _prepare_brief_html(content_html: str, *, is_weekly: bool) -> str:
-    """Apply shared, presentation-only enhancements to rendered brief HTML."""
-    if not is_weekly:
-        content_html = _collapse_daily_topic_tables(content_html)
-    return _wrap_tables(content_html)
-
-
 def _parse_weekly_stats(content: str) -> dict[str, str] | None:
     """Extract the deterministic WEEKLY_STATS marker into a dict, or None."""
     m = _WEEKLY_STATS_RE.search(content)
@@ -239,7 +199,6 @@ def _weekly_bloc_html(content: str, filename: str) -> str:
 
 def _weekly_movers_for_render(content: str) -> str:
     """Merge only a complete, recognized chart/legend/list; fail closed otherwise."""
-    from html import escape
     from src.coalition import lookup_party_short_name
 
     def replace(match: re.Match[str]) -> str:
@@ -331,7 +290,6 @@ def _weekly_stats_html(stats: dict[str, str]) -> str:
 
     Inlined where the WEEKLY_STATS marker sits, under the "Nedēļa skaitļos"
     heading — so the heading is never left orphaned."""
-    from html import escape
     from src.render._common import _lv_plural
 
     # Count cards decline with the number: a week with one contradiction read
@@ -424,7 +382,7 @@ _FOOTER_POSITION_EXCLUDED_ROLES = (
 # pārskata tekstā; ja tās pārgrupētu, sešas publicētas kājenes vairs nesakristu
 # ar pārskatu tekstu. 2026-09-25 ir pirmais pārskats, ko veido ar rutīnas dienas
 # skaitiem (pēdējais saglabātais bija 09-24; pretrunu ar detected_at >= 09-25 nav).
-FOOTER_ROUTINE_DAY_FROM = "2026-09-25"
+# (Vērtība: src/render/daily_brief.py — to lieto arī pretrunu kartītes.)
 
 
 def _compute_brief_footers(db: sqlite3.Connection) -> dict[str, dict[str, int]]:
@@ -802,6 +760,15 @@ def _place_support_line(content_html: str, line_html: str, opening_line_html: st
     return f"{content_html[:at]}{line.strip()}\n{content_html[at:]}", True
 
 
+def _hero_image_html(post: dict[str, Any]) -> str:
+    """Pārskata attēls blakus galvenajai ziņai (dienās bez balsojuma attēla)."""
+    if not post.get("image_filename"):
+        return ""
+    src = f"../images/briefs/{variant_filename(post['image_filename'], 'hero')}"
+    return (f'<img class="brief-cover" src="{escape(src)}" alt="" width="1280" height="720" '
+            'loading="eager" fetchpriority="high">')
+
+
 def render_blog(
     env: Environment,
     atmina_dir: Path,
@@ -809,6 +776,9 @@ def render_blog(
     latest_analysis: dict[str, Any] | None = None,
     pol_summaries: dict[str, Any] | None = None,
     day_politician_ids: dict[str, set[int]] | None = None,
+    vote_pictures: dict[str, str] | None = None,
+    day_contradictions: dict[str, list[dict[str, Any]]] | None = None,
+    topic_pages: frozenset[str] = frozenset(),
 ) -> None:
     """Emit ``atmina_dir/blog.html`` (index) + ``atmina_dir/blog/<slug>.html``
     per post.
@@ -816,6 +786,9 @@ def render_blog(
     ``pol_summaries`` ({as_of, people}) + ``day_politician_ids`` (diena →
     politiķi, `brief_day_politician_ids`) ieslēdz politiķu saites ar lodziņu
     DIENAS pārskatos; nedēļas pārskati un rādītājs tās nesaņem.
+    ``vote_pictures`` ({slug: HTML}), ``day_contradictions`` ({diena: kartītes})
+    un ``topic_pages`` (esošo tēmu lapu slugi) arī attiecas tikai uz dienas
+    pārskatiem (``src/render/daily_brief.py``).
 
     Mirrors the inline blocks previously at ``src/generate.py`` lines
     794-829: blog index render + per-post loop with prev/next navigation
@@ -844,27 +817,41 @@ def render_blog(
         is_weekly = post.get("note_type") == "weekly_brief"
         content = _weekly_content_for_render(post["content"], is_weekly=is_weekly)
         content_html = _brief_markdown_to_html(content)
-        content_html = _prepare_brief_html(content_html, is_weekly=is_weekly)
-        has_pol_links = False
-        if not is_weekly and day_politician_ids is not None:
-            listed = sorted(day_politician_ids.get(post["date_slug"], ()))
-            people = [people_by_id[pid] for pid in listed if pid in people_by_id]
-            content_html, report = link_politicians(content_html, people)
-            has_pol_links = bool(report["linked"])
-            pol_link_pages += 1
-            pol_listed += len(listed)
-            pol_resolved += report["resolved"]
-            pol_linked += len(report["linked"])
-            pol_with_missing += bool(report["missing"])
+        content_html = collapse_repeated_sources(content_html)
         line, opening_line = (
             support_tpl.render(support_noun="pārskats", assets_prefix="../", support_early=early)
             for early in (False, True))
-        content_html, support_placed = _place_support_line(content_html, line, opening_line)
+        has_pol_links = False
+        listed = sorted((day_politician_ids or {}).get(post["date_slug"], ()))
+        people = [people_by_id[pid] for pid in listed if pid in people_by_id]
+        if is_weekly:
+            content_html = _wrap_tables(content_html)
+            content_html, support_placed = _place_support_line(content_html, line, opening_line)
+        else:
+            content_html = build_daily_html(
+                content_html,
+                people=people,
+                visual_html=(vote_pictures or {}).get(post["slug"]) or _hero_image_html(post),
+                support_html=opening_line.strip(),
+                contradictions=(day_contradictions or {}).get(post["date_slug"]),
+                topic_pages=topic_pages,
+            )
+            support_placed = True
+        if not is_weekly and day_politician_ids is not None:
+            content_html, report = link_politicians(content_html, people)
+            # Pozīciju grupās vārdu saista build_daily_html, prozā — link_politicians.
+            in_page = [p for p in people if f'href="../politiki/{p["slug"]}.html"' in content_html]
+            has_pol_links = bool(in_page)
+            pol_link_pages += 1
+            pol_listed += len(listed)
+            pol_resolved += report["resolved"]
+            pol_linked += len(in_page)
+            pol_with_missing += len(in_page) < len(people)
         if not support_placed:
             support_at_end.append(post["slug"])
         prev_post = blog_posts[i + 1] if i + 1 < len(blog_posts) else None
         next_post = blog_posts[i - 1] if i > 0 else None
-        template_name = "_weekly_body.html.j2" if is_weekly else "blog-post.html.j2"
+        template_name = "_weekly_body.html.j2" if is_weekly else "_daily_body.html.j2"
         _render_page(env, template_name, blog_dir / f"{post['slug']}.html", {
             "post": post,
             "content_html": content_html,

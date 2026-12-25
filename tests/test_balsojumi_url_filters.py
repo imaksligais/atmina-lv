@@ -38,7 +38,9 @@ def _site(tmp_path):
                   {"name": "Cilda Cīrule", "faction": "ZZS"}],
         vote_months=["2026-08"],
         vote_sessions=["2026-08-20", "2026-08-13"],
-        metrics=dict(_MINIMAL_CTX["metrics"], total=7),
+        session_alias={"2026-08-13": "2026-08-14"},
+        split_factions=["JV", "ZZS"],
+        metrics={"total": 7},
     )
     html = _env().get_template("balsojumi.html.j2").render(**ctx)
     (out / "balsojumi.html").write_text(html, encoding="utf-8")
@@ -75,7 +77,8 @@ def test_vote_filters_round_trip_through_the_url(tmp_path):
 
             # Saucējs: bez filtriem redzami visi 7 — citādi vārti nevar krist.
             page.goto(base)
-            assert _info(page) == "Rāda 7 no 7 balsojumiem."
+            assert _info(page) == ""
+            assert page.locator(".bv-row:visible").count() == 4, "pēdējā sēdē ir 4 jautājumi"
             assert urlparse(page.url).query == "", "ielāde pati nedrīkst rakstīt adresi"
 
             # Lietotājs filtrē → adrese seko.
@@ -84,7 +87,7 @@ def test_vote_filters_round_trip_through_the_url(tmp_path):
             page.click("#vote-split-toggle")
             page.click("#month-trigger")
             page.click('#month-select .multi-select-option[data-value="2026-08"]')
-            assert _info(page) == "Rāda 1 no 1 balsojumiem."
+            assert _info(page) == "Atbilst 1 no 7 balsojumiem."
             shared = page.url
             assert _params(page) == {"q": ["izglitibas"], "menesis": ["2026-08"],
                                      "dalitie": ["1"]}
@@ -92,7 +95,7 @@ def test_vote_filters_round_trip_through_the_url(tmp_path):
             # Saņēmējs atver nosūtīto adresi → tas pats rezultāts un tie paši vadīklas.
             page2 = browser.new_page(viewport={"width": 1280, "height": 900})
             page2.goto(shared)
-            assert _info(page2) == "Rāda 1 no 1 balsojumiem."
+            assert _info(page2) == "Atbilst 1 no 7 balsojumiem."
             assert page2.input_value("#vote-search") == "izglitibas"
             assert page2.get_attribute("#vote-split-toggle", "aria-pressed") == "true"
             assert page2.inner_text("#month-trigger span").strip() == "2026. g. augusts"
@@ -100,16 +103,34 @@ def test_vote_filters_round_trip_through_the_url(tmp_path):
             # Filtra noņemšana izņem to arī no adreses.
             page2.click("#vote-split-toggle")
             assert "dalitie" not in _params(page2)
-            assert _info(page2) == "Rāda 2 no 2 balsojumiem."
+            assert _info(page2) == "Atbilst 2 no 7 balsojumiem."
 
             # Vairākas vērtības + vecais ?deputats= + ?tab paliek.
             page.goto(base + "?sede=2026-08-13&sede=2026-08-20&deputats=Cilda%20C%C4%ABrule")
-            assert _info(page) == "Rāda 5 no 5 balsojumiem.", "Cildai 13.08 nav ieraksta"
+            assert _info(page) == "Atbilst 5 no 7 balsojumiem.", "Cildai 13.08 nav ieraksta"
             assert "has-selection" in page.get_attribute("#deputy-trigger", "class")
+
+            # Meklētājā ierakstīts deputāts → viņa balsojumi; «citādi nekā frakcija» un
+            # dalītā frakcija arī ir adresē un no tās atjaunojas.
+            page.goto(base)
+            page.fill("#vote-search", "abele")
+            page.click("#votes-suggest [data-deputy='Anna Ābele']")
+            page.click(".bv-differs")
+            assert _params(page) == {"deputats": ["Anna Ābele"], "citadi": ["1"]}
+            page.goto(page.url)
+            assert _info(page) == "Atbilst 1 no 7 balsojumiem."
+            page.goto(base + "?dalitie=1&frakcija=ZZS")
+            assert _info(page) == "Nav balsojumu, kas atbilst izvēlētajiem filtriem."
+            page.click("#votes-split-factions [data-faction='ZZS']")
+            assert _info(page) == "Atbilst 1 no 7 balsojumiem." and "frakcija" not in _params(page)
+
+            # Sēde pāri pusnaktij: otrā datuma saite atver to pašu sēdi.
+            page.goto(base + "?sede=2026-08-14")
+            assert _params(page) == {"sede": ["2026-08-14"]} and _info(page) == "Atbilst 2 no 7 balsojumiem."
 
             # Neesoša vērtība → noklusējums, ne 0 rezultātu.
             page.goto(base + "?tema=Neeso%C5%A1a&sede=1999-01-01")
-            assert _info(page) == "Rāda 7 no 7 balsojumiem."
+            assert _info(page) == "" and page.locator(".bv-row").count() == 4
             assert page.inner_text("#topic-trigger span").strip() == "Visas tēmas"
             browser.close()
     finally:

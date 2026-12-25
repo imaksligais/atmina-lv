@@ -162,6 +162,8 @@ uv.lock
 !assets/og-image.png
 !assets/favicon-*.png
 !assets/apple-touch-icon.png
+# «Laimes liešanas» ikona — daļa no iesaldētās lapas
+!curated/atmina/laime/img/*.png
 # Sintēžu hero attēli — tas pats iemesls, bet dārgāks: tie ir ĢENERĒTI par naudu
 # un nav atkārtojami (nanobanana neatgriež to pašu attēlu). Līdz 2026-09-10 tie
 # dzīvoja tikai `output/`, kas ir pilnībā ignorēts, tāpēc `git clean -xdf` būtu

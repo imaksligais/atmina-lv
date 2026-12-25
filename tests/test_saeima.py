@@ -425,6 +425,12 @@ class TestMotifToTopic:
         motif = "Grozījumi Elektronisko plašsaziņas līdzekļu likumā (1200/Lp14), 2.lasījums"
         assert _motif_to_topic(motif) == "Sabiedriskie mediji"
 
+    def test_every_motif_topic_is_a_canonical_group(self):
+        """Tēma ārpus 35 grupām nesaskaitās nevienā lapā (līdz 22.12. — «Irāna»)."""
+        from src.saeima.claims import _MOTIF_TOPIC_MAP
+        from src.topic_map import TOPIC_GROUPS
+        assert {t for _, t in _MOTIF_TOPIC_MAP} - set(TOPIC_GROUPS) == set()
+
     def test_sabiedrisko_eplp_parvaldibas_maps_to_sabiedriskie_mediji(self):
         motif = ("Grozījumi Sabiedrisko elektronisko plašsaziņas līdzekļu "
                  "un to pārvaldības likumā (1071/Lp14), 3.lasījums")

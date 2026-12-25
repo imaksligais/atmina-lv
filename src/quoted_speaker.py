@@ -59,6 +59,32 @@ _SIGNAL_RE = re.compile(
 
 CITATION_WINDOW = 60
 
+# Atstāstījuma formas (veseli vārdi) TIKAI subjektam: vai viņš dokā runā. Pie
+# `mentioned` tās parasti ir raksta fons («iepriekš paudis»): 2026-12-22, 90
+# dienas — inversijās pozīcija 4 no 88 pāriem (pamata signāli 287 no 664),
+# atgūšanas rindā 6 no 245.
+_SPEECH_ACT_VERBS = (
+    "paudis paudusi uzsvēris uzsvērusi norādījis norādījusi sacījis sacījusi "
+    "teicis teikusi atzinis atzinusi paziņo paziņoja paziņojis paziņojusi "
+    "apliecinājis apliecinājusi izteicies izteikusies skaidrojis skaidrojusi "
+    "piebildis piebildusi minējis minējusi klāsta klāstīja sprieda spriež "
+    "atteica iebilda noliedz noliedza kritizē kritizēja atzīmē atzīmēja "
+    "atzīmējis atzīmējusi atkārtoja neuzskata neslēpa akcentējis akcentējusi "
+    "komentē brīdinājis brīdinājusi aicinājis aicinājusi solījis solījusi "
+    "rakstījis rakstījusi vērtējis vērtējusi"
+).split()
+_SPEECH_RE = re.compile(
+    _SIGNAL_RE.pattern + r"|(?<!\w)(?:"
+    + "|".join(sorted(_SPEECH_ACT_VERBS, key=len, reverse=True)) + r")(?!\w)"
+)
+# Starp vārdu un signālu nedrīkst būt teikuma beigas («A. Jurēvics» nav beigas) …
+_SENTENCE_BREAK_RE = re.compile(
+    r"\w{2}[.!?][\"”»“]?\s+[\"„«“]?[A-ZĀČĒĢĪĶĻŅŠŪŽ]|\n")
+# … un «stāstīja, ka Jurēvics …» vārds aiz «ka» ir temats, ne runātājs.
+_SUBORDINATE_RE = re.compile(r",\s*(?:ka|vai)\s", re.I)
+# Raidījuma atšifrējums: «Vārds Uzvārds, amats (Partija)» savā rindā, tad runa.
+_TRANSCRIPT_LABEL_RE = re.compile(r"[ \t]*,[^\n.!?]{2,90}\([^()\n]{1,40}\)[ \t]*(?=\n)")
+
 
 def _fold(text: str) -> str:
     return fold_lower(text)
@@ -95,8 +121,13 @@ def nominative_forms(name: str, forms: list[str]) -> list[str]:
     return out
 
 
-def speaks(text: str, forms: list[str], window: int = CITATION_WINDOW) -> bool:
-    """True when a nominative form sits within `window` chars of a citation signal.
+def speaks(text: str, forms: list[str], window: int = CITATION_WINDOW,
+           signal_re: re.Pattern[str] = _SIGNAL_RE) -> bool:
+    """True when the text attributes a speech act to one of `forms`.
+
+    A nominative form within `window` chars of a speech verb, in the same
+    sentence, and not inside that verb's own «, ka …» clause; or a transcript
+    label line. `find_inversions` subjektam padod `_SPEECH_RE`.
 
     `forms` must already be nominative-filtered — this function does not fold
     cases itself, because the whole point of the check is that an oblique form
@@ -104,16 +135,37 @@ def speaks(text: str, forms: list[str], window: int = CITATION_WINDOW) -> bool:
     """
     if not text or not forms:
         return False
-    signal_starts = [m.start() for m in _SIGNAL_RE.finditer(text.lower())]
-    if not signal_starts:
-        return False
+    signals = [m.span() for m in signal_re.finditer(text.lower())]
     for form in forms:
         for idx in _occurrences(text, form):
-            lo = max(0, idx - window)
-            hi = idx + len(form) + window
-            if any(lo <= s < hi for s in signal_starts):
+            end = idx + len(form)
+            if (idx == 0 or text[idx - 1] == "\n") and _TRANSCRIPT_LABEL_RE.match(text, end):
+                return True
+            for start, stop in signals:
+                if not idx - window <= start < end + window:
+                    continue
+                # +1: teikuma beigas atpazīst pēc nākamā vārda lielā burta.
+                gap = text[stop:idx + 1] if start < idx else text[end:start + 1]
+                if _SENTENCE_BREAK_RE.search(gap):
+                    continue
+                if start < idx and _SUBORDINATE_RE.search(gap):
+                    continue
                 return True
     return False
+
+
+def _first_party_handles(db) -> set[tuple[int, str]]:
+    return {(pid, handle.lower()) for pid, handle in db.execute(
+        """SELECT opponent_id, handle FROM social_accounts
+           WHERE platform = 'twitter' AND feed_type = 'first_party'
+             AND handle IS NOT NULL""")}
+
+
+def _is_own_tweet(doc, politician_id: int, handles: set[tuple[int, str]]) -> bool:
+    """Politiķa paša rakstīts tvīts: runā autors, kaut viņa vārda tekstā nav."""
+    m = _TWEET_AUTHOR_RE.search(doc["source_url"] or "")
+    return (bool(m) and (politician_id, m.group(1).lower()) in handles
+            and not (doc["content"] or "").startswith("RT @"))
 
 
 # Platformas, kur citēts runātājs ir sagaidāms. Līdz 2026-08-27 josla bija
@@ -193,6 +245,7 @@ def find_inversions(
         and not is_project_account_retweet(d["content"])
     ]
 
+    handles = _first_party_handles(db)
     inversions: list[dict[str, Any]] = []
     for doc in candidates:
         links = db.execute(
@@ -218,7 +271,8 @@ def find_inversions(
 
             if row["role"] == "subject":
                 subject_ids.append(row["id"])
-                if speaks(content, nom):
+                if _is_own_tweet(doc, row["id"], handles) or speaks(
+                        content, nom, signal_re=_SPEECH_RE):
                     speaking_subjects.append(row["id"])
             elif row["relationship_type"] != "organization" and speaks(content, nom):
                 speaking_mentioned.append(row["id"])
@@ -346,8 +400,8 @@ def pending_quoted_mentioned(
 # Tikai atgūšanas apsekojumam: sēdes/komisijas pārskatos deputāts bieži
 # «jautāja», «prasīja» vai «sprieda», un 2026-09-23 vakarā šie verbi (plus
 # divdabis «norādot») palaida garām Šuvajevu (114870), Sprūdu un Dineviču
-# (114881). `CITATION_SIGNALS` un `find_inversions` apzināti NEmainās — audita
-# bāzlīnija paliek tā pati (kontroliera lēmums 2026-09-24).
+# (114881). `CITATION_SIGNALS` un `find_inversions` tos apzināti neņem
+# (kontroliera lēmums 2026-09-24).
 RECOVERY_EXTRA_SIGNALS: frozenset[str] = frozenset({
     "jautāja", "jautā", "prasīja", "prasa", "sprieda", "norādot",
 })

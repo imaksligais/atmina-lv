@@ -353,3 +353,68 @@ def test_outlet_average_marker_stays_on_its_track(tmp_path):
                 assert m["gapToCount"] > 0, f"{width}px: atzīme uzkrīt skaitlim"
             ctx.close()
         browser.close()
+
+
+# ── Sākumlapa: krāsa zem peles un burtu izmērs (my-look mērītājs, 2026-12-24) ──
+
+def test_homepage_links_readable_on_hover_and_text_follows_reader_size(rendered_site):
+    """Tumšajā tēmā saites zem peles kļuva #B71C1C uz tumša fona (2,2–2,9:1),
+    un burti px neauga ar lasītāja burtu iestatījumu."""
+    with sync_api.sync_playwright() as pw:
+        browser = _browser(pw)
+        for theme in ("dark", "light"):
+            ctx = _context(browser, 1280, theme)
+            page = ctx.new_page()
+            page.goto((rendered_site / "index.html").as_uri())
+            page.add_style_tag(content="*{transition:none!important;animation:none!important}")
+            checked, bad = 0, []
+            for link in page.locator("main a[href]").all():
+                if not link.is_visible():
+                    continue
+                link.hover(force=True)
+                for text, ratio in link.evaluate(HOVER_CONTRAST):
+                    checked += 1
+                    if ratio < 4.5:
+                        bad.append(f"{text}: {ratio:.1f}")
+            print(f"{theme}: {checked} teksti zem peles")
+            assert checked >= 5, f"{theme}: pārbaudīti tikai {checked} teksti"
+            assert len(bad) == 0, f"{theme}: {bad[:5]}"
+            if theme == "light":
+                stuck, n = page.evaluate(TEXT_GROWS)
+                assert n >= 20, f"izmērīti tikai {n} teksti"
+                assert len(stuck) == 0, f"neaug ar lasītāja burtu izmēru: {stuck[:5]}"
+            ctx.close()
+        browser.close()
+
+
+# Teksta krāsa pret tuvāko necaurspīdīgo fonu; teksti uz puscaurspīdīga fona izlaisti.
+HOVER_CONTRAST = """link => {
+  const c = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const rgba = v => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1);
+    return [...c.getImageData(0, 0, 1, 1).data]; };
+  const lum = p => { const [r, g, b] = p.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b; };
+  return [link, ...link.querySelectorAll('*')].flatMap(e => {
+    const text = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).join('');
+    if (!/\\p{L}/u.test(text) || !e.checkVisibility() || e.closest('svg')) return [];
+    let bg = null;
+    for (let p = e; p && !bg; p = p.parentElement) {
+      const v = rgba(getComputedStyle(p).backgroundColor);
+      if (v[3] === 255) bg = v; else if (v[3] > 0) return [];
+    }
+    let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+    const f = rgba(getComputedStyle(e).color), a = f[3] / 255 * o;
+    const x = lum([0, 1, 2].map(i => f[i] * a + bg[i] * (1 - a))), y = lum(bg.slice(0, 3));
+    return [[text.slice(0, 30), (Math.max(x, y) + .05) / (Math.min(x, y) + .05)]];
+  });
+}"""
+
+TEXT_GROWS = """() => {
+  const els = [...document.querySelectorAll('nav *, main *')].filter(e => e.checkVisibility() && !e.closest('svg')
+    && [...e.childNodes].some(n => n.nodeType === 3 && /\\p{L}/u.test(n.data)));
+  const size = () => els.map(e => parseFloat(getComputedStyle(e).fontSize));
+  const before = size();
+  document.documentElement.style.fontSize = '32px';
+  const after = size();
+  return [els.filter((e, i) => after[i] < before[i] * 1.35).map(e => e.className || e.localName), els.length];
+}"""

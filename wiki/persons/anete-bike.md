@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 11
 votes: 258
 contradictions: 0
-mentioned_in: 140
+mentioned_in: 141
 last_active: 2026-12-16
 top_topics:
 - ES politika

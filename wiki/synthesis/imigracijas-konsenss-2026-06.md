@@ -76,6 +76,7 @@ Citiem vārdiem, jūnija sākuma debates vairs nav par to, vai politikai jābūt
 ## Dokumentu bāze
 
 Šī sintēze balstās uz:
+
 - 41 pozīciju ierakstu (topic=Imigrācija, 12.05.–02.06.2026), 19 politiķi
 - Imigrācijas parlamentārās izmeklēšanas komisijas 20.05. gala ziņojumu (100+ rekomendācijas)
 - Kulberga valdības deklarāciju (28.05.) un IeM prioritāšu paziņojumu (29.05.)

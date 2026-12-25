@@ -3,11 +3,11 @@ name: Edgars Rinkēvičs
 party: Bezpartejisks
 role: Valsts prezidents
 relationship_type: tracked
-positions: 348
+positions: 352
 votes: 120
 contradictions: 0
-mentioned_in: 4141
-last_active: 2026-12-18
+mentioned_in: 4185
+last_active: 2026-12-25
 top_topics:
 - Aizsardzība un drošība
 - Ukraina un Krievija

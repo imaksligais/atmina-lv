@@ -95,3 +95,16 @@ def get_alerts(
     rows = db.execute(sql, params).fetchall()
     db.close()
     return [dict(r) for r in rows]
+
+
+def latest_declarations(db, declaration_type: str, year: int) -> dict[str, dict]:
+    """Jaunākais iesniegums katrai partijai: ``{partija lielajiem burtiem: rinda}``.
+
+    Partija pārskatu labo, iesniedzot to vēlreiz, tāpēc vienam gadam ir vairākas rindas.
+    """
+    rows = db.execute(
+        "SELECT * FROM knab_declarations WHERE declaration_type = ? AND year = ? "
+        "ORDER BY date, id",
+        (declaration_type, year),
+    )
+    return {r["party"].upper(): dict(r) for r in rows}

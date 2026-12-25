@@ -15,9 +15,9 @@ _UPPER = re.compile(r"text-transform\s*:\s*uppercase", re.IGNORECASE)
 _SOURCES = ("assets/*.css", "assets/*.js", "templates/**/*.j2", "curated/atmina/**/*.html",
             "src/render/**/*.py")
 # Plata atstarpe: ≥0,05em vai ≥0,5px. Izņēmumi — ne etiķetes: iniciāļi avatāra
-# vietā, īsvārda čips (MMN, NA), kalendāra mēneša lodziņš.
+# vietā, īsvārda čips (MMN, NA).
 _WIDE = re.compile(r"([^{}]*)\{[^{}]*letter-spacing\s*:\s*(0?\.\d+|\d+(?:\.\d+)?)(em|px)", re.IGNORECASE)
-_WIDE_OK = ("avatar-ph", "avatar-placeholder", ".syn-chip", ".daily-date-month")
+_WIDE_OK = ("avatar-ph", "avatar-placeholder", ".syn-chip")
 
 
 def test_no_uppercase_text_transform_in_public_sources():

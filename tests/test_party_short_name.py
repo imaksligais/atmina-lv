@@ -30,7 +30,7 @@ from src.coalition import (
     lookup_party_short_name,
     party_short_name,
 )
-from src.db import DB_PATH
+from src.db import PRODUCTION_DB_PATH
 from src.graphics.weekly_chart import _short_party as chart_short_party
 from src.render._common import _party_short_name as site_short_name
 
@@ -65,7 +65,7 @@ def parties_db():
 
 def _live_parties():
     try:
-        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{PRODUCTION_DB_PATH}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             "SELECT name, short_name FROM parties WHERE short_name IS NOT NULL"
@@ -99,7 +99,7 @@ def test_fallback_keys_absent_from_parties_are_the_pinned_set():
 def test_fallback_keys_present_in_parties_resolve_via_coalition_map():
     """Plan 4.4: every map key that the table carries is a real party row."""
     try:
-        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{PRODUCTION_DB_PATH}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
         coalition_map = get_coalition_map(conn)
         conn.close()
@@ -133,12 +133,14 @@ def test_unknown_returns_none_and_passthrough(parties_db):
     assert lookup_party_short_name("", parties_db) is None
 
 
-def test_three_call_sites_agree_for_every_party():
+def test_three_call_sites_agree_for_every_party(monkeypatch):
     """site == brief == chart == parties.short_name, for every row."""
     live = _live_parties()
     if not live:
         pytest.skip("live DB unavailable")
     assert len(live) >= 10, f"suspiciously thin parties table: {len(live)}"
+    # Izsaucēji DB atver paši caur noklusēto ceļu, ko conftest bloķē.
+    monkeypatch.setattr("src.db.DB_PATH", PRODUCTION_DB_PATH)
     clear_party_short_name_cache()
     diverged = []
     for name, short in live:

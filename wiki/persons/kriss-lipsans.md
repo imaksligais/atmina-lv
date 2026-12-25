@@ -3,20 +3,20 @@ name: Krišs Lipšāns
 party: Bezpartejisks
 role: Satiksmes ministrs
 relationship_type: tracked
-positions: 49
+positions: 60
 votes: 0
 contradictions: 0
-mentioned_in: 338
-last_active: 2026-12-20
+mentioned_in: 363
+last_active: 2026-12-23
 top_topics:
-- airBaltic
 - Transports
+- airBaltic
 - Rail Baltica
 - Ukraina un Krievija
 - Valsts pārvalde
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/airbaltic|airBaltic]] (24%), [[topics/transports|Transports]] (22%), [[topics/rail-baltica|Rail Baltica]] (10%)
-- **30d:** 38 claims
+- **Top tēmas:** [[topics/transports|Transports]] (25%), [[topics/airbaltic|airBaltic]] (20%), [[topics/rail-baltica|Rail Baltica]] (13%)
+- **30d:** 44 claims, 9.8× bāzes līnija
 <!-- /SYNC-AUTO -->

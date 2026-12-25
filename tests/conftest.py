@@ -126,6 +126,9 @@ def pytest_configure(config):
     _TMP_ROOT.mkdir(exist_ok=True)
     tempfile.tempdir = str(_TMP_ROOT)
     _block_default_db_paths()
+    from tests._image_variant_cache import install as _install_variant_cache
+
+    _install_variant_cache(_TMP_ROOT / "image-variants")
     import src.db as db
     _REAL_GET_DB.append(db.get_db)
 
@@ -367,8 +370,8 @@ def render_fixture_db(tmp_path_factory):
     return db_path
 
 
-@pytest.fixture(scope="session")
-def rendered_site(tmp_path_factory, _stable_assets_version, render_fixture_db):
+def _render_fixture_site(db_path: str, out: Path) -> Path:
+    """Pilns renders no fixture DB (vai tās kopijas) ar fiksētiem failu avotiem."""
     from freezegun import freeze_time
 
     from src.render import generate_public_site
@@ -454,10 +457,20 @@ def rendered_site(tmp_path_factory, _stable_assets_version, render_fixture_db):
 
     mpatch.setattr(og_render, "_shoot", _fake_shoot)
 
-    out = tmp_path_factory.mktemp("render_chars_site")
     try:
         with freeze_time(FREEZE_INSTANT):
-            generate_public_site(db_path=render_fixture_db, output_dir=str(out))
+            generate_public_site(db_path=db_path, output_dir=str(out))
     finally:
         mpatch.undo()
     return out / "atmina"
+
+
+@pytest.fixture(scope="session")
+def rendered_site(tmp_path_factory, _stable_assets_version, render_fixture_db):
+    return _render_fixture_site(render_fixture_db, tmp_path_factory.mktemp("render_chars_site"))
+
+
+@pytest.fixture(scope="session")
+def render_fixture_site(_stable_assets_version):
+    """Funkcija (db_path, out) → vietnes mape; testam, kam vajag citus datus."""
+    return _render_fixture_site

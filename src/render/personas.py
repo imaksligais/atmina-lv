@@ -21,6 +21,7 @@ from typing import Any
 import yaml
 from jinja2 import Environment
 
+from src.lv_text import fold_lower
 from src.render._common import (
     ASSETS_DIR,
     FALLBACK_COLOR,
@@ -169,10 +170,9 @@ def _fetch_personas(db: sqlite3.Connection) -> list[dict[str, Any]]:
         p["last_activity"] = _get_last_activity(db, p["id"], p["name"])
         p["last_activity_iso"] = (p["last_activity"] or {}).get("date", "") or ""
         personas.append(p)
-    # Default ordering: most recent activity first (matches the default
-    # sort button in personas.html). Server-side sort avoids an alphabetic
-    # → activity flash before pnv1.js re-sorts on load.
-    personas.sort(key=lambda p: (p["last_activity_iso"], p["name"]), reverse=True)
+    # Noklusējuma secība = personas.html kārtošanas izvēlnes pirmā vērtība
+    # («Pozīcijas»), lai lapa nepārlec, kad pnv1.js sakārto pēc ielādes.
+    personas.sort(key=lambda p: (-p["claims_count"], fold_lower(p["sort_name"])))
     return personas
 
 

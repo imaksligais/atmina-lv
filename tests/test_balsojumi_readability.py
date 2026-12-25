@@ -1,18 +1,11 @@
-"""Balsojumu lapas pārskatāmības slānis (plāns 2026-09-04).
+"""Balsojumu lapas pārskatāmības slānis (plāns 2026-09-04; sēdes protokols 2026-12-24).
 
 Sedz to, ko lasītājs redz, nevis to, kas kodā ir uzrakstīts:
 
-* `_result_counts` — `result` vārdnīca NAV bināra, un trīs skaitļiem jāsaskaitās
-  līdz kopskaitam. `Likums` izskatās pēc pieņemšanas, bet nav burtiskā etiķete,
-  tāpēc paliek "citos" (tā pati robeža, kas neļauj nezināmu iznākumu krāsot
-  sarkanu — tests/test_vote_result_non_binary.py).
-* šablons — apzīmējumi, mēneša filtrs, "Tikai dalītie", frakciju grupas; un
-  procents bez saucēja lapā vairs nedrīkst parādīties.
-* `assets/bmv1.js` — sēžu dienu grupēšana, kartītes konteksta rinda un jaunie
-  filtri tiek IZPILDĪTI node vidē pret sintētisku kompakto JSON, nevis
-  meklēti ar grep. Grep pateiktu, ka funkcija eksistē; izpilde pasaka, ka tā
-  strādā — un lapas robeža dienas vidū ir tieši tā vieta, kur "eksistē" un
-  "strādā" atšķiras.
+* šablons — mēneša filtrs, «Frakcija dalījās», frakciju grupas;
+* `assets/bmv1.js` — sēdes sadaļas, jautājumu grupēšana, atvērtā rinda un filtri
+  tiek IZPILDĪTI node vidē pret sintētisku kompakto JSON, nevis meklēti ar grep.
+  Grep pateiktu, ka funkcija eksistē; izpilde pasaka, ka tā strādā.
 
 JS vārti krīt, ja `node` nav pieejams — klusa izlaišana nozīmētu, ka klienta
 puse mēnešiem stāv nepārbaudīta (CLAUDE.md § vārti ar saucēju).
@@ -30,42 +23,12 @@ from pathlib import Path
 import pytest
 from jinja2 import Environment
 
-from src.render.votes import _faction_sort_key, _result_counts
+from src.render.votes import _faction_sort_key
 from src.render._orchestrator import _make_env
 
 _ROOT = Path(__file__).resolve().parents[1]
 _TEMPLATE = Path("templates/balsojumi.html.j2")
 _BMV1 = _ROOT / "assets" / "bmv1.js"
-
-
-# ──────────────────────────────────────────────────────────────────
-# Galvenes metrikas — trīs skaitļi, kas saskaitās
-# ──────────────────────────────────────────────────────────────────
-
-def test_result_counts_sum_to_total():
-    votes = [
-        {"result": "Pieņemts"}, {"result": "Pieņemts"},
-        {"result": "Noraidīts"},
-        {"result": "Nod. kom."}, {"result": "Likums"},
-        {"result": "Paziņojums"}, {"result": None}, {},
-    ]
-    accepted, rejected, other = _result_counts(votes)
-    assert (accepted, rejected, other) == (2, 1, 5)
-    assert accepted + rejected + other == len(votes)
-
-
-def test_likums_and_nod_kom_are_not_counted_as_accepted():
-    """Neklasificēto neuzminam — `Likums` nav burtiskā `Pieņemts` etiķete."""
-    accepted, rejected, other = _result_counts(
-        [{"result": "Likums"}, {"result": "Nod. kom."}]
-    )
-    assert accepted == 0
-    assert rejected == 0
-    assert other == 2
-
-
-def test_result_counts_empty_corpus():
-    assert _result_counts([]) == (0, 0, 0)
 
 
 def test_faction_sort_key_puts_canonical_first_then_alphabetical():
@@ -98,54 +61,12 @@ def _render(**overrides) -> str:
         ],
         vote_sessions=["2026-08-20", "2026-08-13", "2026-07-02"],
         vote_months=["2026-08", "2026-07"],
-        metrics={
-            "total": 8012, "last_week": 41,
-            "accepted": 4695, "rejected": 2717, "other_result": 600,
-        },
+        session_alias={"2026-08-13": "2026-08-14"},
+        split_factions=["JV", "ZZS"],
+        metrics={"total": 8012},
     )
     ctx.update(overrides)
     return _env().get_template("balsojumi.html.j2").render(**ctx)
-
-
-def test_header_shows_three_result_counts_not_a_bare_percentage():
-    html = _render()
-    for label in ("Pieņemti", "Noraidīti", "Cits iznākums"):
-        assert f">{label}<" in html or f'">{label}</span>' in html, label
-    assert "4 695" in html and "2 717" in html and "600" in html
-    # Procents bez saucēja lapā vairs nav — tieši to šis punkts noņēma.
-    assert "%</span>" not in html
-
-
-def test_legend_shows_colour_samples_rather_than_naming_colours():
-    """Krāsu nosaukumi tekstā novecotu līdz ar tēmu; paraugi nevar. Paraugi
-    lieto TĀS PAŠAS vietu klases, ko kartītes zāles josla (2026-10-16)."""
-    html = _render()
-    assert 'class="vote-legend"' in html
-    legend = html.split('class="vote-legend"')[1][:1400]
-    for cls, word in (("vs-p", "par"), ("vs-n", "pret"), ("vs-a", "atturas"),
-                      ("vs-x", "nebalsoja"), ("vs-e", "bez ieraksta")):
-        assert f'class="vote-seat {cls}"' in legend, cls
-        assert word in legend, word
-    for colour_word in ("zaļa", "Zaļa", "dzeltena", "sarkana"):
-        assert colour_word not in html.split('class="vote-legend"')[1][:900], colour_word
-
-
-def test_legend_states_that_abstention_is_not_neutral():
-    html = _render()
-    legend = html.split('class="vote-legend"')[1][:900]
-    assert "Atturas" in legend
-    assert "neitralitāte" in legend
-
-
-def test_legend_says_no_record_is_not_proof_of_absence():
-    """Kļūme (audits 2026-10-16): tukšā vieta «bez ieraksta» lasās kā «nepiedalījās»,
-    bet tā nozīmē tikai, ka Saeimas datos šai vietai nav balss — neapmeklējumu
-    tas nepierāda. Leģendai tas jāpasaka tieši."""
-    html = _render()
-    legend = html.split('class="vote-legend"')[1].split("</div>")[0]
-    assert "<strong>Bez ieraksta</strong>" in legend
-    assert "Saeimas datos" in legend
-    assert "nepierāda" in legend
 
 
 def test_month_filter_and_session_options_carry_month_scope():
@@ -158,6 +79,8 @@ def test_month_filter_and_session_options_carry_month_scope():
     assert len(session_opts) == 3
     for d in ("2026-08-20", "2026-08-13", "2026-07-02"):
         assert f'data-value="{d}" data-month="{d[:7]}"' in html
+    # Sēde, kas beidzās pēc pusnakts: vecā saite ?sede=2026-08-14 joprojām der.
+    assert 'data-month="2026-08" data-alias="2026-08-14"' in html
 
 
 def test_deputy_filter_has_faction_group_headers():
@@ -171,7 +94,7 @@ def test_deputy_filter_has_faction_group_headers():
 def test_split_only_toggle_present():
     html = _render()
     assert 'id="vote-split-toggle"' in html
-    assert "Tikai dalītie" in html
+    assert re.findall(r'data-faction="([^"]+)"', html) == ["JV", "ZZS"]
 
 
 def test_template_stays_free_of_inline_js():
@@ -186,13 +109,15 @@ def test_template_stays_free_of_inline_js():
 # ──────────────────────────────────────────────────────────────────
 
 def _vote(i, date_str, motif, result, *, doc_nr=None, summary=None, factions=None,
-          tot=(50, 10, 5)):
+          tot=(50, 10, 5), kind=None):
     v = {
         "i": i, "vid": 1000 + i, "d": date_str, "t": "10:00", "m": motif,
         "r": result, "tp": "Valsts pārvalde", "tot": list(tot), "uni": False,
         "f": factions if factions is not None else [{"f": "JV", "p": 5, "n": 0, "a": 0, "x": 0}],
         "co": 0,   # _FIXTURE["coalitions"][0] — valdība balsojuma brīdī
     }
+    if kind:
+        v["k"] = kind   # votes_matrix.py::vote_kind
     if doc_nr:
         v["doc_nr"] = doc_nr
     if summary:
@@ -218,13 +143,13 @@ _FIXTURE = {
         _vote(1, "2026-08-13", "Deputātu klātbūtnes reģistrācija", None),
         _vote(2, "2026-08-20", "Grozījumi Izglītības likumā (1467/Lp14), 1.lasījums", "Pieņemts", doc_nr="1467/Lp14"),
         _vote(3, "2026-08-20", "Par priekšlikumu Nr.1. Grozījumi Izglītības likumā (1467/Lp14), 2.lasījums",
-              "Noraidīts", doc_nr="1467/Lp14",
+              "Noraidīts", doc_nr="1467/Lp14", kind="a",
               summary="Likumprojekts pirmajā lasījumā vienbalsīgi pieņemts (84 par).",
               factions=_SPLIT_FB),
-        _vote(4, "2026-08-20", "Grozījumi Krimināllikumā (1502/Lp14), nodošana komisijām", "Nod. kom.", doc_nr="1502/Lp14",
+        _vote(4, "2026-08-20", "Grozījumi Krimināllikumā (1502/Lp14), nodošana komisijām", "Nod. kom.", doc_nr="1502/Lp14", kind="r",
               factions=[{"f": "JV", "p": 5, "n": 0, "a": 0, "x": 0},
                         {"f": "ārpusfrakciju", "p": 5, "n": 4, "a": 0, "x": 0}]),
-        _vote(5, "2026-08-20", "Grozījumi Notariāta likumā (1320/Lp14), 3.lasījums", "Likums", doc_nr="1320/Lp14"),
+        _vote(5, "2026-08-20", "Grozījumi Notariāta likumā (1320/Lp14), 3.lasījums", "Likums", doc_nr="1320/Lp14", tot=(80, 0, 0)),
         _vote(6, "2026-08-20", "Grozījumi Šengenas likumā (1482/Lp14), 2.lasījums, steidzams", "Pieņemts", doc_nr="1482/Lp14",
               factions=[{"f": "ZZS", "p": 0, "n": 0, "a": 19, "x": 1}]),
     ],
@@ -273,15 +198,19 @@ eval(src);
         (r) => res(r), (m) => rej(new Error(m)),
       );
     });
-    // Slinkais politiķu saraksts: tas, ko pārlūks ieliek <details> pirmajā
-    // atvēršanā (blv1.js toggle klausītājs), pēc kartītes vid.
-    r.tracked = {};
-    const re = /<details class="vote-tracked" data-vid="(\d+)"/g;
-    let m;
-    while ((m = re.exec(r.html))) {
-      r.tracked[m[1]] = window.balsojumiTrackedHtml
-        ? window.balsojumiTrackedHtml(Number(m[1])) : '';
+    // Slinkie bloki: tas, ko blv1.js ieliek <details> pirmajā atvēršanā.
+    r.tracked = {}; r.detail = {}; r.sitting = {}; r.find = window.balsojumiFindDeputies(c.find || '');
+    const vids = html => [...html.matchAll(/<details class="bv-row[^>]*data-vid="(\d+)"[^>]*?(?: data-rest="([\d,]+)")?>/g)];
+    const add = html => vids(html).forEach(m => {
+      r.detail[m[1]] = window.balsojumiDetail(m[1], m[2] ? m[2].split(',') : [], c.filters);
+      r.tracked[m[1]] = window.balsojumiTrackedHtml(Number(m[1]));
+      add(r.detail[m[1]]);
+    });
+    for (const m of r.html.matchAll(/<details class="bv-sitting is-closed" data-date="([^"]+)"/g)) {
+      r.sitting[m[1]] = window.balsojumiSitting(m[1], c.filters);
+      add(r.sitting[m[1]]);
     }
+    add(r.html);
     out.push(r);
   }
   process.stdout.write(JSON.stringify(out));
@@ -289,7 +218,7 @@ eval(src);
 """
 
 
-def _run_archive(calls: list[dict]) -> list[dict]:
+def _run_archive(calls: list[dict], data: dict | None = None) -> list[dict]:
     """Izpilda assets/bmv1.js::balsojumiArchiveRender node vidē."""
     node = shutil.which("node")
     if not node:
@@ -300,7 +229,7 @@ def _run_archive(calls: list[dict]) -> list[dict]:
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         (tmp / "driver.js").write_text(_DRIVER, encoding="utf-8")
-        (tmp / "data.json").write_text(json.dumps(_FIXTURE, ensure_ascii=False), encoding="utf-8")
+        (tmp / "data.json").write_text(json.dumps(data or _FIXTURE, ensure_ascii=False), encoding="utf-8")
         (tmp / "calls.json").write_text(json.dumps(calls, ensure_ascii=False), encoding="utf-8")
         proc = subprocess.run(
             [node, str(tmp / "driver.js"), str(_BMV1), str(tmp / "data.json"), str(tmp / "calls.json"),
@@ -311,96 +240,105 @@ def _run_archive(calls: list[dict]) -> list[dict]:
     return json.loads(proc.stdout)
 
 
-def _one(filters=None, opts=None) -> dict:
-    return _run_archive([{"filters": filters or {}, "opts": opts or {"limit": 200, "offset": 0}}])[0]
+def _one(filters=None, opts=None, data=None, **call) -> dict:
+    return _run_archive([{"filters": filters or {}, "opts": opts or {"offset": 0}, **call}], data)[0]
 
 
-def test_js_fixture_denominator():
-    """Bez šī tukšs vai saplacis fixture izskatītos identisks tīram rezultātam."""
+def _vids(html: str) -> list[int]:
+    return [int(v) for v in re.findall(r'<details class="bv-row[^>]*data-vid="(\d+)"', html)]
+
+
+def _row(html: str, vid: int) -> str:
+    """Vienas rindas <summary> (bez satura, ko ieliek atverot)."""
+    return html.split(f'id="vote-{vid}"')[1].split("</summary>")[0]
+
+
+def _text(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+def test_newest_sitting_is_open_and_grouped_by_outcome():
+    """Lasītāja uzdevums «kas pēdējā sēdē tika izlemts»: jaunākā sēde atvērta, viena
+    rinda uz jautājumu, sadaļas pēc iznākuma; vecākās — aizvērtas rindas."""
     res = _one()
-    assert res["total"] == 7
-    assert res["html"].count('class="vote-card"') == 7
-
-
-def test_day_group_headers_appear_once_per_sitting():
-    res = _one()
-    assert _group_header_dates(res["html"]) == ["2026-08-20", "2026-08-13"], \
-        "viens virsraksts uz sēdi, jaunākā pirmā"
-
-
-def test_day_group_header_counts_use_the_non_binary_vocabulary():
-    res = _one()
-    head = res["html"].split('class="vote-day-group" data-date="2026-08-20"')[1].split("</div>")[0]
-    # 5 balsojumi: 2 Pieņemts, 1 Noraidīts, 2 pārējie (Nod. kom. + Likums).
-    assert "5 balsojumi" in head
-    assert "2 pieņemti" in head
-    assert "1 noraidīts" in head
-    assert "2 ar citu iznākumu" in head
-
-
-def test_day_group_header_uses_latvian_number_agreement():
-    """41 balsojumS, ne "41 balsojumi" — 13.08 dienā ir tieši 2, 20.08 — 5."""
-    res = _one(filters={"sessions": ["2026-08-13"]})
-    head = res["html"].split('class="vote-day-group" data-date="2026-08-13"')[1].split("</div>")[0]
-    assert "2 balsojumi" in head
-    assert "1 pieņemts" in head and "1 pieņemti" not in head
-
-
-def _group_header_dates(html: str) -> list[str]:
-    """Tikai grupu virsraksti — `data-date` ir arī uz katras kartītes."""
-    return re.findall(r'<div class="vote-day-group" data-date="([^"]+)"', html)
-
-
-def test_page_boundary_does_not_repeat_a_day_header():
-    """Diena, kas pārdalās starp divām "Rādīt vairāk" lapām, virsrakstu nedublē."""
-    page1 = _one(opts={"limit": 3, "offset": 0})
-    page2 = _one(opts={"limit": 3, "offset": 3})
-    # 20.08 ir 5 balsojumi → lapa 1 nes 3 no tiem, lapa 2 turpina to pašu dienu.
-    assert _group_header_dates(page1["html"]) == ["2026-08-20"]
-    assert _group_header_dates(page2["html"]) == ["2026-08-13"], "atkārtots dienas virsraksts"
-
-
-def test_page_boundary_counts_cover_the_whole_filtered_day_not_the_page():
-    """Skaitlis virsrakstā ir par dienu, ne par lapā ietilpušo daļu."""
-    page1 = _one(opts={"limit": 3, "offset": 0})
-    head = page1["html"].split('class="vote-day-group" data-date="2026-08-20"')[1].split("</div>")[0]
-    assert "5 balsojumi" in head
-
-
-def test_card_kicker_carries_document_stage_and_chain_link():
-    """Augšējā rinda nes dokumentu + stadiju; ķēdes saite kopš 2026-10-16 ir
-    kājenes saišu rindā (blv1.js to atrod pēc klases, ne vietas)."""
-    res = _one(filters={"q": "priekšlikumu"})
-    assert res["total"] == 1
+    assert (res["total"], res["units"], res["shown"], res["sectioned"]) == (7, 2, 2, True)
     html = res["html"]
-    assert 'class="vote-kicker"' in html
-    assert ">1467/Lp14<" in html
-    assert ">2.lasījums<" in html
-    assert 'class="vote-chain-link" data-doc-nr="1467/Lp14"' in html
+    sections = {h: _vids(body) for h, body in
+                re.findall(r'<section class="bv-sec"[^>]*>.*?<h3>(.*?)</h3>(.*?)</section>', html, re.S)}
+    # 1003 (priekšlikums) ir 1002 rindas iekšienē, ne atsevišķs jautājums.
+    # Likumos vispirms dalītais (50:15), tad vienprātīgais (80:0).
+    assert sections == {"Pieņemti likumi": [1006, 1005], "Virzās tālāk": [1002, 1004]}
+    assert 'data-rest="1003"' in html and "vēl 1 balsojums<" in _row(html, 1002)
+    assert "4 jautājumi, 5 balsojumi" in html
+    assert re.findall(r'<details class="bv-sitting is-closed" data-date="([^"]+)"', html) == ["2026-08-13"]
+    assert _vids(res["sitting"]["2026-08-13"]) == [1000, 1001]
+    # Saucējs: katrs no 7 balsojumiem ir sasniedzams tieši vienā rindā.
+    assert sorted(int(v) for v in res["detail"]) == list(range(1000, 1007))
 
 
-def test_card_kicker_marks_urgent_bills():
-    res = _one(filters={"q": "Šengenas"})
-    assert ">steidzams<" in res["html"]
+def test_sitting_past_midnight_is_one_sitting():
+    """17.12.2026. sēde beidzās 00:10 — agrāk pēdējie 2 balsojumi stāvēja kā jauna diena."""
+    data = json.loads(json.dumps(_FIXTURE))
+    data["votes"][6].update(d="2026-08-21", t="00:10", sd="2026-08-20")
+    res = _one(data=data)
+    assert "4 jautājumi, 5 balsojumi" in res["html"]
+    for day in ("2026-08-20", "2026-08-21"):
+        assert _one({"sessions": [day]}, data=data)["total"] == (5 if day.endswith("20") else 1)
 
 
-def test_card_without_document_number_still_renders():
-    """Procedurāls balsojums bez dokumenta nedrīkst salūzt (nav nr., nav ķēdes)."""
-    res = _one(filters={"q": "klātbūtnes"})
-    assert res["total"] == 1
-    assert 'class="vote-card"' in res["html"]
-    assert "vote-chain-link" not in res["html"]
+def test_results_group_by_sitting_without_repeating_the_date():
+    """Satura filtrs → jautājumi pēc kārtas; lapas robeža sēdes vidū virsrakstu nedublē."""
+    dates = lambda r: re.findall(r'bv-sitting-head is-result" data-date="([^"]+)"', r["html"])  # noqa: E731
+    page1 = _one({"q": "Grozījumi"}, {"limit": 2, "offset": 0})
+    page2 = _one({"q": "Grozījumi"}, {"limit": 2, "offset": 2})
+    page3 = _one({"q": "Grozījumi"}, {"limit": 2, "offset": 4})
+    assert page1["sectioned"] is False and page1["units"] == 5 and page1["total"] == 6
+    assert [dates(p) for p in (page1, page2, page3)] == [["2026-08-20"], [], ["2026-08-13"]]
+    assert _vids(page1["html"]) + _vids(page2["html"]) + _vids(page3["html"]) == [1006, 1005, 1004, 1002, 1000]
 
 
-def test_amendment_summary_carries_the_sibling_caveat():
-    """Māsas 1.lasījuma kopsavilkums nosaukts, nevis pārrakstīts."""
-    res = _one(filters={"q": "priekšlikumu"})
-    assert "Kopsavilkums apraksta likumprojekta virzību kopumā" in res["html"]
+def test_headline_is_the_plain_sentence_and_law_name_stays():
+    data = json.loads(json.dumps(_FIXTURE))
+    s = "Nodeva būtu 5 % gadā. Iesniedza valdība."
+    data["votes"][0].update(s=s, h=len("Nodeva būtu 5 % gadā."))
+    data["votes"][3].update(h=None)
+    res = _one({"q": "Sporta"}, data=data)
+    row = _row(res["html"], 1000)
+    assert '<span class="bv-title">Nodeva būtu 5\u00a0% gadā</span>' in row
+    assert ">Grozījumi Sporta likumā<" in row and ">900/Lp14<" in row and ">1. lasījums<" in row
+    # Virsrakstā jau pateikto atvērtā rinda neatkārto; oficiālais motīvs tur ir.
+    detail = res["detail"]["1000"]
+    assert '<p class="vote-summary">Iesniedza valdība.</p>' in detail
+    assert "Grozījumi Sporta likumā (900/Lp14), 1.lasījums" in detail
+    # Mantots kopsavilkums (bez `h`) nav priekšlikuma virsraksts, un tas ir nosaukts.
+    amendment = _one({"q": "priekšlikumu"}, data=data)
+    assert '<span class="bv-title">Priekšlikums Nr. 1</span>' in amendment["html"]
+    assert "Šis teksts apraksta visu dokumentu" in amendment["detail"]["1003"]
+    assert "Šis teksts" not in detail
 
 
-def test_non_amendment_summary_has_no_caveat():
-    res = _one(filters={"q": "Sporta"})
-    assert "Kopsavilkums apraksta" not in res["html"]
+@pytest.mark.parametrize("motif, result, section", [
+    ("Grozījumi likumā (1/Lp14), 3.lasījums", "Pieņemts", "law"),
+    ("Grozījumi likumā (1/Lp14), 2.lasījums, steidzams", "Pieņemts", "law"),
+    ("Grozījumi likumā (1/Lp14), 2.lasījums", "Pieņemts", "on"),
+    ("Grozījumi likumā (1/Lp14), 1.lasījums, steidzams", "Pieņemts", "on"),
+    # Starptautiskiem līgumiem pietiek ar diviem lasījumiem.
+    ("Par Latvijas un Ruandas nolīgumu par gaisa satiksmi (1/Lp14), 2.lasījums", "Pieņemts", "law"),
+    ("Grozījumi Izglītības likumā (1/Lp14), otrreizēja caurlūkošana", "Pieņemts", "law"),
+    ("Grozījumi likumā (1/Lp14), 3.lasījums", "Noraidīts", "no"),
+])
+def test_section_says_whether_the_law_was_adopted(motif, result, section):
+    data = json.loads(json.dumps(_FIXTURE))
+    data["votes"][6].update(m=motif, r=result, doc_nr="1/Lp14")
+    html = _one(data=data)["html"]
+    assert 1006 in _vids(html.split(f'data-sec="{section}"')[1].split("</section>")[0])
+
+
+def test_votes_without_a_document_stay_separate():
+    res = _one({"q": "klātbūtnes"})
+    assert res["total"] == 1 and _vids(res["html"]) == [1001]
+    assert "vote-chain-link" not in res["detail"]["1001"]
+    assert 'class="vote-chain-link" data-doc-nr="1467/Lp14"' in _one({"q": "1467"})["detail"]["1002"]
 
 
 def test_search_ignores_diacritics_on_both_sides():
@@ -412,164 +350,107 @@ def test_search_ignores_diacritics_on_both_sides():
     assert _one(filters={"q": "kriminallikuma"})["total"] == 1
 
 
-def test_split_only_filter_keeps_exactly_the_non_uniform_factions():
-    res = _one(filters={"splitOnly": True})
+def test_document_number_search_is_exact():
+    """«Visi šī dokumenta balsojumi» par 5/Lp15 rādīja arī 75/Lp15 un 115/Lp15 (55, ne 37)."""
+    data = json.loads(json.dumps(_FIXTURE))
+    data["votes"][0].update(doc_nr="7/Lp14", m="Grozījumi (7/Lp14), 1.lasījums")   # citi: 1467/Lp14
+    assert _vids(_one({"q": "7/Lp14"}, data=data)["html"]) == [1000]
+    assert _one({"q": "1467/Lp14"}, data=data)["total"] == 2
+
+
+def test_search_offers_the_deputy_whose_name_was_typed():
+    """Vārds meklētājā agrāk deva 0 balsojumu, lai gan lauks sola «pēc vārda»."""
+    assert _one(find="abele")["find"] == ["Anna Ābele"]
+    assert _one(find="cilda cir")["find"] == ["Cilda Cīrule"]
+    assert _one(find="likums")["find"] == [] and _one(find="an")["find"] == []
+
+
+def test_split_filter_and_row_marker_agree():
+    """Viena definīcija (factionIsSplit): filtrs, rindas «dalījās …» un frakciju tabula."""
+    res = _one({"splitOnly": True})
     assert res["total"] == 1, "tikai priekšlikuma balsojumam JV ir 3/3/2"
-    assert "1467/Lp14" in res["html"]
+    assert ">dalījās JV<" in _row(res["html"], 1003)
+    everything = _one()
+    marked = [int(v) for v, d in everything["detail"].items() if "vote-faction-split" in d.split("bv-rest")[0]]
+    assert marked == [1003]
+    assert _one({"splitOnly": True, "factions": ["JV"]})["total"] == 1
+    assert _one({"splitOnly": True, "factions": ["ZZS"]})["total"] == 0
+    # Kas nebalsoja, nav balsojis citādi: 4 par + 4 nebalsoja nav dalījums.
+    data = json.loads(json.dumps(_FIXTURE))
+    data["votes"][6]["f"] = [{"f": "ZZS", "p": 4, "n": 0, "a": 0, "x": 4}]
+    assert _one({"splitOnly": True}, data=data)["total"] == 1
 
 
-def test_split_filter_and_card_chip_agree():
-    """Viena definīcija: filtra rezultātam jābūt tam pašam, ko kartītes
-    «dalīti» zīme iezīmē (skaita KARTĪTES, ne zīmes)."""
-    split_res = _one(filters={"splitOnly": True})
-    all_res = _one()
-    tagged = [vid for vid in range(1000, 1007)
-              if 'class="vote-faction-split"' in _card_html(all_res["html"], vid)]
-    assert tagged == [1003]
-    assert len(tagged) == split_res["total"] == 1
-
-
-def test_month_filter_narrows_without_a_session_pick():
-    assert _one(filters={"months": ["2026-08"]})["total"] == 7
-    assert _one(filters={"months": ["2026-07"]})["total"] == 0
-
-
-def test_month_and_session_filters_and_together():
-    res = _one(filters={"months": ["2026-08"], "sessions": ["2026-08-13"]})
-    assert res["total"] == 2
+def test_month_and_session_filters():
+    assert _one({"months": ["2026-08"]})["total"] == 7
+    assert _one({"months": ["2026-07"]})["total"] == 0
+    picked = _one({"months": ["2026-08"], "sessions": ["2026-08-13"]})
+    assert picked["total"] == 2 and "is-closed" not in picked["html"], "izvēlēta sēde ir atvērta"
 
 
 def test_unknown_result_never_renders_a_red_badge():
-    """`Nod. kom.` / `Likums` nedrīkst izskatīties pēc noraidījuma."""
-    for q, label in (("Krimināllikumā", "Nod. kom."), ("Notariāta", "Likums")):
-        html = _one(filters={"q": q})["html"]
-        # Iznākuma vārds ir rezultāta rindas sākumā; Par/Pret/Atturas skaitļi
-        # aiz tā ir krāsaini pēc nozīmes un šeit nav vērtējami.
-        word = html.split('<span class="vote-result-word ')[1].split("</span>")[0]
-        assert word.startswith('is-other"'), word
-        assert label in word, "etiķete rādās burtiski"
-    # Tukšs iznākums nosaukts, nevis atstāts tukšs vai krāsots.
-    html = _one(filters={"q": "klātbūtnes"})["html"]
-    word = html.split('<span class="vote-result-word ')[1].split("</span>")[0]
-    assert word == 'is-other">Iznākums nav norādīts', word
+    """`Nod. kom.` / `Likums` nedrīkst izskatīties pēc noraidījuma; tukšs iznākums ir nosaukts."""
+    for q, label in (("Krimināllikumā", "Nodots komisijām"), ("Notariāta", "Pieņemts likums"),
+                     ("klātbūtnes", "Iznākums nav norādīts")):
+        assert f'<span class="bv-result is-other">{label}</span>' in _one({"q": q})["html"], q
+    assert '<span class="bv-result is-fail">Noraidīts</span>' in _one({"q": "priekšlikumu"})["html"]
 
 
-def test_unsplit_faction_chip_shows_minority_not_total():
-    """ZZS 19 atturas + 1 nebalsoja (95 % — nav dalīta) agrāk rādījās kā
-    «20 atturas»: vairākuma etiķete nesa kopskaitu (2026-09-28)."""
-    html = _one(filters={"q": "Šengenas"})["html"]
-    row = html.split('<div class="vote-frow"')[1].split("</div>")[0]
-    assert ">19 atturas<" in row and ">1 nebalsoja<" in row
-    assert "20 atturas" not in html
-
-
-# ──────────────────────────────────────────────────────────────────
-# 1. laidiens (plāns 2026-10-16): attēlojums mainās, dati — nē
-# ──────────────────────────────────────────────────────────────────
-
-def _card_html(html: str, vid: int) -> str:
-    """Viena kartīte no saraksta HTML (līdz nākamajai kartītei)."""
-    return html.split(f'id="vote-{vid}"')[1].split('<div class="vote-card"')[0]
-
-
-def test_tracked_list_is_lazy_but_loses_no_politician():
-    """Kartīte vairs nenes <table>; tabulu uzbūvē pirmajā atvēršanā, un
-    kartīte + slinkā tabula kopā nes KATRU izsekoto politiķi ar vārdu,
-    frakciju un balss etiķeti (operatora nosacījums: nezaudēt datus).
-
-    Mutācijas pierādījums (2026-10-16): atjaunojot <table> kartītē → krīt
-    uz `<table`; izmetot frakcijas šūnu no balsojumiTrackedHtml → krīt uz frakcijas
-    pārbaudi.
-    """
+def test_open_row_loses_no_data():
+    """Pusloks, frakciju tabula un deputātu saraksts nes katru balsi: katras frakcijas
+    katrs skaits, tieši 100 vietas pareizajās klasēs, visi deputāti."""
     res = _one()
-    html = res["html"]
-    assert "<table" not in html
-    # Saucējs: 7 kartītes, katrā vismaz Anna → 7 slinkie saraksti.
-    assert len(res["tracked"]) == 7
-    expected = {
-        # vid: [(vārds, frakcija, etiķete), …]
-        1000: [("Anna Ābele", "JV", "Par")],
-        1001: [("Anna Ābele", "JV", "Par")],
-        1003: [("Anna Ābele", "JV", "Par"), ("Cilda Cīrule", "ZZS", "Par")],
-    }
-    for vid, rows in expected.items():
-        card = _card_html(html, vid)
-        assert f'Kā balsoja katrs deputāts <span class="vote-who-n">({len(rows)})</span>' in card
-        lazy = res["tracked"][str(vid)]
-        assert lazy.count("<tr ") == len(rows), lazy
-        for name, faction, label in rows:
-            assert f">{name}</a>" in lazy
-            assert f">{faction}</td>" in lazy
-            assert f">{label}</span>" in lazy
-    # Cilda 0. balsojumā nav ieraksta → slinkajā sarakstā viņas nav (kā līdz šim).
-    assert "Cilda" not in res["tracked"]["1000"]
-
-
-def test_selected_deputy_vote_is_on_the_card():
-    """Izvēlētā deputāta balss redzama kartītē bez atvēršanas; ja ieraksta
-    nav (`.`), rāda «nav individuālā ieraksta», NEKAD «nepiedalījās».
-
-    Mutācijas pierādījums (2026-10-16): izņemot izvēlēto rindu → krīt uz
-    «vote-selected»; `.` caur VOTE_LABEL («Nepiedalījās») → krīt.
-    """
-    one = _one(filters={"deputies": ["Cilda Cīrule"], "q": "Sporta"})
-    assert one["total"] == 0, "viena izvēle filtrē balsojumus bez ieraksta"
-    one = _one(filters={"deputies": ["Cilda Cīrule"], "q": "Šengenas"})
-    row = one["html"].split('class="vote-selected"')[1].split("</div>")[0]
-    assert 'href="politiki/cilda-cirule.html">Cilda Cīrule</a>' in row
-    assert "ZZS" in row
-    assert ">Par</span>" in row
-
-    two = _one(filters={"deputies": ["Anna Ābele", "Cilda Cīrule"], "q": "Sporta"})
-    assert two["total"] == 1
-    row = two["html"].split('class="vote-selected"')[1].split("</div>")[0]
-    assert "Anna Ābele" in row and "Cilda Cīrule" in row
-    assert "nav individuālā ieraksta" in row
-    assert "nepiedalījās" not in two["html"].lower()
-
-    # Bez deputātu filtra rindas nav.
-    assert "vote-selected" not in _one(filters={"q": "Sporta"})["html"]
-
-
-def test_card_redesign_loses_no_data():
-    """Kartītes pārbūve (2026-10-16) maina izskatu, ne faktus: katras frakcijas
-    katrs nenulles skaits ar savu vārdu, pilnais `title`, nebalsojušo kopsumma
-    un zāles josla ar tieši 100 vietām pareizajās klasēs.
-
-    Mutācijas pierādījums (2026-10-16): izmetot Atturas skaitu no frakcijas
-    rindas → krīt uz «2 atturas»; zālē Atturas vietas ielaižot kā tukšas → krīt
-    uz vietu skaitu; slēpjot ārpusfrakciju grupas «pret» → krīt uz «4 pret».
-    """
-    html = _one()["html"]
-    card = _card_html(html, 1003)   # JV 3/3/2/0 (dalīts), ZZS 6/0/0/0; tot 50/10/5
-    rows = {r.split('class="vote-fname"')[1].split(">", 1)[1].split("<")[0]: r
-            for r in card.split('<div class="vote-frow"')[1:]}
-    assert set(rows) == {"JV", "ZZS"}
-    for name, parts in (("JV", ["3 par", "3 pret", "2 atturas"]), ("ZZS", ["6 par"])):
-        for part in parts:
-            assert f">{part}<" in rows[name], (name, part)
-        assert ">0 " not in rows[name], "nulles nerāda"
-    assert ('title="JV: par 3, pret 3, atturas 2, nebalsoja 0 — dalīts balsojums '
-            '(38% vienotība)"') in rows["JV"]
-    assert 'title="ZZS: par 6, pret 0, atturas 0, nebalsoja 0"' in rows["ZZS"]
-    # Rezultāta rinda: trīs kopsummas + nebalsojušo summa no frakcijām.
-    result = card.split('class="vote-result"')[1].split("</div>")[0]
-    for n, word in ((50, "par"), (10, "pret"), (5, "atturas"), (0, "nebalsoja")):
-        assert f">{n}</b> {word}" in result, (n, word)
-    chamber = card.split('class="vote-chamber"')[1].split("</div>")[0]
-    counts = {c: chamber.count(f'class="vote-seat {c}"') for c in ("vs-p", "vs-n", "vs-a", "vs-x", "vs-e")}
+    detail = res["detail"]["1003"]   # JV 3/3/2/0 (dalījās), ZZS 6/0/0/0; tot 50/10/5
+    table = detail.split('<table class="bv-factions">')[1].split("</table>")[0]
+    rows = {f: re.findall(r"<td[^>]*>([^<]*)</td>", body) for f, body in
+            re.findall(r'<tr data-faction="([^"]+)">(.*?)</tr>', table, re.S)}
+    assert _text(table.split("</thead>")[0]) == "Par Pret Atturas", "tukšu kolonnu nerāda"
+    assert rows == {"JV": ["3", "3", "2"], "ZZS": ["6", "–", "–"]}
+    assert _text(table.split("<tfoot>")[1]) == "Kopā 50 10 5"
+    counts = {c: detail.count(f'class="vote-seat {c}"') for c in ("vs-p", "vs-n", "vs-a", "vs-x", "vs-e")}
     assert counts == {"vs-p": 50, "vs-n": 10, "vs-a": 5, "vs-x": 0, "vs-e": 35}
-    assert sum(counts.values()) == 100
-    # Nebalsojušie (frakciju `x`) ir zālē un rindā: Šengenas ZZS 0/0/19/1.
-    sch = _card_html(html, 1006)
-    assert ">1</b> nebalsoja" in sch.split('class="vote-result"')[1]
-    assert sch.split('class="vote-chamber"')[1].split("</div>")[0].count('class="vote-seat vs-x"') == 1
-    # Deputāti bez frakcijas (tests/test_votes_no_faction_bucket.py): grupa
-    # «Ārpus frakcijām», abi skaitļi atsevišķi — nekad «9 par».
-    kr = _card_html(html, 1004)
-    other = kr.split("Ārpus frakcijām")[1]
-    assert '>ārpus<' in other and '>5 par<' in other and '>4 pret<' in other
-    assert "9 par" not in kr and 'vote-faction-split' not in kr
-    # Saites un datums ar laiku paliek.
-    assert "20.08.2026, 10:00" in card
-    assert 'class="vote-chain-link" data-doc-nr="1467/Lp14"' in card
+    assert 'aria-label="Par 50, pret 10, atturas 5, nebalsoja 0, bez ieraksta 35"' in detail
+    assert "tāpēc «atturas» to aptur tāpat kā «pret»" in detail
+    assert "nepierāda, ka deputāts sēdē nebija" in detail
+    assert "20.08.2026, 10:00" in detail
+    # ZZS 19 atturas + 1 nebalsoja (95 %) — abi skaitļi, nekad «20 atturas».
+    zzs = res["detail"]["1006"].split('data-faction="ZZS"')[1].split("</tr>")[0]
+    assert re.findall(r"<td[^>]*>([^<]*)</td>", zzs) == ["–", "–", "19", "1"]
+    # Deputāti bez frakcijas — sava grupa, nekad «dalījās».
+    other = res["detail"]["1004"].split("Ārpus frakcijām")[1]
+    assert _text(other.split("</tbody>")[0]).endswith("5 4 –") and "vote-faction-split" not in other
+    # Deputātu saraksts: 0. balsojumā Cildai ieraksta nav, 3. — ir abas.
+    assert _text(res["tracked"]["1000"].split("<tbody>")[1]) == "Anna Ābele JV Par"
+    assert _text(res["tracked"]["1003"].split("<tbody>")[1]) == "Anna Ābele JV Par Cilda Cīrule ZZS Par"
+    assert 'href="politiki/anna-abele.html"' in res["tracked"]["1000"]
+
+
+def test_deputy_view_shows_ballot_on_every_row():
+    """«Kā balsoja mans deputāts»: balss pie katras rindas, kopsavilkums un «citādi nekā
+    frakcija» pēc tā paša noteikuma, kas profilā (faction_alignment_data)."""
+    res = _one({"deputies": ["Anna Ābele"]})
+    assert res["sectioned"] is True and res["total"] == 7
+    for vid in _vids(res["html"]):
+        assert '<span class="bv-my"><span class="bv-ballot vc-p">Par</span>' in _row(res["html"], vid), vid
+    assert "7 par" in _text(res["deputy"]) and "0 pret" in _text(res["deputy"])
+    # 1003: Anna «par», pārējie JV 2 par pret 5 ne-par → citādi. Pārējos JV ir vienprātīga.
+    assert 'aria-pressed="false">Citādi nekā pārējie frakcijā <span class="chip-n">1</span>' in res["deputy"]
+    only = _one({"deputies": ["Anna Ābele"], "differs": True})
+    assert _vids(only["html"]) == [1003] and "citādi nekā pārējie frakcijā" in only["html"]
+    assert 'aria-pressed="true"' in only["deputy"] and "7 par" in _text(only["deputy"])
+
+    # Sadaļu nosaka viss jautājums: Bez ieraksta lēmuma balsojumā likums paliek
+    # «Pieņemti likumi», un pie tā stāv «nav ieraksta».
+    data = json.loads(json.dumps(_FIXTURE))
+    data["votes"][3].update(doc_nr="1482/Lp14")          # priekšlikums pie Šengenas likuma
+    data["politicians"]["2"]["v"] = "...P..."
+    res = _one({"deputies": ["Cilda Cīrule"]}, data=data)
+    assert res["total"] == 1 and _vids(res["html"]) == [1006]
+    assert "Pieņemti likumi" in res["html"] and ">nav ieraksta<" in _row(res["html"], 1006)
+
+    # Bez ieraksta: viens deputāts šādus balsojumus izlaiž, blakus citam — nosaukts.
+    assert _one({"deputies": ["Cilda Cīrule"], "q": "Sporta"})["total"] == 0
+    two = _one({"deputies": ["Anna Ābele", "Cilda Cīrule"], "q": "Sporta"})
+    chosen = two["html"].split('class="bv-chosen"')[1].split("</summary>")[0]
+    assert "Anna Ābele Par" in _text(chosen) and "Cilda Cīrule nav ieraksta" in _text(chosen)
+    assert "nepiedalījās" not in two["html"].lower() and two["deputy"] == ""

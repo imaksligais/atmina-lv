@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 5
 votes: 254
 contradictions: 0
-mentioned_in: 59
+mentioned_in: 60
 last_active: 2026-12-15
 top_topics:
 - Veselības aprūpe

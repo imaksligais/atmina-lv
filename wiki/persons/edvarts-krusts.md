@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 62
 votes: 0
 contradictions: 0
-mentioned_in: 323
+mentioned_in: 327
 last_active: 2026-12-20
 top_topics:
 - Imigrācija

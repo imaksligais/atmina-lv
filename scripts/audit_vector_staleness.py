@@ -16,12 +16,18 @@ sakām. Noklusētā kontrole: `CONTROL_IDS_FILE` — 25 pozīcijas, izkliedētas
 korpusu un pārbaudītas 2026-12-10 (līdz tam kontrole bija balsojumi, un to
 vektorus DB vairs neglabā).
 
+`--all` (nedēļas pārbaude, ~3–4 min): visas ne-balsojumu rindas, nevis kandidāti
+no `data/fix_*.sql`, tāpēc redz arī `.py` skriptu un roku labojumus. Embedo
+partijās, un partijas vektors no viena teksta vektora atšķiras pēdējos ciparos,
+tāpēc salīdzina kosinusu (< `COSINE_MATCH` = novecojis), ne baitus.
+
 Lietošana (no repo saknes, VIENMĒR .venv interpretators):
+  .venv/Scripts/python.exe scripts/audit_vector_staleness.py --all           # viss korpuss
   .venv/Scripts/python.exe scripts/audit_vector_staleness.py                 # kandidāti no data/fix_*.sql
   .venv/Scripts/python.exe scripts/audit_vector_staleness.py --ids-from F    # eksplicīta kopa
   .venv/Scripts/python.exe scripts/audit_vector_staleness.py 123 456        # atsevišķi id
 
-Izejas kods: 0 tīrs · 1 atrasti stale · 2 metode neapstiprināta (kontrole krita
+Izejas kods: 0 tīrs · 1 atrasti stale (ar `--all` arī rindas bez vektora) · 2 metode neapstiprināta (kontrole krita
 vai nebija pieejama pie nulles sakritībām).
 """
 
@@ -38,6 +44,9 @@ sys.path.insert(0, str(_REPO))
 
 from src.db import _float_list_to_bytes  # noqa: E402
 
+# Mērīts 2026-12-22: partijas troksnis 1e-13 (3000 rindas); vienas galotnes labojums
+# dod līdz 0,99999, tāpēc 0,9999 palaida garām 36 no 300.
+COSINE_MATCH = 0.999999
 CONTROL_IDS_FILE = "vector_control_positions.ids"  # mapē data/
 
 # Tikai embedotie lauki: `reasoning` (un citi) vektoru neietekmē. `quote` arī
@@ -178,9 +187,54 @@ def run_audit(
     }
 
 
+def _embed_many(texts: list[str]):
+    from src.embeddings import _get_model
+
+    return _get_model().encode([f"query: {t}" for t in texts], batch_size=64,
+                               normalize_embeddings=True, show_progress_bar=False)
+
+
+def run_full(db_path: str, control_ids) -> dict:
+    """Visas ne-balsojumu rindas; atskaites forma kā :func:`run_audit`."""
+    import numpy as np
+
+    db = _connect(db_path)
+    votes = db.execute("SELECT COUNT(*) FROM claims WHERE claim_type = 'saeima_vote'").fetchone()[0]
+    rows = [(cid, f"{topic}: {stance}") for cid, topic, stance in db.execute(
+        "SELECT id, topic, stance FROM claims "
+        "WHERE claim_type IS NOT 'saeima_vote' ORDER BY id")]
+    vectors = {cid: np.frombuffer(blob, dtype="<f4").astype("f8") for cid, blob in
+               db.execute("SELECT claim_id, embedding FROM claim_vectors")}
+    db.close()
+
+    missing_ids = [cid for cid, _ in rows if cid not in vectors]
+    present = [(cid, text) for cid, text in rows if cid in vectors]
+    fresh = np.asarray(_embed_many([text for _, text in present]), dtype="f8")
+    stale_ids = []
+    for (cid, _), new in zip(present, fresh, strict=True):
+        old = vectors[cid]
+        cosine = float(old @ new / (np.linalg.norm(old) * np.linalg.norm(new)))
+        if not cosine >= COSINE_MATCH:  # arī NaN ir nesakritība
+            stale_ids.append(cid)
+    control = set(control_ids) & {cid for cid, _ in rows}
+    bad = control & {*stale_ids, *missing_ids}
+    return {
+        "candidates": len(rows), "alive": len(rows), "vote_excluded": votes,
+        "checked": len(rows), "match": len(present) - len(stale_ids),
+        "stale": len(stale_ids), "stale_ids": stale_ids,
+        "missing": len(missing_ids), "missing_ids": missing_ids,
+        "control": {"checked": len(control), "match": len(control - bad), "stale": len(bad)},
+        "method_ok": bool(control) and not bad,
+        "note": "" if control and not bad else
+                "kontroles kopa nesakrīt vai tās nav — rezultātam neuzticies, vispirms salabo metodi",
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("ids", nargs="*", type=int, help="atsevišķi claim id")
+    ap.add_argument("--all", action="store_true",
+                    help="visas ne-balsojumu rindas (nedēļas pārbaude, ~3–4 min)")
     ap.add_argument("--ids-from", metavar="PATH", help="fails ar id pa rindai")
     ap.add_argument("--db", default=str(_REPO / "data" / "atmina.db"))
     ap.add_argument("--sample", type=int, default=300,
@@ -194,7 +248,7 @@ def main() -> int:
     ids = list(args.ids)
     if args.ids_from:
         ids += [int(x) for x in Path(args.ids_from).read_text().split()]
-    if not ids:
+    if not ids and not args.all:
         ids = extract_fix_file_ids(_REPO / "data")
         print(f"kandidāti no data/fix_*.sql: {len(ids)} id")
 
@@ -203,7 +257,10 @@ def main() -> int:
     if cpath and cpath.exists():
         control_ids = [int(x) for x in cpath.read_text().split()][: args.control_sample]
 
-    rep = run_audit(args.db, ids, sample=args.sample, control_ids=control_ids)
+    if args.all:
+        rep = run_full(args.db, control_ids)
+    else:
+        rep = run_audit(args.db, ids, sample=args.sample, control_ids=control_ids)
 
     print(
         f"kandidāti={rep['candidates']} dzīvi={rep['alive']} "
@@ -217,11 +274,13 @@ def main() -> int:
     )
     if rep["stale_ids"]:
         print(f"stale ids: {rep['stale_ids']}")
+    if rep.get("missing_ids"):
+        print(f"bez vektora: {rep['missing_ids']}")
     if rep["note"]:
         print(f"NB: {rep['note']}")
     if not rep["method_ok"]:
         return 2
-    return 1 if rep["stale"] else 0
+    return 1 if rep["stale"] or rep.get("missing_ids") else 0
 
 
 if __name__ == "__main__":

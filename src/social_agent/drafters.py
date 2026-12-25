@@ -13,6 +13,8 @@ _CATEGORY_SUBTITLE = {
     ("position", "position"): lower_first(CATEGORY_LV["position_position"]),
     ("position", "saeima_vote"): lower_first(CATEGORY_LV["position_saeima_vote"]),
     ("saeima_vote", "saeima_vote"): lower_first(CATEGORY_LV["saeima_vote_saeima_vote"]),
+    ("program_promise", "saeima_vote"): lower_first(CATEGORY_LV["program_promise_saeima_vote"]),
+    ("position", "program_promise"): lower_first(CATEGORY_LV["position_program_promise"]),
 }
 
 

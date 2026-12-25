@@ -6,7 +6,7 @@ relationship_type: organization
 positions: 92
 votes: 0
 contradictions: 0
-mentioned_in: 3223
+mentioned_in: 3261
 last_active: 2026-12-16
 top_topics:
 - Aizsardzība un drošība

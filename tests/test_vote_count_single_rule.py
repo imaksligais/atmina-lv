@@ -181,10 +181,10 @@ def test_profile_saeima_tab_count(site, pid, slug):
 @pytest.mark.parametrize("pid,name", [(A_ID, A_NAME), (B_ID, B_NAME)])
 def test_personas_card_count(site, pid, name):
     html = _read(site, "personas.html")
-    card = html[html.index(name):]
-    m = re.search(r'pnv1-card-stat-n">([^<]+)</span><span class="pnv1-card-stat-l">bals\.', card)
+    row = html[html.index(f">{name}</a>"):]
+    m = re.search(r'data-k="balsojumi">.*?>([^<>]+)</', row, re.S)
     assert m
-    shown = 0 if m.group(1) == "—" else int(m.group(1).replace(" ", ""))  # veidne 0 rāda kā «—»
+    shown = 0 if m.group(1) == "–" else int(re.sub(r"\s", "", m.group(1)))  # veidne 0 rāda kā «–»
     assert shown == _rule_count(site["db"], pid)
 
 

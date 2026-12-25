@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/airbaltic|airBaltic]] (18%), [[topics/tieslietas|Tieslietas]] (12%), [[topics/valsts-parvalde|Valsts pārvalde]] (12%)
-- **30d:** 10 claims, 3.3× bāzes līnija
+- **30d:** 10 claims
 <!-- /SYNC-AUTO -->

@@ -1,9 +1,9 @@
 ---
 party: Suverēnā vara/Jaunlatvieši
 members: 15
-claims: 262
+claims: 264
 program_promises: 24
-contradictions: 0
+contradictions: 1
 votes_par: 2115
 votes_pret: 1022
 votes_atturas: 0

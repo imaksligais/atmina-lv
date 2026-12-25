@@ -163,6 +163,22 @@ def test_speaks_false_on_window_slice_artifact():
     assert speaks(text, ["Jurēvics"]) is False
 
 
+@pytest.mark.parametrize("text, expected", [
+    # Vārds pēc «ka» ir temats, ne runātājs (doc 99611).
+    ("Man tikko stāstīja, ka jaunais Jurēvics grāmatas nelasa.", False),
+    # Signāls blakus teikumā pieder citam.
+    ("Konkurss notiks, sacīja Kulbergs. Jurēvics sēdē nepiedalījās.", False),
+    # Iniciālis un saīsinājums nav teikuma beigas.
+    ("Konkurss notiks, sacīja A. Jurēvics.", True),
+    # Raidījuma atšifrējums: vārds, amats un partija savā rindā, tad runa.
+    ("Vada žurnāliste.\nJānis Jurēvics, Saeimas deputāts (JV)\nMēs to darīsim.", True),
+])
+def test_speaks_needs_a_speech_act_not_a_mention(text, expected):
+    from src.quoted_speaker import speaks
+
+    assert speaks(text, ["Jānis Jurēvics", "Jurēvics"]) is expected
+
+
 # --------------------------------------------------------------------------
 # find_inversions — the detector, and its denominator
 # --------------------------------------------------------------------------
@@ -223,6 +239,49 @@ def test_find_inversions_ignores_doc_where_subject_also_speaks(tmp_db):
     result = find_inversions(tmp_db)
     assert result["checked"] == 1
     assert result["inversions"] == []
+
+
+@pytest.mark.parametrize("subject_verb, mentioned_verb, flagged", [
+    ("iepriekš paudis", "teica", []),       # subjekts runā → nav inversijas
+    ("nepiedalījās, bet", "teica", [2]),
+    ("nepiedalījās, bet", "iepriekš paudis", []),  # raksta fons, ne dienas runa
+])
+def test_retold_speech_counts_for_the_subject_only(tmp_db, subject_verb, mentioned_verb, flagged):
+    """«Iepriekš paudis» pie pieminētā 90 dienās deva pozīciju 4 no 88 pāriem
+    (pamata signāli 43 %), tāpēc rindu nebaro; subjektam tas ir runas akts."""
+    from scripts.audit_junction_role_inversion import find_inversions
+
+    _seed_two_politicians(tmp_db)
+    insert_document(
+        content=f"Kulbergs {subject_verb}, ka konkurss būs.\n"
+                f"Jurēvics {mentioned_verb}, ka konkursa nebūs.",
+        source_id=None, platform="web", language="lv", source_url="https://nra.lv/x",
+        politician_links=[(1, "subject"), (2, "mentioned")],
+    )
+    found = find_inversions(tmp_db)["inversions"]
+    assert [p for i in found for p in i["speaking_mentioned"]] == flagged
+
+
+@pytest.mark.parametrize("prefix, flagged", [("", []), ("RT @cits: ", [2])])
+def test_own_tweet_is_the_subject_speaking(tmp_db, prefix, flagged):
+    """Savā tvītā runā autors, kaut viņa vārda tekstā nav (doc 99611, Hermanis);
+    pārpublicētā tvītā runā cits."""
+    from scripts.audit_junction_role_inversion import find_inversions
+
+    _seed_two_politicians(tmp_db)
+    tmp_db.execute("INSERT INTO social_accounts (opponent_id, platform, handle, feed_type)"
+                   " VALUES (1, 'twitter', 'AKulbergs', 'first_party')")
+    tmp_db.commit()
+    insert_document(
+        content=prefix + "Jurēvics teica, ka konkurss notiks. Es tam neticu.",
+        source_id=None, platform="twitter", language="lv",
+        source_url="https://x.com/akulbergs/status/1",
+        politician_links=[(1, "subject"), (2, "mentioned")],
+    )
+
+    result = find_inversions(tmp_db)
+    assert result["checked"] == 1
+    assert [p for i in result["inversions"] for p in i["speaking_mentioned"]] == flagged
 
 
 def test_find_inversions_excludes_organizations_from_the_speaking_side(tmp_db):

@@ -402,6 +402,22 @@ def test_daily_batch_path_stores_own_reply_and_logs_counts(db, monkeypatch):
     assert log["replies_before_floor"] == 0
 
 
+def test_daily_batch_keeps_a_busy_days_replies(db, monkeypatch):
+    """Kļūme (15.12. un 23.12.2026.): partija ņēma 10 jaunākās atbildes, un aktīva
+    rakstītāja pārējās tās dienas atbildes DB nenonāca, lai gan X tās jau bija atdevis."""
+    from src.social import fetch_all_twitter
+
+    db.execute("UPDATE social_accounts SET active = 0 WHERE id != ?", (ACC_TESTA,))
+    db.commit()
+    own = [FakeTweet(str(2000 + i), "TestaPolitikis", f"Atbilde numur {i}: mēs šo priekšlikumu komisijā neatbalstīsim.")
+           for i in range(18)]
+    _install_pool(monkeypatch, {("TestaPolitikis", "Replies"): own})
+
+    fetch_all_twitter()
+
+    assert len(_docs(db)) == 18
+
+
 def test_replies_before_floor_date_are_not_stored(db, monkeypatch):
     """Operator floor (2026-11-10): the replies path stores no own reply whose
     LV date is before 2026-11-03 — the fix would otherwise pull in a backlog of

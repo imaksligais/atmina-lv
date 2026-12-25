@@ -1553,7 +1553,8 @@ def store_tension(source_pid: int, target_pid: int, topic: str, description: str
     cursor = db.execute(
         """INSERT INTO political_tensions (source_pid, target_pid, topic, description, tension_type, source_url, target_url)
            VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (source_pid, target_pid, topic, description, tension_type, source_url, target_url),
+        (source_pid, target_pid, normalize_topic(topic), description, tension_type,
+         source_url, target_url),
     )
     db.commit()
     tension_id = cursor.lastrowid

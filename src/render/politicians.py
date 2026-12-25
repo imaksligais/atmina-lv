@@ -27,7 +27,6 @@ from src.profile_kind import CURRENT_TERM_START, profile_kind_label
 from src.render._common.contradictions import fetch_contradictions
 from src.render._common import (
     lv_date,
-    TENSIONS_CAP,
     TOPIC_COLORS,
     _topic_page_href,
     ASSETS_DIR,
@@ -72,7 +71,6 @@ from src.render.politicians_tabs import (  # noqa: F401  re-exported: historical
     _latest_activity_block,
     _monthly_activity,
     _profile_stat_tiles,
-    _saites_neighbors_with_coords,
     _table_exists,
     _top_contradiction_block,
     _vote_alignment_for,
@@ -679,26 +677,27 @@ def _fetch_politician_detail(
 
     timeline, timeline_total = _fetch_activity_timeline(db, pid)
 
-    # Tensions involving this politician. Saraksts griests pie TENSIONS_CAP;
-    # ``tensions_total`` = tas pats predikāts bez LIMIT — Saites cilnes
-    # skaitlim un «Rādītas N no M» piezīmei (2026-10-08, backlog/vietne-ui.md).
-    tension_from = """
+    # Visi savstarpējie izteikumi, jaunākie pirmie — Saites cilne tos grupē pa
+    # cilvēkiem (bez griestiem kopš 2026-12-24: vecākam pārim nebija kartītes,
+    # uz ko saites.html ved). ``day`` = kad tas TEIKTS: avota publicēšanas diena;
+    # bez tās — ieraksta LV diena (created_at ir UTC, T17). 247 no 915 rindām
+    # ierakstītas vēlāk, nekā teiktas (prod 2026-12-24).
+    tension_rows = db.execute("""
+        SELECT pt.*, COALESCE(
+                   (SELECT NULLIF(MIN(SUBSTR(d.published_at, 1, 10)), '') FROM documents d
+                    WHERE d.source_url = pt.source_url),
+                   DATE(pt.created_at, 'localtime')) AS day,
+               s.name AS source_name, s.party AS source_party, s.relationship_type AS source_rel,
+               t.name AS target_name, t.party AS target_party, t.relationship_type AS target_rel
         FROM political_tensions pt
         JOIN tracked_politicians s ON pt.source_pid = s.id
         JOIN tracked_politicians t ON pt.target_pid = t.id
         WHERE (pt.source_pid = ? OR pt.target_pid = ?)
           AND s.relationship_type NOT IN ('inactive', 'commentator')
           AND t.relationship_type NOT IN ('inactive', 'commentator')
-    """
-    tension_rows = db.execute(f"""
-        SELECT pt.*, s.name AS source_name, s.party AS source_party,
-               t.name AS target_name, t.party AS target_party
-        {tension_from}
-        ORDER BY pt.created_at DESC LIMIT ?
-    """, (pid, pid, TENSIONS_CAP)).fetchall()
+        ORDER BY day DESC, pt.id DESC
+    """, (pid, pid)).fetchall()
     tensions = [dict(r) for r in tension_rows]
-    tensions_total = db.execute(
-        f"SELECT COUNT(*) {tension_from}", (pid, pid)).fetchone()[0]
 
     # Recent news mentioning this politician (subject first, then mentioned).
     # GROUP BY d.id: junction PK ir (document_id, politician_id, role), tāpēc
@@ -857,13 +856,12 @@ def _fetch_politician_detail(
     saeima_activity = _fetch_saeima_activity(db, pid)
 
     saites_data = _fetch_saites_for_profile(
-        db, pid, profile_kind, tensions, commentary_about, align=align,
+        db, pid, tensions, commentary_about, align=align,
         has_votes=votes_total > 0, crossings=crossings,
     )
     has_saites_content = bool(
-        saites_data["uzbrukumi"] or saites_data["spriedzes"]
-        or saites_data["atbalsts"] or saites_data["commentary_about"]
-        or saites_data["vote_alignment_top"] or saites_data["crossings"]
+        saites_data["people"] or saites_data["commentary_about"]
+        or saites_data["vote_parties"] or saites_data["crossings"]
     )
     commentary_by: list[dict[str, Any]] = []
     if profile_kind in ("journalist", "analyst"):
@@ -896,11 +894,10 @@ def _fetch_politician_detail(
     )
 
     # Skaitļu josla (plāns 2026-10-07 B.3). Reālie kopskaiti, ne sarakstu
-    # griesti: x_posts/news/commentary_by/tensions saraksti ir ar LIMIT.
-    saites_count = tensions_total + sum(len(saites_data[k]) for k in (
-        "commentary_about", "vote_alignment_top", "vote_alignment_bottom", "crossings"))
-    saites_data["tensions_shown"] = len(tensions)
-    saites_data["tensions_total"] = tensions_total
+    # griesti: x_posts/news/commentary_by saraksti ir ar LIMIT.
+    # Saites skaitlis = cilvēki, ar kuriem ir savstarpēji izteikumi. Agrāk tas
+    # saskaitīja izteikumus, sešas balsojumu rindas un kopīgās vietas kopā.
+    saites_count = len(saites_data["people"])
     stat_counts = {
         "pozicijas": len(positions),
         "balsojumi": votes_total,
@@ -954,7 +951,6 @@ def _fetch_politician_detail(
         "tab_set": tab_set,
         "timeline": timeline,
         "timeline_total": timeline_total,
-        "tensions": tensions,
         "vad_data": vad_data,
         "votes": votes,
         "votes_total": votes_total,
@@ -1166,7 +1162,6 @@ def render_politicians(
             "stat_tiles": detail["stat_tiles"],
             "monthly": detail["monthly"],
             "timeline_total": detail["timeline_total"],
-            "tensions": detail["tensions"],
             "news": detail["news"],
             "own_pubs": detail["own_pubs"],
             "own_pubs_outlet": detail["own_pubs_outlet"],
@@ -1183,6 +1178,8 @@ def render_politicians(
             "x_posts": detail["x_posts"],
             "wiki_profile": wiki_profile,
             "has_photo": has_photo,
+            # Garākais nedalāmais vārda gabals — CSS pēc tā samazina virsrakstu.
+            "longest_word": max(map(len, p["name"].replace("-", "- ").split()), default=1),
             "bio": bio_by_pid.get(p["id"]),
             "ep_declarations_url": ep_decl_urls.get(p["id"]),
             "mandate_note": mandate_notes.get(p["id"]),

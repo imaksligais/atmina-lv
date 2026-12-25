@@ -201,7 +201,7 @@ def test_save_analysis_accepts_only_the_speakers_own_words(tdb):
     assert stamped(JUDINS, WEB)
 
 
-def test_routine_step_and_late_sitting_stays_out_of_the_day_brief(tdb):
+def test_routine_step_and_late_sitting_stays_out_of_the_day_brief(tdb, monkeypatch):
     """D fāze (2026-12-22). Krīt, ja jauna stenogramma rutīnas statusā nav redzama vai
     solis paliek zaļš, kamēr runātājs gaida; ja apstrādes dienas pārskatā (vai lapas
     saitē uz to) nonāk vecās sēdes pozīcija; ja kopā ar to pazūd preses pozīcija."""
@@ -239,4 +239,36 @@ def test_routine_step_and_late_sitting_stays_out_of_the_day_brief(tdb):
     assert "Presē atbalsta" in brief and "Tribīnē iebilst" not in brief
     assert "Tribīnē iebilst" in generate_daily_brief(tdb, "2026-10-15")
     assert brief_day_politician_ids(db)["2026-10-20"] == {JUDINS}
+
+    # Sākumlapas 28 dienu līkne: sēdes runa pieder sēdes dienai, prese — ielādes dienai.
+    from datetime import date
+
+    from src.render import dashboard
+    lines: list[list[int]] = []
+    monkeypatch.setattr(dashboard, "today_lv", lambda: date(2026, 10, 22))
+    monkeypatch.setattr(dashboard, "_sparkline_svg", lambda values, **k: lines.append(values) or "")
+    dashboard._fetch_hero_v2_data(db)
+    positions, _, active = lines
+    for line in (positions, active):
+        assert (line[-3], line[-8]) == (1, 1), "20.10. tikai prese, 15.10. tikai sēde"
     db.close()
+
+
+def test_reporter_keeps_committee_voice_through_amendments_but_not_into_debate():
+    """Ziņotājs lasa priekšlikumus pa vienam: bez atzīmes komisijas lēmumu glabātu kā viņa pozīciju."""
+    from src.vestnesis import speaker_turns
+
+    turns = speaker_turns("\n".join([
+        "Sēdes vadītāja. Juridiskās komisijas vārdā – deputāts Andrejs Judins.",
+        "A. Judins (JV).", "Pirmais priekšlikums. Atbalstīts.",
+        "Sēdes vadītāja. Deputāti piekrīt.",
+        "A. Judins. Otrais priekšlikums. Nav atbalstīts.",
+        "Sēdes vadītāja. Deputāti piekrīt.",
+        "A. Judins. Trešais priekšlikums. Atbalstīts.",
+        "Sēdes vadītāja. Vārds deputātam Edmundam Zivtiņam.",
+        "E. Zivtiņš (LPV).", "Mēs to neatbalstīsim.",
+        "Sēdes vadītāja. Vārds deputātam Andrejam Judinam.",
+        "A. Judins (JV).", "Es personīgi domāju citādi.",
+    ]))
+    assert [(t.surname, t.committee_voice) for t in turns] == [
+        ("Judins", True), ("Judins", True), ("Judins", True), ("Zivtiņš", False), ("Judins", False)]

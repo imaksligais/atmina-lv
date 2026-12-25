@@ -13,3 +13,5 @@ docs/audits/2026-11-25-saeima-komisijas/** -text
 docs/audits/2026-11-27-bike-atbilde/** -text
 # MAF pierādījumi: SHA256SUMS ir pa baitiem — bez CRLF pārveides (2026-12-02).
 docs/audits/2026-12-02-maf/kopijas/** -text
+# Kampaņu raksta avoti: README sha256 ir pa baitiem (2026-12-25).
+docs/audits/2026-12-25-kampanas/** -text

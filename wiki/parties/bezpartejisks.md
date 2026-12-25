@@ -1,7 +1,7 @@
 ---
 party: Bezpartejisks
 members: 11
-claims: 1115
+claims: 1168
 program_promises: 0
 contradictions: 1
 votes_par: 10488
@@ -16,9 +16,9 @@ top_politicians:
 top_topics:
 - Aizsardzība un drošība
 - Ukraina un Krievija
+- Imigrācija
 - Koalīcija un partijas
 - Veselības aprūpe
-- Imigrācija
 ---
 
 <!-- SYNC-AUTO -->
