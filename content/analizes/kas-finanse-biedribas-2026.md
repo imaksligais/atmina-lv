@@ -1,6 +1,11 @@
 ---
 title: "Kas finansē Latvijas biedrības: ko dati rāda par «Sorosa naudu»"
 description: "2024. gadā biedrību un nodibinājumu ieņēmumos dotācijas un subsīdijas bija 24,3 %, ES, EEZ un citi ārvalstu fondi — 7,4 %. Pārbaudījām, ko publiskie dati rāda par Sorosa tīkla naudu, ko valsts maksāja fondam DOTS un kā tas sakrīt ar politiķu teikto."
+lead: "Pārbaudījām, ko publiskie dati rāda par Sorosa tīkla naudu, ko valsts maksāja fondam DOTS un kā tas sakrīt ar politiķu teikto."
+cover:
+  layout: wide
+  crop: [70, 326, 1536, 868]
+  crop_mob: [50, 420, 1030, 1980]
 date: "2026-11-29"
 as_of: "2026-12-22"
 kind: atradums

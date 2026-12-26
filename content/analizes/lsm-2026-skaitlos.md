@@ -1,6 +1,11 @@
 ---
 title: "Sabiedriskais medijs skaitļos: nauda, cilvēki, ēters un Saeimas balsojumi"
 description: "LSM 2025. gadā saņēma 69,05 miljonus eiro valsts dotācijas, no tiem 10,29 miljonus vienreizējai tehnikai. Gada beigās tajā strādāja 850 cilvēku. Četrās rudens nedēļās LTV7 vakara programmā 18–23 ārvalstu seriāli aizņēma 65,7 % laika. 22. oktobrī Saeima ar likumu aizliedza apvienot Latvijas Radio un LTV ziņu dienestus; 30. oktobrī likums izsludināts. Ko rāda pārskati, programma un balsojumi."
+lead: "Ko pārskati, programma un Saeimas balsojumi rāda par LSM: cik tam maksā valsts, cik cilvēku tajā strādā, ko LTV7 rāda vakaros un ko Saeima nolēma par ziņu dienestiem."
+cover:
+  layout: wide
+  crop: [60, 280, 1540, 868]
+  crop_mob: [50, 345, 1030, 1700]
 date: "2026-11-01"
 kind: atradums
 politicians: [ansis-pupols, edvins-snore, arturs-butans, linda-liepina, jurgis-klotins, atis-svinka, leila-rasima, andris-suvajevs, inese-libina-egnere, zanda-kalnina-lukasevica, maris-mezals, viktors-valainis]

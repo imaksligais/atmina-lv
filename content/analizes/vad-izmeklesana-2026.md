@@ -1,6 +1,7 @@
 ---
 title: "VID deklarāciju izmeklēšana: kas atklājas 60 amatpersonu pašu deklarācijās"
 description: "Pēc Osvalda Toca gadījuma izgājām cauri aptuveni 60 amatpersonu deklarācijām VID VAD datubāzē — tiesneši, dienestu vadītāji, pašvaldību vadītāji, uzraugi. Miljonu mantojumi, alga no regulētās nozares, dividendes amatlaikā: viss deklarēts, viss publiski pieejams."
+lead: "Pēc Osvalda Toca gadījuma izgājām cauri aptuveni 60 amatpersonu deklarācijām. Miljonu mantojumi, alga no regulētās nozares, dividendes amatlaikā: viss deklarēts un publiski pieejams."
 date: "2026-09-19"
 tags: ["VID", "deklarācijas", "amatpersonas", "interešu konflikti", "KNAB"]
 image: "vad-izmeklesana-2026.png"

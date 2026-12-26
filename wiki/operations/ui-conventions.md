@@ -90,6 +90,14 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 - **«Visvairāk runāja»:** divas pilnas tēmas un «+N» (`_topic_line`), nekad pusvārds ar «…». Starp ziņu sarakstu un atbalsta rindu ir viena līnija.
 - **Pārskatu saraksts `analizes.html` (`.daily-row`):** datums mazs virs virsraksta; telefonā bez apraksta. Atvērti jaunākie mēneši, līdz redzami vismaz 14 pārskati (`_post_months`), pārējie — `details.daily-month`.
 
+## Raksta galva: analīzes, atradumi, sintēzes (2026-12-26, operators)
+
+- **Virsraksts, īss ievads un vāks vienā blokā** (`blog-post.html.j2`, `src/render/article_cover.py`): agrāk 100vw vāks aizņēma visu pirmo ekrānu. Frontmatter `lead` ≤ 200 zīmes (bez tā rāda `description`).
+- **`cover.layout`:** `fill` (noklusējums; zīmējums vai foto tikpat augsts kā teksts blakus, malas drīkst apgriezt), `side` (datu grafiks blakus), `wide` (plats datu grafiks zem ievada). Datu grafiku nesamazina, lai to pēc tam atvērtu ar klikšķi: galvenais jāredz uzreiz.
+- **Datu vāks lapā ir bez sava logo un virsraksta:** `cover.crop` un `cover.crop_mob` = `[x1, y1, x2, y2]` vāka PNG un `-mob.png` pikseļos; pilnais vāks paliek kartītēm un sociālajiem tīkliem. Ja izgriežot pazūd atruna, to ieliek `cover.note`. Pēc vāka pārzīmēšanas izgriezumu pārbauda no jauna.
+- Tēmu pārim `crop` griež tikai tumšo attēlu (drukas rāmis). `cover.image` = cits fails, ja vākā iezīmēts teksts nav izgriežams.
+- Teksta sleja 760 px, tabulas un attēli satura platumā.
+
 ## Sākumlapa un profils telefonā (2026-12-24)
 
 - **Pusloks sākumlapā vienmēr ar parakstu** (`brief_vote_seats`): skaitlis blakus virsrakstam citādi lasās kā balsojums par pašu ziņu, kaut Saeima balsoja par ko citu.
@@ -128,7 +136,6 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 - **`.hero-top` mobilajā kļūst `flex-direction:column`** → bērna `flex-basis:320px` kļūst par AUGSTUMU (320px tukšums). Jauniem `.hero-top` bērniem mobilajā vajag `flex:0 0 auto` (tas pats paterns kā `.hero-search`).
 - **`.prv2-card` der TIKAI grid-2/pusplatumam** — pilnā 1fr kolonnā (~350px+) persona-galva pārklājas ar sev-badge. Pilna platuma rindai: banneris `grid-column: 1/-1` + sloti zem tā.
 - **CSS specifika koplietotos blokos:** `.prv2-summary p` (0,1,1) uzvar jaunu vienas klases selektoru — krāsu/stila overrides koplietotiem blokiem raksta `parent p.class` formā.
-- **`.brief-hero` 100vw full-bleed** ietver ritjoslas platumu → ~5px h-scroll. ATRISINĀTS 2026-07-29: `html { overflow-x: clip }` (`assets/style.css`) nogriež pārkari, nesalaužot sticky pozicionēšanu. Jaunam 100vw blokam pārkare vairs neizlaužas — bet `overflow-x: clip` uz `html` nenoņem, citādi tā atgriežas.
 - Kanoniskā breakpoint skala 600/768/900 dokumentēta pie `:root` (`assets/style.css`); vēsturiskos 480/560/640/700 migrē tikai pieskaroties komponentei.
 - **Ievadlauku `font-size` skārienierīcēs neietekmē** — `@media (pointer: coarse)` tur visus `input/select/textarea` `max(16px, 1rem)` ar `!important` (mazāk = iOS pietuvina lapu un neatgriež). Sīkāks teksts lauka klasē strādā tikai datorā; ar `user-scalable=no` šo NElabo.
 

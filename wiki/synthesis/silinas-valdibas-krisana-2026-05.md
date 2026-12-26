@@ -1,6 +1,9 @@
 ---
 title: "Septiņu dienu kaskāde: kā droni Latgalē noveda pie Siliņas valdības krišanas"
 description: 7.05 drošības incidents pārvērtās par 14.05 demisiju, atklājot trīs paralēlas spriedzes — drošības, koalīcijas un korupcijas — kas vienlaikus saplūda Latvijas valdībā
+lead: "7. maijā Latgalē ielidoja droni, 14. maijā premjere demisionēja. Pa vidu saplūda trīs spriedzes: drošības, koalīcijas un korupcijas."
+cover:
+  crop: [655, 155, 1200, 505]
 politicians: [silina, spruds, krauze, suvajevs, braze, ainars-slesers, indriksone, smiltens, zeltits, puce, kols, dombrava, augulis, staķis, kleinbergs, andrejs-judins, rokpelnis, jurevics, nenaseva, kozlovskis]
 topics: [koalicija-un-partijas, aizsardziba-un-drosiba, korupcija-un-knab]
 created: 2026-05-14

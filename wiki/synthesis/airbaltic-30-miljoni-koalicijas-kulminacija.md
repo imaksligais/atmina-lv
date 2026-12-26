@@ -1,6 +1,7 @@
 ---
 title: "airBaltic aizdevums: kā 30 miljoni gandrīz izjauca koalīciju"
 description: Siliņas ultimāts, Kleinberga publiskā apsūdzība par ZZS spiedienu, sadrumstalota opozīcija un Valaiņa personiskā pretruna par aviokompānijas glābšanu (labots 2026-09-06)
+lead: "Siliņas ultimāts, Kleinberga publiskā apsūdzība par ZZS spiedienu, sadrumstalota opozīcija un Valaiņa personiskā pretruna par aviokompānijas glābšanu."
 politicians: [silina, valainis, svinka, kulbergs, staķis, augulis, rokpelnis, pupols, rajevskis, mezals]
 topics: [airBaltic, koalicija-un-partijas, valsts-kapitalsabiedribas]
 created: 2026-04-22

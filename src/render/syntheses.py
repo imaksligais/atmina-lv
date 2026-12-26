@@ -25,7 +25,7 @@ from typing import Any
 import markdown
 from jinja2 import Environment
 
-from src.image_variants import variant_filename
+from src.render.article_cover import cover_context, parse_cover
 from src.render._common import (
     BASE_URL,
     WIKI_DIR,
@@ -247,6 +247,7 @@ def _load_syntheses(atmina_dir: Path = Path("output/atmina")) -> list[dict[str, 
             # TOC only when there are ≥3 h2 headings (short pages don't warrant
             # a "Saturs" block); template gates on truthiness.
             "toc": toc if len(toc) >= 3 else [],
+            "cover": parse_cover(md_file.name, fm),
             "image_filename": img_name if has_image else None,
             "image_light_filename": img_light_name if has_light else None,
             "og_image_version": fm.get("og_image_version"),
@@ -339,26 +340,18 @@ def render_syntheses(
             "title": syn["title"],
             "date": syn["created"],
             "type_label": "Sintēze",
+            "lead": (syn.get("cover") or {}).get("lead") or syn.get("description", ""),
         }
         if syn.get("description"):
             post_ctx["description"] = syn["description"]
             post_ctx["preview"] = syn["description"]
         if syn.get("image_filename"):
             post_ctx["image_filename"] = syn["image_filename"]
-            # Hero attēls = -hero.webp variants (nevis raw PNG ~600 KB); og
-            # bloks blog-post.html.j2 atsevišķi ņem -og.jpg no image_dir.
-            post_ctx["image_src"] = (
-                f"../images/synthesis/"
-                f"{variant_filename(syn['image_filename'], 'hero')}"
+            post_ctx["image_dir"] = "synthesis"  # og bloks ņem -og.jpg no šī kataloga
+            post_ctx["cover"] = cover_context(
+                syn.get("cover"), syn["image_filename"], syn.get("image_light_filename"),
+                atmina_dir / "images" / "synthesis", "../images/synthesis",
             )
-            post_ctx["image_dir"] = "synthesis"
-            if syn.get("image_light_filename"):
-                # Gaišās tēmas hero dvīnis — blog-post.html.j2 renderē abus
-                # <img> ar theme-img-* klasēm (rāda CSS pēc data-theme).
-                post_ctx["image_light_src"] = (
-                    f"../images/synthesis/"
-                    f"{variant_filename(syn['image_light_filename'], 'hero')}"
-                )
             # Optional cache-bust query param on og:image URL — set via
             # frontmatter `og_image_version: "2"` when social platforms
             # (Twitter, Facebook) have a stale "no image" cache entry

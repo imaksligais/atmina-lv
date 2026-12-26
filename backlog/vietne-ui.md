@@ -32,7 +32,7 @@ Pabeigtais darbs — trīs fāzes, sākumlapas pārveide un visi commit heši �
 
 - **Dizaina parāda paliekas:** font-size/line-height TOKENIZĀCIJA (apzināti atlikta — simtiem deklarāciju, mazs redzamais ieguvums); vēsturiskie breakpointi 480/560/640/700 (dokumentēti pie :root, migrē tikai pieskaroties komponentei).
 - **A11y paliekas (no 2. fāzes):** nav `aria-label="Galvenā izvēlne"` prasa `_CHROME_SPECS` regex paplašināšanu `<nav class="nav"[^>]*>` (`src/render/_assets.py`, simbols `_CHROME_SPECS`; backward-compatible — vajag operatora svētību frozen-regex maiņai; ieteikums 2026-12-08: jā); zinas/pretrunas feed-item virsraksti; skip-link + typeahead nav uz curated lapām (nav sgv1.js → plain GET fallback, apzināti pieņemts).
-- **Atlikums no 2026-11-25 pārskata** (`docs/audits/2026-11-25-projekta-un-dizaina-review.md`): viens dublēts `<title>` starp `vietas/` un `politiki/` (LDDK; 2026-12-25), S. `.brief-hero` `100vw` ir apzināts — pārkari nogriež `html { overflow-x: clip }`.
+- **Atlikums no 2026-11-25 pārskata** (`docs/audits/2026-11-25-projekta-un-dizaina-review.md`): viens dublēts `<title>` starp `vietas/` un `politiki/` (LDDK; 2026-12-25),
 - **Operatora jautājums:** `blog.html` nesaista neviena lapa, un tie paši 276 pārskati ir `analizes.html`. Ieteikums: izņemt no sitemap, failu paturēt vecajām ārējām saitēm (`_redirects` avots nedrīkst beigties ar `.html`).
 
 ### [OPEN] Profilu UI parāds — sintēzes ports, Bloks 3, UX tier 3

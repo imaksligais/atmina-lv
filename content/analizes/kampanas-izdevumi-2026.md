@@ -1,6 +1,10 @@
 ---
 title: "No 2 līdz 28 eiro uz balsi: cik saraksti iztērēja Saeimas vēlēšanu kampaņā"
 description: "14 saraksti 2026. gada Saeimas vēlēšanu kampaņā iztērēja 5,04 milj. €. Salikām kopā KNAB deklarācijas un CVK rezultātus: kurš iztērēja visvairāk uz vienu balsi un kur nauda aizgāja."
+cover:
+  layout: wide
+  crop: [72, 234, 1528, 868]
+  crop_mob: [60, 436, 1020, 2430]
 date: "2026-12-25"
 as_of: "2026-12-25"
 kind: atradums

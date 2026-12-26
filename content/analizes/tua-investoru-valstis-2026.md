@@ -1,6 +1,10 @@
 ---
 title: "410 cilvēki un 50 uzņēmumi: ko Uzņēmumu reģistrs rāda par 50 000 € investoriem"
 description: "Izlasījām Uzņēmumu reģistra izrakstus visiem 50 uzņēmumiem, kuros vismaz trim cilvēkiem katram pieder daļas tieši par 50 000 € vai 100 000 €. Kam redzama ārvalstu pase, no kurām valstīm, kad viņi ienāca un kā šie uzņēmumi ir veidoti."
+lead: "Izlasījām izrakstus 50 uzņēmumiem, kuros vismaz trim cilvēkiem katram pieder daļas tieši par 50 000 € vai 100 000 €. Ārvalstu pase redzama 165 no 410 investoriem."
+cover:
+  layout: side
+  crop: [700, 110, 1545, 840]
 date: "2026-10-19"
 kind: atradums
 politicians: []

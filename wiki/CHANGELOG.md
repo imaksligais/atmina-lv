@@ -6,6 +6,12 @@
 
 Skaitlis bez vaicājuma nav skaitlis: ja ieraksts nes skaitli, tajā pašā rindā stāv arī tā izcelsme.
 
+## 2026-12-26 — Raksta galva: virsraksts, ievads un vāks vienā ekrānā
+- Operators: vāks aizņēma visu pirmo ekrānu 26 analīžu, atradumu un sintēžu lapās; pēc paraugiem «zīmējumā dīvainas brīvās vietas», grafikā «divi uzraksti viens pēc otra» → uzlabotajam «jā». Zīmējums tagad tikpat augsts kā teksts blakus, datu vākam lapā izgriezts logo un virsraksts.
+- Jauni frontmatter lauki `lead` un `cover` (`src/render/article_cover.py`); noteikumi: `ui-conventions.md` § Raksta galva. Tests: `test_article_cover.py` (aizstāj `test_atradums_mob_cover.py`).
+- `lead` maina atraduma failu, tāpēc 14 lapām (11 atradumi, 3 analīzes) pirms deploy vajadzēja jaunu `approve_publish.py` apstiprinājumu.
+- Trīs sintēzēs NA bija nosaukta par koalīcijas partneri 2026. gada martā–maijā (valdībā bija JV, PRO, ZZS); izlabots ar «Labojums» piezīmi. Pagātnes statusu ņem no `coalition_at()`, ne no šodienas.
+
 ## 2026-12-25 (3) — Dienas pārskats datorā: ziņas pilnā platumā, pretruna pirms skaitļiem
 - Operators pēc bildēm izvēlējās B: attēla dienā «Vēl šajā dienā» iet pilnā platumā zem teksta un attēla, balsojuma dienā paliek kreisajā kolonnā. Pretrunas stāv pirms «Visvairāk runāja», balsojuma paraksts virs pusloka. Noteikumi: `ui-conventions.md` § Dienas pārskata lapa.
 - Pirmā punkta ievads vairs neatkārto «Galveno tēzi» (`.claude/agents/brief-writer.md` 27. punkts); attiecas uz nākamajiem pārskatiem. Tests: `test_daily_page_through_the_real_renderer`.

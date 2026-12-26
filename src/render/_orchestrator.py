@@ -65,6 +65,7 @@ from src.render._common import (
 )
 from src.render._common import og_render
 from src.render._common.text import word_truncate
+from src.render.article_cover import keep_units
 from src.render.analyses import _draft_analysis_image_stems, _load_analyses, render_analyses
 from src.render.bills import _fetch_bills, render_bills, render_bills_index
 from src.render.blog import _fetch_blog_posts, _fetch_context_notes, render_blog
@@ -244,6 +245,7 @@ def _make_env() -> Environment:
     env.filters["lv_plural"] = _lv_plural
     env.filters["lv_money"] = _lv_money
     env.filters["lv_number"] = _lv_number
+    env.filters["keep_units"] = keep_units
     env.filters["salience_label"] = _salience_label
     env.filters["lv_after_gap"] = lv_after_gap
     # Griež pie vārda robežas, viens «…», bez «,…» (Jinja `truncate` ar

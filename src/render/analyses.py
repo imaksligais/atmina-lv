@@ -29,7 +29,7 @@ from urllib.parse import urlsplit
 import markdown
 from jinja2 import Environment
 
-from src.image_variants import variant_filename
+from src.render.article_cover import cover_context, parse_cover
 from src.render._common import (
     BASE_URL,
     CONTENT_DIR,
@@ -150,7 +150,8 @@ def _draft_analysis_image_stems(articles_dir: Path | None = None) -> frozenset[s
             raise ValueError(f"{path.name}: invalid frontmatter")
         refs = _ImageReferences()
         refs.feed(markdown.markdown(body, extensions=["tables", "fenced_code", "md_in_html"]))
-        refs.urls.extend(fm[key] for key in ("image", "image_light") if fm.get(key))
+        cover = fm.get("cover") if isinstance(fm.get("cover"), dict) else {}
+        refs.urls.extend(u for u in (fm.get("image"), fm.get("image_light"), cover.get("image")) if u)
         stems[bool(fm.get("draft"))].update(
             Path(urlsplit(url).path).stem for url in refs.urls if urlsplit(url).path)
     return frozenset(stems[True] - stems[False])
@@ -231,6 +232,7 @@ def _load_analyses(*, articles_dir: Path | None = None, include_drafts: bool = F
             "tags": fm.get("tags", []),
             "url": f"analizes/{md_file.stem}.html",
             "content_html": content_html,
+            "cover": parse_cover(md_file.name, fm),
             "image_filename": image_filename,
             "image_light_filename": image_light_filename,
             "og": _parse_og_facts(md_file.name, fm.get("og")) if kind == "atradums" else None,
@@ -327,31 +329,16 @@ def render_analyses(
             "type_label": "Atradums" if is_atradums else "Tematiskā analīze",
             # blog-post.html.j2 og:description lasa post.preview.
             "preview": analysis["description"],
+            "lead": (analysis.get("cover") or {}).get("lead") or analysis["description"],
         }
         if analysis.get("image_filename"):
             post_ctx["image_filename"] = analysis["image_filename"]
-            # Hero = -hero.webp variants; image_dir="analizes" nodrošina, ka
-            # blog-post.html.j2 og bloks ņem -og.jpg no pareizā kataloga
-            # (bez tā tas noklusēti rādīja uz images/briefs/, kur faila nav).
-            post_ctx["image_src"] = (
-                f"../images/analizes/"
-                f"{variant_filename(analysis['image_filename'], 'hero')}"
+            post_ctx["image_dir"] = "analizes"  # og bloks ņem -og.jpg no šī kataloga
+            post_ctx["cover"] = cover_context(
+                analysis.get("cover"), analysis["image_filename"],
+                analysis.get("image_light_filename"),
+                atmina_dir / "images" / "analizes", "../images/analizes",
             )
-            post_ctx["image_dir"] = "analizes"
-            if analysis.get("image_light_filename"):
-                # Gaišās tēmas hero dvīnis — blog-post.html.j2 renderē abus
-                # <img> ar theme-img-* klasēm (paterns kā syntheses.py).
-                post_ctx["image_light_src"] = (
-                    f"../images/analizes/"
-                    f"{variant_filename(analysis['image_light_filename'], 'hero')}"
-                )
-            else:
-                # Šaurais vāks (<stem>-mob.png) telefonā: 16:9 hero 390 px
-                # platumā ir nesalasāms (avoti ~3 px). Pilnais PNG, ne
-                # -mob-hero.webp — tas ir iekļauts 1280×720 kastē (374 px plats).
-                mob = f"{analysis['image_filename'].rsplit('.', 1)[0]}-mob.png"
-                if (atmina_dir / "images" / "analizes" / mob).exists():
-                    post_ctx["image_mob_src"] = f"../images/analizes/{mob}"
         if is_atradums:
             # Atradumam — mūsu sepijas kartīte, ne apgriezta shēma (-og.jpg).
             post_ctx["og_image_url"], job = atradums_og_job(og_tpl, analysis, atmina_dir)

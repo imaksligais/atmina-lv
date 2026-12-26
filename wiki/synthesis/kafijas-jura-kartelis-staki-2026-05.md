@@ -1,12 +1,17 @@
 ---
 title: "Kafijas automātu \"Jura\" kartelis: KP sods un Staķa pastarpinātā līdzdalība"
 description: "KP 2026-05-07 piemēro 512 100 eiro sodu trijiem kafijas automātu \"Jura\" izplatītājiem par cenu sarunāšanu 2020-09-20 līdz 2025-02-05; 23 535 eiro daļa attiecas uz \"Innocent Pro\", kuras pastarpināts līdzīpašnieks ir EP deputāts Mārtiņš Staķis (Progresīvie)."
+lead: "Konkurences padome sodīja trīs kafijas automātu «Jura» izplatītājus. No 512 100 eiro soda 23 535 eiro ir «Innocent Pro», kura pastarpināts līdzīpašnieks ir EP deputāts Mārtiņš Staķis (Progresīvie)."
+cover:
+  crop: [32, 30, 1342, 736]
 politicians: [martins-stakis, juris-puce, krisjanis-klavins]
 topics: [tieslietas, koalicija-un-partijas]
 created: 2026-05-08
 ---
 
 # Kafijas automātu "Jura" kartelis: KP sods un Staķa pastarpinātā līdzdalība
+
+> **Labojums 2026-12-26.** Sākotnējā versija NA un AS nosauca par koalīcijas partneriem. 2026. gada maija sākumā valdību veidoja JV, Progresīvie un ZZS, bet NA un AS bija opozīcijā.
 
 ## Konteksts
 
@@ -66,7 +71,7 @@ Pēc paša "Innocent Pro" skaidrojuma "Jura" kafijas automāti veidoja tikai **1
 
 ## Politiskā reakcija publiskajā telpā
 
-Līdz 2026. gada 8. maija rītam politisko reakciju ainavu raksturo asimetrija: **publiski reaģējuši galvenokārt opozicionāri komentētāji un viena opozīcijas partijas balss**, savukārt koalīcijas partneri (Jaunā Vienotība, Nacionālā apvienība, Zaļo un Zemnieku savienība, Apvienotais saraksts) un Staķa paša partija Progresīvie nav publicējuši oficiālu pozīciju.
+Līdz 2026. gada 8. maija rītam politisko reakciju ainavu raksturo asimetrija: **publiski reaģējuši galvenokārt opozicionāri komentētāji un viena opozīcijas partijas balss**, savukārt koalīcijas partneri (Jaunā Vienotība, Zaļo un Zemnieku savienība), opozīcijas frakcijas Nacionālā apvienība un Apvienotais saraksts un Staķa paša partija Progresīvie nav publicējuši oficiālu pozīciju.
 
 Reģistrētās X reakcijas:
 
@@ -80,7 +85,7 @@ Reģistrētās X reakcijas:
 
 Reakciju ainava trīs aspektos atšķiras no parastas politiskās debates:
 
-1. **Pirmie reaģētāji ir komentētāji, ne partijas līderi.** Dombrava (NA, koalīcijas partneris), Šlesers (LPV) un Smiltēns (AS) — balsis, kas pēdējās dienās bija izteikti aktīvas par Sprūda demisijas pieprasījumu — pirmajās 24 stundās par "Jura" karteli nav publicējušas pozīciju. Vienīgais reģistrētais politiķa komentārs nāca no Pūces (Latvijas attīstībai).
+1. **Pirmie reaģētāji ir komentētāji, ne partijas līderi.** Dombrava (NA, opozīcija), Šlesers (LPV) un Smiltēns (AS) — balsis, kas pēdējās dienās bija izteikti aktīvas par Sprūda demisijas pieprasījumu — pirmajās 24 stundās par "Jura" karteli nav publicējušas pozīciju. Vienīgais reģistrētais politiķa komentārs nāca no Pūces (Latvijas attīstībai).
 
 2. **Argumentācijas līnija ir ētiska, ne juridiska.** Pūces izteikums par "ētikas standartiem" un Kļuciņa retoriskie jautājumi par "negodīgu ceļu" virza diskusiju uz Progresīvo partijas pašprezentācijas un faktiskās darbības attiecību — ne uz konkrētu KP procesa juridisko detalizāciju.
 

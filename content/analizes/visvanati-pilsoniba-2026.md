@@ -1,6 +1,7 @@
 ---
 title: "Divas Saeimas pilsonības vienai ģimenei: ko rāda publiskie reģistri?"
 description: "Saeima 2023. un 2026. gadā ar atsevišķiem likumiem atzina par Latvijas pilsoņiem uzņēmēju Kananu Višvanatu un viņa sievu. Pieci fakti no Saeimas dokumentiem, Uzņēmumu reģistra un VID datiem un tas, uz ko šie dati neatbild."
+lead: "Saeima 2023. gadā ar likumu atzina par Latvijas pilsoni uzņēmēju Kananu Višvanatu, 2026. gadā — viņa sievu, bet viņas likumu pēc nedēļas atcēla. Ko rāda publiskie dati un uz ko tie neatbild."
 date: "2026-10-17"
 kind: atradums
 politicians: []

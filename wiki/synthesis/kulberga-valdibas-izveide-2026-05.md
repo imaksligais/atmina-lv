@@ -1,6 +1,7 @@
 ---
 title: "No vakuuma līdz Kulberga valdībai: kā četrpadsmit dienās izpildvaru pārņēma opozīcija"
 description: "14.05 demisija → 28.05 apstiprinājums. Apvienotais saraksts no lielākās opozīcijas partijas kļūst par premjera partiju, Jaunā Vienotība — par vienu no četriem koalīcijas partneriem; bet aizsardzību pārņem tieši tas pulkvedis, kura noraidīšana valdību gāza, un kokrūpnieku ēna pāriet jaunajai koalīcijai."
+lead: "Divās nedēļās pēc Siliņas demisijas Apvienotais saraksts no lielākās opozīcijas partijas kļuva par premjera partiju, bet Jaunā Vienotība — par vienu no četriem koalīcijas partneriem."
 politicians: [kulbergs, silina, smiltens, valainis, augulis, kols, dombrava, indriksone, suvajevs, mezals, smits, puce, rinkevics, daugavietis]
 topics: [koalicija-un-partijas, aizsardziba-un-drosiba, velesanas, korupcija-un-knab]
 created: 2026-05-29

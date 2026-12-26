@@ -1,6 +1,7 @@
 ---
 title: "Reforma pirms 1. septembra: kur saduras eksāmeni, finansēšana un valdības atbildība"
 description: NA vadītā Izglītības ministrija augustā piedāvā mainīt eksāmenus, vērtēšanu un skolu finansēšanu jau no jaunā mācību gada, bet koalīcija bremzē tempu. Tiesību aktu projekti rāda, ka skaļākais strīda punkts — dabaszinību eksāmens — jau ir izlemts pērn, ka sabiedrības līdzdalība atslēgta steidzamības dēļ un ka finansēšanas grozījumus nesaskaņoja pati Finanšu ministrija.
+lead: "NA vadītā Izglītības ministrija augustā piedāvā mainīt eksāmenus, vērtēšanu un skolu finansēšanu jau no jaunā mācību gada, bet koalīcija bremzē tempu."
 politicians: [ilze-indriksone, andris-kulbergs, arvils-aseradens, ceslavs-batna, juris-puce]
 topics: [izglitiba, budzets-un-finanses, koalicija-un-partijas]
 created: 2026-08-15

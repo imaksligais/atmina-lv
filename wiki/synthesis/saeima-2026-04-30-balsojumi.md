@@ -1,6 +1,9 @@
 ---
 title: "Saeimas 30. aprīļa sēde: koalīcijas plaisas un pensiju mozaīka"
-description: 37 balsojumi atklāj NA-JV plaisu par MK budžeta iniciatīvu, JV nevienprātību par 2. pensiju līmeni, ZZS lauku frakcijas pretestību sprostu olu aizliegumam un Stabilitātei deputātu izolētu opozīciju aizsardzības likumiem
+description: Apskatītie 37 balsojumi rāda, ka JV un ZZS dažādi balsoja par 2. pensiju līmeni un sprostu olu aizliegumu, NA kopā ar pārējo opozīciju neatbalstīja valdības budžeta grozījumu, bet Stabilitātei deputāti vieni paši iebilda aizsardzības likumiem
+lead: "Apskatītie 37 balsojumi rāda, kur koalīcijā šķīrās JV un ZZS, piemēram, par 2. pensiju līmeni un sprostu olu aizliegumu. Valdības budžeta grozījumu neatbalstīja neviena opozīcijas frakcija."
+cover:
+  crop: [30, 28, 1345, 738]
 politicians: [silina, ainars-slesers, mierina, jencitis, liepina, edmunds-zivtins, brakovska, dinevics, kutris, rokpelnis, augulis, gintere, jakovins, kozlovska, vucans, culkova, jefimijs-klementjevs, marcenko-jodko, sruogis, kirsteins, celapiters]
 topics: [koalicija-un-partijas, budzets-un-finanses, sociala-politika, valsts-parvalde]
 created: 2026-04-30
@@ -8,13 +11,15 @@ created: 2026-04-30
 
 # Saeimas 30. aprīļa sēde: koalīcijas plaisas un pensiju mozaīka
 
+> **Labojums 2026-12-26.** Sākotnējā versija NA nosauca par koalīcijas partneri un tās balsojumus skaidroja kā plaisu koalīcijā. Tā bija kļūda: 2026. gada 30. aprīlī valdību veidoja JV, Progresīvie un ZZS, bet NA bija opozīcijā. Pārrakstīta 1. sadaļa, NA pieminējumi 5. sadaļā un sadaļā «Saistīti balsojumi», kā arī 1. secinājums un raksta apraksts; 2. sadaļā precizēts, kā balsoja JV, Progresīvie un ZZS. Precizēts arī, ka 37 ir apskatīto, nevis visu sēdes balsojumu skaits.
+
 ## Konteksts
 
-2026\. gada 30. aprīļa Saeimas sēdē notika **37 balsojumi** par 36 likumprojektiem un paziņojumiem. Pēc kopējā rezultāta tā ir rutīnas darba diena — 33 balsojumi pieņemti, tikai 4 noraidīti. Bet individuālo balsojumu sadalījums atklāj sešas atšķirīgas politiskas līnijas, ko kopējais skaita rezultāts noslēpj.
+2026\. gada 30. aprīļa Saeimas sēdē apskatīti **37 balsojumi** par 36 likumprojektiem un paziņojumiem. Pēc kopējā rezultāta tā ir rutīnas darba diena — 33 balsojumi pieņemti, tikai 4 noraidīti. Bet individuālo balsojumu sadalījums atklāj sešas atšķirīgas politiskas līnijas, ko kopējais skaita rezultāts noslēpj.
 
 Šajā sintēzē apskatām tos sešus signālus, kas pirmsvēlēšanu kontekstā (Saeimas vēlēšanas 2026. gada rudenī) ir nozīmīgāki par balsojumu rezultātiem.
 
-## 1. Koalīcijas plaisa par MK budžeta grozījumu (1319/Lp14)
+## 1. MK budžeta grozījums bez opozīcijas frakciju atbalsta (1319/Lp14)
 
 **Balsojums:** [50/28/7](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/738FB049C4580A4CC2258DEA000AF978?OpenDocument), pieņemts.
 
@@ -31,9 +36,9 @@ Frakciju sadalījums:
 | AS | 0 | 10 | 0 | 0 |
 | LPV | 0 | 7 | 0 | 0 |
 
-**Nacionālā apvienība — koalīcijas partneris — nedeva nevienu balsi PAR.** No 10 NA deputātiem 7 atturējās, 2 balsoja PRET un 1 nebalsoja. MK iniciatīva izgāja cauri tikai pateicoties JV (24/24) plus PRO un ZZS — pavisam 50 balsis.
+**Neviena opozīcijas frakcija nedeva nevienu balsi PAR.** AS (10) un LPV (7) balsoja PRET, bet Nacionālajā apvienībā 7 deputāti atturējās, 2 balsoja PRET un 1 nebalsoja. MK iniciatīvu pieņēma ar 50 balsīm: 45 no koalīcijas (JV 24, ZZS 13, PRO 8) un 5 no deputātiem ārpus frakcijām.
 
-Tā ir spilgta atklāta koalīcijas iekšējās disciplīnas plaisa par fiskāli politisku jautājumu. Vai NA atturēšanās ir formāls protests, vai materiāls kursa iebildums — šobrīd no balsojuma vien nav nosakāms. Bet 0/10 PAR no koalīcijas partnera ir signāls, kas Ministru kabinetam pirms nākamā budžeta cikla nevar palikt nepamanīts.
+Koalīcija šajā balsojumā bija vienota. NA izvēlējās mīkstāku formu nekā AS un LPV; kāpēc tā vairākumā atturējās, no balsojuma vien nav nosakāms.
 
 ## 2. Pensiju mozaīka — trīs iniciatīvas vienā dienā
 
@@ -51,7 +56,9 @@ Centrālais elements ir **JV pozīcija — atšķirīga katrai iniciatīvai**:
 - **LPV pensiju iniciatīvai** JV: 14 atturas, 10 pret, 0 par
 - **Stabilitātei pensiju iniciatīvai** JV: 0 atturas, **24 pret**, 0 par
 
-Stabilitātei iniciatīva ir vienīgā pensiju iniciatīva, ko JV monolīti noraidīja (24/24 PRET) — pārējās tika "ielaistas" komisijās ar atturēšanos. Vienlaikus arī PRO un ZZS Stabilitātei iniciatīvai balsoja PRET vai atturējās, kamēr NA un LPV iniciatīvām JV un PRO atturējās bez tieša PRET.
+Stabilitātei iniciatīva ir vienīgā pensiju iniciatīva, ko JV monolīti noraidīja (24/24 PRET) — pārējās tika "ielaistas" komisijās ar atturēšanos. Arī PRO un ZZS Stabilitātei iniciatīvai pārsvarā balsoja PRET vai atturējās, kamēr NA un LPV iniciatīvām JV un PRO vairākumā atturējās.
+
+**Šeit koalīcija šķīrās.** NA iniciatīvu atbalstīja 7 ZZS deputāti, LPV iniciatīvu — 6, bet neviens JV un PRO deputāts nebalsoja PAR.
 
 Šī asimetrija norāda uz divām lietām:
 
@@ -104,7 +111,7 @@ Saeimas frakciju struktūrā šie deputāti šobrīd ir **ārpus jebkuras frakci
 
 **Balsojums:** [41/10/35](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/D0FFDFA363347072C2258DEA000AF9A7?OpenDocument), noraidīts.
 
-LPV iesniegtais PVN grozījums tika noraidīts ar nestandarta tehniku — koalīcija nelietoja tiešu PRET balsi, bet **35 deputāti atturējās**, kas faktiski nogalināja iniciatīvu, neradot tiešu konfrontācijas momentu.
+LPV iesniegtais PVN grozījums tika noraidīts ar nestandarta tehniku — koalīcija pārsvarā nebalsoja PRET, bet **35 deputāti atturējās**, kas faktiski nogalināja iniciatīvu, neradot tiešu konfrontācijas momentu.
 
 | Frakcija | Par | Pret | Atturas |
 |---|---:|---:|---:|
@@ -117,7 +124,7 @@ LPV iesniegtais PVN grozījums tika noraidīts ar nestandarta tehniku — koalī
 
 Tā ir klasiska koalīcijas blokēšanas tehnika — atturēšanās ļauj formāli izvairīties no "pret nodokļu samazinājumu pilsoņiem" naratīva, vienlaikus nodrošinot, ka iniciatīva nekādu virzību nedabū. Šādu situāciju tipiski redzam, kad opozīcijas iniciatīva ir politiski populāra (PVN samazinājumi), bet koalīcijas budžeta plānojumam nepieņemama.
 
-NA visi 10 deputāti balsoja PAR LPV iniciatīvu — kas papildina koalīcijas iekšējās plaisas signālu no #1.
+Visi balsojušie AS, LPV un NA deputāti bija PAR. No koalīcijas iniciatīvu atbalstīja trīs ZZS deputāti.
 
 ## 6. 12 240 pilsoņu kolektīvais iesniegums par virsstundām (972/Lm14)
 
@@ -138,11 +145,11 @@ Papildus iepriekš apspriestajiem politiski svarīgākajiem balsojumiem sēdē n
 - **Par "Rail Baltica" projekta vadību (123/P14):** [40/47](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/F8D216ABAD8B118CC2258DEA000AFA1D?OpenDocument) — opozīcija (AS+LPV+NA+ārpusfrakcijas) PAR, koalīcija (JV+PRO+ZZS) PRET
 - **Par ministrijas publiskajiem iepirkumiem IT jomā (121/P14):** 41/48 — identiska koalīcijas-opozīcijas struktūra
 
-Abos gadījumos NA balsoja kopā ar opozīciju pret koalīciju — papildinot #1 un #5 NA-koalīcijas plaisas raksta dokumentāciju. Četri balsojumi (1319, 1329, 121, 123) vienā dienā, kuros NA pilnīgi vai daļēji ir opozīcijā savai koalīcijai, ir pamatots signāls par attiecību saspringumu pirms 2026. gada rudens.
+Abos gadījumos AS, LPV un NA balsoja vienoti PAR.
 
 ## Secinājumi
 
-1. **NA-JV koalīcijas plaisa ir aktīva un dokumentējama.** 30. aprīlī NA četros atsevišķos balsojumos (1319 budžets, 1329 PVN, 121 IT, 123 Rail Baltica) balsoja kopā ar opozīciju vai atturējās pretēji JV. Tas nav nejaušība, bet konsekvents raksts.
+1. **Koalīcijā šķīrās JV un ZZS.** Par NA un LPV pensiju iniciatīvām un par sprostu olu aizliegumu daļa ZZS deputātu balsoja citādi nekā JV. NA bija opozīcijā un četros balsojumos (1319 budžets, 1329 PVN, 121 IT, 123 Rail Baltica) kopā ar AS un LPV koalīcijas nostāju neatbalstīja.
 
 2. **JV iekšienē nav vienotas pozīcijas par 2PL reformu.** Atturēšanās diapazons 14–19 deputātiem trīs atsevišķos pensiju balsojumos uzrāda, ka pirms reālas 2PL reformas pieņemšanas JV būs vajadzīgas iekšējas debates.
 

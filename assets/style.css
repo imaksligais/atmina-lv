@@ -278,9 +278,8 @@ html[data-theme="light"] {
 
 /* Reset & Base */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-/* overflow-x: clip nogriež .brief-hero 100vw full-bleed ~5px pārkari
-   (100vw ietver vertikālo ritjoslu), kas citādi rada horizontālu lapas
-   ritjoslu katrā brief/sintēzes lapā. clip (ne hidden) nesalauž
+/* overflow-x: clip nogriež nejaušu pārkari, kas citādi rada horizontālu
+   lapas ritjoslu. clip (ne hidden) nesalauž
    position:sticky un neievieš jaunu ritināšanas kontekstu. */
 html { overflow-x: clip; text-wrap: pretty; }
 /* Gluda ritināšana tikai tiem, kas nav ieslēguši «samazināt kustību». */
@@ -2529,9 +2528,10 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   padding: 0.15rem 0.4rem;
   border-radius: 4px;
   font-size: 0.85em;
+  overflow-wrap: anywhere; /* garš git hešs telefonā izgāja ārpus lapas */
 }
 .post-content pre { background: var(--surface2); padding: 1rem; border-radius: var(--radius); overflow-x: auto; margin: 1rem 0; }
-.post-content pre code { background: none; padding: 0; }
+.post-content pre code { background: none; padding: 0; overflow-wrap: normal; }
 .post-content hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
 .post-content strong { color: var(--text); }
 
@@ -4381,32 +4381,6 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 
 /* ===== Featured images ===== */
 
-/* Blog post full-bleed hero */
-.brief-hero {
-  margin: 0 0 2rem 0;
-  width: 100vw;
-  position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  max-width: none;
-  background: var(--surface2);
-}
-.brief-hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-/* Atraduma šaurais vāks (<picture> ar -mob.png): telefonā rāda visu attēlu
-   tā paša augstumā, nevis apgriež 16:9 kastē. 700px = <source media>. */
-@media (max-width: 700px) {
-  .brief-hero--mob { aspect-ratio: auto; }
-  .brief-hero--mob img { height: auto; }
-}
 .brief-content {
   max-width: 900px;
   margin: 0 auto;
@@ -4424,34 +4398,86 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 }
 .brief-back:hover { color: var(--accent); }
 
-.brief-pagehead {
-  padding: 0 0 1.25rem;
-  margin: 0 0 2rem;
-  border-bottom: 1px solid var(--border-soft);
-}
-.brief-pagehead-meta {
+/* Raksta galva (blog-post.html.j2 + src/render/article_cover.py, 2026-12-26):
+   fill = attēls tikpat augsts kā teksts blakus; side = datu grafiks blakus
+   tekstam; wide = datu grafiks zem ievada. Datu grafiku nekad neapgriež. */
+.brief-content:has(> .art-head) { max-width: 1080px; padding-block-start: 1.25rem; }
+/* Teksta sleja 760 px; tabulas un attēli iet visā satura platumā. */
+.brief-content > .art-head ~ .post-content { font-size: 1.0625rem; }
+.brief-content > .art-head ~ .post-content > :where(p:not(:has(img)), blockquote, aside, section, details, .claim-list) { max-inline-size: 47.5rem; }
+.brief-content > .art-head ~ .post-content > :where(ul, ol) { max-inline-size: 46rem; }
+.art-head { margin-block-end: 2rem; }
+.art-meta {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 0.625rem;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: var(--tap-target);
   color: var(--text-muted);
-  margin-bottom: 14px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
-.brief-pagehead-kicker { color: var(--accent); }
-.brief-pagehead-sep { opacity: 0.5; }
-.brief-pagehead-date { font-variant-numeric: tabular-nums; }
-.brief-pagehead-title {
-  font-family: var(--serif);
-  font-size: 2.5rem;
-  font-weight: 500;
-  letter-spacing: -0.8px;
-  line-height: 1.15;
+.art-meta .brief-back {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--tap-target);
   margin: 0;
-  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-@media (max-width: 700px) {
-  .brief-pagehead-title { font-size: 1.875rem; letter-spacing: -0.5px; }
+.art-title {
+  margin: 0 0 1.25rem;
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 1.2rem + 3vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.art-lead { margin: 0; font-family: var(--serif); font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
+.art-fig { margin: 1.25rem 0 0; }
+.art-pic img { display: block; inline-size: 100%; block-size: auto; }
+/* Datu grafika fons ir gaišs arī tumšajā tēmā: tur vajag malu, lai teksts nesākas uz pašas robežas. */
+html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { padding: 1rem; background: #f8f3e9; }
+.art-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-block-start: 0.6rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.art-zoom {
+  min-block-size: var(--tap-target);
+  margin-block: -0.75rem;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.art-zoom[hidden] { display: none; }
+@media (min-width: 900px) {
+  .art-lead { font-size: 1.1875rem; }
+  .art-head:is(.art-head--fill, .art-head--side) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 3rem;
+  }
+  :is(.art-head--fill, .art-head--side) .art-meta { grid-column: 1 / -1; }
+  :is(.art-head--fill, .art-head--side) .art-title { font-size: 2.5rem; }
+  :is(.art-head--fill, .art-head--side) .art-fig { grid-area: 2 / 2 / span 2; margin: 0; }
+  .art-head--fill .art-pic { position: relative; block-size: 100%; min-block-size: 350px; }
+  .art-head--fill .art-pic img { position: absolute; inset: 0; block-size: 100%; object-fit: cover; }
+  .art-head--wide .art-title { margin-block-end: 0.9rem; }
+  .art-head--wide .art-fig { margin-block-start: 1.5rem; }
 }
 
 .brief-footer-sep {

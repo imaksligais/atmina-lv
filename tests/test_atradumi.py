@@ -387,15 +387,15 @@ def test_static_analysis_shows_its_as_of_date_and_live_one_does_not(
     tmp_path, monkeypatch, fixture_db, analizes_dir
 ):
     """Verdikts 19: statiska analīze bez datuma izskatās pēc dzīvas (`vad-2026`
-    klase). Frontmatter `as_of` → galvenē «Stāvoklis uz DD.MM.YYYY»; lapa bez
+    klase). Frontmatter `as_of` → galvenē «stāvoklis uz DD.MM.YYYY»; lapa bez
     tā (dzīvā) šo rindu nerāda."""
     _write(analizes_dir, "stat", kind=None, body="Teksts.\n", extra_fm="as_of: 2026-04-08")
     _write(analizes_dir, "dziva", kind=None, body="Teksts.\n")
     out = _render_site(tmp_path, monkeypatch, fixture_db, only={"analizes"})
     stat = (out / "analizes" / "stat.html").read_text(encoding="utf-8")
     dziva = (out / "analizes" / "dziva.html").read_text(encoding="utf-8")
-    assert "Stāvoklis uz 08.04.2026" in stat
-    assert "Stāvoklis uz" not in dziva
+    assert "stāvoklis uz 08.04.2026" in stat
+    assert "stāvoklis uz" not in dziva.lower()
 
 
 def test_standalone_curated_pages_show_their_frontmatter_as_of():

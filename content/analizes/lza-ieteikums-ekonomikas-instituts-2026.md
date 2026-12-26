@@ -1,6 +1,12 @@
 ---
 title: "Kas sagatavoja ziņas LZA ieteikumam? Viens uzņēmums, trīs lomas"
 description: "LZA prezidents Ivars Kalviņš raksta, ka ieteikums piešķirt pilsonību Divjai Kananai Višvanatai balstījās uz SIA «LZA Ekonomikas institūts» sniegtajām ziņām. Šo uzņēmumu vada Kanana Višvanata darījumu partnere Ņina Linde, tā padomi — LZA ģenerālsekretāre Baiba Rivža, un Uzņēmumu reģistrā par padomes locekli kopš 2024. gada ierakstīts arī Kanans Višvanats."
+lead: "LZA prezidents raksta, ka ieteikums par Divjas Kananas Višvanatas pilsonību balstījās uz SIA «LZA Ekonomikas institūts» ziņām. Uzņēmumu vada Kanana Višvanata darījumu partnere Ņina Linde."
+cover:
+  layout: side
+  crop: [568, 124, 1550, 868]
+  crop_mob: [50, 395, 1030, 2050]
+  note: "Mēs neapgalvojam, ka kāds pārkāpis likumu."
 date: "2026-10-24"
 draft: false
 kind: atradums

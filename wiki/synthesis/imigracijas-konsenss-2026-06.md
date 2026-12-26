@@ -1,6 +1,9 @@
 ---
 title: "Imigrācija: kā nacionālā bloka karogjautājums kļuva par starppartiju konsensu"
 description: Maijā imigrācijas ierobežošana ir NA un ASL signāltēma; jūnija sākumā ES Atgriešanas regula un Imigrācijas likuma finiša taisne savieno JV, AS un NA vienā līnijā — dalījuma līnija pārvietojas no "vai ierobežot" uz "cik tālu".
+lead: "Maijā imigrācijas ierobežošana bija NA un ASL signāltēma. Jūnija sākumā tai pievienojās arī JV un AS politiķi: strīds vairs nebija par to, vai ierobežot, bet cik tālu iet."
+cover:
+  crop: [22, 16, 1354, 752]
 politicians: [janis-dombrava, andris-velps, inese-vaidere, reinis-poznaks, rihards-kols, raimonds-bergmanis, edgars-rinkevics, andris-kulbergs, ilze-indriksone, edvards-ratnieks, edvarts-krusts, ansis-pupols, dace-lindberga, edvins-snore]
 topics: [imigracija, koalicija-un-partijas]
 created: 2026-06-03

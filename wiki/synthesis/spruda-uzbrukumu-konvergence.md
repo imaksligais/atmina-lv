@@ -1,12 +1,17 @@
 ---
 title: "Sprūda portfelis kā daudzpartiju uzbrukumu konverģences punkts"
-description: 14 reģistrētas spriedzes pret aizsardzības ministru piecu nedēļu laikā — koalīcijas partneri, opozīcija un komentētāji vienlaikus uzbrūk vienam ministram trīs slāņos (politika, pārvalde, personība)
+description: 14 reģistrētas spriedzes pret aizsardzības ministru piecu nedēļu laikā — opozīcija un komentētāji vienlaikus uzbrūk vienam ministram trīs slāņos (politika, pārvalde, personība)
+lead: "No 2026. gada 28. marta līdz 30. aprīlim reģistrējām 14 spriedzes, kas skar toreizējo aizsardzības ministru Andri Sprūdu. Izteikumu autori ir vienpadsmit politiķi un komentētāji."
+cover:
+  image: spruda-uzbrukumu-konvergence-lapa.png
 politicians: [andris-spruds, krisjanis-klavins, karlis-serzants, raivis-zeltits, juris-puce, lato-lapsa, eriks-stendzenieks, alvis-hermanis, maris-mezals, janis-dombrava, baiba-braze, evika-silina, andris-suvajevs]
 topics: [aizsardziba-un-drosiba, koalicija-un-partijas, velesanas]
 created: 2026-04-30
 ---
 
 # Sprūda portfelis kā daudzpartiju uzbrukumu konverģences punkts
+
+> **Labojums 2026-12-26.** Sākotnējā versija NA nosauca par koalīcijas partneri. Tā bija kļūda: 2026. gada martā un aprīlī valdību veidoja JV, Progresīvie un ZZS, bet NA bija opozīcijā. Izlabots raksta apraksts, tabula un rindkopa zem tās, sadaļa «Kāpēc tieši aizsardzības portfelis?» un 3. secinājums. Izlabots arī neuzticības balsojuma datums: tas notika 1. aprīlī, nevis 9. aprīlī.
 
 ## Konteksts
 
@@ -25,10 +30,10 @@ Galvenie uzbrucēji un viņu partejiskā pozīcija:
 | **Raivis Zeltīts** | Austošā Saule Latvijai (ASL) | 1 | 2026-04-30 |
 | **Juris Pūce** | Latvijas attīstībai | 1 | 2026-04-30 |
 | **Māris Mežals** | Latvija Pirmajā Vietā | 1 | 2026-04-11 |
-| **Jānis Dombrava** | Nacionālā apvienība (koalīcija) | 1 | 2026-03-28 |
+| **Jānis Dombrava** | Nacionālā apvienība (opozīcija) | 1 | 2026-03-28 |
 | **Baiba Braže** | Jaunā Vienotība (koalīcija) | 1 | 2026-03-28 |
 
-Šis saraksts šķērso opozīciju (LPV, ASL, LA), koalīcijas partnerus (NA, daļēji JV) un ārpusparlamentāros komentētājus (Lapsa, Hermanis, Kļaviņš, Seržants, Kļuciņš).
+Šajā sarakstā ir Saeimas opozīcija (LPV, NA), partijas bez savas frakcijas Saeimā (ASL, LA), viena koalīcijas ministre (Braže, JV; viņas izteikums ir tikai netieša pretruna) un komentētāji (Lapsa, Hermanis, Kļaviņš, Seržants, Kļuciņš).
 
 ## Hronoloģija
 
@@ -36,8 +41,8 @@ Galvenie uzbrucēji un viņu partejiskā pozīcija:
 |---|---|---|
 | 28.03. | **Braže (JV)**: "Kara draudu nav" — vienlaikus Sprūds tērē miljardus aizsardzībai. Koalīcijas iekšējās retorikas pretruna ([nra.lv](https://nra.lv/politika/517412-baiba-braze-kara-draudu-nav-cinas-par-cilveku-pratiem.htm)) | Politika |
 | 28.03. | **Dombrava (NA)**: pieprasa Sprūda demisiju par neadekvātu reakciju uz dronu incidentu ([x.com](https://x.com/janisdombrava/status/2037498980364370385)) | Politika |
+| 01.04. | **Saeimas balsojums** — LPV iesniegtais neuzticības balsojums Sprūdam noraidīts (50 pret, 43 par). Koalīcija (Siliņa, Šuvajevs) viņu aizstāv ([lsm.lv](https://www.lsm.lv/raksts/zinas/latvija/01.04.2026-saeima-noraida-opozicijas-prasito-aizsardzibas-mi)) | Politika |
 | 09.04. | **Hermanis (MMN)**: "Neuzticētos esošajam aizsardzības ministram, premjerei un virspavēlniekam bērnu drošību" ([nra.lv](https://nra.lv/viedokli/alvis-hermanis/517638-plans.htm)) | Personība |
-| 09.04. | **Saeimas balsojums** — LPV iesniegtais neuzticības balsojums Sprūdam noraidīts (50 pret, 43 par). Koalīcija (Siliņa, Šuvajevs) viņu aizstāv ([lsm.lv](https://www.lsm.lv/raksts/zinas/latvija/01.04.2026-saeima-noraida-opozicijas-prasito-aizsardzibas-mi)) | Politika |
 | 11.04. | **Mežals (LPV)**: kritizē "neskaidru komunikāciju par dronu notriekšanas politiku" ([x.com](https://x.com/maris_mezals/status/2042278673663889772)) | Politika |
 | 11.04. | **Lapsa**: kritizē iepirkumu politiku — "dārgas konservbundžas, modernajam karam nederīgs ekipējums" ([x.com](https://x.com/Lato_Lapsa/status/2042938544985891138)) | Pārvalde |
 | 22.04. | **AM valsts sekretāra Aivara Puriņa atlūgums** — Sprūds to pieņem un izsludina atklātu konkursu | Pārvalde |
@@ -115,7 +120,7 @@ Tiešu atbilžu uz uzbrukumiem atsevišķā kanālā nav. Sprūda atbilde uz uzb
 
 ## Kāpēc tieši aizsardzības portfelis?
 
-Šīs uzbrukumu kampaņas dziļākais signāls ir, ka **aizsardzība kā tēma šobrīd ir vienīgais portfelis, kur opozīcijas, koalīcijas partneru un komentētāju balsis sakrīt vienā kritikas līnijā**. Citos portfeļos (veselība, izglītība, ekonomika) opozīcijas pozīcijas šķiet sadalītākas pa partejiskām asīm.
+Šīs uzbrukumu kampaņas dziļākais signāls ir, ka **aizsardzība kā tēma šobrīd ir vienīgais portfelis, kur opozīcijas un komentētāju balsis sakrīt vienā kritikas līnijā**. Citos portfeļos (veselība, izglītība, ekonomika) opozīcijas pozīcijas šķiet sadalītākas pa partejiskām asīm.
 
 Trīs hipotēzes par šo konverģenci:
 
@@ -133,11 +138,11 @@ Iespējams, visas trīs hipotēzes vienlaikus ir daļēji pareizas. Nākamais p�
 
 2. **Personīgais slānis ir jauns un riskantāks elements**. Lapsas "Kremļa aģents" (22.04.), Kļaviņa pieprasījums publicēt Krievijas uzturēšanos (30.04.) — pāreja no politikas uz personu ir saturīgi atšķirīga no pārvaldes kritikas. Ja šis slānis attīstās par konkrētiem juridiskiem soļiem (KNAB iesniegums, izmeklēšanas komisija), tas pārveidos visa stāsta dinamiku.
 
-3. **Koalīcijas iekšējās saskaņas plaisas redzamas**. Bražes 28.03. izteikums ("kara draudu nav"), Dombravas 28.03. demisijas pieprasījums (NA — koalīcija) nav vienkārši opozīcijas kritika. Tās ir atklātas iekšējās plaisas. Saeimas balsojums 09.04. (50:43) parādīja, ka koalīcija aizstāv Sprūdu, bet saskaņa nav vienprātīga.
+3. **Koalīcija Sprūdu aizstāvēja, un kritika nāca no opozīcijas, ārpusparlamenta partijām un komentētājiem**. Demisiju 28.03. pieprasīja Dombrava (NA, opozīcija). Vienīgā koalīcijas balss sarakstā ir Bražes 28.03. izteikums ("kara draudu nav"), kas Sprūdu tieši nekritizē. Neuzticības balsojumu 01.04. noraidīja ar 50 balsīm pret 43; NA balsoja par neuzticību.
 
 4. **Sprūda atbildes stratēģija ir riskanta**. Atbildot tikai ar pozitīvu politikas formulējumu (jauni iepirkumi, partnerības) un nereaģējot uz konkrētām uzbrukumu līnijām, Sprūds atstāj naratīva veidošanu uzbrucējiem. Tas var darboties, ja viņa pozīcijas pieaug saturīgi (kas pierādās — 30+ pozīcijas 90 dienās), bet zaudē pret retorisku spiedienu, ja personīgais slānis neapsīkst.
 
-5. **Nākamais pārbaudes punkts**. Augstākajā līmenī — vai Saeimā parādīsies oficiāls pieprasījums par Sprūda ārvalstu saitēm (Kļaviņa pieprasījumam līdzīgs procesuālais formāts). Vidējā līmenī — vai Pūce un Zeltīts (no atšķirīgām opozīcijas partijām) sāks koordinētus jautājumus par AM darbību. Zemākajā līmenī — vai Lapsas "Kremļa aģents" naratīvs izplatīsies citos mediju kanālos ārpus X.
+5. **Nākamais pārbaudes punkts**. Augstākajā līmenī — vai Saeimā parādīsies oficiāls pieprasījums par Sprūda ārvalstu saitēm (Kļaviņa pieprasījumam līdzīgs procesuālais formāts). Vidējā līmenī — vai Pūce un Zeltīts (no atšķirīgām ārpusparlamenta partijām) sāks koordinētus jautājumus par AM darbību. Zemākajā līmenī — vai Lapsas "Kremļa aģents" naratīvs izplatīsies citos mediju kanālos ārpus X.
 
 ## Saistītās pretrunas
 
@@ -151,5 +156,5 @@ Iespējams, visas trīs hipotēzes vienlaikus ir daļēji pareizas. Nākamais p�
 - 30+ Sprūda pozīciju ierakstiem (topic = aizsardzība, droni, ārpolitika, ES politika; 2026-02-01 līdz 2026-04-30)
 - 14 political_tensions ierakstiem ar target_pid = 16 (laika periods 2026-03-28 līdz 2026-04-30)
 - 14+ claim ierakstiem no opozīcijas un komentētājiem, kuros stance min Sprūdu vai aizsardzības ministru
-- Saeimas 09.04.2026 balsojuma par neuzticību (50:43)
+- Saeimas 01.04.2026 balsojuma par neuzticību (50:43)
 - 4 context_notes par AM tēmu (2026-04-21, 2026-04-23, 2026-04-25, 2026-04-30)

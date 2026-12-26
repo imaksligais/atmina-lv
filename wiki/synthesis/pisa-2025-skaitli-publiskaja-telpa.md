@@ -1,6 +1,7 @@
 ---
 title: "PISA 2025: kas notiek ar skaitli, kamēr tas nonāk no pētījuma līdz tvītam"
 description: 8. septembrī OECD publicēja PISA 2025 rezultātus, un nākamajā dienā tie kļuva par priekšvēlēšanu argumentu. Šī lapa neseko strīdam par izglītības politiku, bet pašiem skaitļiem. No četriem pārbaudītajiem apgalvojumiem viens iztur pārbaudi, vienam neprecīza ir atsauce uz ministri, viens ir apgriezts otrādi, un vienā blakus stāv divu dažādu pētījuma ciklu dati.
+lead: "Dienu pēc publicēšanas PISA 2025 rezultāti kļuva par priekšvēlēšanu argumentu. No četriem pārbaudītajiem apgalvojumiem viens iztur pārbaudi, pārējos ir neprecizitātes vai kļūdas."
 politicians: [juris-puce, guntars-vitols, andris-kulbergs, ilze-indriksone, latvijas-darba-deveju-konfederacija]
 topics: [izglitiba]
 created: 2026-09-10

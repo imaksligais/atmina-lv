@@ -1,6 +1,11 @@
 ---
 title: "Mākslīgā intelekta centrs: 19 mēneši, 416 000 eiro, divas direktores"
 description: "Valsts Mākslīgā intelekta centram līdz 2026. gada 15. jūlijam izmaksājusi 416 000 eiro, daļu no tiem — no Nacionālo bruņoto spēku uzturēšanas apakšprogrammas. Dibināšanā 2025. gadā toreizējā premjere Siliņa teica: «Būsim tie, kas iet soli priekšā citiem». 2026. gada 1. novembrī VARAM ministrs Tavars teica: «kapacitāte absolūti šobrīd nevelk»."
+lead: "Valsts līdz 2026. gada 15. jūlijam centram izmaksāja 416 000 eiro. Novembrī VARAM ministrs Tavars teica: «kapacitāte absolūti šobrīd nevelk»."
+cover:
+  layout: wide
+  crop: [60, 280, 1550, 868]
+  crop_mob: [50, 345, 1030, 1760]
 date: "2026-11-02"
 kind: atradums
 politicians: [evika-silina, inga-berzina, daiga-mierina, andris-spruds, inese-libina-egnere, zanda-kalnina-lukasevica, olegs-burovs, edgars-tavars, edgars-rinkevics]

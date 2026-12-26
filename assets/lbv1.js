@@ -9,7 +9,7 @@
 // pārslēdz starp fit un otru režīmu.
 (function () {
   var MIN_SIZE = 200; // mazākas bildes (ikonas) netiek palielinātas
-  var imgs = document.querySelectorAll('.post-content img');
+  var imgs = document.querySelectorAll('.post-content img, :is(.art-head--side, .art-head--wide) .art-pic img');
   if (!imgs.length || typeof HTMLDialogElement !== 'function') return;
 
   var dialog, scroller, big, caption, trigger, fitScale = 1;
@@ -80,6 +80,12 @@
     img.setAttribute('role', 'button');
     img.setAttribute('aria-label', 'Palielināt attēlu' + (img.alt ? ': ' + img.alt : ''));
     img.addEventListener('click', function () { open(img); });
+    var fig = img.closest('.art-fig');
+    var zoom = fig && fig.querySelector('.art-zoom');
+    if (zoom) {
+      zoom.hidden = false;
+      zoom.addEventListener('click', function () { open(img); });
+    }
     img.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();

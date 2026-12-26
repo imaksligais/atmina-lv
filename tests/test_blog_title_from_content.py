@@ -106,7 +106,8 @@ def _render(post: dict) -> str:
     env = _make_env()
     env.globals["assets_version"] = "test"
     return env.get_template("blog-post.html.j2").render(
-        post=post,
+        post={**post, "image_filename": "x.png",
+              "cover": {"layout": "fill", "src": "x.webp", "width": 1280, "height": 720}},
         content_html="<p>Saturs.</p>",
         toc=None,
         prev_post=None,
@@ -138,7 +139,7 @@ def test_corrected_content_headline_beats_stored_visual_brief_json():
         in html
     )
     assert (
-        '<h1 class="brief-pagehead-title">Koalīcija atkāpjas no budžeta griezuma</h1>'
+        '<h1 class="art-title">Koalīcija atkāpjas no budžeta griezuma</h1>'
         in html
     )
     assert 'alt="Koalīcija atkāpjas no budžeta griezuma"' in html

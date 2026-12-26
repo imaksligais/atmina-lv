@@ -1,6 +1,11 @@
 ---
 title: "Mediju atbalsta fonda līgumi 2023.–2026. gadā: ko dati rāda par politiķu teikto"
 description: "Divās Mediju atbalsta fonda programmās četros gados noslēgti 402 līgumi par 16,45 milj. €. Salīdzinājām SIF līgumu sarakstus ar Māra Mežala, Ivara Āboliņa un Aivja Ceriņa teikto."
+cover:
+  layout: wide
+  crop: [72, 264, 1528, 868]
+  crop_mob: [50, 570, 1030, 2160]
+  note: "Līgumcenas, nevis izmaksātā nauda."
 date: "2026-12-02"
 as_of: "2026-12-02"
 kind: atradums

@@ -1,6 +1,12 @@
 ---
 title: "Uzturēšanās atļauja par 50 000 €: ko saka S-Baltic portāls un ko rāda reģistri"
 description: "Gerald Hoppstaedter vadītās SIA «S-BALTIC» portāls euresidencies.com piedāvā ārzemniekiem palīdzību iegūt Latvijas uzturēšanās atļauju par 50 000 € ieguldījumu. Vēl 2026. gada 24. oktobrī portāls rakstīja, ka uzņēmums ir licencēts, strādā kopš 2011. gada un palīdzējis vairāk nekā 500 ģimenēm. Uzņēmumu reģistrā tas ierakstīts 2013. gadā, un viena no portālā 24. oktobrī norādītajām adresēm bija Zinātņu akadēmijas ēka, kur reģistrēts Ņinas Lindes vadītais institūts."
+lead: "2026. gada 24. oktobrī portāls euresidencies.com rakstīja, ka uzņēmums dibināts 2011. gadā. Portālu uztur SIA «S-BALTIC», kas Uzņēmumu reģistrā ierakstīta 2013. gadā."
+cover:
+  layout: side
+  crop: [568, 40, 1552, 890]
+  crop_mob: [50, 440, 1030, 2500]
+  note: "Mēs neapgalvojam, ka kāds ieguldījums ir fiktīvs vai kāda atļauja izsniegta nepamatoti."
 date: "2026-10-24"
 draft: false
 kind: atradums

@@ -1,6 +1,7 @@
 ---
 title: "Amatpersonas un valsts finansētās biedrības: ko rāda deklarāciju un maksājumu sasaiste"
 description: "Sasaistījām 2 095 amatpersonu deklarācijas ar 76 819 valsts budžeta maksājumu rindām biedrībām. 165 pārklājumi, no kuriem lielākā daļa izrādās nevainīgi — un tieši tas padara redzamus divus kanālus, kuros ministrijas rīcības brīvība ir īsta, un sešus gadījumus, kuros amats, nauda un lēmumu vara atrodas tuvu cits citam."
+lead: "Salīdzinājām 2 095 amatpersonu deklarācijas ar valsts maksājumiem biedrībām. No 165 pārklājumiem izceļam sešus, kuros amats, nauda un lēmumu vara ir tuvu. Pārkāpumu tas nepierāda."
 date: "2026-08-12"
 as_of: "2026-11-27"
 tags: ["NVO", "deklarācijas", "interešu konflikts", "Valsts kase", "SIF", "caurskatāmība"]

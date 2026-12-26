@@ -1,6 +1,12 @@
 ---
 title: "Par ko pilsonība? Septiņi apgalvojumi Saeimai un ko rāda reģistri"
 description: "Saeima 2023. gadā atzina Kananu Višvanatu par Latvijas pilsoni. Likumprojekta anotācijā bija septiņi apgalvojumi par viņa darbu. Salīdzinājām tos ar publiskiem reģistriem: viens apstiprinās, divi apstiprinās daļēji, četrus publiskos avotos neatradām. Arī savu izglītību viņš dažādos dokumentos apraksta atšķirīgi."
+lead: "Saeima 2023. gadā atzina Kananu Višvanatu par Latvijas pilsoni. No septiņiem apgalvojumiem par viņa darbu viens apstiprinās, divi — daļēji, četriem apstiprinājumu publiskos avotos neatradām."
+cover:
+  layout: side
+  crop: [570, 42, 1550, 868]
+  crop_mob: [50, 405, 1030, 2370]
+  note: "«Nav atrasts» nenozīmē «nav»: daļa ziņu var nebūt publiska."
 date: "2026-10-23"
 kind: atradums
 politicians: []

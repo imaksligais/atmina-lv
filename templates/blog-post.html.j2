@@ -42,46 +42,40 @@
 
 {% block content %}
 {% set _back_href = back_href|default('../analizes.html') %}
-{% if post.image_filename %}
-<figure class="brief-hero{% if post.image_mob_src and not post.image_light_src %} brief-hero--mob{% endif %}">
-  {% if post.image_light_src %}
-  <img class="theme-img-dark"
-       src="{{ post.image_src|default('../images/briefs/' ~ (post.image_filename|image_variant('hero'))) }}"
-       alt="{{ post.headline or post.title }}"
-       width="1280" height="720"
-       loading="eager">
-  <img class="theme-img-light"
-       src="{{ post.image_light_src }}"
-       alt="{{ post.headline or post.title }}"
-       width="1280" height="720"
-       loading="eager">
-  {% elif post.image_mob_src %}
-  <picture>
-    <source media="(max-width: 700px)" srcset="{{ post.image_mob_src }}">
-    <img src="{{ post.image_src }}"
-         alt="{{ post.headline or post.title }}"
-         width="1280" height="720"
-         loading="eager">
-  </picture>
-  {% else %}
-  <img src="{{ post.image_src|default('../images/briefs/' ~ (post.image_filename|image_variant('hero'))) }}"
-       alt="{{ post.headline or post.title }}"
-       width="1280" height="720"
-       loading="eager">
-  {% endif %}
-</figure>
-{% endif %}
-
+{% set cover = post.cover if post.image_filename else none %}
+{% set _alt = post.headline or post.title %}
 <section class="section brief-content">
-  <a href="{{ _back_href }}" class="brief-back">&larr; Visas analīzes</a>
-
-  <header class="brief-pagehead">
-    <div class="brief-pagehead-meta">
-      <span class="brief-pagehead-kicker">{{ post.type_label }}</span>
-      <span class="brief-pagehead-sep">·</span>
-      <span class="brief-pagehead-date">{% if post.as_of %}Stāvoklis uz {{ post.as_of|lv_date }}{% else %}{{ post.date|lv_date }}{% endif %}</span>
+  {#- Raksta galva (2026-12-26): virsraksts, ievads un vāks vienā blokā; src/render/article_cover.py. #}
+  <header class="art-head{% if cover %} art-head--{{ cover.layout }}{% endif %}">
+    <div class="art-meta">
+      <span>{{ post.type_label }}, {% if post.as_of %}stāvoklis uz {{ post.as_of|lv_date }}{% else %}{{ post.date|lv_date }}{% endif %}</span>
+      <a href="{{ _back_href }}" class="brief-back">Visas analīzes</a>
     </div>
-    <h1 class="brief-pagehead-title">{{ post.display_title or post.title }}</h1>
+    <h1 class="art-title">{{ (post.display_title or post.title)|keep_units }}</h1>
+    {% if post.lead %}<p class="art-lead">{{ post.lead|keep_units }}</p>{% endif %}
+    {% if cover %}
+    <figure class="art-fig">
+      <div class="art-pic">
+      {% if cover.light_src %}
+        <img class="theme-img-dark" src="{{ cover.src }}" alt="{{ _alt }}" width="{{ cover.width }}" height="{{ cover.height }}" loading="eager">
+        <img class="theme-img-light" src="{{ cover.light_src }}" alt="{{ _alt }}" width="{{ cover.width }}" height="{{ cover.height }}" loading="eager">
+      {% elif cover.mob_src %}
+        <picture>
+          <source media="(max-width: 700px)" srcset="{{ cover.mob_src }}" width="{{ cover.mob_width }}" height="{{ cover.mob_height }}">
+          <img src="{{ cover.src }}" alt="{{ _alt }}" width="{{ cover.width }}" height="{{ cover.height }}" loading="eager">
+        </picture>
+      {% else %}
+        <img src="{{ cover.src }}" alt="{{ _alt }}" width="{{ cover.width }}" height="{{ cover.height }}" loading="eager">
+      {% endif %}
+      </div>
+      {% if cover.note or cover.layout == "side" %}
+      <figcaption class="art-cap">
+        {% if cover.note %}<span>{{ cover.note }}</span>{% endif %}
+        {% if cover.layout == "side" %}<button type="button" class="art-zoom" hidden>Palielināt</button>{% endif %}
+      </figcaption>
+      {% endif %}
+    </figure>
+    {% endif %}
   </header>
 
   <style>

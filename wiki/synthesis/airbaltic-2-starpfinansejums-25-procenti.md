@@ -1,6 +1,9 @@
 ---
 title: "airBaltic pēc 30 miljoniem: no valsts aizdevuma līdz 25 % starpfinansējumam"
 description: Otrā daļa — kā aprīļa īstermiņa aizdevums pārtapa Saeimas pilnvarojumā, obligāciju kapitalizācijā un 257 miljonu starpfinansējuma piedāvājumā ar 25 % likmi; kas no aprīļa prognozēm piepildījās un kas paliek atklāts
+lead: "Septembrī airBaltic paziņoja par starpfinansējumu līdz 257 miljoniem ar 25 % gada likmi. Kas mainījies kopš aprīļa aizdevuma, kas no prognozēm piepildījās un kas paliek atklāts."
+cover:
+  crop: [40, 38, 1336, 732]
 politicians: [kulbergs, valainis, svinka, kozlovskis, silina, rokpelnis, augulis, kristaps-kristopans, velps, liepnieks]
 topics: [airBaltic, Budžets un finanses, Valsts kapitālsabiedrības, Koalīcija un partijas]
 created: 2026-09-06

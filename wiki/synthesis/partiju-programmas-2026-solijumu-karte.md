@@ -1,6 +1,7 @@
 ---
 title: "Partiju programmas 2026: solījumu karte"
 description: Visu 14 startējošo sarakstu oficiālās CVK programmas vienā kartē — piecas pilna pārklājuma tēmas, kvantificēto solījumu tabula, četras polarizācijas asis (Krievija, valoda, ģimenes politika, zaļais kurss), lielprojektu skepse un klusēšanas zonas.
+lead: "Visu 14 sarakstu oficiālās programmas vienā kartē: par ko runā visi, ko sola skaitļos, kur viedokļi šķiras un par ko partijas klusē."
 politicians: []
 topics: [koalicija-un-partijas, budzets-un-finanses, aizsardziba-un-drosiba]
 created: 2026-07-08

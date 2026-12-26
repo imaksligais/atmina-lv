@@ -1,6 +1,11 @@
 ---
 title: "Pilsonība ar Saeimas balsojumu: 11 akti 14. Saeimā un kā tos pieņem"
 description: "14. Saeima par pilsonības piešķiršanu konkrētiem cilvēkiem pieņēmusi 11 aktus: 10 atsevišķus likumus un 1 lēmumu par īpašiem nopelniem. Visus likumprojektus iesniedza viena komisija, visus pieņēma steidzami vienā sēdē, un kopš 2025. gada decembra katrā galīgajā balsojumā ir balsis pret vai atturas. Ko rāda Saeimas dati un stenogrammas."
+lead: "14. Saeima pieņēmusi 11 aktus par pilsonību konkrētiem cilvēkiem: 10 likumus un vienu lēmumu. Kopš 2025. gada decembra katrā galīgajā balsojumā kāds ir pret vai atturas."
+cover:
+  layout: wide
+  crop: [60, 182, 1545, 868]
+  crop_mob: [50, 320, 1030, 2700]
 date: "2026-11-01"
 kind: atradums
 politicians: []
