@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (20%), [[topics/velesanas|Vēlēšanas]] (13%), [[topics/valsts-parvalde|Valsts pārvalde]] (11%)
-- **30d:** 38 claims, 1.4× bāzes līnija
+- **30d:** 35 claims, 1.3× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (3 spriedzes), [[persons/guntars-vitols|Guntars Vītols]] (1 spriedze), [[persons/ainars-latkovskis|Ainars Latkovskis]] (1 spriedze)
 <!-- /SYNC-AUTO -->

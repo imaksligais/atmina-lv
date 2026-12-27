@@ -50,7 +50,7 @@ GROUPS = [
     ("analizes.html", ".analysis-feat-date", LV),
     ("analizes.html", ".ctx-date", LV),
     ("blog/*.html", ".bd-meta > span", LV),
-    ("blog/*.html", ".brief-footnav-link", LV),
+    ("blog/*.html", ".bd-next-row [rel] > span", LV),
     ("blog.html", ".blog-entry .date", LV),
     # .blog-entry h2 kopš 2026-11-26 rāda pārskata virsrakstu bez datuma — grupa izņemta.
     ("mediji/*.html", ".recent-date", LV),

@@ -10,16 +10,18 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import src.db  # noqa: E402
-from src.briefs import brief_subject_date, current_routine_day, routine_day_window  # noqa: E402
+from src.briefs import brief_subject_date, current_routine_day, generate_weekly_brief, routine_day_window  # noqa: E402
 from src.db import REVIEW_QUEUE_AGE_DAYS, get_db, open_review_queue  # noqa: E402
 from src.ingest_log import read_ingest_log  # noqa: E402
 from src.lv_style import lint_lv_style_report  # noqa: E402
+from src.render.weekly_brief import weekly_object_problems  # noqa: E402
+from src.weekly_page import PEOPLE, VISUAL, parse_weekly_page  # noqa: E402
 from src.routine import _daily_briefs_for, check_stance_coverage  # noqa: E402
 from src.tools import _validate_brief_structure  # noqa: E402
 from src.wiki_lint import lint_wiki_with_db  # noqa: E402
@@ -169,7 +171,7 @@ def check_claims(db, rep: Report, day: str, w: tuple[str, str], weekly: bool) ->
             f"confidence >= 0.8: {sure}/{today} (robeža > 80 %)")
 
 
-def check_contradictions(db, rep: Report, w: tuple[str, str]) -> None:
+def check_contradictions(db, rep: Report, w: tuple[str, str], period: str) -> None:
     unreviewed = db.execute("""
         SELECT c.id, p.name, c.topic, c.summary, c.severity
         FROM contradictions c JOIN tracked_politicians p ON c.opponent_id = p.id
@@ -198,10 +200,10 @@ def check_contradictions(db, rep: Report, w: tuple[str, str]) -> None:
     day = "detected_at >= ? AND detected_at < ?"  # LV kolonna, BEZ localtime
     total = _count(db, f"SELECT COUNT(*) FROM contradictions WHERE {day}", w)
     done = _count(db, f"SELECT COUNT(*) FROM contradictions WHERE {day} AND reviewed = 1", w)
-    rep.add("B @devils-advocate", total, total - done, "BLOCKED", "rutīnas dienas pretrunas ar reviewed=0")
+    rep.add("B @devils-advocate", total, total - done, "BLOCKED", f"{period} pretrunas ar reviewed=0")
 
 
-def check_tensions(db, rep: Report, w: tuple[str, str]) -> None:
+def check_tensions(db, rep: Report, w: tuple[str, str], period: str) -> None:
     total = _count(db, "SELECT COUNT(*) FROM political_tensions")
     no_source = db.execute("""
         SELECT id, topic, description FROM political_tensions
@@ -233,7 +235,7 @@ def check_tensions(db, rep: Report, w: tuple[str, str]) -> None:
                for kind, rows in (("spriedze", tension_rows), ("piezīme", note_rows))
                for r in rows for p in TIME_PHRASES if p in (r["text"] or "")]
     rep.add("C2 laika apgalvojumi", len(tension_rows) + len(note_rows), len(flagged), "LASI",
-            f"spriedzes: {len(tension_rows)} · piezīmes: {len(note_rows)}", flagged)
+            f"{period} spriedzes: {len(tension_rows)} · piezīmes: {len(note_rows)}", flagged)
 
 
 def check_brief(db, rep: Report, brief, note_type: str, day: str, w: tuple[str, str]) -> None:
@@ -250,8 +252,19 @@ def check_brief(db, rep: Report, brief, note_type: str, day: str, w: tuple[str, 
             problems = [ln[2:] for ln in str(e).splitlines() if ln.startswith("- ")]
         if note_type == "daily_brief" and not re.search(r"^## Galvenais\b", content, re.M):
             problems.append("Trūkst sekcija: ## Galvenais")
+        if note_type == "weekly_brief":
+            problems = list(dict.fromkeys(problems + weekly_object_problems(db, content)))
     rep.add("D pārskats", int(bool(brief)), len(problems), "FAIL",
             f"#{brief['id']} {note_type} · {brief['topic']}" if brief else "", problems, missing)
+
+    if note_type == "weekly_brief" and (page := parse_weekly_page(content)) and page.start:
+        # Skaitļi pret DB tagad: pārrakstīšanās vai pozīcijas, kas ienākušas pēc skeleta.
+        def people(md: str) -> str:
+            return re.split(rf"^## {PEOPLE}\s*$|^## {VISUAL}\s*$", md, flags=re.M)[1].strip()
+
+        same = people(content) == people(generate_weekly_brief(week_start=page.start)) if page.people else False
+        rep.add("D «Visvairāk runāja»", 1, int(not same), "LASI",
+                "sakrīt ar skeletu" if same else "atšķiras no skeleta, ko tagad dod generate_weekly_brief()")
 
     hits = [m[0] for m in CAMPAIGN_PATTERNS.finditer(content)]
     rep.add("E pārskats", int(bool(brief)), len(hits), "FAIL", "kampaņas valoda",
@@ -307,6 +320,7 @@ def main(argv=None) -> int:
     db.execute("PRAGMA query_only = ON")
     try:
         brief, note_type = None, "daily_brief"
+        span, period = None, "rutīnas dienas"
         day = args.day.isoformat() if args.day else None
         if args.note is not None:
             brief = db.execute("SELECT id, topic, content, created_at, note_type FROM context_notes WHERE id = ? "
@@ -319,6 +333,13 @@ def main(argv=None) -> int:
                 if day and day != subject:
                     parser.error(f"#{args.note} ir par {subject}, ne {day}.")
                 day = subject
+            else:
+                # Pārskats sedz visu nedēļu; dienas rindām noklusējums ir tās svētdiena, ne
+                # pirmdienas rīts, kad pārskatu raksta un kurā vēl nav ne pozīciju, ne ielādes.
+                monday = brief_subject_date(brief["topic"], brief["content"], brief["created_at"])
+                sunday = (date.fromisoformat(monday) + timedelta(days=6)).isoformat()
+                span, period = (routine_day_window(monday)[0], routine_day_window(sunday)[1]), "nedēļas"
+                day = day or sunday
         day = day or current_routine_day()
         if args.note is None:
             # Kanoniskais lasītājs: pārskata identitāte ir tā TEMATA diena, nekad
@@ -327,8 +348,8 @@ def main(argv=None) -> int:
         w = routine_day_window(day)
         rep = Report()
         check_claims(db, rep, day, w, note_type == "weekly_brief")
-        check_contradictions(db, rep, w)
-        check_tensions(db, rep, w)
+        check_contradictions(db, rep, span or w, period)
+        check_tensions(db, rep, span or w, period)
         check_brief(db, rep, brief, note_type, day, w)
         check_wiki(rep, day, w)
         check_style(rep, brief)

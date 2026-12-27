@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (29%), [[topics/sociala-politika|Sociālā politika]] (17%), [[topics/valsts-parvalde|Valsts pārvalde]] (11%)
-- **30d:** 16 claims, 4.6× bāzes līnija
-- **Spriedzes:** [[persons/julija-stepanenko|Jūlija Stepaņenko]] (1 spriedze)
+- **30d:** 15 claims, 3.8× bāzes līnija
+- **Spriedzes:** [[persons/julija-stepanenko|Jūlija Stepaņenko]] (1 politikas nostāju konflikts)
 <!-- /SYNC-AUTO -->

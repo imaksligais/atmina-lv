@@ -13,7 +13,7 @@
         {%- if next_post %}<a href="{{ next_post.slug }}.html" aria-label="Nākamais pārskats, {{ next_post.date|lv_date }}" rel="next"><span class="bd-arrow" aria-hidden="true"></span></a>{% endif -%}
       </nav>
     </div>
-    <h1 class="bd-title">{{ post.display_title or post.title }}</h1>
+    <h1 class="bd-title">{{ (post.display_title or post.title)|headline_clauses }}</h1>
   </header>
 
   <div class="post-content">
@@ -23,42 +23,26 @@
   <div id="pol-pop" class="seat-pop pol-pop" popover role="dialog" aria-label="Politiķa kopsavilkums" data-asof="{{ pol_asof }}"></div>
   {%- endif %}
 
-  <div class="bd-share">{{ share_buttons(_share_url, post.headline or post.page_title or post.title) }}</div>
-
-  {% if post.footer %}
-  <p class="brief-footer">
-    <strong>Pamatā:</strong>
-    {{ post.footer.doc_count|lv_number }} {{ post.footer.doc_count|lv_plural("dokuments", "dokumenti") }} ({{ post.footer.web }} web · {{ post.footer.twitter }} X · {{ post.footer.mentions }} {{ post.footer.mentions|lv_plural("pieminējums", "pieminējumi") }}) ·
-    <strong>Pārskatā iekļautās pozīcijas:</strong> {{ post.footer.positions }}
-    {%- if post.footer.votes %} · {{ post.footer.votes }} {{ post.footer.votes|lv_plural("Saeimas balsojums", "Saeimas balsojumi") }}{%- endif %}
-    ·
-    {{ post.footer.contradictions }} {{ post.footer.contradictions|lv_plural("pretruna", "pretrunas") }}
-    <br>
-    <strong>Atjaunots:</strong> {{ post.footer.updated }} (Latvijas laiks)
-  </p>
-  {% endif %}
-
-  {% if latest_analysis %}
-  <a href="../{{ latest_analysis.url }}" class="post-related-analysis">
-    {%- set is_atradums = latest_analysis.kind == 'atradums' %}
-    <span class="post-related-kicker">{% if is_atradums %}Jaunākais atradums{% else %}Jaunākā tematiskā analīze{% endif %}{% if latest_analysis.date %} · {{ latest_analysis.date|lv_date }}{% endif %}</span>
-    <span class="post-related-title">{{ latest_analysis.title }}</span>
-    <span class="post-related-cta">{% if is_atradums %}Lasīt atradumu{% else %}Lasīt analīzi{% endif %} &rarr;</span>
-  </a>
-  {% endif %}
-
-  <div class="brief-footnav">
-    {% if prev_post %}
-    <a href="{{ prev_post.slug }}.html" class="brief-footnav-link">&larr; {{ prev_post.date|lv_date }}</a>
-    {% else %}
-    <span></span>
-    {% endif %}
-    <a href="{{ back_href|default('../analizes.html') }}" class="brief-footnav-link brief-footnav-center">Visas analīzes</a>
-    {% if next_post %}
-    <a href="{{ next_post.slug }}.html" class="brief-footnav-link">{{ next_post.date|lv_date }} &rarr;</a>
-    {% else %}
-    <span></span>
-    {% endif %}
+  <div class="bd-imprint">
+    {%- if post.footer %}{% set f = post.footer %}
+    <p>
+      {{- f.doc_count|lv_plural("Pārskatam izmantots", "Pārskatam izmantoti") }} {{ f.doc_count|lv_number }}&nbsp;{{ f.doc_count|lv_plural("dokuments", "dokumenti") }}:
+      {{ f.web|lv_number }}&nbsp;{{ f.web|lv_plural("ziņu raksts", "ziņu raksti") }}, {{ f.twitter|lv_number }}&nbsp;X&nbsp;{{ f.twitter|lv_plural("ieraksts", "ieraksti") }} un {{ f.mentions|lv_number }}&nbsp;{{ f.mentions|lv_plural("pieminējums", "pieminējumi") }}.
+      {%- if f.votes %} Saeimā {{ f.votes|lv_number }}&nbsp;{{ f.votes|lv_plural("balsojums", "balsojumi") }}.{% endif %} Atjaunots {{ f.updated }}.</p>
+    {%- endif %}
+    <div class="bd-share">{{ share_buttons(_share_url, post.headline or post.page_title or post.title) }}</div>
   </div>
+
+  <nav class="bd-next" aria-labelledby="bd-next-h">
+    <div class="ba-title"><h2 id="bd-next-h">Lasi tālāk</h2><a href="../analizes.html">Visi pārskati</a></div>
+    <div class="bd-next-row">
+      {%- for p, rel, label in ((prev_post, "prev", "Iepriekšējais pārskats"), (next_post, "next", "Nākamais pārskats")) if p %}
+      <a href="{{ p.slug }}.html" rel="{{ rel }}"><span>{{ label }}, {{ p.date|lv_date }}</span><strong>{{ p.display_title or p.title }}</strong></a>
+      {%- endfor %}
+      {%- if latest_analysis %}
+      <a href="../{{ latest_analysis.url }}"><span>{{ "Jaunākais atradums" if latest_analysis.kind == "atradums" else "Jaunākā tematiskā analīze" }}</span><strong>{{ latest_analysis.title }}</strong></a>
+      {%- endif %}
+    </div>
+  </nav>
 </article>
 {% endblock %}

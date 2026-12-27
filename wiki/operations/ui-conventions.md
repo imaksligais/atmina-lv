@@ -32,6 +32,8 @@ Frontend un chrome noteikumi, kas nav acīmredzami no koda. Pārcelts no privāt
 - **Statistika renderē parastajā plūsmā** (kopš 2026-12-19, domēns `statistika`; līdz tam — iesaldēta `curated/`). `finanses.html` tāpat kopš 2026-12-25, domēns `finanses` (KNAB dati).
 - **Pozīcija blakus skaitlim nav faktu pārbaude** (2026-12-19, bloks «Ko saka politiķi»): zem grafika, tikai teksts ar datumu, politiķi, partiju un avotu; bez partijas krāsām, bez atzīmēm, secība pēc datuma, un piezīme to pasaka. Atlases kritērijs vienāds visām partijām — `src/csp/positions.py`.
 
+- **Kājene** (`base.html.j2`, 2026-12-27): zīmols, saites un ikonas vienā rindā, zem tām viens teikums ar aicinājumu ziņot par kļūdu. Virsrakstu bez saites («Metodoloģija») un otru teikumu par MI neliek. Telefonā viss sākas no kreisās malas.
+
 ## Balsojumi (saraksts)
 
 - **Saraksta vienība ir jautājums (dokuments vienā sēdē), ne balsojums** (2026-12-24). Rindu pārstāv lēmuma balsojums, pārējie ir zem tā (T14); lomu dod `votes_matrix.py::vote_kind` pēc motīva. Sadaļas ir pēc iznākuma, un katrā vispirms stāv balsojumi ar lielāko mazākuma pusi — skaitlis, ne «svarīgums». Rindas virsraksts ir kopsavilkuma pirmais teikums, ja tas apraksta tieši šo balsojumu (`headline_length`), citādi likuma nosaukums. Sēde pāri pusnaktij ir viena (`sitting_dates`).
@@ -81,14 +83,30 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 
 ## Dienas pārskata lapa (2026-12-24)
 
-- **Ķermeni saliek `src/render/daily_brief.py` no gatavā HTML; glabātais teksts un publicēšanas hešs nemainās.** Galvenā ziņa → balsojums vai attēls → pārējās ziņas → pretrunas → «Visvairāk runāja» → tēmas un fons; ziņas, tēmas un fons ir `details.brief-row`. Neatpazīta sadaļa vai vecs «Galvenais» formāts paliek, kā rakstīts. Mainot moduli, salīdzini visu pārskatu vārdus un saites pirms un pēc: 2026-12-24 — 261 pārskats, 0 pazudušu saišu.
-- **Pozīciju tabulas šajā lapā nav tabulas:** `_people_positions` tās grupē pa cilvēkiem (seja, vārds, partija, visas viņa pozīcijas). Zemāk aprakstītās «Prozas tabulas» attiecas uz nedēļas pārskatiem, sintēzēm un «Spriedzes» tabulu.
+- **Ķermeni saliek `src/render/daily_brief.py` no gatavā HTML; glabātais teksts un publicēšanas hešs nemainās.** Galvenā ziņa → balsojums vai attēls → pārējās ziņas → pretrunas → «Visvairāk runāja» → «Kas par ko runāja» → no kā tapis un «Lasi tālāk»; ziņas un tēmas ir `details.brief-row`. Neatpazīta sadaļa vai vecs «Galvenais» formāts paliek, kā rakstīts. Mainot moduli, salīdzini visu pārskatu vārdus un saites pirms un pēc: 2026-12-24 — 261 pārskats, 0 pazudušu saišu.
+- **Pozīciju tabulas šajā lapā nav tabulas:** `_positions` un `_people_html` tās grupē pa cilvēkiem (seja, vārds, partija, visas viņa pozīcijas). Zemāk aprakstītās «Prozas tabulas» attiecas uz nedēļas pārskatiem, un sintēzēm.
 - **Balsojuma attēls** = marķieris `<!-- BALSOJUMS: id | teikums -->` (raksta `@brief-writer`, 26. punkts) vai vienīgais saturiskais balsojums, ko citē galvenā ziņa. Vieta bez ieraksta pieder frakcijai tikai tad, ja tās dienas ieraksti dod tieši 100 deputātus. Paraksts stāv virs pusloka, jo balsojums var būt par pretējo virsrakstam (23.12.). Nederīgu marķieri renderis nosauc stderr rindā «[blog] balsojuma attēli».
 - **Atkārtotas avota saites** (`collapse_repeated_sources`, arī nedēļas pārskatos): secīgi teikumi no viena raksta → viena saite aiz pēdējā.
 
 - **Datorā (2026-12-25, operators izvēlējās B):** attēla dienā «Vēl šajā dienā» iet pilnā platumā zem teksta un attēla; balsojuma dienā paliek kreisajā kolonnā, jo tabula ir garāka par tekstu. «Visvairāk runāja» zem attēla neliek: tas ir pozīciju skaits, ne svarīgums.
-- **«Visvairāk runāja»:** divas pilnas tēmas un «+N» (`_topic_line`), nekad pusvārds ar «…». Starp ziņu sarakstu un atbalsta rindu ir viena līnija.
+- **Aizvērta rinda pasaka saturu** (operators 2026-12-27): tēmai sejas un uzvārdi, «Pārējām tēmām» tēmu nosaukumi, fonam bez pozīcijām tā virsraksts. Rindas kārto pēc pozīciju skaita. Cik cilvēku redzams, nosaka platums (`.br-m1`–`.br-m4`), robežas ir `em`.
+- **«Plašāk» vairs nav noklusējums:** fons (`_merge_notes`) un spriedzes (`_merge_tensions`) ir savā tēmā, koalīcija un opozīcija ir saraksta pēdējā rinda. Spriedze ar to pašu runātāju un avotu kā pozīcija kļūst par «→ vārds», jo apraksts to pašu izteikumu atkārtotu; pārējās paliek ar aprakstu. «Plašāk» paliek tikai tam, ko tēmai nevar piesaistīt (vecie formāti). 2026-12-27: 264 pārskati, 11 356 pozīcijas pirms un pēc, no 888 spriedzēm 129 ar aprakstu.
+- **«Visvairāk runāja»:** datorā viena rinda ar sejām, bez tēmām (tās ir tieši zemāk). Starp ziņu sarakstu un atbalsta rindu ir viena līnija.
 - **Pārskatu saraksts `analizes.html` (`.daily-row`):** datums mazs virs virsraksta; telefonā bez apraksta. Atvērti jaunākie mēneši, līdz redzami vismaz 14 pārskati (`_post_months`), pārējie — `details.daily-month`.
+
+## Nedēļas pārskata lapa (2026-12-26)
+
+Veidne `_weekly_page.html.j2`, uzbūve `src/render/weekly_brief.py`, teksta forma `src/weekly_page.py`. Dienas pārskata izskats un komponentes; savs ir tikai `.wk-*` CSS.
+
+- **Viens objekts pie galvenā stāsta** (pretrunas kartīte, puslokis vai skaitļu grafiks) vai neviens; izvēlas rakstītājs ar marķieri. Rindā drīkst būt puslokis.
+- **Vāka paneļi ir stāstu durvis** (operators 2026-12-27: «Ok, bet telefonā vajag visu apakšu uzlabot»). Atvērtā stāsta teksts stāv blakus savam panelim un nosaka attēlu augstumu, pārējie paneļi ir šauras malas ar stāsta virsrakstu (`assets/wkv1.js`, `.wk-book`). Telefonā paneļi ir rindas ar sīkattēlu, galvenais vienmēr atvērts. Objekts zem visiem pilnā platumā.
+- **Blakus mainīga garuma tekstam drīkst stāvēt tikai kaut kas elastīgs** (attēls ar `object-fit`), ne otra teksta sleja: divas līdzsvarotas slejas atšķiras līdz trim rindām, un operators arī 90 px sauc par caurumu. Atvērtās rindās slejas ir bez atstarpēm starp rindkopām (≤ 1 rinda); «Īsumā» un «Ko gaidīt» platumu attiecību rēķina `_split()`.
+- **Paneļu piesaiste stāstiem ir pārskata tekstā** («Paneļi» blokā «Vizuālais brief»), robežas atrod `src/image_variants.py::panel_boxes`. Ja paneļu skaits nesakrīt vai lauka nav, lapa rāda veselu vāku blakus stāstam: nepareizs attēls pie stāsta ir sliktāks.
+- **«Nedēļa punktos»:** viens punkts = viena pozīcija, krāsā nedēļas lielākā tēma no `WEEKLY_STATS`. Skaits nav svarīgums: bez vārdiem «aktīvākie» un «svarīgākie». Telefonā viena diagramma un zem tās dienu saraksts, cilvēki tabulā.
+- **Attēla krēmīgajam fonam ir viegls tonis** (`.wk-pic::after`): lapas krāsā mala nav redzama un izskatās pēc tukšuma.
+- Skaitļu grafika joslas ir vienā krāsā: zaļš un sarkans būtu vērtējums.
+- **Lapā nav:** skaitļu kastīšu, koalīcijas un opozīcijas joslas, krāsainu izmaiņu.
+- **Bultas ved uz blakus nedēļām.** Pārskati līdz 19.–25.10.2026. paliek vecajā veidnē `_weekly_body.html.j2`: tekstā nav, no kā noteikt galveno stāstu, objektu un datumus, un tie apstiprināti tādi.
 
 ## Raksta galva: analīzes, atradumi, sintēzes (2026-12-26, operators)
 
@@ -98,7 +116,21 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 - Tēmu pārim `crop` griež tikai tumšo attēlu (drukas rāmis). `cover.image` = cits fails, ja vākā iezīmēts teksts nav izgriežams.
 - Teksta sleja 760 px, tabulas un attēli satura platumā.
 
+## «Atraduma» lapa rindās (2026-12-27, operators)
+
+- **Lasītājs izvēlas dziļumu:** kopsavilkums un galvenā atruna → katra sadaļa kā aizvērta rinda (skaitlis, virsraksts, atbilde, minūtes) → sadaļas teksts → «Sīkāk un avoti». Rindas pašas ir satura rādītājs, tāpēc «Saturs» un «Īsumā» šajās lapās nav. Ķermeni saliek `src/render/finding_page.py`, izskats `.fp-*` un `.fu-*`.
+- **`<h2>` stāv tieši `<summary>` iekšā, saites — nekad:** rindas avoti ir pirmā rinda aiz atvēršanas. Virsraksta enkuru nemaina; ja sadaļu dala, vecais enkurs paliek kā `<span id>`.
+- **Paslēptajam jābūt atrodamam:** `details` vai `hidden="until-found"`, nekad `display:none`, citādi Ctrl+F un druka to neredz. Bez JS viss ir pieejams.
+- **Saiti uz jebko aizvērtā `details` iekšpusē atver `chrome-v1.js`** visā vietnē.
+- **«Labojumi un papildinājumi» trīs grupās;** labojumi vienmēr vaļā. Galvas saite «Labots un papildināts …» rāda pēdējo satura izmaiņu, ne saišu remontu. `#labojumi` paliek.
+- Grafikam rakstā nav sava logo un virsraksta; telefonam atsevišķs `-mob.png`.
+- Tests: `tests/test_finding_page.py`.
+
 ## Sākumlapa un profils telefonā (2026-12-24)
+
+- **Sākumlapai nav savas augšējās līnijas** (operators 2026-12-27, «dubultsvītra»): zem galvenes jau ir līnija, un no tās pil «Izlej laimi».
+- **Katrs skaitlis vienreiz:** josla «Šonedēļ» un aktīvāko politiķu diagramma izņemta (tās atkārtoja augšu un «Līderu joslu»); jaunākais nedēļas pārskats ir ceturtā kartīte (`dashboard.recent_briefs`). Virs sadaļu virsrakstiem nav otra uzraksta.
+- **Sarakstiem vienāda rinda:** līderi, «Tēmas 14 dienās» un balsojumi bez kastēm, sānu svītrām un krāsainām birkām. Telefonā līderi viens zem otra pa trim, balsojumam zem nosaukuma rezultāts un balsis.
 
 - **Pusloks sākumlapā vienmēr ar parakstu** (`brief_vote_seats`): skaitlis blakus virsrakstam citādi lasās kā balsojums par pašu ziņu, kaut Saeima balsoja par ko citu.
 - **Hero pretrunas kopsavilkumu slēpj tikai tad, ja tas burtiski satur abus citātus un ir virsraksts** (`summary_repeats_quotes`); citādi paliek T1 noteikums (pilns kopsavilkums pirms citātiem). Konteksts paliek vienmēr.
@@ -107,9 +139,18 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 - **Cilne «Saites»: viena rinda = viens cilvēks**, kārtība pēc jaunākā izteikuma, ne skaita. Zīmes forma un krāsa nosauc veidu; kolonna — kurš runā. Izteikumam zem cita cilvēka vārda vienmēr ir runātāja vārds (`lead_by`), citādi tas izskatās pēc viņa teiktā. Cilnes skaitlis = cilvēki. Rindas `id="saites-<pid>"` ir mērķis no `saites.html`.
 - **X ieraksti un ziņas profilā izskatās kā laika līnija** (datums | teksts), ne bēšas kartītes.
 
+## «Par mums» un «Kontakti» (2026-12-27)
+
+- **Viens režģis abām lapām** (`.pg-*` failā `style.css`): divas vienādas slejas, starp sadaļām viena līnija, bez kastēm un ikonām. Galvenes labajā pusē stāv saturs («Kas mēs esam», adrese ar pogu), nevis tukšums.
+- **«Kontakti» sākas ar kļūdas ziņošanu**, jo uz turieni ved kājene: virsraksts, adrese un poga ar iesāktu vēstuli (`mailto:` ar tematu un divām rindām) ir pirmajā ekrānā. Pārējais ir viens saraksts: kas, kurp ved, kāpēc.
+- **Teksta slejas beidzas vienā līnijā** (`.pg-two`, `align-items: last baseline`). Dalījuma vieta ir teikuma sākums veidnē, ne automātiskas slejas (tās pārlauž teikumu). Mainot tekstu, pārbaudi 1280 px, vai slejas ir līdzīgā garumā.
+- **«Sīkāk» rindai ir īss paskaidrojums** (`.pg-hint`), kas aizvērtai rindai pasaka saturu; atverot atbilde stājas tā vietā.
+- Tests: `test_contact_page_starts_with_error_report_and_about_columns_end_together`.
+
 ## Kartītes un saraksti
 
 - **Jauns satura veids izmanto esošās sākumlapas virsmas** (operators 2026-04-22, nedēļas pārskata lēmums): aptaujas, izpētes, dziļās analīzes atšķir ar `type_label` / kickeru esošā režģī; jaunu slotu vai hero pievieno tikai ar operatora piekrišanu — vispirms pajautā. Nedēļas pārskata gadījums: `.claude/agents/weekly-brief-writer.md` § Izvietojums mājaslapā.
+- **Pirmajam blokam zem `.section-head` nav savas augšējās līnijas** (operators 2026-12-26: «kāpēc tur ir dubultsvītra»): virsrakstam līnija jau ir. Kopīgajai `summary::after` bultiņai ir `margin-inline-start: auto`; ja rindā jau ir vērtība ar `margin-left: auto`, bultiņai to noņem, citādi vērtība paliek rindas vidū.
 - **Bez bēšas kastes kastē** (operators 2026-10-21/23: «izskatās lēti»). Saraksta vienums = plakana rinda ar 3 px krāsainu `border-inline-start` + 1 px apakšlīniju (paraugs `.saites-pair-row`, `.prv2-detail-related`); kartīte = viena virsma (`--paper`), daļas atdala līnijas, ne fona toņi (paraugs `.prv2-card`). Dalīšanās = `share_buttons` makro, ne sava poga.
 - **Sākumlapas galva = avīzes galva** (operators 2026-10-23): bez kastes, spīduma un punktu fona — matlīnijas, serif virsraksti, skaitļi kā kolonnas (`subgrid`); statiska taksonomija (tips, datums) ir teksts, pilulas tikai interaktīviem elementiem (meklētājs, ieejas saites).
 

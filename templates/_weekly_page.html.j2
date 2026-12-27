@@ -1,0 +1,29 @@
+{% extends "blog-post.html.j2" %}
+{#- Nedēļas pārskats kopš 2026-12-26. Ķermeni saliek src/render/weekly_brief.py; galva
+    (title, og, jsonld) un skripti nāk no blog-post.html.j2. Apstiprinātais attēls
+    dalās paneļos, kas atver stāstus (assets/wkv1.js), un ir arī og:image. Vecākie pārskati: _weekly_body.html.j2. #}
+{% block content %}
+<article class="section brief-daily brief-weekly">
+  <header class="bd-head">
+    <div class="bd-meta">
+      <span>{{ post.type_label }}, {{ week }}</span>
+      <nav class="bd-days" aria-label="Citas nedēļas">
+        {%- if prev_post %}<a href="{{ prev_post.slug }}.html" aria-label="Iepriekšējā nedēļa, {{ prev_post.date|lv_date }}" rel="prev"><span class="bd-arrow bd-arrow--prev" aria-hidden="true"></span></a>{% endif -%}
+        {%- if next_post %}<a href="{{ next_post.slug }}.html" aria-label="Nākamā nedēļa, {{ next_post.date|lv_date }}" rel="next"><span class="bd-arrow" aria-hidden="true"></span></a>{% endif -%}
+      </nav>
+    </div>
+    <h1 class="bd-title">{{ (post.display_title or post.title)|headline_clauses }}</h1>
+  </header>
+
+  <div class="post-content">
+    {{ content_html | safe }}
+  </div>
+  {%- if pol_asof %}
+  <div id="pol-pop" class="seat-pop pol-pop" popover role="dialog" aria-label="Politiķa kopsavilkums" data-asof="{{ pol_asof }}"></div>
+  {%- endif %}
+</article>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script src="{{ assets_prefix }}assets/wkv1.js?v={{ assets_version }}" defer></script>
+{% endblock %}

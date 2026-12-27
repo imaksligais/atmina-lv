@@ -10,22 +10,22 @@ Pēc darba reģistrē rezultātu ar `".venv/Scripts/python.exe" "scripts/routine
 
 Nedēļas pretrunu pāreja ir `/deep-check` nedēļas aktīvākajiem politiķiem (@contradiction-hunter → @devils-advocate; izdzīvojušie `confirmed=0` operatora pārskatam). Iepriekšējais `src/cross_check.py` pilnais pāru saraksts izņemts 2026-10-01 (operatora verdikts D5): pie 0,80 tas deva 56 871 pāri, ko neviens nevarēja izskatīt.
 
-## 2. Nedēļas pārskats — «Nedēļas stāsti»
+## 2. Nedēļas pārskats
 
 Raksta **pirmdienas rītā** par iepriekšējo nedēļu (pirmdiena–svētdiena). Svētdien tikai dienas pārskats.
 
 ```python
 from src.briefs import generate_weekly_brief
-skeleton = generate_weekly_brief(week_start="YYYY-MM-DD")  # kandidāti + markeri + deterministiski dati + movers SVG
+skeleton = generate_weekly_brief(week_start="YYYY-MM-DD")  # kandidāti + norādes + tabula «Visvairāk runāja»
 ```
 
 Skeletu bagātina `@weekly-brief-writer` aģents (**NE** `@brief-writer` — tas ir daily). Struktūra (kopš 2026-11-01):
 
 - `weekly_story_candidates()` dod kandidātus skeleta komentārā `STORY_CANDIDATES` (pretrunas, frakciju šķelšanās, dienu «Galvenais», tēmu lēcieni, spriedzes, pagājušās nedēļas solījumi, jaunas balsis).
-- Aģents izvēlas 3–5 stāstus (katrs ar savu `## ` virsrakstu, 60–220 vārdi, kopā 700–1 000) un komentāru aizvāc.
-- Tad `## Īsumā` un `## Ko gaidīt` (abas izlaiž, ja nav ko teikt), `## Nedēļa skaitļos` un `## Kas kustējās` (deterministiski, no DB), `## Vizuālais brief`.
-- Validators atsaka glabāt pārskatu ar `STORY_CANDIDATES` vai `<!-- AGENT` komentāru vai ar mazāk nekā 3 stāstiem; vecās formas pārskati paliek derīgi.
-- Dizains: `docs/superpowers/specs/2026-11-01-nedelas-stasti-design.md`; plāns: `docs/superpowers/plans/archive/2026-11-01-nedelas-stasti.md`.
+- Aģents izvēlas vienu galveno stāstu (ievads, 90–130 vārdi, zem tā viena pretrunas kartīte, puslokis vai nekas) un 2–4 «Vēl šonedēļ» stāstus (60–100 vārdi, atveramas rindas). Lauks «Paneļi» blokā «Vizuālais brief» nosauc, kuru stāstu atver katrs vāka panelis; pēc attēla apstiprināšanas pārbaudi, ka secība sakrīt ar attēlu. Tad `## Īsumā` un `## Ko gaidīt` (datumi; abas izlaiž, ja nav ko teikt).
+- Objektu izvēlas ar marķieri `<!-- PRETRUNA: id | … -->`, `<!-- BALSOJUMS: id | … -->` vai bloku `<!-- SKAITĻI: … -->` (skaitļu grafiks, forma rakstītāja norādēs). Glabāšana, `quality_checks.py` un `approve_publish.py` atsaka marķieri, ko lapa nevar parādīt; renderī skaties stderr «nedēļas pārskati jaunajā formā: N; kļūdas: 0».
+- Formas sadalītājs visiem ir `src/weekly_page.py`; lapa `src/render/weekly_brief.py`. Pārskati līdz 14.–20.12.2026. paliek vecajā izskatā un tekstā.
+- Kandidātu dizains: `docs/superpowers/specs/2026-11-01-nedelas-stasti-design.md` § 2.
 
 Saglabā ar:
 
@@ -41,7 +41,7 @@ store_context_note(topic="nedēļas analīze START līdz END", note_type="weekly
 
 **Labojumi un atkārtota pārbaude — kā dienas rutīnā (kopš 2026-11-15).** `/dienas-rutina` noteikumi «QR labojumus piemēro pēc domas» un «Operatoram jautā tikai pēc tīras kārtas» attiecas arī uz nedēļas pārskatu: labojumus pirms piemērošanas redz advisor, `@quality-reviewer` lasa vēlreiz, līdz atradumu ir 0, un operatora jautājumā stāv atradumi pa kārtām. 02.11. un 09.11. bija viena kārta (9 un 13 atradumi), un pārskatu publicēja pēc labojumiem bez atkārtotas pārbaudes. Rakstītāja promptā iedod nedēļas zināmās kļūdas publicētajos dienas pārskatos (jaunākais handoff) — `daily_lead` kandidāta teksts nāk no pārskata, kāds tas publicēts. Nedēļā bez Saeimas balsojumiem atskaitē raksti «balsojumu 0», ne «skaitļi sakrīt».
 
-**Rīki (kopš 2026-11-16).** Vārdus rakstītājs un `@quality-reviewer` skaita ar vienu komandu: `.venv/Scripts/python.exe scripts/weekly_brief_words.py --note <id>` (definīcija `src.briefs.weekly_brief_word_counts`; tikai ziņo, glabāšanu neaptur). QR labojumus piemēro `scripts/apply_brief_fixes.py --note <id> --fixes F.json --tag rN` (dry-run → `--write-rollback` → commit → `--apply`): tas pats atrod pārskatu, nedēļas konteksta piezīmes un spriedzes, un atsaka, ja vecais teksts nav atrasts, labojums ievieš jaunu lint atradumu vai teksts stāv jau publicētā piezīmē. Dienas rakstu pēc labojuma neraksti no jauna.
+**Rīki (kopš 2026-11-16).** Vārdus rakstītājs un `@quality-reviewer` skaita ar vienu komandu: `.venv/Scripts/python.exe scripts/weekly_brief_words.py --note <id>` (definīcija `src.weekly_page.length_report`; tikai ziņo, glabāšanu neaptur). QR labojumus piemēro `scripts/apply_brief_fixes.py --note <id> --fixes F.json --tag rN` (dry-run → `--write-rollback` → commit → `--apply`): tas pats atrod pārskatu, nedēļas konteksta piezīmes un spriedzes, un atsaka, ja vecais teksts nav atrasts, labojums ievieš jaunu lint atradumu vai teksts stāv jau publicētā piezīmē. Dienas rakstu pēc labojuma neraksti no jauna.
 
 Nedēļas pārskatam papildus dienas pārbaudēm: frakciju sadalījums katram citētajam `vote_id` jāņem no `weekly_vote_breakdown(week_start="YYYY-MM-DD")` (`src/briefs.py`), ne no pārstāstījuma (CLAUDE.md T6 „party ≠ faction"); `saeima_votes.summary` satur balsojuma satura aprakstu, ne skaitļus. Izvade grupē balsojumus pa `document_nr`, tāpēc ķēdi izlasi pilnībā (T14); `ārpusfrakciju` ir atsevišķa grupa, un rinda `⚠ NESAKRĪT` nozīmē, ka individuālās balsis nesakrīt ar kopsummām — tādu balsojumu necitē. `@quality-reviewer` salīdzina katru prozā minēto frakciju skaitli ar šo izvadi.
 

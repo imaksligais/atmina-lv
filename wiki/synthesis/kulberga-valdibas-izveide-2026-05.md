@@ -10,9 +10,11 @@ og_image_version: "1"
 
 # No vakuuma līdz Kulberga valdībai: kā četrpadsmit dienās izpildvaru pārņēma opozīcija
 
+> **Labojums 2026-12-27.** Pretrunu apraksti #36 un #37 saskaņoti ar pašreizējiem ierakstiem: abi ir nelielas novirzes, ne strukturālas pretrunas. Sākotnēji rakstījām, ka Smiltēna nosacījums par Siliņas nomaiņu 15. maijā «atkrīt». Avotā tā nav: rakstā par 15. maiju šis nosacījums nav minēts.
+
 ## Konteksts
 
-[Siliņas valdības krišana](https://atmina.lv/sintezes/silinas-valdibas-krisana-2026-05.html) beidzās 2026. gada 14. maija vakarā politiskā vakuumā — premjera nav, koalīcijas nav, pieci konkurējoši piedāvājumi par jaunu valdību. Šī sintēze izseko nākamajām četrpadsmit dienām: no Evikas Siliņas demisijas līdz Andra Kulberga valdības apstiprināšanai Saeimā 28. maijā.
+[Siliņas valdības krišana](https://atmina.lv/sintezes/silinas-valdibas-krisana-2026-05.html) beidzās 2026. gada 14. maija vakarā ar premjeres demisiju: valdība turpināja pildīt pienākumus, un par jaunu valdību bija izskanējuši vairāki piedāvājumi. Šī sintēze izseko nākamajām četrpadsmit dienām: no Evikas Siliņas demisijas līdz Andra Kulberga valdības apstiprināšanai Saeimā 28. maijā.
 
 Stāstam ir trīs asis, kas to padara par vairāk nekā rutīnas valdības maiņu nepilnus piecus mēnešus pirms 3. oktobra Saeimas vēlēšanām:
 
@@ -34,7 +36,7 @@ Centrālie aktieri:
 | Datums | Notikums |
 |---|---|
 | **14.05.** | Siliņa demisionē. AS rosina neuzticību; NA (Indriksone, Kols, Dombrava) piedāvā "nacionālās drošības valdību" ar AS, ZZS un JV. Smiltēns piedāvā jaunās valdības kodolu no AS, NA un, iespējams, ZZS. |
-| **15.05.** | Pēc tikšanās ar prezidentu Smiltēns maina nostāju — partneru izvēlē "nevajadzētu vilkt sarkanās līnijas, bet meklēt zaļās"; Siliņas nomaiņas nosacījums atkrīt (vēlāk fiksēta pretrunā #36). Jurēvics (JV): JV nav "sarkano līniju" pret nevienu, izņemot LPV un Stabilitātei. Kulbergs noraida tehnisku pārejas valdību. |
+| **15.05.** | Pēc tikšanās ar prezidentu Smiltēns saka, ka partneru izvēlē nevajadzētu "vilkt sarkanās līnijas", bet jāmēģina atrast "zaļās līnijas"; nosacījums par Siliņu rakstā par šo dienu nav minēts (ieraksts #36). Jurēvics (JV): JV nav "sarkano līniju" pret nevienu, izņemot LPV un Stabilitātei. Kulbergs noraida tehnisku pārejas valdību. |
 | **16.05.** | **Rinkēvičs uztic valdības veidošanu Kulbergam** kā lielākās opozīcijas partijas vadītājam. Kulbergs pieņem mandātu un cer uz plašu piecu partiju "rīcības koalīciju" ar NA, ZZS, Progresīvajiem un JV. |
 | **18.05.** | Pēc trīspusējām sarunām ar NA un ZZS Kulbergs paziņo: tiks aicināta JV, bet **ne Progresīvie** — ņemot vērā NA iebildumus, sarunas notiks četru partiju formātā. Šuvajevs (Progresīvie) joprojām aizstāv piecu partiju koalīciju ar vienādu ministriju skaitu. |
 | **19.05.** | JV pievienojas. Pēc tikšanās Kulbergs ziņo, ka četru partneru sarunās būtisku domstarpību nav un līdz nākamajam rītam jābūt kopīgam rīcības dokumentam. |
@@ -81,16 +83,16 @@ Prezidents no šī vērtējuma izvairījās: politisko atbildību kokrūpnieku l
 | **ZZS** | Ekonomika, Labklājība, Zemkopība |
 | **Jaunā Vienotība** | Ārlietas, Veselība, Aizsardzība, Satiksme |
 
-Divi sadalījuma akcenti izceļas. Pirmkārt, ZZS no iepriekšējā sastāva zaudē vienīgi Klimata un enerģētikas ministriju (tā pāriet NA). Otrkārt, JV iegūst gan aizsardzību (ar pulkvedi Melni), gan Satiksmi — un tieši Satiksmes nodošana JV kļūst par vienu no divām nedēļas pretrunām.
+Divi sadalījuma akcenti izceļas. Pirmkārt, ZZS no iepriekšējā sastāva zaudē vienīgi Klimata un enerģētikas ministriju (tā pāriet NA). Otrkārt, JV iegūst gan aizsardzību (ar pulkvedi Melni), gan Satiksmi — par Satiksmes nodošanu JV ir viens no diviem pretrunu ierakstiem.
 
 ## Divas fiksētās pretrunas
 
-Atmina.lv šajā periodā fiksēja un publicēja divas strukturālas pretrunas, kas tieši saistītas ar valdības veidošanu:
+Atmina.lv ar valdības veidošanu saistīja divus pretrunu ierakstus. Abi ir nelielas novirzes:
 
-- **#37 [Neliela novirze] — Andris Kulbergs (AS).** *(Pārklasificēts 2026-10-08: nostājas maiņa sakrīt ar pāreju no opozīcijas uz premjera amatu.)* 18.03.2026 Kulbergs JV pretošanos Rail Baltica atbildības uzdevumiem nosauca par "apzinātu projekta sabotāžu". 25.05.2026, pamatojot Satiksmes ministrijas (kuras pārziņā ir Rail Baltica) atstāšanu JV, viņš norāda, ka neviens cits politiskais spēks šajā jomā nav bijis "vairāk klātesošs" nekā JV. Marta retorika un maija portfeļu pamatojums savstarpēji nesaskan — atmina.lv to fiksēja kā pretrunu #37. ([atmina.lv/pretrunas/37.html](https://atmina.lv/pretrunas/37.html))
-- **#36 [Pozīcijas maiņa] — Edvards Smiltēns (AS).** 14.05 Smiltēns jaunās valdības kodolu piedāvāja no AS, NA un, iespējams, ZZS, JV pieļaujot tikai ar nosacījumu, ka tā "vairs nav Evika Siliņa". 15.05 pēc tikšanās ar prezidentu viņš aicina "nevilkt sarkanās līnijas, bet meklēt zaļās" — Siliņas nomaiņas nosacījums vairs netiek pieprasīts. ([atmina.lv/pretrunas/36.html](https://atmina.lv/pretrunas/36.html))
+- **#37 [Neliela novirze] — Andris Kulbergs (AS).** *(Pārklasificēts 2026-10-08: nostājas maiņa sakrīt ar pāreju no opozīcijas uz premjera amatu.)* 18.03.2026 Kulbergs rakstīja, ka JV pretošanās uzdevumiem un atbildībai par Rail Baltica "ir saprotama kā apzināta projekta sabotāža". 25.05.2026, pamatojot Satiksmes ministrijas uzticēšanu JV, viņš norāda, ka neviens cits neesot bijis vairāk klātesošs nekā JV gan finanšu ziņā, gan lēmumu pieņemšanā. Maijā viņš arī teica, ka Rail Baltica un airBaltic ir premjera līmeņa un visas valdības jautājumi, ne vienas ministrijas ziņā. ([atmina.lv/pretrunas/37.html](https://atmina.lv/pretrunas/37.html))
+- **#36 [Neliela novirze] — Edvards Smiltēns (AS).** 14.05 Smiltēns jaunās valdības kodolu piedāvāja no AS, NA un, iespējams, ZZS, JV pieļaujot tikai ar nosacījumu, ka tā "vairs nav Evika Siliņa". 15.05 pēc tikšanās ar prezidentu viņš teica, ka partneru izvēlē nevajadzētu "vilkt sarkanās līnijas", bet jāmēģina atrast "zaļās līnijas". Nosacījums par Siliņu rakstā par šo dienu nav minēts; vai viņš no tā atteicās, avots nesaka. ([atmina.lv/pretrunas/36.html](https://atmina.lv/pretrunas/36.html))
 
-Zīmīgi, ka abas pretrunas pieder Apvienotā saraksta politiķiem — partijai, kas šajā periodā no opozīcijas pārcēlās uz valdības vadību. Pozīciju elastība pavada lomas maiņu.
+Abi ieraksti ir par Apvienotā saraksta politiķiem. Partija šajā laikā no opozīcijas pārgāja uz valdības vadīšanu.
 
 ## Apstiprināšana un plaisa pašu rindās
 

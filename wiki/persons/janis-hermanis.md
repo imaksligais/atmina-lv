@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (37%), [[topics/sociala-politika|Sociālā politika]] (17%), [[topics/veselibas-aprupe|Veselības aprūpe]] (14%)
-- **30d:** 7 claims, 1.1× bāzes līnija
+- **30d:** 6 claims, 1.0× bāzes līnija
 <!-- /SYNC-AUTO -->

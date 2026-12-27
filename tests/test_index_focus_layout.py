@@ -71,7 +71,6 @@ def _render(focus: dict) -> str:
         focus=focus,
         hero_items=[],
         rankings={},
-        week_summary={},
         recent_votes=[],
         recent_briefs=[],
         trends_data={},

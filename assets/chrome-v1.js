@@ -249,14 +249,20 @@ document.addEventListener('click', function (e) {
 });
 
 // Saite uz aizvērtu <details> rindu (piem. saeima.html → valdiba.html#<ministrija>)
-// to atver, lai lasītājs uzreiz redz rindas saturu, ne tikai virsrakstu.
+// vai uz virsrakstu tās iekšpusē (atradumi) to atver, lai lasītājs uzreiz redz
+// saturu, ne tikai virsrakstu.
 (function () {
   function openTarget() {
     var id;
     try { id = decodeURIComponent((location.hash || '').slice(1)); } catch (err) { return; }
     if (!id) return;
     var el = document.getElementById(id);
-    if (el && el.tagName === 'DETAILS') el.open = true;
+    if (!el) return;
+    var opened = false;
+    for (var d = el.closest('details'); d; d = d.parentElement.closest('details')) {
+      if (!d.open) { d.open = true; opened = true; }
+    }
+    if (opened && el.tagName !== 'DETAILS') el.scrollIntoView({ behavior: 'instant' });
   }
   openTarget();
   window.addEventListener('hashchange', openTarget);

@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (15%), [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (10%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (8%)
-- **30d:** 12 claims, 1.0× bāzes līnija
+- **30d:** 10 claims, 0.8× bāzes līnija
 - **Spriedzes:** [[persons/evika-silina|Evika Siliņa]] (4 uzbrukumi), [[persons/andris-kulbergs|Andris Kulbergs]] (2 atbalsti), [[persons/andris-suvajevs|Andris Šuvajevs]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

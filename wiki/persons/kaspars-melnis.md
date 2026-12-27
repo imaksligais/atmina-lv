@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/degviela-un-energetika|Degviela un enerģētika]] (52%), [[topics/valsts-parvalde|Valsts pārvalde]] (15%), [[topics/izglitiba|Izglītība]] (7%)
-- **30d:** 3 claims
+- **30d:** 2 claims
 - **Spriedzes:** [[persons/edgars-tavars|Edgars Tavars]] (1 spriedze), [[persons/dace-melbarde|Dace Melbārde]] (1 spriedze)
 <!-- /SYNC-AUTO -->

@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (21%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (19%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (11%)
-- **30d:** 10 claims, 1.8× bāzes līnija
+- **30d:** 9 claims, 1.5× bāzes līnija
 - **Spriedzes:** [[persons/janis-dombrava|Jānis Dombrava]] (2 spriedzes), [[persons/ainars-slesers|Ainārs Šlesers]] (1 spriedze), [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze)
 <!-- /SYNC-AUTO -->

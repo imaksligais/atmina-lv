@@ -35,10 +35,10 @@ Visas A–G datu pārbaudes un `lint_lv_style` izpilda viena komanda (tikai lasa
 
 ```bash
 .venv/Scripts/python.exe scripts/quality_checks.py --day YYYY-MM-DD              # dienas pārskats
-.venv/Scripts/python.exe scripts/quality_checks.py --day YYYY-MM-DD --note ID    # nedēļas pārskats
+.venv/Scripts/python.exe scripts/quality_checks.py --note ID                     # nedēļas pārskats
 ```
 
-`--day` ir RUTĪNAS diena [05:00, nākamās dienas 05:00) LV; noklusējums `current_routine_day()`. Ja pārbaudi iepriekšēju dienu, norādi to obligāti. Nedēļas pārskatam `--note` ir obligāts: bez tā D, E un H skatās dienas pārskatu. Savu SQL šīm pārbaudēm neraksti.
+`--day` ir RUTĪNAS diena [05:00, nākamās dienas 05:00) LV; noklusējums `current_routine_day()`. Ja pārbaudi iepriekšēju dienu, norādi to obligāti. Nedēļas pārskatam `--note` ir obligāts (bez tā D, E un H skatās dienas pārskatu), `--day` nevajag: pretrunu un C2 rindas tad skata visu nedēļu, pārējās dienas rindas — tās svētdienu. Savu SQL šīm pārbaudēm neraksti.
 
 **Kā lasīt tabulu**
 
@@ -167,19 +167,24 @@ Tad IZLASI visu tekstu kā lasītājs, rindkopu pa rindkopai, un pārbaudi:
    (orķestratora lēmums 2026-11-21 pēc operatora deleģējuma, operators var
    atcelt; tā pati līnija kā CHANGELOG 2026-11-20 — locīts vārds pēdiņās tikai
    ziņošanai; 21.11. tabulās 7 no 51 tādu fragmentu).
-5. Nedēļas pārskats «Nedēļas stāsti» (kopš 2026-11-01) — katram stāstam
-   spriedums, ne regex: pēdējais teikums nav punkta atkārtojums; pirmais
-   teikums neatkārto virsrakstu; nav «kāpēc tas svarīgi» soļa; nav trīs
-   paralēlu piemēru, kur pietiek ar diviem; nav «nav X, bet Y» MŪSU tekstā
-   (politiķa citātā drīkst). Treknraksts prozā ir FIX (atļauts tikai «Kas
-   kustējās» movers rindās). Saraksts: `.claude/agents/weekly-brief-writer.md`
-   § Valoda. Vārdus skaiti TIKAI ar
-   `.venv/Scripts/python.exe scripts/weekly_brief_words.py --note <id>` (to
-   pašu lieto rakstītājs) un atskaitē ielīmē izvadi; skaitlis ārpus latiņas ir
-   piezīme, ne BLOCKED.
+5. Nedēļas pārskats (forma kopš 2026-12-26, `src/weekly_page.py`) — spriedums,
+   ne regex. Virsraksts («Galvenā tēze») atbilst stāvoklim svētdienas vakarā un
+   nosauc precīzu lēmumu, stadiju un to, kurš lēma; ievads to neatkārto. Stāstā ar
+   kritiku ir arī kritizētā nostāja, ja avotā tā ir. Objekts (pretrunas
+   kartīte vai puslokis) izskaidro tieši to stāstu, kurā stāv, tā paraksts ir
+   patiess un pusloka skaitļi tekstā neatkārtojas; pārskats bez objekta ir
+   derīgs, neder objekts «lai būtu». Katrs stāsts atbild uz vienu jautājumu; nav
+   detaļas ar neizteiktu mājienu; gaidāmie notikumi ir tikai «Ko gaidīt»
+   (stāstā drīkst būt diena, no kuras lēmums darbotos, un izpildes termiņš).
+   Pēdējais teikums nav punkta atkārtojums; pirmais neatkārto virsrakstu; nav
+   «kāpēc tas svarīgi» soļa; nav «nav X, bet Y» MŪSU tekstā (citātā drīkst).
+   Treknraksts prozā ir FIX. Saraksts: `.claude/agents/weekly-brief-writer.md`.
+   Garumu mēri TIKAI ar
+   `.venv/Scripts/python.exe scripts/weekly_brief_words.py --note <id>` un
+   atskaitē ielīmē izvadi; skaitlis ārpus latiņas ir piezīme, ne BLOCKED.
 
 **Obligāts vai ieteikums.** Obligāts: kļūda faktā, tvērumā, apgalvojuma stiprumā, datumā, skaitlī, runātājā
-vai amatā, kā arī gramatikā; pretstats bez pretrunas rindas; citāts, kura avotā nav. Pārējais ir ieteikums.
+vai amatā, kā arī gramatikā; pretstats bez pretrunas rindas; citāts, kura avotā nav; skaitlis rindkopā bez avota saites, kurā tas ir. Pārējais ir ieteikums.
 Kaut viens obligāts labojums = BLOCKED; tikai ieteikumi = PASS ar pāriem.
 
 **Atskaite (obligāta, ar saucēju).** Rindkopa ir prozas bloks, saraksta punkts vai kastīte. Tabula: rindkopas izlasītas N,

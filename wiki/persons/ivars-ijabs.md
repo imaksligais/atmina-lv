@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (23%), [[topics/arpolitika|Ārpolitika]] (18%), [[topics/es-politika|ES politika]] (13%)
-- **30d:** 6 claims, 1.2× bāzes līnija
+- **30d:** 5 claims, 0.9× bāzes līnija
 <!-- /SYNC-AUTO -->

@@ -244,6 +244,11 @@ def _prose_units(prose: str) -> list[tuple[str, str]]:
     return units
 
 
+#: Avotu iekavas: «([lsm.lv](…))», «([lsm.lv](…), [Kulbergs X](…))».
+_SOURCE_BRACKETS_RE = re.compile(
+    r"\(\[[^\]]*\]\([^)\s]*\)(?:[,;]\s*\[[^\]]*\]\([^)\s]*\))*\)")
+
+
 def lint_lv_style(content: str, surnames: set[str] | None = None) -> list[dict]:
     """Atgriež problēmu sarakstu.
 
@@ -258,6 +263,8 @@ def lint_lv_style(content: str, surnames: set[str] | None = None) -> list[dict]:
     `lint_lv_style_report()` — šī funkcija apzināti atgriež tikai sarakstu,
     jo aģentu prompti to pārbauda ar `== []`.
     """
+    from src.weekly_page import show_captions
+    content = show_captions(content)  # objektu paraksti ir publisks teksts
     # Mehāniskie noteikumi (1–2) redz arī tabulu šūnas; prozas noteikumi (3–4)
     # tikai naratīvu.
     scan = _strip_protected_regions(content, protect_tables=False,
@@ -321,8 +328,10 @@ def lint_lv_style(content: str, surnames: set[str] | None = None) -> list[dict]:
                 continue
             is_bullet = line.lstrip().startswith("-")
             gap_threshold = 30 if is_bullet else 60
+            # Avota etiķete «([Kulbergs X](…))» nav proza; garums paliek, lai attālumi nemainās.
+            spoken = _SOURCE_BRACKETS_RE.sub(lambda m: " " * len(m[0]), line)
             for name in surnames:
-                positions = [m.start() for m in re.finditer(rf"\b{re.escape(name)}\b", line)]
+                positions = [m.start() for m in re.finditer(rf"\b{re.escape(name)}\b", spoken)]
                 if len(positions) < 2:
                     continue
                 for i in range(len(positions) - 1):

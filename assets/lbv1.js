@@ -96,7 +96,7 @@
 
   // defer izpildās pirms attēli ielādēti — izmēru zina tikai pēc 'load'.
   Array.prototype.forEach.call(imgs, function (img) {
-    if (img.closest('a')) return; // saite ved citur — to neaizstāj
+    if (img.closest('a, button, summary')) return; // saite, poga vai rinda dara savu — to neaizstāj
     if (img.complete && img.naturalWidth) enhance(img);
     else img.addEventListener('load', function () { enhance(img); }, { once: true });
   });

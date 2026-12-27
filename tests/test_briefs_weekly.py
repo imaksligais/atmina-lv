@@ -34,99 +34,26 @@ def test_weekly_movers_counts_and_deltas(tmp_path):
     # absolute counts this week
     assert by_name["Aļģis"]["count"] == 3
     assert by_name["Bērziņš"]["count"] == 1
-    # delta vs prior week: Aļģis 1->3 = +2; Bērziņš no baseline => "jauns"
-    assert by_name["Aļģis"]["delta"] == 2
-    assert by_name["Bērziņš"]["delta"] == "jauns"
+    assert by_name["Aļģis"]["prev"] == 1
+    assert by_name["Bērziņš"]["prev"] == 0
     # sorted by count desc
     assert movers[0]["name"] == "Aļģis"
 
 
 def test_weekly_skeleton_has_new_sections(tmp_path):
-    """«Nedēļas stāsti» (2026-11-01): kandidāti + stāstu vietas; vecās tēmu,
-    bloku un pretrunu sadaļas skeletā vairs nav."""
+    """Skeleta sadaļas secībā, kādā tās lasa src/weekly_page.py; veco formu sadaļu nav."""
     from src.briefs import generate_weekly_brief
     db_path = str(tmp_path / "t.db")
     _seed(db_path)
-    md = generate_weekly_brief(db_path, week_start="2026-05-26",
-                               chart_dir=str(tmp_path / "imgs"))
-    assert md.startswith("# Nedēļas stāsti — 2026-05-26 līdz 2026-06-01")
+    md = generate_weekly_brief(db_path, week_start="2026-05-26")
+    assert md.startswith("# Nedēļas pārskats — 2026-05-26 līdz 2026-06-01")
     assert "<!-- STORY_CANDIDATES" in md
-    assert "## Īsumā" in md
-    assert "## Ko gaidīt" in md
-    assert "## Nedēļa skaitļos" in md
+    assert [ln[3:] for ln in md.splitlines() if ln.startswith("## ")] == [
+        "Galvenais stāsts", "Vēl šonedēļ", "Īsumā", "Ko gaidīt", "Visvairāk runāja", "Vizuālais brief"]
+    assert "| Aļģis | Test | 3 | 1 |" in md
     assert "<!-- WEEKLY_STATS:" in md
     assert "positions=4" in md          # 4 position claims seeded this week
-    assert "## Kas kustējās" in md
-    assert "## Vizuālais brief" in md
-    for gone in ("## Nedēļas stāsts", "## Nedēļas galvenās tēmas",
-                 "## Koalīcija vs Opozīcija", "**Pārējās tēmas:**", "## Pretrunas"):
-        assert gone not in md, gone
-
-
-def test_weekly_bloc_bar_counts_opposition_outside_top6(tmp_path):
-    """Regression: the Koalīcija/Opozīcija strip must be computed over ALL of
-    the week's position claims, not just the top-6 movers. An active opposition
-    that falls outside the top-6 leaderboard (the leaderboard is structurally
-    coalition-heavy) must still produce a non-zero opposition segment.
-
-    Under the old code the strip summed only `movers` (top-6) → the opposition
-    bar was empty whenever no opposition politician cracked the top-6.
-    """
-    import re
-    import src.graphics.weekly_chart as wc
-    db_path = str(tmp_path / "t.db")
-    init_db(db_path)
-    db = get_db(db_path)
-    db.execute("INSERT INTO parties (name, short_name, coalition_status) VALUES ('Koal','K','coalition')")
-    db.execute("INSERT INTO parties (name, short_name, coalition_status) VALUES ('Opoz','O','opposition')")
-    docid = 100
-    pid = 1
-    # 7 coalition politicians × 3 claims each → all rank above the opposition
-    for i in range(7):
-        db.execute("INSERT INTO tracked_politicians (id,name,party,relationship_type) VALUES (?,?,'Koal','tracked')", (pid, f"K{i}"))
-        for _ in range(3):
-            db.execute("INSERT INTO documents (id,platform,source_url,content,content_hash,scraped_at) VALUES (?,'web',?,'x',?,'2026-05-27')", (docid, f"https://e.lv/{docid}", f"h{docid}"))
-            db.execute("INSERT INTO claims (opponent_id,document_id,topic,stance,source_url,stated_at,claim_type) VALUES (?,?,'A','s',?,'2026-05-27','position')", (pid, docid, f"https://e.lv/{docid}"))
-            docid += 1
-        pid += 1
-    # 1 opposition politician with a single claim → rank #8, outside top-6
-    db.execute("INSERT INTO tracked_politicians (id,name,party,relationship_type) VALUES (?,'OppMP','Opoz','tracked')", (pid,))
-    db.execute("INSERT INTO documents (id,platform,source_url,content,content_hash,scraped_at) VALUES (?,'web',?,'x',?,'2026-05-27')", (docid, f"https://e.lv/{docid}", f"h{docid}"))
-    db.execute("INSERT INTO claims (opponent_id,document_id,topic,stance,source_url,stated_at,claim_type) VALUES (?,?,'A','s',?,'2026-05-27','position')", (pid, docid, f"https://e.lv/{docid}"))
-    db.commit()
-
-    from src.briefs import generate_weekly_brief
-    out_dir = tmp_path / "imgs"
-    generate_weekly_brief(db_path, week_start="2026-05-26", chart_dir=str(out_dir))
-    svg = list(out_dir.glob("*-nedelas-movers.svg"))[0].read_text(encoding="utf-8")
-    # The strip rect is height=18 (legend swatches are height=11), fill=_OPP.
-    widths = [int(w) for w in re.findall(
-        r'<rect x="\d+" y="\d+" width="(\d+)" height="18" fill="' + re.escape(wc._OPP) + '"', svg)]
-    assert widths and widths[0] > 0, f"opposition strip width should be >0, got {widths}"
-
-
-def test_weekly_skeleton_freezes_bloc_counts(tmp_path):
-    from src.briefs import generate_weekly_brief
-    db_path = str(tmp_path / 't.db')
-    _seed(db_path)
-    md = generate_weekly_brief(db_path, week_start='2026-05-26',
-                               chart_dir=str(tmp_path / 'imgs'))
-    assert '<!-- WEEKLY_BLOC coalition=4 opposition=0 -->' in md
-
-
-def test_weekly_skeleton_embeds_chart(tmp_path):
-    from src.briefs import generate_weekly_brief
-    db_path = str(tmp_path / "t.db")
-    _seed(db_path)
-    out_dir = tmp_path / "imgs"
-    md = generate_weekly_brief(db_path, week_start="2026-05-26",
-                               chart_dir=str(out_dir))
-    assert "![Kas kustējās](../images/briefs/" in md
-    # Reader-facing legend explaining the count + delta annotations.
-    assert "izmaiņa pret iepriekšējo nedēļu" in md
-    files = list(out_dir.glob("*-nedelas-movers.svg"))
-    assert len(files) == 1
-    assert files[0].read_bytes().startswith(b"<?xml")
+    assert "WEEKLY_BLOC" not in md and "movers.svg" not in md
 
 
 # ---------------------------------------------------------------------------
@@ -165,7 +92,7 @@ def test_weekly_day_links_only_for_published_dailies(tmp_path):
     from src.briefs import generate_weekly_brief
     db_path = str(tmp_path / "t.db")
     db = _seed_topics(db_path, {"A": 2})
-    md = generate_weekly_brief(db_path, week_start="2026-05-26", chart_dir=str(tmp_path / "imgs"))
+    md = generate_weekly_brief(db_path, week_start="2026-05-26")
     assert "Dienu pārskati" not in md
 
     for d in ("2026-05-26", "2026-05-27", "2026-05-29"):
@@ -176,7 +103,7 @@ def test_weekly_day_links_only_for_published_dailies(tmp_path):
     db.execute("INSERT INTO publish_approvals (subject_key, approved_at) VALUES ('2026-05-26', 'x')")
     db.execute("INSERT INTO publish_approvals (subject_key, approved_at) VALUES ('2026-05-29', 'x')")
     db.commit()
-    md = generate_weekly_brief(db_path, week_start="2026-05-26", chart_dir=str(tmp_path / "imgs"))
+    md = generate_weekly_brief(db_path, week_start="2026-05-26")
     lines = [ln for ln in md.splitlines() if ln.startswith("**Dienu pārskati")]
     assert len(lines) == 1, md
     assert "[O.](/blog/2026-05-26.html)" in lines[0]  # 2026-05-26 is a Tuesday
@@ -356,9 +283,9 @@ def test_weekly_skeleton_points_to_breakdown_only_when_votes(tmp_path):
     _seed_votes(db_path,
                 [(1, "Par likumprojektu X (1/Lp14)", "2026-09-24", "10:00:00", 1, 0, 0, "1/Lp14")],
                 [(1, "JV", "Par", 1)])
-    md = generate_weekly_brief(db_path, week_start="2026-09-21", chart_dir=str(tmp_path / "imgs"))
+    md = generate_weekly_brief(db_path, week_start="2026-09-21")
     assert 'weekly_vote_breakdown(week_start="2026-09-21")' in md
-    md = generate_weekly_brief(db_path, week_start="2026-09-28", chart_dir=str(tmp_path / "imgs"))
+    md = generate_weekly_brief(db_path, week_start="2026-09-28")
     assert "weekly_vote_breakdown" not in md
 
 
@@ -397,7 +324,7 @@ def test_weekly_skeleton_carries_previous_forward_look(tmp_path):
     from src.briefs import generate_weekly_brief
     db_path = str(tmp_path / "t.db")
     db = _seed_topics(db_path, {"A": 2})
-    md = generate_weekly_brief(db_path, week_start="2026-05-26", chart_dir=str(tmp_path / "imgs"))
+    md = generate_weekly_brief(db_path, week_start="2026-05-26")
     assert "[followup]" not in md
 
     prev = ("# Nedēļas analīze — 2026-05-19 līdz 2026-05-25\n\n## Nedēļas stāsts\n\n- nav šis\n\n"
@@ -409,7 +336,7 @@ def test_weekly_skeleton_carries_previous_forward_look(tmp_path):
                "VALUES (NULL, 'weekly_brief', 'nedēļas analīze 2026-05-19 līdz 2026-05-25', ?, "
                "'2026-05-26 01:10:00')", (prev,))
     db.commit()
-    md = generate_weekly_brief(db_path, week_start="2026-05-26", chart_dir=str(tmp_path / "imgs"))
+    md = generate_weekly_brief(db_path, week_start="2026-05-26")
     start = md.index("<!-- STORY_CANDIDATES (")
     end = md.index("\n-->\n", start)
     comment = md[start:end]
@@ -420,25 +347,17 @@ def test_weekly_skeleton_carries_previous_forward_look(tmp_path):
     assert "Dienu pārskati" not in comment
 
 
-def test_weekly_word_count_counts_prose_only():
-    """Fails if the counter counts what a reader does not read as story text —
-    link URLs, headings, comments, the stats and movers blocks — or splits a
-    decimal or a hyphenated word (09.11.: writer 754, reviewer 618, one brief)."""
-    from src.briefs import weekly_brief_word_counts
+def test_length_report_counts_what_the_reader_reads():
+    """Fails if source labels, URLs or comments count as story words, or a decimal
+    or hyphenated word is split (09.11.: writer 754, reviewer 618, one brief)."""
+    from src.weekly_page import length_report, parse_weekly_page
 
-    md = (
-        "# Nedēļas stāsti — 2026-11-09 līdz 2026-11-15\n\n"
-        "## Kulbergs rosina taupīt 3,5 miljardus\n\n"
-        "Otrdien, 10. novembrī, «Progresīvie» iebilda ([lsm.lv](https://www.lsm.lv/raksts/gars-url-ar-daudziem-vardiem.a1/)).\n\n"
-        "<!-- AGENT: šis komentārs nav teksts -->\n"
-        "Vice-premjers — nē.\n\n"
-        "## Īsumā\n\n- Trīs droni ([leta.lv](https://leta.lv/x)).\n\n"
-        "## Nedēļa skaitļos\n\nŠie vārdi netiek skaitīti.\n\n"
-        "## Kas kustējās\n\n- **Andris Kulbergs** — 64\n"
-    )
-    counts = weekly_brief_word_counts(md)
-    assert counts["sections"] == [
-        ("Kulbergs rosina taupīt 3,5 miljardus", 9, True),   # Otrdien 10 novembrī Progresīvie iebilda lsm lv + Vice-premjers nē
-        ("Īsumā", 4, False),                                  # Trīs droni leta lv
-    ]
-    assert (counts["stories"], counts["total"]) == (9, 13)
+    page = parse_weekly_page(
+        "# Nedēļas pārskats — 2026-11-09 līdz 2026-11-15\n\n## Galvenais stāsts\n\n"
+        "Pirmais teikums ([lsm.lv](https://lsm.lv/a)). Otrais teikums.\n\n"
+        "<!-- BALSOJUMS: 1 | Šo te neskaita. -->\n\n"
+        "Otrdien, 10. novembrī, vice-premjers prasa 3,5 miljardus ([leta.lv](https://leta.lv/x)).\n\n"
+        "## Vēl šonedēļ\n\n### Virsrakstu neskaita\n\n[Visa pretruna](/pretrunas/1.html) te.\n")
+    assert [(what, n) for what, n, _, _ in length_report(page, "Virsraksts")] == [
+        ("virsraksts, zīmes", 10), ("ievads, teikumi", 2), ("ievads, vārdi", 4),
+        ("Galvenais stāsts, vārdi bez ievada", 7), ("Virsrakstu neskaita, vārdi", 3)]

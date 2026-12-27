@@ -186,8 +186,8 @@ def test_atradums_has_own_tab_card_and_label(tmp_path, monkeypatch, fixture_db, 
     assert "Atradums" not in old
     # Pārskata lapas «jaunākā analīze» saite: jaunākais ir atradums → tā iezīme.
     brief = next((out / "blog").glob("*.html")).read_text(encoding="utf-8")
-    related = brief.split('class="post-related-analysis"', 1)[1].split("</a>", 1)[0]
-    assert "Jaunākais atradums" in related and "Lasīt atradumu" in related
+    related = brief.split('class="bd-next-row"', 1)[1].split("</nav>", 1)[0]
+    assert "Jaunākais atradums" in related
     assert "tematiskā analīze" not in related
 
 
@@ -363,7 +363,7 @@ def test_atradums_closing_sections_are_set_apart_from_the_story(
         "## Vienkāršiem vārdiem\n\nKopsavilkums.\n\n"
         "## Ko mēs neapgalvojam\n\n- Neapgalvojam pārkāpumu.\n\n"
         "## Komentāru lūgumi\n\nLūdzām.\n\n"
-        "## Labojumi\n\nLabojumu nav.\n"
+        "## Labojumi un papildinājumi\n\n- 2026-12-27 | saites | Saite salabota.\n"
     )
     _write(analizes_dir, "a1", body=body)
     site = _render_site(tmp_path, monkeypatch, fixture_db, only={"analizes"})
@@ -372,7 +372,7 @@ def test_atradums_closing_sections_are_set_apart_from_the_story(
         "Vienkāršiem vārdiem": ("post-plain", "Kopsavilkums."),
         "Ko mēs neapgalvojam": ("post-caveats", "Neapgalvojam pārkāpumu."),
         "Komentāru lūgumi": ("post-endnote", "Lūdzām."),
-        "Labojumi": ("post-endnote", "Labojumu nav."),
+        "Labojumi un papildinājumi": ("fu", "Saite salabota."),
     }
     for heading, (cls, text) in want.items():
         h2 = soup.find("h2", string=heading)

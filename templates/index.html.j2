@@ -14,7 +14,7 @@
       <span class="hero-brand-line hero-brand-line-muted">Kā viņi balsoja.</span>
     </h1>
     {%- if laime_link %}
-    {#- Svētku saite: alvas piliens no hero augšējās līnijas (LAIME_LINK_DATES). #}
+    {#- Svētku saite: alvas piliens no galvenes līnijas (LAIME_LINK_DATES). #}
     <a class="hero-laime" href="laime.html">
       <svg viewBox="0 0 64 92" aria-hidden="true">
         <defs>
@@ -215,7 +215,7 @@
     <a href="pozicijas.html" class="hero-v2-metric">
       <div class="hero-v2-metric-head">
         <div class="hero-v2-metric-num">{{ stats.claims|lv_number }}</div>
-        <div class="hero-v2-metric-delta">+{{ stats.claims_7d|lv_number }} / 7d</div>
+        <div class="hero-v2-metric-delta">+{{ stats.claims_7d|lv_number }} nedēļā</div>
       </div>
       <div class="hero-v2-metric-spark">{{ spark_positions }}</div>
       <div class="hero-v2-metric-label">poz&#299;cijas</div>
@@ -223,7 +223,7 @@
     <a href="pretrunas.html" class="hero-v2-metric">
       <div class="hero-v2-metric-head">
         <div class="hero-v2-metric-num">{{ stats.contradictions|lv_number }}</div>
-        <div class="hero-v2-metric-delta">{% if contradictions_7d %}+{{ contradictions_7d|lv_number }} / 7d{% else %}stabils{% endif %}</div>
+        <div class="hero-v2-metric-delta">{% if contradictions_7d %}+{{ contradictions_7d|lv_number }} nedēļā{% else %}stabils{% endif %}</div>
       </div>
       <div class="hero-v2-metric-spark">{{ spark_contradictions }}</div>
       <div class="hero-v2-metric-label">pretrunas</div>
@@ -231,7 +231,7 @@
     <a href="personas.html" class="hero-v2-metric">
       <div class="hero-v2-metric-head">
         <div class="hero-v2-metric-num">{{ stats.politicians_active|lv_number }}</div>
-        <div class="hero-v2-metric-delta">{{ stats.votes|lv_number }} bals.</div>
+        <div class="hero-v2-metric-delta">{{ stats.votes|lv_number }} {{ stats.votes|lv_plural('balsojums', 'balsojumi') }}</div>
       </div>
       <div class="hero-v2-metric-spark">{{ spark_active }}</div>
       <div class="hero-v2-metric-label">akt&#299;vi politi&#311;i</div>
@@ -244,7 +244,6 @@
 <section class="section">
   <div class="section-head">
     <div>
-      <div class="section-head-kicker">Anal&#299;zes &middot; p&#257;rskati</div>
       <h2 class="section-head-title">Jaun&#257;kie p&#257;rskati</h2>
     </div>
     <a href="analizes.html" class="section-head-link">Visi p&#257;rskati &rarr;</a>
@@ -260,8 +259,8 @@
       {% endif %}
       <div class="brief-featured-body">
         <div class="brief-featured-meta">
-          <span class="brief-featured-type{% if b.note_type == 'weekly_brief' %} is-weekly{% endif %}">{{ b.type_label }}</span>
-          <span class="brief-featured-date">{{ b.date|lv_date }}</span>
+          <span class="brief-featured-type">{{ b.type_label }}</span>
+          <span class="brief-featured-date">{{ b.date_label or b.date|lv_date }}</span>
         </div>
         {% if b.headline %}
         <div class="brief-featured-headline">{{ b.headline }}</div>
@@ -293,7 +292,6 @@
 <section class="section">
   <div class="section-head">
     <div>
-      <div class="section-head-kicker">Karstākais šobrīd</div>
       <h2 class="section-head-title">Uzmanības centrā</h2>
     </div>
     <a href="pretrunas.html" class="section-head-link">Visas pretrunas &rarr;</a>
@@ -307,11 +305,7 @@
           <div class="focus-kicker">Karstā tēma</div>
           <h3 class="focus-hot-title">{% if focus.hot.topic_slug %}<a href="temas/{{ focus.hot.topic_slug }}.html">{{ focus.hot.topic }}</a>{% else %}{{ focus.hot.topic }}{% endif %}</h3>
         </div>
-        <div class="focus-hot-chips">
-          <span class="focus-chip">{{ focus.hot.n }} {{ focus.hot.n|lv_plural("pozīcija", "pozīcijas") }}</span>
-          <span class="focus-chip">{{ focus.hot.pol }} {{ focus.hot.pol|lv_plural("politiķis", "politiķi") }}</span>
-          <span class="focus-chip focus-chip-dim">7 dienās</span>
-        </div>
+        <div class="focus-hot-sum">{{ focus.hot.n }} {{ focus.hot.n|lv_plural("pozīcija", "pozīcijas") }}, {{ focus.hot.pol }} {{ focus.hot.pol|lv_plural("politiķis", "politiķi") }}, 7 dienās</div>
       </div>
       <div class="focus-hot-quotes">{% for q in focus.hot.quotes %}{{ focus_quote_card(q) }}{% endfor %}</div>
       {% if focus.hot.koal_n or focus.hot.opoz_n %}
@@ -397,148 +391,35 @@
   </div>
 </section>
 
+{% macro rank_card(title, rows, value, note, base="politiki/", key="slug") %}
+    <div class="rank-card">
+      <h3 class="rank-card-title">{{ title }}</h3>
+      <div class="rank-list">
+        {%- for r in rows %}
+        <a href="{{ base }}{{ r[key] }}.html" class="rank-row">
+          {% if r.has_photo %}<img class="rank-row-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="30" height="30" loading="lazy">{% else %}<span class="rank-row-photo rank-row-initials" aria-hidden="true">{{ r.initials }}</span>{% endif %}
+          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ value(r) }}</span>
+        </a>
+        {%- endfor %}
+      </div>
+      <div class="rank-card-note">{{ note }}</div>
+    </div>
+{% endmacro %}
+{% macro rank_count(r) %}{{ r.count|lv_number }}{% endmacro %}
+{% macro rank_gap(r) %}{{ r.delta_days|lv_long_gap }}{% endmacro %}
+{% macro rank_pct(r) %}{{ r.agree_pct }} %{% endmacro %}
+
 {% if rankings and (rankings.most_contradictions or rankings.biggest_reversals or rankings.most_active_7d or rankings.vote_alignment_outliers) %}
 <section class="section">
   <div class="section-head">
-    <div>
-      <div class="section-head-kicker">Atklāj bez meklēšanas</div>
-      <h2 class="section-head-title">Līderu josla</h2>
-    </div>
+    <h2 class="section-head-title">Līderu josla</h2>
     <a href="personas.html" class="section-head-link">Visi profili &rarr;</a>
   </div>
   <div class="ranks-grid">
-    {% if rankings.most_contradictions %}
-    <div class="rank-card">
-      <h3 class="rank-card-title">Visvairāk pretrunu</h3>
-      <div class="rank-list">
-        {% for r in rankings.most_contradictions %}
-        {% if loop.first %}
-        <a href="politiki/{{ r.slug }}.html" class="rank-leader" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-leader-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="44" height="44" loading="lazy">
-          {% else %}<span class="rank-leader-photo rank-leader-initials">{{ r.initials }}</span>{% endif %}
-          <span class="rank-leader-name">{{ r.name }}</span>
-          <span class="rank-leader-value">{{ r.count|lv_number }}</span>
-        </a>
-        {% else %}
-        <a href="politiki/{{ r.slug }}.html" class="rank-row" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-row-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="20" height="20" loading="lazy">{% else %}<span class="rank-row-photo rank-row-initials" style="--pc: {{ r.party_color }}"></span>{% endif %}
-          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ r.count|lv_number }}</span>
-        </a>
-        {% endif %}
-        {% endfor %}
-      </div>
-      <div class="rank-card-note">Skaits attiecas uz mūsu apkopotajiem avotiem un periodu; tas nav politiķu godīguma vērtējums.</div>
-    </div>
-    {% endif %}
-    {% if rankings.biggest_reversals %}
-    <div class="rank-card">
-      <h3 class="rank-card-title">Pretrunas ar ilgāko laika atstarpi</h3>
-      <div class="rank-list">
-        {% for r in rankings.biggest_reversals %}
-        {% if loop.first %}
-        <a href="pretrunas/{{ r.id }}.html" class="rank-leader" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-leader-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="44" height="44" loading="lazy">
-          {% else %}<span class="rank-leader-photo rank-leader-initials">{{ r.initials }}</span>{% endif %}
-          <span class="rank-leader-name">{{ r.name }}</span>
-          <span class="rank-leader-value">{{ r.delta_days|lv_number }}d</span>
-        </a>
-        {% else %}
-        <a href="pretrunas/{{ r.id }}.html" class="rank-row" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-row-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="20" height="20" loading="lazy">{% else %}<span class="rank-row-photo rank-row-initials" style="--pc: {{ r.party_color }}"></span>{% endif %}
-          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ r.delta_days|lv_number }}d</span>
-        </a>
-        {% endif %}
-        {% endfor %}
-      </div>
-      <div class="rank-card-note">Dienu starpība starp abām nostājām</div>
-    </div>
-    {% endif %}
-    {% if rankings.most_active_7d %}
-    <div class="rank-card">
-      <h3 class="rank-card-title">Visaktīvākie (7 dienās)</h3>
-      <div class="rank-list">
-        {% for r in rankings.most_active_7d %}
-        {% if loop.first %}
-        <a href="politiki/{{ r.slug }}.html" class="rank-leader" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-leader-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="44" height="44" loading="lazy">
-          {% else %}<span class="rank-leader-photo rank-leader-initials">{{ r.initials }}</span>{% endif %}
-          <span class="rank-leader-name">{{ r.name }}</span>
-          <span class="rank-leader-value">{{ r.count|lv_number }}</span>
-        </a>
-        {% else %}
-        <a href="politiki/{{ r.slug }}.html" class="rank-row" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-row-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="20" height="20" loading="lazy">{% else %}<span class="rank-row-photo rank-row-initials" style="--pc: {{ r.party_color }}"></span>{% endif %}
-          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ r.count|lv_number }}</span>
-        </a>
-        {% endif %}
-        {% endfor %}
-      </div>
-      <div class="rank-card-note">Jaunas pozīcijas medijos un X</div>
-    </div>
-    {% endif %}
-    {% if rankings.vote_alignment_outliers %}
-    <div class="rank-card">
-      <h3 class="rank-card-title">Zemākā sakritība ar Saeimas vairākumu</h3>
-      <div class="rank-list">
-        {% for r in rankings.vote_alignment_outliers %}
-        {% if loop.first %}
-        <a href="politiki/{{ r.slug }}.html" class="rank-leader" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-leader-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="44" height="44" loading="lazy">
-          {% else %}<span class="rank-leader-photo rank-leader-initials">{{ r.initials }}</span>{% endif %}
-          <span class="rank-leader-name">{{ r.name }}</span>
-          <span class="rank-leader-value">{{ r.agree_pct }} %</span>
-        </a>
-        {% else %}
-        <a href="politiki/{{ r.slug }}.html" class="rank-row" style="--pc: {{ r.party_color }}">
-          {% if r.has_photo %}<img class="rank-row-photo" src="assets/photos/{{ r.slug }}.jpg" alt="" width="20" height="20" loading="lazy">{% else %}<span class="rank-row-photo rank-row-initials" style="--pc: {{ r.party_color }}"></span>{% endif %}
-          <span class="rank-row-name">{{ r.name }}</span><span class="rank-row-value">{{ r.agree_pct }} %</span>
-        </a>
-        {% endif %}
-        {% endfor %}
-      </div>
-      <div class="rank-card-note">Nodoto balsu (par/pret/atturas) daļa, kas sakrīt ar vairākumu. Opozīcijai zemāka sakritība ir dabiska.</div>
-    </div>
-    {% endif %}
-  </div>
-</section>
-{% endif %}
-
-{% if week_summary %}
-<section class="section week-section">
-  <div class="week-strip">
-    <div class="week-strip-head">
-      <div class="section-head-kicker">Pēdējās 7 dienās</div>
-      <div class="week-strip-title">Šonedēļ</div>
-    </div>
-    <div class="week-strip-stats">
-      <a class="week-stat" href="pozicijas.html">
-        <span class="week-stat-num">{{ week_summary.claims_7d }}</span>
-        <span class="week-stat-label">{{ week_summary.claims_7d|lv_plural("jauna pozīcija", "jaunas pozīcijas") }}</span>
-      </a>
-      <a class="week-stat" href="balsojumi.html">
-        {% if week_summary.votes_fact %}
-        <span class="week-stat-num week-stat-date">{{ week_summary.votes_fact.date }}</span>
-        <span class="week-stat-label">{{ week_summary.votes_fact.label }}</span>
-        {% else %}
-        <span class="week-stat-num">{{ week_summary.votes_7d }}</span>
-        <span class="week-stat-label">{{ week_summary.votes_7d|lv_plural("balsojums", "balsojumi") }}</span>
-        {% endif %}
-      </a>
-      <a class="week-stat" href="pretrunas.html">
-        {% if week_summary.contradictions_fact %}
-        <span class="week-stat-num week-stat-date">{{ week_summary.contradictions_fact.date }}</span>
-        <span class="week-stat-label">{{ week_summary.contradictions_fact.label }}</span>
-        {% else %}
-        <span class="week-stat-num">{{ week_summary.contradictions_7d }}</span>
-        <span class="week-stat-label">{{ week_summary.contradictions_7d|lv_plural("jauna pretruna", "jaunas pretrunas") }}</span>
-        {% endif %}
-      </a>
-    </div>
-    {% if week_summary.weekly_brief %}
-    <a class="week-strip-cta" href="blog/{{ week_summary.weekly_brief.slug }}.html">
-      Nedēļas pārskats{% if week_summary.weekly_brief.date %} · {{ week_summary.weekly_brief.date|lv_date }}{% endif %} &rarr;
-    </a>
-    {% endif %}
+    {%- if rankings.most_contradictions %}{{ rank_card("Visvairāk pretrunu", rankings.most_contradictions, rank_count, "Skaits attiecas uz mūsu apkopotajiem avotiem un periodu; tas nav politiķu godīguma vērtējums.") }}{% endif %}
+    {%- if rankings.biggest_reversals %}{{ rank_card("Pretrunas ar ilgāko laika atstarpi", rankings.biggest_reversals, rank_gap, "Laiks starp abām nostājām.", "pretrunas/", "id") }}{% endif %}
+    {%- if rankings.most_active_7d %}{{ rank_card("Visvairāk pozīciju 7 dienās", rankings.most_active_7d, rank_count, "Jaunas pozīcijas medijos un X.") }}{% endif %}
+    {%- if rankings.vote_alignment_outliers %}{{ rank_card("Retāk balso ar vairākumu", rankings.vote_alignment_outliers, rank_pct, "Nodoto balsu (par/pret/atturas) daļa, kas sakrīt ar vairākumu. Opozīcijai zemāka sakritība ir dabiska.") }}{% endif %}
   </div>
 </section>
 {% endif %}
@@ -547,7 +428,6 @@
 <section class="section">
   <div class="section-head">
     <div>
-      <div class="section-head-kicker">Dziļāk ielūkojoties</div>
       <h2 class="section-head-title">Vairāk analīžu</h2>
     </div>
     <a href="analizes.html" class="section-head-link">Visas analīzes &rarr;</a>
@@ -586,32 +466,23 @@
 </section>
 {% endif %}
 
-{% if trends_data %}
+{% if top_topics %}
 <section class="section">
   <div class="section-head">
-    <div>
-      <div class="section-head-kicker">P&#275;d&#275;jo 14 dienu dati</div>
-      <h2 class="section-head-title">Tendences</h2>
-    </div>
+    <h2 class="section-head-title">Tēmas 14 dienās</h2>
     <a href="analizes.html#trends" class="section-head-link">Visas tendences &rarr;</a>
   </div>
-  <div class="grid-2">
-    <div class="chart-container">
-      <h3>Popul&#257;r&#257;k&#257;s t&#275;mas</h3>
-      <canvas id="topicsChart"></canvas>
-    </div>
-    <div class="chart-container">
-      <h3>Akt&#299;v&#257;kie politi&#311;i</h3>
-      <canvas id="politiciansChart"></canvas>
-    </div>
-  </div>
+  <ol class="top-topics" role="list">
+    {%- for t in top_topics %}
+    <li><a href="{% if t.slug %}temas/{{ t.slug }}.html{% else %}pozicijas.html?tema={{ t.name|urlencode }}{% endif %}"><span>{{ t.name }}</span><span class="tt-bar" style="--v: {{ (t.count / top_topics[0].count)|round(3) }}" aria-hidden="true"></span><span class="tt-n">{{ t.count|lv_number }}</span></a></li>
+    {%- endfor %}
+  </ol>
 </section>
 {% endif %}
 
 <section class="section">
   <div class="section-head">
     <div>
-      <div class="section-head-kicker">Saeimas balsojumi</div>
       <h2 class="section-head-title">P&#275;d&#275;jie balsojumi</h2>
     </div>
     <a href="balsojumi.html" class="section-head-link">Visi balsojumi &rarr;</a>
@@ -633,16 +504,12 @@
         <tr>
           <td>{{ v.vote_date|lv_date }}</td>
           <td><a class="vote-link" href="balsojumi.html#vote-{{ v.id }}">{{ v.motif|word_trunc(80) }}</a></td>
-          {# Tukšs result = avots iznākumu nenosauc (apakšpunkta balsojums,
-             procedurāla rinda). Nerādām to kā noraidījumu — badge-red ar
-             "None" bija tieši tas, ko šis zars darīja līdz 2026-08-17.
-             Vārdnīca NAV binārā: bez `Pieņemts`/`Noraidīts` avots lieto arī
-             darbības etiķeti (`Nod. kom.`, 2026-08-18). To rādām burtiski ar
-             neitrālu nozīmīti — sarkans tur nozīmētu noraidījumu, kāda nav. #}
-          <td>{% if v.result %}<span class="badge {% if v.result == 'Pieņemts' %}badge-green{% elif v.result == 'Noraidīts' %}badge-red{% else %}badge-muted{% endif %}">{{ v.result }}</span>{% else %}<span class="badge badge-muted" title="Avots iznākumu nenosauc">—</span>{% endif %}</td>
-          <td><span class="badge badge-green">{{ v.total_par }}</span></td>
-          <td><span class="badge badge-red">{{ v.total_pret }}</span></td>
-          <td><span class="badge badge-yellow">{{ v.total_atturas }}</span></td>
+          {# Rezultātu rādām burtiski, bez krāsas: avots lieto arī darbības etiķetes («Nod. kom.»),
+             un tukšs result nozīmē, ka iznākums nav nosaukts, nevis noraidījumu. #}
+          <td>{% if v.result %}{{ v.result }}{% else %}<span title="Avots iznākumu nenosauc">—</span>{% endif %}</td>
+          <td data-label="par">{{ v.total_par }}</td>
+          <td data-label="pret">{{ v.total_pret }}</td>
+          <td data-label="atturas">{{ v.total_atturas }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -652,9 +519,5 @@
 {% endblock %}
 
 {% block scripts %}
-{% if trends_data %}
-<script src="assets/chart.min.js" defer></script>
-<script type="application/json" id="trends-data">{{ trends_data | tojson | safe_json }}</script>
-{% endif %}
 <script src="{{ assets_prefix }}assets/ixv1.js?v={{ assets_version }}" defer></script>
 {% endblock %}

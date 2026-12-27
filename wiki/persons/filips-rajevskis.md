@@ -3,11 +3,11 @@ name: Filips Rajevskis
 party: ''
 role: Politiskais analītiķis
 relationship_type: neutral
-positions: 140
+positions: 141
 votes: 0
 contradictions: 0
-mentioned_in: 1808
-last_active: 2026-12-22
+mentioned_in: 1815
+last_active: 2026-12-26
 top_topics:
 - Sabiedriskie mediji
 - Koalīcija un partijas

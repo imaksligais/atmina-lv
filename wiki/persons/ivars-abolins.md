@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 45
 votes: 247
 contradictions: 0
-mentioned_in: 815
+mentioned_in: 828
 last_active: 2026-12-18
 top_topics:
 - Valodu politika

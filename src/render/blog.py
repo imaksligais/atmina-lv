@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sqlite3
 import sys
 from datetime import datetime, timedelta
@@ -48,7 +49,7 @@ from src.briefs import (
     parse_visual_brief,
     strip_visual_brief_block,
 )
-from src.image_variants import variant_filename
+from src.image_variants import make_panels, variant_filename
 from src.render._common import (
     BASE_URL,
     _clean_context_note,
@@ -65,8 +66,10 @@ from src.render.daily_brief import (
     build_daily_html,
     collapse_repeated_sources,
 )
+from src.render.weekly_brief import build_weekly_html, week_label
 from src.render.votes_matrix import presence_motif_exclusion_sql
 from src.saeima.vote_url_map import rewrite_parentid_vote_urls
+from src.weekly_page import parse_weekly_page
 
 _WEEKLY_STATS_RE = re.compile(
     r"<!--\s*WEEKLY_STATS:\s*positions=(?P<positions>\d+)\s+votes=(?P<votes>\d+)\s+"
@@ -561,7 +564,8 @@ def _fetch_blog_posts(db: sqlite3.Connection) -> list[dict[str, Any]]:
         # tests in tests/test_render_chars.py hold the slugs still.
         date_str = brief_subject_date(d.get("topic"), title, created) or "unknown"
 
-        preview = _brief_preview(body)
+        page = parse_weekly_page(content) if d.get("note_type") == "weekly_brief" else None
+        preview = word_truncate(_preview_clean(page.intro), 300) if page else _brief_preview(body)
 
         # Featured image + visual brief headline (None if not yet generated)
         image_row = db.execute(
@@ -761,12 +765,22 @@ def _place_support_line(content_html: str, line_html: str, opening_line_html: st
 
 
 def _hero_image_html(post: dict[str, Any]) -> str:
-    """Pārskata attēls blakus galvenajai ziņai (dienās bez balsojuma attēla)."""
+    """Pārskata attēls blakus galvenajai ziņai (dienas pārskatā — ja nav balsojuma attēla)."""
     if not post.get("image_filename"):
         return ""
     src = f"../images/briefs/{variant_filename(post['image_filename'], 'hero')}"
     return (f'<img class="brief-cover" src="{escape(src)}" alt="" width="1280" height="720" '
             'loading="eager" fetchpriority="high">')
+
+
+def _panel_pictures(post: dict[str, Any], count: int, src_dir: Path | None, atmina_dir: Path) -> list[str]:
+    """Nedēļas vāka paneļi kokā un to adreses; tukšs = lapa rāda veselu vāku."""
+    png = src_dir / post["image_filename"] if src_dir and post.get("image_filename") else None
+    if not count or png is None or not png.is_file():
+        return []
+    dest = atmina_dir / "images" / "briefs"
+    dest.mkdir(parents=True, exist_ok=True)
+    return [f"../images/briefs/{shutil.copy2(p, dest / p.name).name}" for p in make_panels(png, count)]
 
 
 def render_blog(
@@ -779,6 +793,9 @@ def render_blog(
     vote_pictures: dict[str, str] | None = None,
     day_contradictions: dict[str, list[dict[str, Any]]] | None = None,
     topic_pages: frozenset[str] = frozenset(),
+    weekly_objects: dict[str, list[str]] | None = None,
+    weekly_days: dict[str, list[dict[str, Any]]] | None = None,
+    briefs_src: Path | None = None,
 ) -> None:
     """Emit ``atmina_dir/blog.html`` (index) + ``atmina_dir/blog/<slug>.html``
     per post.
@@ -788,7 +805,9 @@ def render_blog(
     DIENAS pārskatos; nedēļas pārskati un rādītājs tās nesaņem.
     ``vote_pictures`` ({slug: HTML}), ``day_contradictions`` ({diena: kartītes})
     un ``topic_pages`` (esošo tēmu lapu slugi) arī attiecas tikai uz dienas
-    pārskatiem (``src/render/daily_brief.py``).
+    pārskatiem (``src/render/daily_brief.py``). ``weekly_objects`` ({slug: HTML
+    katram stāstam}) un ``weekly_days`` ({slug: dienu skaitļi}) ir jaunās formas nedēļas
+    pārskatiem (``src/render/weekly_brief.py``); to vāka paneļus izgriež no PNG mapē ``briefs_src``.
 
     Mirrors the inline blocks previously at ``src/generate.py`` lines
     794-829: blog index render + per-post loop with prev/next navigation
@@ -812,9 +831,46 @@ def render_blog(
     support_tpl = env.get_template("_support_line.html.j2")
     support_at_end: list[str] = []
 
+    headlines = {p["slug"]: p["display_title"] for p in blog_posts if p.get("note_type") == "daily_brief"}
+    whole_covers: list[str] = []
+    weekly_pages = 0
+
+    weeklies = [p for p in blog_posts if p.get("note_type") == "weekly_brief"]
+    dailies = [p for p in blog_posts if p.get("note_type") == "daily_brief"]
+
     # Individual blog posts (with prev/next navigation)
     for i, post in enumerate(blog_posts):
         is_weekly = post.get("note_type") == "weekly_brief"
+        page = parse_weekly_page(post["content"]) if is_weekly else None
+        if page:
+            # Pirms `_weekly_content_for_render`: tas izdzēš komentārus, arī objektu marķierus.
+            at = weeklies.index(post)
+            weekly_pages += 1
+            pictures = _panel_pictures(post, len(page.panels), briefs_src, atmina_dir)
+            if post.get("image_filename") and not pictures:
+                whole_covers.append(post["slug"])
+            html = build_weekly_html(
+                page,
+                (weekly_objects or {}).get(post["slug"]) or [""] * len(page.all_stories),
+                lambda text: collapse_repeated_sources(_brief_markdown_to_html(text)),
+                people=list(people_by_id.values()),
+                support_html=support_tpl.render(
+                    support_noun="pārskats", assets_prefix="../", support_early=True).strip(),
+                cover_html=_hero_image_html(post),
+                pictures=pictures,
+                days=(weekly_days or {}).get(post["slug"]),
+                headlines=headlines,
+            )
+            _render_page(env, "_weekly_page.html.j2", blog_dir / f"{post['slug']}.html", {
+                "post": post,
+                "content_html": html,
+                "week": week_label(page.start, page.end),
+                "prev_post": weeklies[at + 1] if at + 1 < len(weeklies) else None,
+                "next_post": weeklies[at - 1] if at else None,
+                "pol_asof": pol_summaries["as_of"] if pol_summaries and 'class="pol-link"' in html else None,
+                "BASE_URL": BASE_URL,
+            })
+            continue
         content = _weekly_content_for_render(post["content"], is_weekly=is_weekly)
         content_html = _brief_markdown_to_html(content)
         content_html = collapse_repeated_sources(content_html)
@@ -849,8 +905,11 @@ def render_blog(
             pol_with_missing += len(in_page) < len(people)
         if not support_placed:
             support_at_end.append(post["slug"])
-        prev_post = blog_posts[i + 1] if i + 1 < len(blog_posts) else None
-        next_post = blog_posts[i - 1] if i > 0 else None
+        # Dienas pārskatam blakus ir diena, ne nedēļas pārskats starp tām.
+        row = blog_posts if is_weekly else dailies
+        at = i if is_weekly else dailies.index(post)
+        prev_post = row[at + 1] if at + 1 < len(row) else None
+        next_post = row[at - 1] if at else None
         template_name = "_weekly_body.html.j2" if is_weekly else "_daily_body.html.j2"
         _render_page(env, template_name, blog_dir / f"{post['slug']}.html", {
             "post": post,
@@ -869,6 +928,8 @@ def render_blog(
             "pol_asof": pol_summaries["as_of"] if has_pol_links else None,
             "BASE_URL": BASE_URL,
         })
+    print(f"[blog] nedēļas vāki bez paneļiem: {len(whole_covers)} no {weekly_pages} jaunās formas pārskatiem"
+          f"{': ' + ', '.join(whole_covers) if whole_covers else ''}", file=sys.stderr)
     print(
         f"[blog] atbalsta rinda aiz ievada: {len(blog_posts) - len(support_at_end)} no "
         f"{len(blog_posts)}; lapas beigās: {', '.join(support_at_end) or '0'}",

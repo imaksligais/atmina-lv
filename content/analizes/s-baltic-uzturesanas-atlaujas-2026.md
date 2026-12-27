@@ -27,25 +27,6 @@ og:
 
 **Avoti:** euresidencies.com, sbaltic.com, aslightsmedical.com, eilza.lv, Uzņēmumu reģistrs (UR), VID, Latvijas Banka, likumi.lv, LSM, LETA, NRA | **Dati uz:** 2026. gada 24. oktobri (S-BALTIC LV izraksts un aslightsmedical.com — 25. oktobrī, brošūra un latviagoldvisa.com — 27. oktobrī, KNAB un PMLP pārbaudes — 31. oktobrī, PMLP pirmie rezultāti, UR akcionāru dati un aslightsmedical.com pieejamība — 4. novembrī, «Ir» ziņa par atļaujām, LSM precizējums un likumprojekts 13/Lp15 — 26. novembrī, AS «LIGHTS Medical» akcionāri un padome — 21. decembrī)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Portālu euresidencies.com uztur SIA «S-BALTIC». Portāls piedāvā ārzemniekiem palīdzību iegūt Latvijas uzturēšanās atļauju par 50 000 € ieguldījumu uzņēmuma pamatkapitālā. Uzņēmuma vienīgais valdes loceklis ir Gerald Hoppstaedter.
-- Portāls 24. oktobrī rakstīja, ka uzņēmums dibināts 2011. gadā, ir licencēts («licensed») un palīdzējis vairāk nekā 500 ģimenēm. Līdz 27. oktobrim šie apgalvojumi no portāla pamatteksta izņemti, un dibināšanas gads tagad ir 2013. Uzņēmumu reģistrā SIA «S-BALTIC» ierakstīta 2013. gadā. Gada pārskatos 2014.–2019. gadā tās apgrozījums bija 12 000–99 700 € gadā, bet kopš 2020. gada tas ir 0 €, un 2023.–2025. gadā tai nav neviena darbinieka. Pēc uzņēmuma lapas, juridisko darbu veic ārēju speciālistu tīkls.
-- Kāda licence uzņēmumam ir un kas to izsniedza, portāls nenorāda. Latvijas Bankas finanšu tirgus dalībnieku reģistrā to neatradām.
-- Kā vienu no divām galvenajām adresēm portāls 24. oktobrī norādīja Akadēmijas laukumu 1 — Zinātņu akadēmijas augstceltni. Tur reģistrēts arī SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts», kuru vada Ņina Linde.
-- S-Baltic lapā Linde nosaukta par uzņēmuma vadītāju («Managing Director»). UR izrakstā (24. oktobrī) viņai S-BALTIC nav ne amata, ne prokūras, bet vadīt darbu var arī bez ieraksta reģistrā. Uzņēmuma starptautiskais koordinators pārzina attiecības ar portālu. Institūta lapā viņš norādīts kā IT speciālists.
-- Portāls apraksta ieguldījumu uzņēmumā, kurā kopā iegulda 5–10 ārzemnieki un saņem B klases akcijas. Līdzīgs sastāvs ir AS «GTECH» un AS «LIGHTS». Pirmajā visas balsis pieder Hoppstaedter, otrajā — Lindei.
-- Abās kopā ir 21 akcionārs ar akcijām par 50 000 € bez balsstiesībām. Diviem no viņiem uzturēšanās atļauja nav vajadzīga. Vai šie akcionāri ir portāla klienti, nezinām.
-- Projekta lapā aslightsmedical.com 25. oktobrī tiem, kas nav ES pilsoņi, piedāvāja akciju bez balsstiesībām un atļaujas kārtošanu par kopumā 85 000 €. Lapā bija rakstīts, ka atļaujas lietas kārto S-Baltic un EU Residencies. Kura sabiedrība ir piedāvājuma puse — AS «LIGHTS» vai AS «LIGHTS Medical» —, precīzi nezinām. Vietne reģistrācijas numuru nenorādīja. Tas bija piedāvājums, nevis izsniegta atļauja. Vietnes vairs nav; lapas esam saglabājuši.
-- PMLP aģentūrai LETA 3. novembrī norādīja, ka Linde un Hoppstaedter kā AS «LIGHTS» un AS «GTECH» amatpersonas 2018.–2026. gadā noformējuši 2 ielūgumus un 95 izsaukumus termiņuzturēšanās atļaujas pieprasīšanai personām no Indijas, Ķīnas un Vjetnamas. Izsaukums nav izsniegta atļauja, un LETA atstāstā nav teikts, ka pārkāpums būtu konstatēts. PMLP turpina sadarbību ar kompetentajām iestādēm, lai izvērtētu visus apstākļus.
-- Žurnāls «Ir» 26. novembrī, atsaucoties uz PMLP datiem, ziņoja, ka ieguldījumi Lindes uzņēmumā «Lights» kopš 2020. gada ļāvuši termiņuzturēšanās atļaujas iegūt astoņiem trešo valstu pilsoņiem ([LSM atstāsts](https://www.lsm.lv/raksts/zinas/ekonomika/26.11.2026-zurnals-savulaik-expo-skandala-iesaistita-em-ieredna-uznemumi-palidzejusi-iegut-visvairak-zelta-vizu-latvija.a673595/)). Kuri cilvēki atļaujas saņēma, atstāstā nav teikts.
-- Plašāks konteksts — [Kas sagatavoja ziņas LZA ieteikumam?](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html) un [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
-- Visas saites vienā skatā — [Izpētes tāfele](/analizes/saites-visvanati-2026.html)
-
-</aside>
-
 ## Laika līnija
 
 <ul class="tl-legend" aria-label="Apzīmējumi">
@@ -55,7 +36,7 @@ og:
 </ul>
 
 <ol class="post-timeline">
-<li class="tl-in"><span class="tl-date"><time datetime="2013-01-21">2013. gada 21. janvāris</time></span><span class="tl-tag">UR</span><span class="tl-text">Rīgā reģistrēta SIA «S-BALTIC». Tās valdes priekšsēdētājs kopš šīs dienas ir Gerald Hoppstaedter. <a class="tl-src" href="https://info.ur.gov.lv/#/legal-entity/40103627136">UR</a></span></li>
+<li class="tl-in tl-key"><span class="tl-date"><time datetime="2013-01-21">2013. gada 21. janvāris</time></span><span class="tl-tag">UR</span><span class="tl-text">Rīgā reģistrēta SIA «S-BALTIC». Tās valdes priekšsēdētājs kopš šīs dienas ir Gerald Hoppstaedter. <a class="tl-src" href="https://info.ur.gov.lv/#/legal-entity/40103627136">UR</a></span></li>
 
 <li class="tl-in"><span class="tl-date"><time datetime="2017-11-27">2017. gada 27. novembris</time></span><span class="tl-tag">UR</span><span class="tl-text">UR reģistrēts S-BALTIC dalībnieku saraksts: Hoppstaedter pieder 2849 no 2852 daļām. <a class="tl-src" href="https://info.ur.gov.lv/#/legal-entity/40103627136">UR</a></span></li>
 
@@ -63,7 +44,7 @@ og:
 
 <li class="tl-in"><span class="tl-date"><time datetime="2020-08-10">2020. gada 10. augusts</time></span><span class="tl-tag">UR</span><span class="tl-text">AS «GTECH» (Gāles iela 3) apmaksātais pamatkapitāls — 570 000 €. <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/equity-capitals">UR</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2021-08-03">2021. gada 3. augusts</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Reģistrēts domēns euresidencies.com. Arhīva kopijās līdz 2025. gada jūlijam tajā ir vienkārša lapa bez S-Baltic vārda, bet ar adresi Gāles iela 3. <a class="tl-src" href="https://web.archive.org/web/20250711091738/https://euresidencies.com/">arhīvs</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2021-08-03">2021. gada 3. augusts</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Reģistrēts domēns euresidencies.com. Arhīva kopijās līdz 2025. gada jūlijam tajā ir vienkārša lapa bez S-Baltic vārda, bet ar adresi Gāles iela 3. <a class="tl-src" href="https://web.archive.org/web/20250711091738/https://euresidencies.com/">arhīvs</a></span></li>
 
 <li class="tl-in"><span class="tl-date"><time datetime="2024-11-20">2024. gada 20. novembris</time></span><span class="tl-tag">UR</span><span class="tl-text">GTECH akcionāru ieraksts: 10 akcionāriem katram akcijas par 50 000 € bez balsstiesībām. <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/stockholders">UR</a></span></li>
 
@@ -79,17 +60,17 @@ og:
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-09-15">2026. gada 15. septembris</time></span><span class="tl-tag">Likums</span><span class="tl-text">Stājas spēkā jaunais Imigrācijas likums. Uzturēšanās atļauja par 50 000 € ieguldījumu tajā saglabāta. <a class="tl-src" href="https://likumi.lv/ta/id/370622">likums</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-10-24">2026. gada 24. oktobris</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Portāla kājenē ir divas galvenās adreses: Gāles iela 3 un Akadēmijas laukums 1. <a class="tl-src" href="/assets/sources/s-baltic-2026/euresidencies-kajene-2026-10-24.png">kopija 24.10.</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-10-24">2026. gada 24. oktobris</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Portāla kājenē ir divas galvenās adreses: Gāles iela 3 un Akadēmijas laukums 1. <a class="tl-src" href="/assets/sources/s-baltic-2026/euresidencies-kajene-2026-10-24.png">kopija 24.10.</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-10-25">2026. gada 25. oktobris</time></span><span class="tl-tag">Projekts</span><span class="tl-text">Lapa aslightsmedical.com tiem, kas nav ES pilsoņi, piedāvā akciju bez balsstiesībām par 85 000 € un sola uzturēšanās atļauju. Partneri — S-Baltic un EU Residencies. <a class="tl-src" href="/assets/sources/s-baltic-2026/aslightsmedical-izvilkumi-2026-10.png">kopija</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-10-25">2026. gada 25. oktobris</time></span><span class="tl-tag">Projekts</span><span class="tl-text">Lapa aslightsmedical.com tiem, kas nav ES pilsoņi, piedāvā akciju bez balsstiesībām un atļaujas kārtošanu par kopumā 85 000 €. Partneri — S-Baltic un EU Residencies. <a class="tl-src" href="/assets/sources/s-baltic-2026/aslightsmedical-izvilkumi-2026-10.png">kopija</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-10-27">2026. gada 27. oktobris</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Portāla pamattekstā vairs nav «2011», «licensed», «500 families», 98 % un 100 000 € programmas, kājenē — Akadēmijas laukuma 1. aslightsmedical.com partneru joslā vairs nav «Eliza». <a class="tl-src" href="https://web.archive.org/web/20261027065458/https://euresidencies.com/about/">arhīvs 27.10.</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-10-27">2026. gada 27. oktobris</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Portāla pamattekstā vairs nav «2011», «licensed», «500 families», 98 % un 100 000 € programmas, kājenē — Akadēmijas laukuma 1. aslightsmedical.com partneru joslā vairs nav «Eliza». <a class="tl-src" href="https://web.archive.org/web/20261027065458/https://euresidencies.com/about/">arhīvs 27.10.</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-10-29">2026. gada 29. oktobris</time></span><span class="tl-tag">KNAB</span><span class="tl-text">KNAB sācis resorisko pārbaudi par iespējamām nelikumībām uzturēšanās atļauju iegūšanā; PMLP apstiprina, ka «Lights Medical» uzaicinājis trešo valstu pilsoņus. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/29.10.2026-knab-sacis-parbaudi-par-iespejamam-nelikumibam-uzturesanas-atlauju-iegusanas-procesa.a669760/">LSM/LETA</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-11-01">2026. gada 1. novembris</time></span><span class="tl-tag">Portāls</span><span class="tl-text">Portāls pārrakstīts vēlreiz: vairs nav Gerald Hoppstaedter vārda un piecu gadu atļaujas solījuma; sbaltic.com/counsel pāradresē uz sākumlapu. <a class="tl-src" href="https://web.archive.org/web/20261104150747/https://euresidencies.com/about/">arhīva kopija 4.11.</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-11-02">2026. gada 2. novembris</time></span><span class="tl-tag">Ministrs</span><span class="tl-text">Iekšlietu ministrs raksta, ka caur firmām, kas pieder Lindei un abiem Hoppstaedter, noformēti «krietni virs simts izsaukumu un ielūgumu»; PMLP vēlas turpināt pārbaudes. <a class="tl-src" href="https://nra.lv/latvija/533538-dombrava-atklaj-pirmos-rezultatus-uzturesanas-atlauju-parbaude.htm">NRA</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-11-03">2026. gada 3. novembris</time></span><span class="tl-tag">PMLP</span><span class="tl-text">PMLP aģentūrai LETA: Linde un Hoppstaedter kā AS «LIGHTS» un AS «GTECH» amatpersonas 2018.–2026. gadā noformējuši 2 ielūgumus un 95 izsaukumus. Izsaukums nav izsniegta atļauja. <a class="tl-src" href="https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas">LETA, firmas.lv</a>, <a class="tl-src" href="https://web.archive.org/web/20261104150909/https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas">arhīvs 4.11.</a>, <a class="tl-src" href="https://web.archive.org/web/20261111075935/https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas">arhīvs 11.11.</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-11-03">2026. gada 3. novembris</time></span><span class="tl-tag">PMLP</span><span class="tl-text">PMLP aģentūrai LETA: Linde un Hoppstaedter kā AS «LIGHTS» un AS «GTECH» amatpersonas 2018.–2026. gadā noformējuši 2 ielūgumus un 95 izsaukumus. Izsaukums nav izsniegta atļauja. <a class="tl-src" href="https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas">LETA, firmas.lv</a>, <a class="tl-src" href="https://web.archive.org/web/20261104150909/https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas">arhīvs 4.11.</a>, <a class="tl-src" href="https://web.archive.org/web/20261111075935/https://www.firmas.lv/lv/zinas/skatit/news6ae9f6f340082+uznemeji-linde-un-hopstedters-noformejusi-95-izsaukumus-tua-pieprasisanai-personam-no-indijas-kinas-un-vjetnamas">arhīvs 11.11.</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-11-04">2026. gada 4. novembris</time></span><span class="tl-tag">Projekts</span><span class="tl-text">Vietne aslightsmedical.com ir noņemta. Kad, kas un kāpēc to izdarīja, nezinām. <a class="tl-src" href="/assets/sources/s-baltic-2026/aslightsmedical-izvilkumi-2026-10.png">mūsu kopija</a></span></li>
 
@@ -99,6 +80,10 @@ og:
 </ol>
 
 ## Ko piedāvā portāls
+
+<!-- FAKTS: 50 000 € | ieguldījums uzņēmumā, ko piedāvā portāls -->
+
+Portālu euresidencies.com uztur SIA «S-BALTIC». Portāls piedāvā ārzemniekiem palīdzību iegūt Latvijas uzturēšanās atļauju par 50 000 € ieguldījumu uzņēmuma pamatkapitālā. Uzņēmuma vienīgais valdes loceklis ir Gerald Hoppstaedter.
 
 Portāla euresidencies.com virsraksts ir «Latvia Golden Visa — EU Residency by Investment from €50,000» — Latvijas «zelta vīza», ES uzturēšanās atļauja par ieguldījumu no 50 000 € ([euresidencies.com](https://euresidencies.com/)). Katras lapas augšā rakstīts «Powered by SBALTIC SIA». Portāla privātuma politikā un noteikumos norādīts reģistrācijas numurs 40103627136 ([privātuma politika](https://euresidencies.com/privacy/), [noteikumi](https://euresidencies.com/terms/)). Uzņēmumu reģistrā (UR) šis numurs pieder SIA «S-BALTIC» ([UR reģistrs](https://data.gov.lv/dati/lv/dataset/uz)). Tālāk SIA «S-BALTIC» ir juridiskā persona, bet S-Baltic — zīmols, ar kuru uzņēmums sevi sauc savās lapās.
 
@@ -135,6 +120,12 @@ Neatkarīgais tīmekļa arhīvs Common Crawl lapu saglabāja 2026. gada 15. augu
 </details>
 
 ## Portāls saka, reģistri rāda
+
+<!-- FAKTS: 2013 | reģistrēts; portāls rakstīja 2011 -->
+
+Portāls 24. oktobrī rakstīja, ka uzņēmums dibināts 2011. gadā, ir licencēts («licensed») un palīdzējis vairāk nekā 500 ģimenēm. Līdz 27. oktobrim šie apgalvojumi no portāla pamatteksta izņemti, un dibināšanas gads tagad ir 2013. Uzņēmumu reģistrā SIA «S-BALTIC» ierakstīta 2013. gadā. Gada pārskatos 2014.–2019. gadā tās apgrozījums bija 12 000–99 700 € gadā, bet kopš 2020. gada tas ir 0 €, un 2023.–2025. gadā tai nav neviena darbinieka. Pēc uzņēmuma lapas, juridisko darbu veic ārēju speciālistu tīkls.
+
+Kāda licence uzņēmumam ir un kas to izsniedza, portāls nenorāda. Latvijas Bankas finanšu tirgus dalībnieku reģistrā to neatradām.
 
 <div class="edu-table" markdown="1">
 
@@ -220,6 +211,12 @@ Kopsavilkumā arī rakstīts, ka atteikumi skar «shell structures with no turno
 
 ## Akadēmijas laukums 1 un institūts
 
+<!-- FAKTS:  | portāla adrese 24. oktobrī -->
+
+Kā vienu no divām galvenajām adresēm portāls 24. oktobrī norādīja Akadēmijas laukumu 1 — Zinātņu akadēmijas augstceltni. Tur reģistrēts arī SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts», kuru vada Ņina Linde.
+
+S-Baltic lapā Linde nosaukta par uzņēmuma vadītāju («Managing Director»). UR izrakstā (24. oktobrī) viņai S-BALTIC nav ne amata, ne prokūras, bet vadīt darbu var arī bez ieraksta reģistrā. Uzņēmuma starptautiskais koordinators pārzina attiecības ar portālu. Institūta lapā viņš norādīts kā IT speciālists.
+
 Katras portāla lapas apakšā sadaļā «Headquarters» 24. oktobrī bija divas adreses: «Gales Iela 3, Riga» un «Academy Square 1, Riga, LV-1050» ([kopija 24.10.](/assets/sources/s-baltic-2026/euresidencies-kajene-2026-10-24.png)). 27. oktobrī kājenē šīs adreses vairs nav. Akadēmijas laukums 1 ir Zinātņu akadēmijas augstceltne. Šajā adresē reģistrēts arī SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts» (turpmāk — LZA Ekonomikas institūts) ([UR reģistrs](https://data.gov.lv/dati/lv/dataset/uz)). LZA ir Latvijas Zinātņu akadēmija. Kopā šajā ēkā reģistrēti vairāk nekā 80 aktīvu uzņēmumu un organizāciju, no tiem 42 ar tieši šo adresi bez telpas numura. S-BALTIC juridiskā adrese UR ir Gāles iela 3.
 
 Ar šo institūtu saistīti visi trīs S-Baltic komandas cilvēki, kurus 24. oktobrī nosauca sbaltic.com ([sbaltic.com/counsel, kopija 24.10.](/assets/sources/s-baltic-2026/sbaltic-counsel-2026-10-24.png)):
@@ -231,6 +228,10 @@ Ar šo institūtu saistīti visi trīs S-Baltic komandas cilvēki, kurus 24. okt
 Vai un kā institūts un S-Baltic sadarbojas, publiskie dati nerāda. Institūts ir atsevišķs uzņēmums, nevis pati Akadēmija; LZA pieder 45 % tā daļu. Institūta lomu Divjas Kananas Višvanatas pilsonības lietā aprakstām rakstā [Kas sagatavoja ziņas LZA ieteikumam?](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html)
 
 ## GTECH un LIGHTS: akcijas bez balsstiesībām par 50 000 €
+
+<!-- FAKTS: 21 | akcionārs ar akcijām bez balsstiesībām, katram 50 000 € nominālvērtībā -->
+
+Portāls apraksta ieguldījumu uzņēmumā, kurā kopā iegulda 5–10 ārzemnieki un saņem B klases akcijas. Līdzīgs sastāvs ir AS «GTECH» un AS «LIGHTS», bet B klase to izrakstos nav minēta. Pirmajā visas balsis pieder Hoppstaedter, otrajā — Lindei. Abās kopā ir 21 akcionārs ar akcijām par 50 000 € bez balsstiesībām. Diviem no viņiem uzturēšanās atļauja nav vajadzīga. Vai šie akcionāri ir portāla klienti, nezinām.
 
 Divās akciju sabiedrībās, kas saistītas ar Hoppstaedter un Lindi, ir akcionāru sastāvs, līdzīgs tam, ko portāls apraksta kā «growth company» ([UR akcionāri](https://data.gov.lv/dati/lv/dataset/stockholders)). Akcija bez balsstiesībām dod daļu kapitālā, bet ne balsi uzņēmuma lēmumos. UR izrakstos GTECH šīs akcijas sauktas par «“A” kategorijas priekšrocību akcijām bez balsstiesībām», LIGHTS — par «priekšrocību akcijām bez balsstiesībām»; «B» klase nevienā nav minēta.
 
@@ -245,7 +246,17 @@ Diviem no 21 akcionāra atļauja nav vajadzīga. Hoppstaedter ir Austrijas, tāt
 
 Portāls nenosauc nevienu uzņēmumu, kurā tā klienti iegulda. Vai GTECH vai LIGHTS akcionāri ir portāla klienti, mēs nezinām. PMLP aģentūrai LETA nosauca noformēto izsaukumu skaitu, bet nenorādīja, kuriem akcionāriem šie izsaukumi noformēti. Žurnāls «Ir» 26. novembrī, atsaucoties uz PMLP datiem, ziņoja, ka ieguldījumi Ņinas Lindes uzņēmumā «Lights» kopš 2020. gada ļāvuši termiņuzturēšanās atļaujas iegūt astoņiem trešo valstu pilsoņiem ([LSM atstāsts](https://www.lsm.lv/raksts/zinas/ekonomika/26.11.2026-zurnals-savulaik-expo-skandala-iesaistita-em-ieredna-uznemumi-palidzejusi-iegut-visvairak-zelta-vizu-latvija.a673595/)). Reģistrācijas numuru atstāstā nenorāda, un tajā nav teikts, kuri akcionāri atļaujas saņēma. Par GTECH izsniegto atļauju skaitu ziņu nav.
 
-### Projekta lapa: akcija par 85 000 €
+## Projekta lapa: akcija un atļaujas kārtošana par 85 000 €
+
+<!-- FAKTS: 95 | izsaukumi atļaujas pieprasīšanai; tās nav izsniegtas atļaujas -->
+
+Projekta lapā aslightsmedical.com 25. oktobrī tiem, kas nav ES pilsoņi, piedāvāja akciju bez balsstiesībām un atļaujas kārtošanu par kopumā 85 000 €. Tas bija piedāvājums, nevis izsniegta atļauja. Kura sabiedrība to izteica, precīzi nezinām. Vietnes vairs nav; lapas esam saglabājuši. PMLP aģentūrai LETA 3. novembrī norādīja, ka Linde un Hoppstaedter kā AS «LIGHTS» un AS «GTECH» amatpersonas 2018.–2026. gadā noformējuši 2 ielūgumus un 95 izsaukumus termiņuzturēšanās atļaujas pieprasīšanai personām no Indijas, Ķīnas un Vjetnamas. Izsaukums nav izsniegta atļauja, un LETA atstāstā nav teikts, ka pārkāpums būtu konstatēts. Linde LTV skaidroja, ka naudas iemaksas veiktas atbilstoši Imigrācijas likuma normām.
+
+Lapā bija rakstīts, ka atļaujas lietas kārto S-Baltic un EU Residencies. Kura sabiedrība ir piedāvājuma puse — AS «LIGHTS» vai AS «LIGHTS Medical» —, precīzi nezinām. Vietne reģistrācijas numuru nenorādīja.
+
+PMLP turpina sadarbību ar kompetentajām iestādēm, lai izvērtētu visus apstākļus.
+
+Žurnāls «Ir» 26. novembrī, atsaucoties uz PMLP datiem, ziņoja, ka ieguldījumi Lindes uzņēmumā «Lights» kopš 2020. gada ļāvuši termiņuzturēšanās atļaujas iegūt astoņiem trešo valstu pilsoņiem ([LSM atstāsts](https://www.lsm.lv/raksts/zinas/ekonomika/26.11.2026-zurnals-savulaik-expo-skandala-iesaistita-em-ieredna-uznemumi-palidzejusi-iegut-visvairak-zelta-vizu-latvija.a673595/)). Kuri cilvēki atļaujas saņēma, atstāstā nav teikts.
 
 Rehabilitācijas, spa un senioru mājokļu centra «LIGHTS Medical» vietne aslightsmedical.com norādīja, ka projekts top Spuņciemā, Mārupes novadā. Komandā bija minēti Linde un Hoppstaedter ([sākumlapa, kopija 25.10.](/assets/sources/s-baltic-2026/aslightsmedical-izvilkumi-2026-10.png)). Vietne lietoja divus nosaukumus — «AS Lights» un «AS Lights Medical» — un nenorādīja uzņēmuma reģistrācijas numuru. UR ir abas šādi nosauktas sabiedrības; kura ir piedāvājuma puse, precīzi nezinām (sk. «Sīkāk un avoti»).
 
@@ -311,7 +322,7 @@ Portāls rakstīja, ka uzņēmums ir licencēts, strādā kopš 2011. gada un pa
 
 Viena no portāla adresēm bija Zinātņu akadēmijas ēka. Tur reģistrēts institūts, kuru vada Ņina Linde. S-Baltic lapā viņa bija nosaukta par vadītāju.
 
-Divos ar viņiem saistītos uzņēmumos ir 21 akcionārs pa 50 000 €; diviem atļauja nav vajadzīga. Uzņēmumiem ir darbinieki un nodokļu maksājumi. Atsevišķā projekta vietnē akcijas bez balsstiesībām piedāvāja par 85 000 € un solīja atļauju; tagad šīs vietnes vairs nav. PMLP aģentūrai LETA nosauca 95 izsaukumus un 2 ielūgumus, ko Linde un Hoppstaedter noformējuši kā uzņēmumu amatpersonas. Tas vien nepierāda ne atļaujas saņemšanu, ne fiktīvus ieguldījumus. Novembra beigās žurnāls «Ir» ar PMLP datiem ziņoja, ka caur «Lights» atļaujas saņēmuši astoņi cilvēki.
+Divos ar viņiem saistītos uzņēmumos ir 21 akcionārs pa 50 000 €; diviem atļauja nav vajadzīga. Uzņēmumiem ir darbinieki un nodokļu maksājumi. Atsevišķā projekta vietnē akciju bez balsstiesībām un atļaujas kārtošanu piedāvāja par kopumā 85 000 €; tagad šīs vietnes vairs nav. PMLP aģentūrai LETA nosauca 95 izsaukumus un 2 ielūgumus, ko Linde un Hoppstaedter noformējuši kā uzņēmumu amatpersonas. Tas vien nepierāda ne atļaujas saņemšanu, ne fiktīvus ieguldījumus. Novembra beigās žurnāls «Ir» ar PMLP datiem ziņoja, ka caur «Lights» atļaujas saņēmuši astoņi cilvēki.
 
 ## Ko mēs neapgalvojam
 
@@ -347,29 +358,35 @@ LSM 30. oktobra publikācijā atstāstīts Lindes skaidrojums LTV, ka naudas iem
 
 Norādes daļai šā raksta 25. oktobra papildinājumu guvām [LZAgate apkopojumā](https://lzagate.ct.ws/). Ar to [25. oktobrī X dalījās Dace Lindberga](https://x.com/lindberga22/status/2114245298545434693), partijas «Austošā Saule Latvijai» [valdes locekle](https://www.austsaule.lv/valde/). Viņa apkopojumu raksturo kā melnrakstu. Rakstā izmantotos faktus pārbaudījām pirmavotos.
 
-## Labojumi
+## Saistītie raksti
 
-- 2026\. gada 27. oktobrī labots: iepriekš rakstījām, ka 2018. gada reorganizācijā S-BALTIC ieguva daļu no SIA «ECO TRADING». Bija otrādi: daļu S-BALTIC mantas, tiesību un saistību ieguva ECO TRADING. UR izrakstu īso formulējumu bijām izlasījuši pretēji; virzienu nepārprotami nosaka paziņojums «Latvijas Vēstnesī» (2018, Nr. 28). Labots laika līnijas punkts un rindkopa «ECO TRADING».
-- 2026\. gada 29. oktobrī labots: rakstījām, ka 25. oktobrī Hoppstaedter atbildēja, ka uz jautājumiem atbildēs, kad nosauksim žurnālista un redaktora vārdu. Viņš rakstīja, ka pēc tam apsvērs atbildi. Sadaļā «Komentāru lūgumi» pievienota arī 26. oktobra sarakste.
-- 2026\. gada 31. oktobrī labots: saite «arhīva kopija» uz aslightsmedical.com 27. oktobra Wayback kopiju atvēra 2025. gada aprīļa versiju, kurā domēnā bija cita vietne (27. oktobrī Wayback saglabāja tikai lapas attēlus). Saite aizstāta ar mūsu 25. un 27. oktobra HTML kopiju atveidojumu. Pievienots, ka 31. oktobrī vietne vairs nedarbojas.
-- 2026\. gada 31. oktobrī labots: piecas Wayback saites (euresidencies.com sākumlapa, About un noteikumi, sbaltic.com/counsel un latviagoldvisa.com About), ko saglabājām 25.–27. oktobrī, atvēra citas dienas kopiju vai kļūdu 404, jo Wayback toreiz lapas nesaglabāja. Lapas saglabātas no jauna 31. oktobrī; to saturs sakrīt ar mūsu 27. un 28. oktobra kopijām. Brošūras saite tagad ved uz 31. oktobra kopiju, kas baitu pret baitu sakrīt ar mūsu 28. oktobra kopiju.
-- 2026\. gada 5. novembrī labots: piecas Wayback saites ar 31. oktobra un 1. novembra datumu (euresidencies.com sākumlapa, About un How It Works, sbaltic.com/counsel un brošūra) vairs neatvēra šo datumu kopijas; iemesls nav zināms. Saites un paraksti nomainīti uz 26. un 27. oktobra un 4. novembra kopijām; 27. oktobra brošūra baitu pret baitu sakrīt ar mūsu kopiju. How It Works 1. novembra saite atvēra 27. oktobra versiju ar «cheapest», tāpēc nerādīja rakstā aprakstīto maiņu. Vienlaikus precizēts: «licensed» izņemts no lapu pamatteksta, bet saglabājies sākumlapas attēla alternatīvajā tekstā; «cheapest» nomainīts lapā «How It Works», bet saglabājies sākumlapā; 1. novembra kontrolsumma attiecas uz lapu About; 27.–31. oktobra salīdzinājums attiecas uz lapu pamatteksta sakritību.
-- 2026\. gada 11. novembrī labots: divas saites uz LETA ziņas par 95 izsaukumiem (firmas.lv) 4. novembra arhīva kopiju atvēra kļūdu 404 — norādītā kopija nebija pieejama. Lapa saglabāta no jauna 11. novembrī; tās saturs atbilst rakstā aprakstītajam. Raksta teksts nav mainīts.
-- 2026\. gada 12. novembrī labots: LETA ziņas par 95 izsaukumiem (firmas.lv) 4. novembra arhīva kopija, kas 11. novembrī atvēra kļūdu 404, 12. novembrī atkal atveras; iemesls nav zināms. Abās vietās saite uz to atjaunota blakus 11. novembra kopijai. Raksta teksts nav mainīts.
-- 2026\. gada 22. decembrī labots: AS «LIGHTS» pieder 25 % AS «LIGHTS Medical» akciju; iepriekš rakstījām par 20 % un vēl vienu privātpersonu ar 5 %, kā reģistrs rādīja 24. oktobrī. Pievienots, ka AS «LIGHTS Medical» padomes priekšsēdētāja vietnieks ir Kanans Višvanats.
+- Plašāks konteksts — [Kas sagatavoja ziņas LZA ieteikumam?](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html) un [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
+- Visas saites vienā skatā — [Izpētes tāfele](/analizes/saites-visvanati-2026.html)
 
-Papildinājumi:
+## Labojumi un papildinājumi
 
-- 2026\. gada 25. oktobrī pievienota sadaļa «Projekta lapa: akcija par 85 000 €» par vietni aslightsmedical.com, un atbilstoši precizētas sadaļas «Īsumā», «Laika līnija», «Vienkāršiem vārdiem» un «Ko mēs neapgalvojam».
-- 2026\. gada 25. oktobrī pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.
-- 2026\. gada 26. oktobrī pievienota G. Hoppstaedter atbilde sadaļā «Komentāru lūgumi», piezīme zem salīdzinājuma tabulas un precizēti teikumi par Lindes amatu un LIGHTS pašu kapitāla aprēķinu.
-- 2026\. gada 26. oktobrī: lapa sbaltic.com/counsel mainīta, tāpēc saites uz to aizstātas ar mūsu 24. oktobra kopijas ekrānattēlu un pievienota pašreizējās lapas arhīva kopija un Common Crawl 15. augusta kopija; precizēts laika līnijas punkts par 2024. gada decembri.
-- 2026\. gada 27. oktobrī: mainītas lapas euresidencies.com, sbaltic.com un aslightsmedical.com; pievienota rindkopa «Portāla izmaiņas 27. oktobrī», saites uz izņemtajiem apgalvojumiem aizstātas ar mūsu 24. un 25. oktobra kopiju ekrānattēliem, pievienotas 27. oktobra arhīva kopijas, un teikumi par šiem apgalvojumiem pārlikti pagātnē.
-- 2026\. gada 29. oktobrī: noskaidrojām, kur publicēta brošūra, ko iepriekš saucām «KEY PEOPLE» (Best Citizenships, latviagoldvisa.com), un pievienojām tās saturu, salīdzinājumu ar likumu un sešas atrunas sadaļā «Ko mēs neapgalvojam»; sadaļā «Komentāru lūgumi» norādīts, ka līdz termiņam atbildes pēc būtības nesaņēmām.
-- 2026\. gada 31. oktobrī: pievienotas ziņas par KNAB pārbaudi, iekšlietu ministra uzdevumu PMLP un FID un PMLP apstiprinājumu par «Lights Medical» (sadaļa «Projekta lapa» un laika līnija); sadaļā «Komentāru lūgumi» — Lindes skaidrojums LTV.
-- 2026\. gada 31. oktobrī: sadaļā «Komentāru lūgumi» pievienots, ka 30. oktobrī Ņinas Lindes vārdā lūgts pagarināt atbildes termiņu un ka to pagarinājām līdz 6. novembrim.
-- 2026\. gada 1. novembrī: portāls un sbaltic.com pārrakstīti vēlreiz; pievienota rindkopa «Portāla izmaiņas 1. novembrī» ar arhīva kopijām un punkts laika līnijā. Teikumi par piecu gadu atļauju lapā «How It Works», par sbaltic.com/counsel un par portāla adresi Zinātņu akadēmijas ēkā pārlikti pagātnē.
-- 2026\. gada 4. novembrī: pievienoti PMLP pirmie rezultāti (Dombravas ieraksts pēc NRA, 95 izsaukumi un 2 ielūgumi pēc LETA) un atruna sadaļā «Ko mēs neapgalvojam». Vietne aslightsmedical.com noņemta, tāpēc teikumi par to pārlikti pagātnē, un saites uz to aizstātas ar izvilkumiem no mūsu kopijām.
-- 2026\. gada 4. novembrī labots: saites uz portāla sākumlapas un lapas About 1. novembra Wayback kopijām tagad atvēra 27. oktobra versijas. Tās aizstātas ar 4. novembra kopijām; lapā About sadaļas «Meet the Founder» arī tajās nav. Norādīta mūsu 1. novembra About kopijas kontrolsumma.
-- 2026\. gada 12. novembrī: sadaļā «GTECH un LIGHTS: akcijas bez balsstiesībām par 50 000 €» pievienots, ka UR akcionāru datu kopa vietnē data.gov.lv vairs nav publiski pieejama, un ziņa par Satversmes tiesas 9. novembra spriedumu; teikumā par LETA minētajiem «deviņiem ārzemniekiem» «joprojām ir» nomainīts uz «bija». Fakti nav mainīti.
-- 2026\. gada 26. novembrī: pievienota žurnāla «Ir» ziņa (LSM atstāstā) par astoņām atļaujām caur «Lights», LSM 27. oktobra precizējums par uzaicinātāju (AS «LIGHTS»), likumprojekts 13/Lp15 un LSM ziņa par piekļuves slēgšanu akcionāru datiem; divi punkti laika līnijā.
+- 2026-12-27 | labots | Rakstījām, ka projekta lapā akciju piedāvāja par 85 000 €. Akcija maksāja 50 000 €, pārējais bija valsts nodeva un pakalpojumi. Labots sadaļas virsraksts, laika līnija un «Vienkāršiem vārdiem».
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-12-22 | labots | AS «LIGHTS» pieder 25 % AS «LIGHTS Medical» akciju; iepriekš rakstījām par 20 % un vēl vienu privātpersonu ar 5 %, kā reģistrs rādīja 24. oktobrī. Pievienots, ka AS «LIGHTS Medical» padomes priekšsēdētāja vietnieks ir Kanans Višvanats.
+- 2026-11-26 | papildināts | Pievienota žurnāla «Ir» ziņa (LSM atstāstā) par astoņām atļaujām caur «Lights», LSM 27. oktobra precizējums par uzaicinātāju (AS «LIGHTS»), likumprojekts 13/Lp15 un LSM ziņa par piekļuves slēgšanu akcionāru datiem; divi punkti laika līnijā.
+- 2026-11-12 | saites | LETA ziņas par 95 izsaukumiem (firmas.lv) 4. novembra arhīva kopija, kas 11. novembrī atvēra kļūdu 404, 12. novembrī atkal atveras; iemesls nav zināms. Abās vietās saite uz to atjaunota blakus 11. novembra kopijai. Raksta teksts nav mainīts.
+- 2026-11-12 | papildināts | Sadaļā «GTECH un LIGHTS: akcijas bez balsstiesībām par 50 000 €» pievienots, ka UR akcionāru datu kopa vietnē data.gov.lv vairs nav publiski pieejama, un ziņa par Satversmes tiesas 9. novembra spriedumu; teikumā par LETA minētajiem «deviņiem ārzemniekiem» «joprojām ir» nomainīts uz «bija». Fakti nav mainīti.
+- 2026-11-11 | saites | Divas saites uz LETA ziņas par 95 izsaukumiem (firmas.lv) 4. novembra arhīva kopiju atvēra kļūdu 404 — norādītā kopija nebija pieejama. Lapa saglabāta no jauna 11. novembrī; tās saturs atbilst rakstā aprakstītajam. Raksta teksts nav mainīts.
+- 2026-11-05 | saites | Piecas Wayback saites ar 31. oktobra un 1. novembra datumu (euresidencies.com sākumlapa, About un How It Works, sbaltic.com/counsel un brošūra) vairs neatvēra šo datumu kopijas; iemesls nav zināms. Saites un paraksti nomainīti uz 26. un 27. oktobra un 4. novembra kopijām; 27. oktobra brošūra baitu pret baitu sakrīt ar mūsu kopiju. How It Works 1. novembra saite atvēra 27. oktobra versiju ar «cheapest», tāpēc nerādīja rakstā aprakstīto maiņu.
+- 2026-11-05 | labots | Precizēts: «licensed» izņemts no lapu pamatteksta, bet saglabājies sākumlapas attēla alternatīvajā tekstā; «cheapest» nomainīts lapā «How It Works», bet saglabājies sākumlapā; 1. novembra kontrolsumma attiecas uz lapu About; 27.–31. oktobra salīdzinājums attiecas uz lapu pamatteksta sakritību.
+- 2026-11-04 | papildināts | Pievienoti PMLP pirmie rezultāti (Dombravas ieraksts pēc NRA, 95 izsaukumi un 2 ielūgumi pēc LETA) un atruna sadaļā «Ko mēs neapgalvojam». Vietne aslightsmedical.com noņemta, tāpēc teikumi par to pārlikti pagātnē, un saites uz to aizstātas ar izvilkumiem no mūsu kopijām.
+- 2026-11-04 | saites | Saites uz portāla sākumlapas un lapas About 1. novembra Wayback kopijām tagad atvēra 27. oktobra versijas. Tās aizstātas ar 4. novembra kopijām; lapā About sadaļas «Meet the Founder» arī tajās nav. Norādīta mūsu 1. novembra About kopijas kontrolsumma.
+- 2026-11-01 | papildināts | Portāls un sbaltic.com pārrakstīti vēlreiz; pievienota rindkopa «Portāla izmaiņas 1. novembrī» ar arhīva kopijām un punkts laika līnijā. Teikumi par piecu gadu atļauju lapā «How It Works», par sbaltic.com/counsel un par portāla adresi Zinātņu akadēmijas ēkā pārlikti pagātnē.
+- 2026-10-31 | saites | Saite «arhīva kopija» uz aslightsmedical.com 27. oktobra Wayback kopiju atvēra 2025. gada aprīļa versiju, kurā domēnā bija cita vietne (27. oktobrī Wayback saglabāja tikai lapas attēlus). Saite aizstāta ar mūsu 25. un 27. oktobra HTML kopiju atveidojumu.
+- 2026-10-31 | papildināts | Pievienots, ka 31. oktobrī vietne aslightsmedical.com vairs nedarbojas.
+- 2026-10-31 | saites | Piecas Wayback saites (euresidencies.com sākumlapa, About un noteikumi, sbaltic.com/counsel un latviagoldvisa.com About), ko saglabājām 25.–27. oktobrī, atvēra citas dienas kopiju vai kļūdu 404, jo Wayback toreiz lapas nesaglabāja. Lapas saglabātas no jauna 31. oktobrī; to saturs sakrīt ar mūsu 27. un 28. oktobra kopijām. Brošūras saite tagad ved uz 31. oktobra kopiju, kas baitu pret baitu sakrīt ar mūsu 28. oktobra kopiju.
+- 2026-10-31 | papildināts | Pievienotas ziņas par KNAB pārbaudi, iekšlietu ministra uzdevumu PMLP un FID un PMLP apstiprinājumu par «Lights Medical» (sadaļa «Projekta lapa» un laika līnija); sadaļā «Komentāru lūgumi» — Lindes skaidrojums LTV.
+- 2026-10-31 | papildināts | Sadaļā «Komentāru lūgumi» pievienots, ka 30. oktobrī Ņinas Lindes vārdā lūgts pagarināt atbildes termiņu un ka to pagarinājām līdz 6. novembrim.
+- 2026-10-29 | labots | Rakstījām, ka 25. oktobrī Hoppstaedter atbildēja, ka uz jautājumiem atbildēs, kad nosauksim žurnālista un redaktora vārdu. Viņš rakstīja, ka pēc tam apsvērs atbildi. Sadaļā «Komentāru lūgumi» pievienota arī 26. oktobra sarakste.
+- 2026-10-29 | papildināts | Noskaidrojām, kur publicēta brošūra, ko iepriekš saucām «KEY PEOPLE» (Best Citizenships, latviagoldvisa.com), un pievienojām tās saturu, salīdzinājumu ar likumu un sešas atrunas sadaļā «Ko mēs neapgalvojam»; sadaļā «Komentāru lūgumi» norādīts, ka līdz termiņam atbildes pēc būtības nesaņēmām.
+- 2026-10-27 | labots | Iepriekš rakstījām, ka 2018. gada reorganizācijā S-BALTIC ieguva daļu no SIA «ECO TRADING». Bija otrādi: daļu S-BALTIC mantas, tiesību un saistību ieguva ECO TRADING. UR izrakstu īso formulējumu bijām izlasījuši pretēji; virzienu nepārprotami nosaka paziņojums «Latvijas Vēstnesī» (2018, Nr. 28). Labots laika līnijas punkts un rindkopa «ECO TRADING».
+- 2026-10-27 | papildināts | Mainītas lapas euresidencies.com, sbaltic.com un aslightsmedical.com; pievienota rindkopa «Portāla izmaiņas 27. oktobrī», saites uz izņemtajiem apgalvojumiem aizstātas ar mūsu 24. un 25. oktobra kopiju ekrānattēliem, pievienotas 27. oktobra arhīva kopijas, un teikumi par šiem apgalvojumiem pārlikti pagātnē.
+- 2026-10-26 | papildināts | Pievienota G. Hoppstaedter atbilde sadaļā «Komentāru lūgumi», piezīme zem salīdzinājuma tabulas un precizēti teikumi par Lindes amatu un LIGHTS pašu kapitāla aprēķinu.
+- 2026-10-26 | papildināts | Lapa sbaltic.com/counsel mainīta, tāpēc saites uz to aizstātas ar mūsu 24. oktobra kopijas ekrānattēlu un pievienota pašreizējās lapas arhīva kopija un Common Crawl 15. augusta kopija; precizēts laika līnijas punkts par 2024. gada decembri.
+- 2026-10-25 | papildināts | Pievienota sadaļa «Projekta lapa: akcija par 85 000 €» par vietni aslightsmedical.com, un atbilstoši precizētas sadaļas «Īsumā», «Laika līnija», «Vienkāršiem vārdiem» un «Ko mēs neapgalvojam».
+- 2026-10-25 | papildināts | Pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.

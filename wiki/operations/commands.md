@@ -38,7 +38,7 @@ bash scripts/check.sh                     # Refactor safety net: ruff + pytest +
 .venv/Scripts/python.exe scripts/vote_candidates.py --hunt               # 3. soļa sagatave visiem dienas balsotājiem
 .venv/Scripts/python.exe scripts/store_day_notes.py F.json [--apply]     # 5.–6. solis: piezīmes un spriedzes no viena faila (bez --apply tikai pārbauda)
 .venv/Scripts/python.exe scripts/check_brief_images.py [--day D] [--live]   # pārskata attēla varianti deploy kokā un dzīvajā vietnē
-.venv/Scripts/python.exe scripts/quality_checks.py --day D [--note ID]   # korektora mehāniskās pārbaudes
+.venv/Scripts/python.exe scripts/quality_checks.py --day D   # korektora mehāniskās pārbaudes; nedēļas pārskatam `--note ID` bez `--day`
 ```
 
 Kad kuru palaist: [dienas-rutina.md](../../.claude/commands/dienas-rutina.md).

@@ -227,7 +227,7 @@ def test_weekly_validation_requires_new_sections():
     missing_story = good.replace("## Nedēļas stāsts", "## Kaut kas")
     with pytest.raises(ValueError) as e:
         _validate_brief_structure(missing_story, "weekly_brief")
-    assert "Nedēļas stāsts" in str(e.value)
+    assert "generate_weekly_brief()" in str(e.value)
 
 
 def _new_weekly(stories=3, extra=""):

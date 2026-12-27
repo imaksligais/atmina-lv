@@ -42,6 +42,9 @@ from src.render._common import (
 from src.render._common import og_render
 from src.render._common.dates import lv_date_locative
 from src.render._common.politician_links import link_politicians
+from src.render.finding_page import (
+    build_finding_page, is_finding_page, parse_updates, render_updates, updates_label,
+)
 from src.render.syntheses import _add_h2_anchors, _resolve_politician_token
 
 # Ārēja saite `[teksts](https://…)`; attēls `![…](…)` nav avots.
@@ -65,7 +68,6 @@ _CLOSING_SECTIONS = {
     "Ko mēs neapgalvojam": "post-caveats",
     "Ko nevar pārbaudīt un kur to redzētu": "post-endnote",
     "Komentāru lūgumi": "post-endnote",
-    "Labojumi": "post-endnote",
 }
 _H2_SPLIT = re.compile(r"(?=<h2[ >])")
 
@@ -82,6 +84,8 @@ def _wrap_closing_sections(html: str) -> str:
 
 def _validate_atradums(name: str, body_md: str) -> None:
     """Publicējams atradums bez atrunas vai avotiem = STOP (CLAUDE.md «Stop beats write»)."""
+    if re.search(r"^##\s+Labojumi\s*$", body_md, flags=re.M):
+        raise ValueError(f"{name}: sadaļa tagad ir «## Labojumi un papildinājumi» (finding_page.py)")
     if not re.search(r"^##\s+Ko mēs neapgalvojam\s*$", body_md, flags=re.M):
         raise ValueError(f"{name}: atradumam trūkst sadaļas «## Ko mēs neapgalvojam»")
     links = _EXT_LINK.findall(_FENCED.sub("", body_md))
@@ -206,8 +210,12 @@ def _load_analyses(*, articles_dir: Path | None = None, include_drafts: bool = F
         md_renderer = markdown.Markdown(extensions=["tables", "fenced_code", "md_in_html"])
         # Ritinātājs (.table-scroll) kā pārskatos/sintēzēs — tabulas rāmis un sānu ritināšana.
         content_html = _wrap_tables(_label_table_cells(md_renderer.convert(escape_year_list_markers(body))))
+        updates: list[dict[str, str]] = []
         if kind == "atradums":
-            content_html = _wrap_closing_sections(content_html)
+            updates = parse_updates(md_file.name, body)
+            if not is_finding_page(content_html):
+                content_html = _wrap_closing_sections(content_html)
+            content_html = render_updates(content_html)
 
         image = fm.get("image") or None
         image_filename = image.rsplit("/", 1)[-1] if image else None
@@ -232,6 +240,7 @@ def _load_analyses(*, articles_dir: Path | None = None, include_drafts: bool = F
             "tags": fm.get("tags", []),
             "url": f"analizes/{md_file.stem}.html",
             "content_html": content_html,
+            "updates": updates,
             "cover": parse_cover(md_file.name, fm),
             "image_filename": image_filename,
             "image_light_filename": image_light_filename,
@@ -330,6 +339,8 @@ def render_analyses(
             # blog-post.html.j2 og:description lasa post.preview.
             "preview": analysis["description"],
             "lead": (analysis.get("cover") or {}).get("lead") or analysis["description"],
+            "updates_label": updates_label(analysis.get("updates") or []),
+            "modified": max((u["date"] for u in analysis.get("updates") or []), default=""),
         }
         if analysis.get("image_filename"):
             post_ctx["image_filename"] = analysis["image_filename"]
@@ -349,12 +360,16 @@ def render_analyses(
             analysis, analysis["content_html"], pol_summaries
         )
         content_html, toc = _add_h2_anchors(content_html)
+        finding = is_finding_page(content_html)
+        if finding:  # rindas pašas ir satura rādītājs
+            content_html, toc = build_finding_page(f"{analysis['slug']}.md", content_html), []
         _render_page(env, "blog-post.html.j2", out_path, {
             "post": post_ctx,
             "content_html": content_html,
             # Lodziņš + polpop.js tikai lapās, kurās ir politiķu saites.
             "pol_asof": pol_summaries["as_of"] if has_pol_links else None,
             "toc": toc if len(toc) >= 3 else [],
+            "finding": finding,
             "support_noun": "atradums" if is_atradums else None,
             "back_href": (
                 "../analizes.html#atradumi" if is_atradums else "../analizes.html#tematic"

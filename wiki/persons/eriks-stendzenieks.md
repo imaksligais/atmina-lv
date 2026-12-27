@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 255
 votes: 0
 contradictions: 0
-mentioned_in: 3944
+mentioned_in: 3951
 last_active: 2026-12-24
 top_topics:
 - Koalīcija un partijas
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (23%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (14%), [[topics/sociala-politika|Sociālā politika]] (9%)
-- **30d:** 69 claims, 1.4× bāzes līnija
+- **30d:** 66 claims, 1.3× bāzes līnija
 - **Spriedzes:** [[persons/baiba-braze|Baiba Braže]] (6 uzbrukumi), [[persons/andris-kulbergs|Andris Kulbergs]] (5 uzbrukumi), [[persons/andris-spruds|Andris Sprūds]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

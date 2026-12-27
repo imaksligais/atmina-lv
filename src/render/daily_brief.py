@@ -7,7 +7,7 @@ citu uzbūvi), to atstāj lapā tādu, kāds tas bija — nekad neizmet.
 Uzbūve (operatora apstiprināta skice 2026-12-24):
 
 1. «Galvenais» pirmais punkts = galvenā ziņa, blakus attēls vai balsojums;
-2. pārējie punkti, tēmas un fona sadaļas = `<details>` rindas;
+2. pārējie punkti un tēmas = `<details>` rindas; fons un spriedzes ir savā tēmā (2026-12-27);
 3. cilvēku tabulas = seja, vārds, partija un viņa pozīcijas kopā.
 """
 
@@ -16,11 +16,14 @@ from __future__ import annotations
 import re
 import sqlite3
 from collections import Counter
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from html import escape
 from typing import Any
 
 from bs4 import BeautifulSoup, NavigableString, Tag
+from markupsafe import Markup
+from markupsafe import escape as escape_markup
 
 from src.briefs import ROUTINE_DAY_START_HOUR
 from src.render._common import _initials_from_name, _lv_plural, _slugify, _wrap_tables
@@ -29,6 +32,22 @@ from src.render._common.text import hero_excerpt
 from src.render._common.politician_links import person_anchor
 from src.render.saeima import _arc_positions
 from src.render.votes_matrix import _is_procedural_vote, vote_faction_label
+from src.topic_map import TOPIC_GROUPS
+
+
+
+def headline_clauses(text: str) -> Markup:
+    """Virsraksts ar divām daļām → katra savā <span>, lai rinda lūst pie komata.
+
+    Tikai tad, ja ir viens komats vai semikols un abās pusēs vismaz trīs vārdi:
+    uzskaitījumu («Rinkēvičs, Sprūds, Siliņa saskaņo») vai īsu ievadu atstāj
+    pārlūka līdzsvarotajam lauzumam.
+    """
+    parts = re.split(r"(?<=[,;]) ", text)
+    if len(parts) != 2 or min(len(p.split()) for p in parts) < 3:
+        return escape_markup(text)
+    return Markup("<span>{}</span> <span>{}</span>").format(*parts)
+
 
 # ── Avotu saites ─────────────────────────────────────────────────────────────
 
@@ -283,46 +302,77 @@ def _table_rows(table: Tag) -> list[dict[str, Tag]] | None:
 _POSITION_COLUMNS = {"Politiķis", "Partija", "Tēma", "Pozīcija", "Avots"}
 
 
-def _people_positions(table: Tag, people: dict[str, dict[str, Any]]) -> str | None:
-    """Pozīciju tabula → pozīcijas zem cilvēka, kas tās teica. None = cita tabula."""
+@dataclass
+class _Said:
+    """Viena pozīcija: tēma (jauktā rindā), teksts, avots un pret ko tā vērsta."""
+
+    text: str
+    source: str = ""
+    topic: str = ""
+    against: list[str] = field(default_factory=list)
+
+
+_People = dict[tuple[str, str], list[_Said]]
+
+
+def _positions(table: Tag) -> _People | None:
+    """Pozīciju tabula → {(vārds, partija): pozīcijas}. None = cita tabula."""
     rows = _table_rows(table)
     if not rows or not {"Politiķis", "Pozīcija"} <= set(rows[0]) <= _POSITION_COLUMNS:
         return None
-    grouped: dict[tuple[str, str], list[str]] = {}
+    grouped: _People = {}
     for row in rows:
         party = row["Partija"].get_text(" ", strip=True) if "Partija" in row else ""
-        parts = []
-        if "Tēma" in row:
-            parts.append(f'<span class="bp-topic">{row["Tēma"].decode_contents().strip()}</span>')
-        parts.append(row["Pozīcija"].decode_contents().strip())
         source = row["Avots"].decode_contents().strip() if "Avots" in row else ""
-        if source and source not in ("—", "-"):
-            parts.append(f'<span class="bp-src">{source}</span>')
-        key = (row["Politiķis"].get_text(" ", strip=True), party)
-        grouped.setdefault(key, []).append(f"<li>{' '.join(parts)}</li>")
+        grouped.setdefault((row["Politiķis"].get_text(" ", strip=True), party), []).append(_Said(
+            row["Pozīcija"].decode_contents().strip(),
+            "" if source in ("—", "-") else source,
+            row["Tēma"].decode_contents().strip() if "Tēma" in row else ""))
+    return grouped
+
+
+def _people_html(grouped: _People, people: dict[str, dict[str, Any]]) -> str:
+    """Pozīcijas zem cilvēka, kas tās teica."""
     items = []
-    for (name, party), positions in grouped.items():
+    for (name, party), said in grouped.items():
         person = people.get(name)
+        lines = []
+        for s in said:
+            parts = [f'<span class="bp-topic">{s.topic}</span>'] if s.topic else []
+            if s.against:
+                names = ", ".join(_name(people.get(n), n) for n in s.against)
+                parts.append(f'<span class="bp-to"><span aria-hidden="true">→</span>'
+                             f'<span class="sr-only">Vērsts pret:</span> {names}</span>')
+            parts.append(s.text)
+            if s.source:
+                parts.append(f'<span class="bp-src">{s.source}</span>')
+            lines.append(f"<li>{' '.join(parts)}</li>")
         items.append(
             f'<li class="bp-person">{_face(person, name)}<div class="bp-head">'
             f'<span class="bp-name">{_name(person, name)}</span>'
             + (f'<span class="bp-party">{escape(party)}</span>' if party and party != "—" else "")
-            + f'</div><ul class="bp-said" role="list">{"".join(positions)}</ul></li>')
+            + f'</div><ul class="bp-said" role="list">{"".join(lines)}</ul></li>')
     return f'<ul class="bp-list" role="list">{"".join(items)}</ul>'
 
 
-def _topic_line(topics: str) -> str:
-    """Divas pilnas tēmas un «+N»; pārējās paliek ekrānlasītājam un meklēšanai."""
-    if topics in ("", "—"):
-        return ""
-    names = topics.split(", ")
-    more = (f' <span aria-hidden="true">+{len(names) - 2}</span>'
-            f'<span class="sr-only">, {escape(", ".join(names[2:]))}</span>') if len(names) > 2 else ""
-    return f'<span class="ba-topics">{escape(", ".join(names[:2]))}{more}</span>'
+def _short_names(names: list[str], people: dict[str, dict[str, Any]]) -> list[str]:
+    """Uzvārdi rindas priekšskatam; organizācijai pilns nosaukums, vienādiem uzvārdiem iniciālis."""
+    def split(name: str) -> tuple[str, str]:
+        words = name.split()
+        if (people.get(name) or {}).get("organization") or len(words) != 2:
+            return "", name
+        return words[0], words[1]
+
+    pairs = [split(n) for n in names]
+    seen = Counter(last for _, last in pairs)
+    return [f"{first[0]}. {last}" if first and seen[last] > 1 else last for first, last in pairs]
 
 
 def _most_active(table: Tag, people: dict[str, dict[str, Any]]) -> str | None:
-    """«Aktīvākie politiķi» → seja, vārds, tēmas, skaits. None = cita tabula."""
+    """«Aktīvākie politiķi» → seja, vārds, skaits. None = cita tabula.
+
+    Tēmas šeit neatkārto: tās ar to pašu cilvēku sejām ir tūlīt zem šī saraksta.
+    """
     rows = _table_rows(table)
     if not rows or not {"Politiķis", "Pozīcijas"} <= set(rows[0]):
         return None
@@ -332,14 +382,13 @@ def _most_active(table: Tag, people: dict[str, dict[str, Any]]) -> str | None:
     for row in rows:
         name = row["Politiķis"].get_text(" ", strip=True)
         person = people.get(name)
-        party, topics = (row[k].get_text(" ", strip=True) if k in row else "" for k in ("Partija", "Galvenās tēmas"))
+        party = row["Partija"].get_text(" ", strip=True) if "Partija" in row else ""
         items.append(
             f'<li class="ba-row">{_face(person, name)}<div class="bp-head">'
             f'<span class="bp-name">{_name(person, name)}</span>'
             + (f'<span class="bp-party">{escape(party)}</span>' if party not in ("", "—") else "")
-            + _topic_line(topics)
             + f'</div><span class="ba-n">{escape(row["Pozīcijas"].get_text(strip=True))}</span></li>')
-    return f'<ol class="ba-list" role="list">{"".join(items)}</ol>'
+    return f'<ol class="ba-list" role="list" style="--n:{len(items)}">{"".join(items)}</ol>'
 
 
 # Kājenes pretrunu skaits pa rutīnas dienu tikai tām pretrunu RINDĀM, kuru
@@ -348,6 +397,16 @@ FOOTER_ROUTINE_DAY_FROM = "2026-09-25"
 
 
 # ── Pretrunas ────────────────────────────────────────────────────────────────
+
+def contradiction_card_data(c: dict[str, Any]) -> dict[str, Any]:
+    """Pretrunas rinda + lauki, ko lasa `_contradiction_card`."""
+    card = dict(c)
+    for which in ("old", "new"):
+        card[f"{which}_excerpt"], card[f"{which}_is_quote"] = hero_excerpt(
+            c.get(f"{which}_quote"), c.get(f"{which}_stance"), limit=320)
+        card[f"{which}_date_lv"] = lv_date(c.get(f"{which}_date"))
+    return card
+
 
 def contradictions_by_day(contradictions: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     """Publicētās pretrunas pa rutīnas dienām, ar to pašu pāreju kā kājenes skaitlim.
@@ -362,11 +421,7 @@ def contradictions_by_day(contradictions: list[dict[str, Any]]) -> dict[str, lis
             detected = datetime.fromisoformat((c.get("detected_at") or "")[:19])
         except ValueError:
             continue
-        card = dict(c)
-        for which in ("old", "new"):
-            card[f"{which}_excerpt"], card[f"{which}_is_quote"] = hero_excerpt(
-                c.get(f"{which}_quote"), c.get(f"{which}_stance"), limit=320)
-            card[f"{which}_date_lv"] = lv_date(c.get(f"{which}_date"))
+        card = contradiction_card_data(c)
         day = (detected - timedelta(hours=ROUTINE_DAY_START_HOUR)).date().isoformat()
         if day < FOOTER_ROUTINE_DAY_FROM:
             day = detected.date().isoformat()
@@ -431,10 +486,10 @@ def _html(nodes: Any) -> str:
         n.output_ready("minimal") if isinstance(n, NavigableString) else str(n) for n in nodes).strip()
 
 
-def _row(summary: str, body: str, *, count: str = "", anchor: str = "") -> str:
+def _row(summary: str, body: str, *, count: str = "", anchor: str = "", preview: str = "") -> str:
     ident = f' id="{anchor}"' if anchor else ""
     n = f'<span class="br-n">{count}</span>' if count else ""
-    return (f'<details class="brief-row"{ident}><summary><h3 class="br-t">{summary}</h3>{n}</summary>'
+    return (f'<details class="brief-row"{ident}><summary><h3 class="br-t">{summary}</h3>{preview}{n}</summary>'
             f'<div class="br-body">{body}</div></details>')
 
 
@@ -465,6 +520,11 @@ def _story(li: Tag) -> tuple[str, str] | None:
     return title.rstrip(" .:"), (f"<p>{rest}</p>" if rest else "") + title_source
 
 
+def wrap_brief_tables(html: str) -> str:
+    return _wrap_tables(html).replace(
+        '<div class="table-scroll"><table class="vp-table">', '<div class="vp-scroll"><table class="vp-table">')
+
+
 def build_daily_html(
     content_html: str,
     *,
@@ -481,7 +541,8 @@ def build_daily_html(
     soup = BeautifulSoup(content_html, "html.parser")
     before, sections = _split(list(soup.children), "h2")
     out: list[str] = []
-    folded: list[str] = []
+    background: dict[str, list[Any]] = {}
+    topics: list[Any] | None = None
     active = ""
     lead_done = False
 
@@ -508,7 +569,8 @@ def build_daily_html(
                 active = f'<section class="brief-active"><div class="ba-title"><h2>Visvairāk runāja</h2><span>pozīcijas</span></div>{rows}{rest}</section>'
                 continue
         if title == "Galvenās tēmas":
-            out.append(_topics(nodes, by_name, topic_pages))
+            topics = nodes
+            out.append("\0TOPICS\0")
             continue
         if title == "Pretrunas" and contradictions and len(tables) == 1:
             rows = _table_rows(tables[0]) or []
@@ -520,17 +582,16 @@ def build_daily_html(
                 if rest := _html([n for n in nodes if n is not tables[0]]):
                     out.append(rest)
                 continue
-        if title in _FOLDED and _html(nodes):
-            count = str(len(_table_rows(tables[0]) or [])) if title == "Spriedzes" and tables else ""
-            folded.append(_row(escape(title), _html(nodes), count="" if count == "0" else count))
+        if title in _FOLDED and title not in background:
+            background[title] = nodes
             continue
         out.append(f"<h2>{heading.decode_contents()}</h2>{_html(nodes)}")
     if not lead_done:
         out.insert(0, aside() + support_html + "\0ACTIVE\0")
-    if folded:
+    topics_html = _topics(topics, background, by_name, topic_pages) if topics is not None else ""
+    if folded := [_row(escape(t), _html(n)) for t, n in background.items() if _html(n)]:
         out.append(f'<section class="brief-rows"><h2>Plašāk</h2>{"".join(folded)}</section>')
-    return _wrap_tables("\n".join(out).replace("\0ACTIVE\0", active)).replace(
-        '<div class="table-scroll"><table class="vp-table">', '<div class="vp-scroll"><table class="vp-table">')
+    return wrap_brief_tables("\n".join(out).replace("\0TOPICS\0", topics_html).replace("\0ACTIVE\0", active))
 
 
 def _lead(nodes: list[Any], aside: str) -> str:
@@ -551,24 +612,174 @@ def _lead(nodes: list[Any], aside: str) -> str:
             f"{aside}{more}</section>")
 
 
-def _topics(nodes: list[Any], people: dict[str, dict[str, Any]], topic_pages: frozenset[str]) -> str:
-    before, topics = _split(nodes, "h3")
-    rows, used = [], set()
-    for heading, body in topics:
+_REST = "Pārējās tēmas"
+_BLOCS = {"Neitrāli": "komentētāji un organizācijas"}
+
+
+@dataclass
+class _Topic:
+    name: str
+    count: int = 0
+    notes: list[str] = field(default_factory=list)   # fons no «Papildu konteksts»
+    prose: list[str] = field(default_factory=list)
+    people: _People = field(default_factory=dict)
+    tensions: list[str] = field(default_factory=list)
+    lead: str = ""                                   # fona virsraksts, ja neviens nerunāja
+
+
+def _topics(nodes: list[Any], background: dict[str, list[Any]], people: dict[str, dict[str, Any]],
+            topic_pages: frozenset[str]) -> str:
+    """«Galvenās tēmas» + fona sadaļas → viens saraksts, kurā aizvērta rinda jau pasaka, kas runāja.
+
+    Ko no fona ieliek tēmās, to izņem no `background`; atlikušais paliek «Plašāk».
+    """
+    before, parts = _split(nodes, "h3")
+    topics: list[_Topic] = []
+    for heading, body in parts:
         title = heading.get_text(" ", strip=True)
         m = _COUNT_RE.match(title)
-        name, count = (m[1], m[2]) if m else (title, "")
-        prose, positions = [], []
+        topic = _Topic(m[1] if m else title)
         for node in body:
-            grouped = (_people_positions(node, people)
-                       if isinstance(node, Tag) and node.name == "table" else None)
-            (positions if grouped else prose).append(grouped or _html([node]))
-        slug = _slugify(name)
+            grouped = _positions(node) if isinstance(node, Tag) and node.name == "table" else None
+            if grouped is None:
+                topic.prose.append(_html([node]))
+            for key, said in (grouped or {}).items():
+                topic.people.setdefault(key, []).extend(said)
+        topic.count = int(m[2]) if m else sum(map(len, topic.people.values()))
+        topics.append(topic)
+    # Vecos pārskatos tēmās nav pozīciju tabulu: tur nav, kam fonu pievienot.
+    blocs = ""
+    if any(t.people for t in topics):
+        _merge_notes(topics, background)
+        _merge_tensions(topics, background, people)
+        blocs = _blocs_row(background.pop("Koalīcija vs Opozīcija", []))
+        topics = [t for t in topics if t.name != _REST or t.people or "".join(t.prose).strip()]
+        topics.sort(key=lambda t: (t.name == _REST, -t.count))
+    used: set[str] = set()
+    rows = []
+    for t in topics:
+        slug = _slugify(t.name)
         more = (f'<a class="brief-more" href="../temas/{slug}.html">Visa tēma</a>'
                 if slug in topic_pages else "")
         anchor = "" if slug in used else f"tema-{slug}"
         used.add(slug)
-        rows.append(_row(escape(name), "".join(prose).strip() + "".join(positions) + more,
-                         count=count, anchor=anchor))
-    return (f'<section class="brief-rows brief-topics"><h2>Kas par ko runāja</h2>{_html(before)}'
-            f'{"".join(rows)}</section>')
+        body = ("".join(t.notes) + "".join(t.prose).strip()
+                + (_people_html(t.people, people) if t.people else "") + "".join(t.tensions) + more)
+        rows.append(_row(escape(t.name), body, count=str(t.count or ""), anchor=anchor,
+                         preview=_preview(t, people)))
+    return (f'<section class="brief-rows brief-topics"><div class="ba-title"><h2>Kas par ko runāja</h2>'
+            f'<span>pozīcijas</span></div>{_html(before)}{"".join(rows)}{blocs}</section>')
+
+
+def _note(text: str) -> str:
+    return f'<span class="br-who br-note">{text}</span>' if text else ""
+
+
+def _preview(t: _Topic, people: dict[str, dict[str, Any]]) -> str:
+    """Kas runāja (sejas un uzvārdi); jauktai rindai tēmas; fonam bez pozīcijām tā virsraksts."""
+    named = list(dict.fromkeys(s.topic for said in t.people.values() for s in said if s.topic))
+    if named:
+        def cut(n: int) -> str:
+            return ", ".join(named[:n]) + (f" +{len(named) - n}" if len(named) > n else "")
+        return _note(f'<span class="br-wide">{cut(4)}</span><span class="br-slim">{cut(2)}</span>')
+    if not t.people:
+        return _note(escape(t.lead))
+    names = [name for (name, _), _ in sorted(t.people.items(), key=lambda kv: -len(kv[1]))]
+    short = _short_names(names, people)
+    shown = "".join(f'<span class="br-p">{_face(people.get(n), n)}<span>{escape(s)}</span></span>'
+                    for n, s in zip(names[:4], short[:4], strict=True))
+    # Cik sejas redzamas, nosaka platums (CSS), tāpēc katram skaitam ir savs «+N».
+    more = "".join(f'<span class="br-m br-m{k}">+{len(names) - k}</span>' for k in range(1, 5) if len(names) > k)
+    return f'<span class="br-who">{shown}{more}</span>'
+
+
+def _topic_for(topics: list[_Topic], name: str) -> _Topic:
+    """Tēmas rinda; ja tās nav, izveido un pārnes uz to šīs tēmas pozīcijas no «Pārējās tēmas»."""
+    for t in topics:
+        if t.name == name:
+            return t
+    topic = _Topic(name)
+    for rest in topics:
+        if rest.name != _REST:
+            continue
+        for key, said in list(rest.people.items()):
+            moved = [s for s in said if s.topic == escape(name)]
+            if not moved:
+                continue
+            topic.people[key] = moved
+            topic.count += len(moved)
+            rest.count -= len(moved)
+            if kept := [s for s in said if s not in moved]:
+                rest.people[key] = kept
+            else:
+                del rest.people[key]
+            for s in moved:
+                s.topic = ""
+    topics.append(topic)
+    return topic
+
+
+def _merge_notes(topics: list[_Topic], background: dict[str, list[Any]]) -> None:
+    """«Papildu konteksts» → katra piezīme pie savas tēmas. Kas nav tēmas piezīme, paliek."""
+    left = []
+    for node in background.get("Papildu konteksts", []):
+        label = node.select_one(".context-label") if isinstance(node, Tag) else None
+        name = label.get_text(" ", strip=True) if label else ""
+        if name not in TOPIC_GROUPS:
+            left.append(node)
+            continue
+        topic = _topic_for(topics, name)
+        label.string = "Konteksts"
+        title = node.find("strong")
+        topic.lead = topic.lead or (title.get_text(" ", strip=True) if title else "")
+        topic.notes.append(_html([node]))
+    background["Papildu konteksts"] = left
+
+
+def _merge_tensions(topics: list[_Topic], background: dict[str, list[Any]],
+                    people: dict[str, dict[str, Any]]) -> None:
+    """«Spriedzes» → «→ vārds» pie tās pašas pozīcijas (tas pats runātājs un avots).
+
+    Līdz 2026-12-26 tā var salikt ap 90 % spriedžu: apraksts tur atstāsta to pašu
+    izteikumu. Pārējās ar aprakstu paliek savas tēmas beigās.
+    """
+    left = []
+    for node in background.get("Spriedzes", []):
+        rows = _table_rows(node) if isinstance(node, Tag) and node.name == "table" else None
+        if not rows or not {"Avots", "Mērķis", "Tēma", "Apraksts", "Saite"} <= set(rows[0]):
+            left.append(node)
+            continue
+        for row in rows:
+            source, target = (re.sub(r"\s*\([^()]*\)$", "", row[k].get_text(" ", strip=True))
+                              for k in ("Avots", "Mērķis"))
+            link = row["Saite"].find("a")
+            url = f'href="{escape(link["href"])}"' if link else None
+            said = next((s for t in topics for (name, _), ss in t.people.items() if name == source
+                         for s in ss if url and url in s.source), None)
+            if said:
+                if target not in said.against:
+                    said.against.append(target)
+                continue
+            name = row["Tēma"].get_text(" ", strip=True)
+            topic = next((t for t in topics if t.name == name), None) or next(
+                (t for t in topics if t.name == _REST), None) or _topic_for(topics, name)
+            topic.tensions.append(
+                f'<div class="br-tension"><p class="br-pair">{_name(people.get(source), source)} → '
+                f'{_name(people.get(target), target)}</p><p>{row["Apraksts"].decode_contents().strip()}'
+                f' {link or ""}</p></div>')
+    background["Spriedzes"] = left
+
+
+def _blocs_row(nodes: list[Any]) -> str:
+    """«Koalīcija vs Opozīcija» → saraksta pēdējā rinda: skaitļi priekšskatā, teksts pirms tabulas."""
+    if not _html(nodes):
+        return ""
+    tables = [n for n in nodes if isinstance(n, Tag) and n.name == "table"]
+    rows = (_table_rows(tables[0]) if tables else None) or []
+    counts = [(r["Bloks"].get_text(" ", strip=True), r["Pozīcijas"].get_text(" ", strip=True))
+              for r in rows if {"Bloks", "Pozīcijas"} <= set(r)]
+    text = ", ".join(f"{_BLOCS.get(b, b[:1].lower() + b[1:])}\u00a0{n}" for b, n in counts)
+    explainer = [n for n in nodes if isinstance(n, Tag) and n.select_one(".bloc-explainer")]
+    prose = [n for n in nodes if all(n is not x for x in (*tables, *explainer))]
+    return _row("Koalīcija un opozīcija", _html(prose) + _html(tables) + _html(explainer),
+                preview=_note(escape(text[:1].upper() + text[1:])))

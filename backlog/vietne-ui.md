@@ -22,7 +22,7 @@ Sadaļa ieviesta 2026-10-17 (`kind: atradums`, `src/render/analyses.py`, `tests/
 
 ### [OPEN] Sava vizuālā identitāte — unikāls fonts (2026-10-08, zema prioritāte)
 - **Signāls:** lasītāja komentārs Reddit: lapa izskatās pēc «noklusējuma Claude izvades», tāpēc dati šķiet mazāk ticami. Fakts: Styrene netiek lietots (sistēmas sans + serifs + JetBrains Mono; serifs kopš 2026-10-11 ir pašmitināts Source Serif 4, Georgia tikai rezerve — CHANGELOG 2026-10-11), bet serifa virsraksti + mono etiķetes + krēmīgi toņi + sepijas attēli veido atpazīstamu AI-ģenerētu stilu.
-- **Rīcība (operators 2026-10-08: «vēlāk darīsim ar savu unikālo fontu»):** savs burtveidolu pāris (LV diakritika!), krāsa, logotips. Paralēli — redzamāka «Kā mēs strādājam» un labojumu žurnāls; `about`/`kontakti` roku veidotā varoņa galvene → kopā ar šo (nav `pagehead`). Tumšās tēmas toņi: `--bg` viens avots (`chrome-v1.js`, `theme-init.js` literālis piesprausts testā). *Īpašnieks:* operators.
+- **Rīcība (operators 2026-10-08: «vēlāk darīsim ar savu unikālo fontu»):** savs burtveidolu pāris (LV diakritika!), krāsa, logotips. Paralēli — redzamāka «Kā mēs strādājam» un labojumu žurnāls. Tumšās tēmas toņi: `--bg` viens avots (`chrome-v1.js`, `theme-init.js` literālis piesprausts testā). *Īpašnieks:* operators.
 
 ### [OPEN] UI audits 2026-10-27 — atlikums (S1 nedēļas diagramma, kastes→līnijas, S2)
 Audits ar 6 pārbaudītājiem, ~240 ekrānuzņēmumi: [`docs/audits/2026-10-27-ui-audits/README.md`](../docs/audits/2026-10-27-ui-audits/README.md). Izlabots 28.10. (S1 + skaitļi LV + emoji + galvene/kājene; sk. § Statuss). Nedēļas diagramma → HTML komponente 28.10. (`_weekly_movers_for_render`, `tests/test_render_weekly.py`). *Atlikums:* ēnotas kartītes → hairline (2026-12-08 palikušas 3: `.prv2-card` gaišajā tēmā, kartītes `:hover` ēna un `.party-card:hover` `assets/style.css`; pārējās ēnas ir pārklājumiem); pilulas uz neinteraktīva teksta; Tailwind krāsu tokeni; vāka bilde pār visu ekrānu; S2 saraksts (profils, pozīciju filtri telefonā, analīžu 5 dizaina ģimenes). Pretrunām divas vārdnīcas (`templates/_macros.html.j2` `prv2-sevbadge`: `category_label or severity_lv`) — operatora lēmums; ieteikums: viena, smagums. *Īpašnieks:* operators (prioritāte).
@@ -53,12 +53,12 @@ Trīs ieraksti, apvienoti 2026-08-05, skar vienu virsmu — **pārbaudi, kas jau
 
 - **Pirmās:** `spriedzes.html` (911 kastītes; tie paši izteikumi jau ir `saites.html`), `likumprojekti.html` un `likumi.html` (kastītes, daudz uzlīmju).
 - **Pēc tam:** X (sīki burti, malas), Pozīcijas, partijas lapa, tēmas lapa, mediji, Ziņu kastītes, nedēļas pārskata galvene. Rindas paraugs: `personas.html` (`.pnv1-row`).
-- **Sīkumi:** `kontakti.html`, 404, Prezidija kartītes. (Salipušie saraksti četrās sintēzēs laboti 2026-12-25.)
+- **Sīkumi:** 404, Prezidija kartītes. (Salipušie saraksti četrās sintēzēs laboti 2026-12-25.)
 - *Īpašnieks:* operators (secība).
 
 ### [OPEN] Mērītāja atradumi ārpus 24.12. labojuma (`my-look` `parbaude.py`, 2026-12-24)
 
-- **200 % teksts, 390 px, lapa platāka par ekrānu** (bija arī pirms labojuma): `analizes` +155, `kontakti` +175, profils +110, `partijas` un `atbalsts` +72, `blog` +68, `saeima` +67, pārskats +55, `temas` +46 px; 1280 px: `statistika` +257, `temas` +62, profils +29.
+- **200 % teksts, 390 px, lapa platāka par ekrānu** (bija arī pirms labojuma): `analizes` +155, profils +110, `partijas` un `atbalsts` +72, `blog` +68, `saeima` +67, pārskats +55, `temas` +46 px; 1280 px: `statistika` +257, `temas` +62, profils +29.
 - **Kontrasts:** balsojumu rindā zem peles gaišajā tēmā skaitlis 4,4:1. (`.chip-n` izlabots 25.12.: bija no 3,97, tagad vismaz 4,78:1; tests `test_chip_counts_are_readable`.)
 - **Citi:** `balsojumi.html` datorā satura lēciens CLS 0,19; telefonā mazas saites «Visi likumprojekti» (19 px) un vārds pie balss pārskatā (21 px), seja 40 px.
 - *Trigeris:* operatora vārds vai nākamais UI darbs attiecīgajā lapā. *Īpašnieks:* operators.

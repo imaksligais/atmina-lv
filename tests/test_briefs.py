@@ -916,26 +916,22 @@ class TestBriefValidation:
 
 class TestGenerateWeeklyBrief:
     def test_contains_header(self, briefs_db, tmp_path):
-        brief = generate_weekly_brief(db_path=briefs_db, week_start="2026-04-06",
-                                      chart_dir=str(tmp_path))
-        assert "Nedēļas stāsti" in brief
+        brief = generate_weekly_brief(db_path=briefs_db, week_start="2026-04-06")
+        assert "# Nedēļas pārskats — 2026-04-06" in brief
 
     def test_covers_date_range(self, briefs_db, tmp_path):
-        brief = generate_weekly_brief(db_path=briefs_db, week_start="2026-04-06",
-                                      chart_dir=str(tmp_path))
+        brief = generate_weekly_brief(db_path=briefs_db, week_start="2026-04-06")
         assert "2026-04-06" in brief
         assert "2026-04-12" in brief
 
     def test_counts_within_week(self, briefs_db, tmp_path):
-        brief = generate_weekly_brief(db_path=briefs_db, week_start="2026-04-06",
-                                      chart_dir=str(tmp_path))
+        brief = generate_weekly_brief(db_path=briefs_db, week_start="2026-04-06")
         # New skeleton emits a deterministic WEEKLY_STATS marker; 3 position claims.
         assert "positions=3" in brief
-        assert "## Nedēļa skaitļos" in brief
+        assert "## Visvairāk runāja" in brief
 
     def test_empty_week(self, empty_briefs_db, tmp_path):
-        brief = generate_weekly_brief(db_path=empty_briefs_db, week_start="2026-04-06",
-                                      chart_dir=str(tmp_path))
+        brief = generate_weekly_brief(db_path=empty_briefs_db, week_start="2026-04-06")
         assert "positions=0" in brief
         assert "## Īsumā" in brief
         assert "STORY_CANDIDATES (0)" in brief
@@ -1373,8 +1369,7 @@ class TestContradictionRoutineDay:
     def test_weekly_candidates_list_post_midnight_contradiction(self, tmp_path):
         path, db = _routine_day_contra_db(tmp_path)
         db.close()
-        md = generate_weekly_brief(path, week_start="2026-09-19",
-                                   chart_dir=str(tmp_path / "charts"))
+        md = generate_weekly_brief(path, week_start="2026-09-19")
         assert "contradictions=1 " in md
         start = md.index("<!-- STORY_CANDIDATES (")
         comment = md[start:md.index("\n-->", start)]
@@ -1509,8 +1504,7 @@ def test_needs_review_position_is_left_out_of_the_weekly_skeleton(tmp_path):
     db.commit()
     db.close()
 
-    brief = generate_weekly_brief(db_path=path, week_start="2026-10-05",
-                                  chart_dir=str(tmp_path / "charts"))
+    brief = generate_weekly_brief(db_path=path, week_start="2026-10-05")
 
     start = brief.index("<!-- STORY_CANDIDATES (")
     comment = brief[start:brief.index("\n-->", start)]
@@ -1520,7 +1514,7 @@ def test_needs_review_position_is_left_out_of_the_weekly_skeleton(tmp_path):
     assert "Apšaubāma pozīcija" not in brief          # needs_review
     assert "Neskaidra pozīcija" not in brief          # needs_review
     assert "positions=2 " in brief                    # WEEKLY_STATS
-    assert "**Pārbaudes Politiķis** (JV) — 2 (jauns)" in brief  # Kas kustējās
+    assert "| Pārbaudes Politiķis | JV | 2 | 0 |" in brief    # Visvairāk runāja
 
 
 def test_draft_check_compares_linked_prose_and_table_to_sources(tmp_path, monkeypatch, capsys):
@@ -1574,7 +1568,7 @@ def test_draft_check_skips_dates_and_stance_cells_but_flags_present_tense(tmp_pa
     draft = tmp_path / "draft.md"
     draft.write_text(f"Persona 18. decembrī raksta, ka tā ir afēra ([x.com]({old})).\n"
                      f"Persona 18. decembrī rakstīja, ka tā ir afēra ([x.com]({old})).\n"
-                     f"Persona raksta, ka tā ir afēra ([x.com]({new})).\n"
+                     f"Persona raksta, ka tā ir afēra ([x.com]({new})); [visa pretruna](/pretrunas/99.html).\n"
                      f"| Persona | P | {stance} | [x.com]({old}) |\n"
                      f"| Persona | P | Mūsu «lielo afēru» un 77. | [x.com]({old}) |\n", encoding="utf-8")
     dump = tmp_path / "avoti.txt"

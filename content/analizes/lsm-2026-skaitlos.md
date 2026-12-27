@@ -25,19 +25,11 @@ og:
 
 **Avoti:** LSM 2025. gada pārskats, SEPLP 2025. gada budžeta izpildes analīze, VID, LSM sabiedriskā pasūtījuma 2026. gada plāns un tā apjoma tabula, TV.lv publicētā programma, LSM.lv sitemap, Saeimas balsojumi | **Dati uz:** 2026. gada 1. novembri (TV programma — 30.09.–27.10.2026., plāna apjoma tabula — 23. novembri, SEPLP 29. oktobra lēmums — 26. novembri)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- **Nauda.** 2025. gadā LSM saņēma **69,05 miljonus eiro** valsts dotācijas. No tiem **10,29 miljoni** bija vienreizēja tehnikas iegāde — pārvietojamās televīzijas stacijas. Gadu LSM sāka ar 51,36 miljonu eiro budžetu; pārējo pārdalīja gada laikā. 2026. gadam visiem sabiedriskajiem medijiem kopā plānoti **61,70 miljoni**.
-- **Cilvēki.** 2025. gada beigās LSM strādāja **850** cilvēku (829 pilnas slodzes). Personāla izmaksas — **30,87 miljoni eiro**, ieskaitot valdi un nodokļus.
-- **Ēters.** Četrās rudens nedēļās LTV1 lielākā satura grupa ir ziņas un aktualitātes (33,6 %). LTV7 lielākā grupa ir ārvalstu filmas un seriāli (34,2 %), bet vakarā no 18 līdz 23 ārvalstu seriāli aizņem **65,7 %** laika.
-- **Plāns.** LSM 2026. gada plāna apjoma tabulā ir stundu plāns katram kanālam pa satura veidiem. Atkārtojumiem LTV7 paredzēti **48,0 %** raidlaika pirmajā pusgadā un **61,6 %** otrajā, LTV1 — 38,6 % abos pusgados. Vai plāns tiek izpildīts, no četru nedēļu programmas noteikt nevar.
-- **Saeima.** 22. oktobrī Saeima steidzamā kārtā pieņēma likumu, kas saglabā nosaukumus «Latvijas Radio» un «Latvijas Televīzija» un aizliedz apvienot abu ziņu dienestus. Par balsoja 76 deputāti, pret — 4, atturējās — 8. Valsts prezidents likumu izsludināja 30. oktobrī.
-
-</aside>
-
 ## Nauda: skaitļi, kurus nedrīkst jaukt
+
+<!-- FAKTS: 69,05 milj. € | valsts dotācija 2025. gadā, no tās 10,29 milj. € vienreizējai tehnikai -->
+
+2025\. gadā LSM saņēma **69,05 miljonus eiro** valsts dotācijas. No tiem **10,29 miljoni** bija vienreizēja tehnikas iegāde — pārvietojamās televīzijas stacijas. Gadu LSM sāka ar 51,36 miljonu eiro budžetu; pārējo pārdalīja gada laikā. 2026. gadam sabiedriskajiem elektroniskajiem medijiem un SEPLP kopā plānoti **61,70 miljoni eiro**.
 
 Par LSM budžetu bieži runā kā par vienu skaitli. Politiķi pēdējos mēnešos minējuši «70 miljonus eiro gadā» ([Kiršteins](https://x.com/akirstei/status/2116600844875370540), [Žuravļevs](https://x.com/zuravlevs/status/2114009306630852778)) un «72 miljonu eiro budžetu» ([Štāls](https://x.com/martinsstals/status/2098959042114634210)). Pārskatos ir vairāki skaitļi, un katrs nozīmē ko citu.
 
@@ -62,6 +54,10 @@ Visu sabiedrisko elektronisko mediju kopējie izdevumi kopā ar SEPLP: 2024. gad
 
 ## Cilvēki: cik strādā un ko par to saka politiķi
 
+<!-- FAKTS: 850 | cilvēku 2025. gada beigās -->
+
+2025\. gada beigās LSM strādāja **850** cilvēku (829 pilnas slodzes). Personāla izmaksas — **30,87 miljoni eiro**, ieskaitot valdi un nodokļus.
+
 LSM 2025. gada pārskatā ir trīs dažādi darbinieku skaiti:
 
 - **853** — vidēji gadā, ieskaitot 5 valdes locekļus;
@@ -84,6 +80,10 @@ Politiķi par darbinieku skaitu un algām:
 LSM publicē valdes atlīdzību un [atalgojuma politiku](https://ltv.lsm.lv/storage/documents/files/ae2b8c8f5929934a53532261604172f2.pdf), kas apstiprināta 2025. gada 23. oktobrī. Politika paredz amatu karti ar grupām un algu diapazoniem, bet pašu karti publiski atrast neizdevās.
 
 ## Ēters: divi kanāli ar atšķirīgu profilu
+
+<!-- FAKTS: 65,7 % | LTV7 vakara laika: ārvalstu seriāli, četras nedēļas -->
+
+Četrās rudens nedēļās LTV1 lielākā satura grupa ir ziņas un aktualitātes (33,6 %). LTV7 lielākā grupa ir ārvalstu filmas un seriāli (34,2 %), bet vakarā no 18 līdz 23 ārvalstu seriāli aizņem **65,7 %** laika.
 
 Pārbaudījām TV.lv publicēto LTV1 un LTV7 programmu četrās nedēļās — no 30. septembra līdz 27. oktobrim: 2066 ierakstus, 673 stundas katram kanālam. Žanrus raidījumiem piešķīrām paši. Periodā bija 3. oktobra Saeimas vēlēšanas.
 
@@ -110,7 +110,11 @@ Pārbaudījām TV.lv publicēto LTV1 un LTV7 programmu četrās nedēļās — n
 
 ## Plāns pret programmu
 
-LSM 2026. gada sabiedriskā pasūtījuma plāna pamattekstā ([ar 30.06.2026. grozījumiem](https://www.seplp.lv/lv/media/3787/download)) skaitliskie mērķi ir aptauju rādītāji (piemēram, uzticēšanās LSM — no 47 % uz 52 %), piekļūstamība, budžets un portāls. Stundu plāns ir Excel tabulā «LSM sabiedriskā pasūtījuma plāna apjoms un izpilde 2026. gadā» (pielikums Nr. 1), kas SEPLP vietnē publicēta kā atsevišķs fails ([tabula](https://www.seplp.lv/lv/media/3802/download?attachment=), [arhīva kopija 23.11.](https://web.archive.org/web/20261123012615/https://www.seplp.lv/lv/media/3802/download?attachment=)). Raksta pirmajā redakcijā mēs to nebijām atraduši (sk. «Labojumi»).
+<!-- FAKTS: 61,6 % | LTV7 raidlaika plānots atkārtojumiem 2. pusgadā -->
+
+LSM 2026. gada plāna apjoma tabulā ir stundu plāns katram kanālam pa satura veidiem. Atkārtojumiem LTV7 paredzēti **48,0 %** raidlaika pirmajā pusgadā un **61,6 %** otrajā, LTV1 — 38,6 % abos pusgados. Vai plāns tiek izpildīts, no četru nedēļu programmas noteikt nevar.
+
+LSM 2026. gada sabiedriskā pasūtījuma plāna pamattekstā ([ar 30.06.2026. grozījumiem](https://www.seplp.lv/lv/media/3787/download)) skaitliskie mērķi ir aptauju rādītāji (piemēram, uzticēšanās LSM — no 47 % uz 52 %), piekļūstamība, budžets un portāls. Stundu plāns ir Excel tabulā «LSM sabiedriskā pasūtījuma plāna apjoms un izpilde 2026. gadā» (pielikums Nr. 1), kas SEPLP vietnē publicēta kā atsevišķs fails ([tabula](https://www.seplp.lv/lv/media/3802/download?attachment=), [arhīva kopija 23.11.](https://web.archive.org/web/20261123012615/https://www.seplp.lv/lv/media/3802/download?attachment=)). Raksta pirmajā redakcijā mēs to nebijām atraduši (sk. «Labojumi un papildinājumi»).
 
 | Tabulas rinda | LTV1 | LTV7 |
 |---|---:|---:|
@@ -128,9 +132,17 @@ Plāns paredz, ka abos kanālos 31,5 % raidlaika būs ar subtitriem, bet ar zīm
 
 ## Portāls četrās valodās
 
-LSM.lv sitemap failos ir šāds rakstu skaits ar datumu adresē no 30. septembra līdz 27. oktobrim: latviešu sadaļā **2006**, krievu — **1046**, ukraiņu — **383**, angļu — **304**. Šos skaitļus nedrīkst saskaitīt, jo daļa rakstu citās valodās ir latviešu rakstu tulkojumi. Izlasē 24 no 35 krievu un 22 no 35 ukraiņu rakstiem bija saite «Lasīt latviski» uz latviešu rakstu. Plāns paredz, ka ap 70 % krievu valodas satura būs adaptēts no latviešu valodas.
+<!-- FAKTS: 2006 | raksti latviski četrās nedēļās -->
+
+LSM.lv sitemap failos ir šāds rakstu skaits ar datumu adresē no 30. septembra līdz 27. oktobrim: latviešu sadaļā **2006**, krievu — **1046**, ukraiņu — **383**, angļu — **304**. Šos skaitļus nedrīkst saskaitīt, jo daļa rakstu citās valodās ir latviešu rakstu tulkojumi.
+
+Izlasē 24 no 35 krievu un 22 no 35 ukraiņu rakstiem bija saite «Lasīt latviski» uz latviešu rakstu. Plāns paredz, ka ap 70 % krievu valodas satura būs adaptēts no latviešu valodas.
 
 ## Saeima: ziņu dienesti paliek atsevišķi
+
+<!-- FAKTS: 76 : 4 : 8 | par, pret, atturas galīgajā balsojumā -->
+
+22\. oktobrī Saeima steidzamā kārtā pieņēma likumu, kas saglabā nosaukumus «Latvijas Radio» un «Latvijas Televīzija» un aizliedz apvienot abu ziņu dienestus. Par balsoja 76 deputāti, pret — 4, atturējās — 8. Valsts prezidents likumu izsludināja 30. oktobrī.
 
 Likumprojektu [1434/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/webSasaiste?OpenView&restricttocategory=1434/Lp14) iesniedza pieci Zaļo un Zemnieku savienības deputāti. Sākotnēji tas paredzēja tikai saglabāt nosaukumus «Latvijas Radio» un «Latvijas Televīzija». Otrajā lasījumā Saeima pievienoja Ievas Brantes priekšlikumu: abu ziņu dienestiem jādarbojas kā atsevišķām, neapvienotām un redakcionāli patstāvīgām struktūrvienībām. Atbildīgā komisija šo priekšlikumu neatbalstīja.
 
@@ -193,7 +205,8 @@ LSM 2025. gada pārskats lejupielādēts no [info.lsm.lv](https://api.info.lsm.l
 
 Plāna apjoma tabula (lapa «Pielikums nr.1 2026_groz_nr1») — SHA-256 `d3aeee…953f`, tāda pati arī Wayback kopijā 23.11.2026.; kopija un aprēķina skripts — [audita mapē](https://github.com/imaksligais/atmina-lv/tree/main/docs/audits/2026-11-23-lsm-plans); pusgadu stundas C un U ailē, gada — AM ailē; procenti — attiecīgā rinda (126./127., 133./134.) dalīta ar kanāla lineārā satura kopsummu (180./181. rinda); diennakts vidējais — pusgada stundas dalītas ar 181 un 184 dienām.
 
-## Labojumi
+## Labojumi un papildinājumi
 
-- 2026\. gada 23. novembrī labots: raksts apgalvoja, ka LSM 2026. gada plāns nenosaka stundas pa žanriem un ka tabulu ar programmu apjomiem atrast neizdevās. Tas bija nepareizi: stundu plāns ir SEPLP publicētajā plāna apjoma tabulā. Labotas sadaļas «Īsumā», «Plāns pret programmu», «Vienkāršiem vārdiem» un teikums par LTV7 ārvalstu seriāliem. TV programmas, naudas un balsojumu skaitļi nav mainīti.
-- 2026\. gada 26. novembrī papildināts: SEPLP 29. oktobra lēmums par 2027. gada sabiedrisko pasūtījumu un LSM valdes uzdevumu līdz 2027. gada 31. martam. Pārējais saturs nav mainīts.
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-11-26 | papildināts | SEPLP 29. oktobra lēmums par 2027. gada sabiedrisko pasūtījumu un LSM valdes uzdevumu līdz 2027. gada 31. martam. Pārējais saturs nav mainīts.
+- 2026-11-23 | labots | Raksts apgalvoja, ka LSM 2026. gada plāns nenosaka stundas pa žanriem un ka tabulu ar programmu apjomiem atrast neizdevās. Tas bija nepareizi: stundu plāns ir SEPLP publicētajā plāna apjoma tabulā. Labotas sadaļas «Īsumā», «Plāns pret programmu», «Vienkāršiem vārdiem» un teikums par LTV7 ārvalstu seriāliem. TV programmas, naudas un balsojumu skaitļi nav mainīti.

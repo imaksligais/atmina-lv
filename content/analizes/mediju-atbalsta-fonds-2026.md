@@ -26,18 +26,11 @@ og:
 
 **Avoti:** Sabiedrības integrācijas fonda (SIF) publicētie noslēgto līgumu saraksti divās Mediju atbalsta fonda programmās (2023.–2026. gads), SIF paziņojumi, SIF likums, politiķu ieraksti un izteikumi | **Dati uz:** 2026. gada 2. decembris
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Mediju atbalsta fonda (MAF) divās programmās 2023.–2026. gadā noslēgti 402 līgumi par 16 448 659,70 €, katru gadu par 4,0–4,2 milj. €. Tās ir līgumcenas, nevis izmaksātā nauda.
-- Māris Mežals 17. jūnijā nosauca deviņus 2026. gada saņēmējus un summas. Septiņas summas dažu procentu robežās ir tuvas SIF līgumcenām. Rīgas Viļņu līgumu kopsumma ir lielāka (225 830,30 €, nevis «apmēram 175 000»), bet projektam «Nekā personīga» mazāk (44 200 €, nevis «gandrīz 100 000»).
-- Ivars Āboliņš jūlijā kritizēja, ka MAF par valsts naudu atbalsta bilingvālu Rēzeknes laikrakstu. 2025. un 2026. gadā SIA «Rēzeknes Panorāma» noslēdza trīs MAF līgumus par 71 965,63 €. Projekti paredz laikraksta pielikumu latviešu valodā un lielāku latviešu valodas daļu pašā laikrakstā.
-- Aivis Ceriņš novembrī teica, ka nezina, vai TV24 saņēma MAF naudu. Astoņi līgumi ar TV24 raidījumu nosaukumā 2023.–2026. gadā ir par 649 544,84 €.
-
-</aside>
-
 ## Cik naudas un kam
+
+<!-- FAKTS: 16,4 milj. € | 402 līgumi 2023.–2026. gadā; līgumcenas -->
+
+Mediju atbalsta fonda (MAF) divās programmās 2023.–2026. gadā noslēgti 402 līgumi par 16 448 659,70 €, katru gadu par 4,0–4,2 milj. €. Tās ir līgumcenas, nevis izmaksātā nauda.
 
 MAF naudu medijiem piešķir konkursos, un tos administrē SIF. Pārbaudījām divas programmas: atbalstu nacionāla mēroga medijiem un reģionālo, vietējo, diasporas un sadarbības mediju programmu. Katrā sarakstā ir līguma numurs, vadošais īstenotājs, partneri, projekts un līguma summa.
 
@@ -54,7 +47,13 @@ Summa ir līgumcena, ko saraksts uzrāda pie vadošā īstenotāja. Partneru da�
 
 SIF 2026. gadā paziņoja arī par jaunu konkursu reģionālo drukāto mediju izdevēju kapacitātei (kopā 292 920 €). Tā līgumi šajos divos sarakstos nav, tāpēc 2026. gada kopsummu ar iepriekšējiem gadiem nesalīdzinām. [SIF paziņojums LV portālā, 17. aprīlis](https://lvportals.lv/dienaskartiba/388669-maf-atbalstiti-62-regionalo-vietejo-diasporas-un-sadarbibas-mediju-projekti-izsludinas-jaunu-konkursu-2026)
 
-## Politiķu apgalvojumi
+## Māra Mežala nosauktās summas
+
+<!-- FAKTS: 7 no 9 | summas ir tuvas līgumcenām -->
+
+Māris Mežals 17. jūnijā nosauca deviņus 2026. gada saņēmējus un summas. Septiņas summas dažu procentu robežās ir tuvas SIF līgumcenām. Rīgas Viļņu līgumu kopsumma ir lielāka (225 830,30 €, nevis «apmēram 175 000»), bet projektam «Nekā personīga» mazāk (44 200 €, nevis «gandrīz 100 000»).
+
+<span id="politiku-apgalvojumi"></span>
 
 **Māris Mežals («Latvija Pirmajā Vietā»), X, 2026. gada 17. jūnijs:** «Nevar nepamanīt, ka valsts finansējums atkal plūst pie tiem pašiem, gadiem labi zināmajiem medijiem un projektiem, kuri labvēlīgi reklamē Vienotības režīmu un cīnās pret tiem, kuri ir pret Vienotības režīmu.» Ierakstā viņš nosauca deviņus 2026. gada saņēmējus un summas. [Ieraksts](https://x.com/maris_mezals/status/2067167703064846651)
 
@@ -78,6 +77,12 @@ Mežals rakstīja, ka summas, firmas un projektus publicē komentāros, bet tos 
 
 Arī vārdi «tiem pašiem, gadiem labi zināmajiem medijiem» atbilst līgumiem. Visiem deviņiem nosauktajiem MAF līgumi bija arī kādā no trim iepriekšējiem gadiem. Sešiem (IR, TVNet, Rīgas Viļņi, Delfi, Santa, Lilita) tie bija katrā no gadiem 2023.–2025. Vai šie mediji «labvēlīgi reklamē Vienotības režīmu», līgumu dati nepasaka.
 
+## Ivars Āboliņš par Rēzeknes laikrakstu
+
+<!-- FAKTS: 71 966 € | trīs līgumi 2025. un 2026. gadā -->
+
+Ivars Āboliņš jūlijā kritizēja, ka MAF par valsts naudu atbalsta bilingvālu Rēzeknes laikrakstu. 2025. un 2026. gadā SIA «Rēzeknes Panorāma» noslēdza trīs MAF līgumus par 71 965,63 €. Projekti paredz laikraksta pielikumu latviešu valodā un lielāku latviešu valodas daļu pašā laikrakstā.
+
 **Ivars Āboliņš, toreiz Kultūras ministrijas parlamentārais sekretārs, tagad Saeimas deputāts (Nacionālā apvienība), TV24 raidījums «Runāsim atklāti!», 2026. gada jūlijs:** jautāja: «Kādēļ par valsts naudu, Mediju atbalsta fonda naudu, jāstiprina divvalodība Latvijā?» Par Rēzeknē izdoto laikrakstu viņš teica: «Tā ir pretēji Latvijas Satversmei radīta reāla divvalodība par valsts naudu.» Pēc NRA atstāsta, viņš teica, ka tas ir iepriekšējās kultūras ministres Agneses Lāces «nopelns». [NRA atstāsts, 10. jūlijs](https://nra.lv/latvija/525303-politiskie-oponenti-par-divvalodibu-aizsvilstas-tv-studija.htm)
 
 **Pareizi par finansējumu.** SIA «Rēzeknes Panorāma» reģionālajā programmā noslēdza trīs līgumus:
@@ -86,6 +91,12 @@ Arī vārdi «tiem pašiem, gadiem labi zināmajiem medijiem» atbilst līgumiem
 - 2026\. gadā — šī pielikuma «ilgtspējas stiprināšana», 29 397,88 €, un vēl viens projekts par 9 891,10 €. [2026. gada saraksts](https://www.sif.gov.lv/lv/media/9378/download?attachment=)
 
 Kopā tie ir 71 965,63 €. Mazākā 2026. gada projekta aprakstā teikts, ka tas «paredz palielināt latviešu valodas satura īpatsvaru laikrakstā “Rēzeknes Panorāma”, vienlaikus samazinot krievu valodā publicētā satura apjomu». Kā ilgtermiņa mērķi apraksts min pilnīgu pāreju uz latviešu valodu. 2023. un 2024. gada sarakstos šī izdevēja nav. Vai laikraksts atbalsta kādu politiķi, līgumu dati nepasaka. Vai finansējums ir bijušās kultūras ministres Agneses Lāces «nopelns», nevērtējam: projektus apstiprina SIF padome, un tās sastāvu lēmumu brīdī nepārbaudījām.
+
+## Aivis Ceriņš par TV24
+
+<!-- FAKTS: 649 545 € | astoņi līgumi 2023.–2026. gadā -->
+
+Aivis Ceriņš novembrī teica, ka nezina, vai TV24 saņēma MAF naudu. Astoņi līgumi ar TV24 raidījumu nosaukumā 2023.–2026. gadā ir par 649 544,84 €.
 
 **Aivis Ceriņš, bijušais TV24 raidījuma «Preses klubs» vadītājs, X, 2026. gada 10. novembris:** uz jautājumu, vai TV24 saņēma MAF finansējumu, atbildēja: «Nemācēšu teikt, neesmu pie šiem projektiem strādājis, esot TV24. Un ja arī viņi saņēma, kas tur slikts?» [Ieraksts](https://x.com/CerinsAivis/status/2120226026387132778)
 
@@ -118,3 +129,7 @@ TV24 raidījumiem līgumi bija katrā no četriem pārbaudītajiem gadiem.
 ## Metode
 
 Astoņi SIF tīmekļvietnē publicētie noslēgto līgumu saraksti (XLSX) lejupielādēti 2026. gada 2. decembrī. Summas pārrēķinātas no oriģināliem, centus noapaļojot tāpat kā sarakstos. Īstenotājus grupējām pēc juridiskās personas nosaukuma, TV24 raidījumus pēc projekta nosaukuma. Mežala rindu «IR» sasaistījām ar AS «Cits medijs», jo tās projektu nosaukumos ir «IR» un «Ir Nauda». Citas MAF programmas un 2026. gada reģionālās preses kapacitātes konkursu neaptvērām. Visi lietotie avoti ir publiski. Informācijas pieprasījumus iestādēm nesūtījām. Visi 402 līgumi vienā tabulā: [mūsu kopija (CSV)](/assets/sources/mediju-atbalsta-fonds-2026/ligumi-2023-2026.csv).
+
+## Labojumi un papildinājumi
+
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.

@@ -103,6 +103,19 @@ def _position_count_mismatch(db: sqlite3.Connection, key: str) -> tuple[int, int
     return None
 
 
+def _weekly_object_problems(db: sqlite3.Connection, key: str) -> list[str]:
+    """Nedēļas pārskata objekti, ko lapa nevar parādīt (piem., pēc glabāšanas atsaukta pretruna)."""
+    if not key.startswith("nedela-"):
+        return []
+    from src.render.weekly_brief import weekly_object_problems
+
+    for r in db.execute("SELECT topic, content, created_at FROM context_notes"
+                        " WHERE note_type = 'weekly_brief' ORDER BY created_at DESC"):
+        if brief_subject_date(r["topic"], r["content"], r["created_at"]) == key.removeprefix("nedela-"):
+            return weekly_object_problems(db, r["content"])  # DESC — pirmā atbilstošā ir jaunākā
+    return []
+
+
 def approve(key: str, db_path: str | None = None, content_dir: Path | None = None) -> int:
     if not _valid(key):
         return 1
@@ -116,6 +129,10 @@ def approve(key: str, db_path: str | None = None, content_dir: Path | None = Non
             "pirms apstiprināšanas.",
             file=sys.stderr,
         )
+        return 1
+    if problems := _weekly_object_problems(db, key):
+        db.close()
+        print(f"NEAPSTIPRINĀTS: {key} — {'; '.join(problems)}", file=sys.stderr)
         return 1
     digest = publish_content_hash(db, key, content_dir=content_dir)
     if digest is None:

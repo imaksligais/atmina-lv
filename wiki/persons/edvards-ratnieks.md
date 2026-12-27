@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 196
 votes: 0
 contradictions: 0
-mentioned_in: 4465
+mentioned_in: 4468
 last_active: 2026-12-25
 top_topics:
 - Pašvaldības
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (21%), [[topics/imigracija|Imigrācija]] (21%), [[topics/pilsetvide|Pilsētvide]] (15%)
-- **30d:** 41 claims, 2.7× bāzes līnija
+- **30d:** 38 claims, 2.4× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze), [[persons/martins-stakis|Mārtiņš Staķis]] (1 spriedze), [[persons/ansis-pupols|Ansis Pūpols]] (1 atbalsts)
 <!-- /SYNC-AUTO -->

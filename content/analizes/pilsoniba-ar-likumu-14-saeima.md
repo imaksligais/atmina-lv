@@ -24,19 +24,11 @@ og:
 
 **Avoti:** Saeima (likumprojektu lietas, balsojumi, stenogrammas), «Latvijas Vēstnesis», Pilsonības likums, Satversme, LSM, LETA | **Dati uz:** 2026. gada 1. novembri (balsojumi — līdz 22. oktobrim, Saeimas sēdes — līdz 29. oktobrim; Kūtra teiktais par publikāciju sarakstu pievienots 20. novembrī; 15. Saeimas stāvoklis — 26. novembrī; 14. oktobra pavadvēstules — 1. decembrī)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Par pilsonības piešķiršanu konkrētiem cilvēkiem 14. Saeima pieņēmusi **11 aktus**: 10 atsevišķus likumus un 1 lēmumu par īpašiem nopelniem. Viens likums — par Divju Kananu Višvanatu — atcelts nedēļu vēlāk, vēl pirms stāšanās spēkā.
-- **Visus 10 likumprojektus iesniedza Pilsonības, migrācijas un sabiedrības saliedētības komisija.** Nevienā lietā iesniedzējs nav deputātu grupa. Anotācijās un stenogrammās kā atbalstītāji minētas sporta federācijas un Latvijas Olimpiskā komiteja, Latvijas Zinātņu akadēmijas vadība, zinātnes institūts, darba devējs un kultūras personības.
-- **Visi 10 likumi pieņemti steidzami, abos lasījumos vienā sēdē.** No steidzamības balsojuma līdz galīgajam balsojumam septiņos gadījumos pagāja mazāk nekā divas minūtes. Steidzamību katru reizi atbalstīja vairāk nekā divas trešdaļas balsojušo, tāpēc Valsts prezidents nevarēja prasīt likumu caurlūkot otrreiz.
-- Līdz 2025. gada novembrim neviens deputāts nebalsoja pret. Kopš 2025. gada decembra **katrā galīgajā balsojumā ir balsis pret vai atturas** — visvairāk kopā 15. oktobrī Višvanatas likumam (6 pret, 8 atturas). Debatēs par šo likumprojektu neviens deputāts nepieteicās.
-- Par Višvanatu ģimeni — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
-
-</aside>
-
 ## Divi Saeimas ceļi
+
+<!-- FAKTS: 2 | ceļi: atsevišķs likums vai lēmums par īpašiem nopelniem -->
+
+Par konkrēta cilvēka pilsonību Saeima var lemt divējādi: ar lēmumu par īpašiem nopelniem vai ar atsevišķu likumu. Likumu izsludina Valsts prezidents, un viņš var prasīt Saeimai to caurlūkot vēlreiz. Saeimas lēmumu prezidents neizsludina.
 
 Viens no veidiem, kā iegūt Latvijas pilsonību, ir **naturalizācija**: jānodzīvo Latvijā noteikts laiks un jānokārto latviešu valodas un vēstures pārbaude. Šajā rakstā aplūkojam divus citus ceļus, kuros Saeima lemj par konkrētu cilvēku.
 
@@ -46,6 +38,12 @@ Viens no veidiem, kā iegūt Latvijas pilsonību, ir **naturalizācija**: jānod
 Atšķirība ir svarīga vienā vietā. **Likumu izsludina Valsts prezidents**, un viņš var prasīt Saeimai to caurlūkot vēlreiz. **Ja Saeima likumu atzīst par steidzamu ar vismaz divu trešdaļu balsu vairākumu, prezidents šīs tiesības zaudē** ([Satversmes 75. pants](https://likumi.lv/ta/id/57980)). Saeimas lēmumu prezidents neizsludina.
 
 ## 11 akti 14. Saeimā
+
+<!-- FAKTS: 10 + 1 | likumi un lēmums; viens likums atcelts -->
+
+Par pilsonības piešķiršanu konkrētiem cilvēkiem 14. Saeima pieņēmusi **11 aktus**: 10 atsevišķus likumus un 1 lēmumu par īpašiem nopelniem. Viens likums — par Divju Kananu Višvanatu — atcelts nedēļu vēlāk, vēl pirms stāšanās spēkā.
+
+**Visus 10 likumprojektus iesniedza Pilsonības, migrācijas un sabiedrības saliedētības komisija.** Nevienā lietā iesniedzējs nav deputātu grupa. Anotācijās un stenogrammās kā atbalstītāji minētas sporta federācijas un Latvijas Olimpiskā komiteja, Latvijas Zinātņu akadēmijas vadība, zinātnes institūts, darba devējs un kultūras personības.
 
 Saucējs: visi 14. Saeimas likumi «par atzīšanu par Latvijas pilsoni» (10) un lēmumi par uzņemšanu pilsonībā par īpašiem nopelniem (1). Saeimas likumprojektu (1–1588/Lp14) un lēmumu (1–1140/Lm14) reģistrus pārlūkojām 2026. gada 20. oktobrī, numerācijā robu nebija; vēlākie 1590.–1592. likumprojekti ir par Višvanatas likuma atcelšanu (1589. — par Filmu likumu). Datums — akta pieņemšanas diena; balsojums — galīgais.
 
@@ -74,6 +72,10 @@ Avots: Saeimas likumprojektu lietas un anotācijas (saites — sadaļā «Avoti�
 Kārtība īpaši prasa norādīt un vērtēt nopelnus tikai lēmuma ceļā (9., 12. un 18. punkts). Atsevišķas procedūras, kā neatkarīgi pārbaudīt iesniegumā minētos sasniegumus, kārtībā nav. Komisijas priekšsēdētājs Kūtris 19. oktobrī LSM teica: «Mēs pamatā paļaujamies uz to, ka cilvēks, kas iesniedz dokumentus, par to atbild. […] Mēs ļoti paļaujamies arī uz institūcijām, kas rekomendē» ([LSM](https://www.lsm.lv/raksts/zinas/latvija/19.10.2026-saeima-vertes-indijas-pilsonei-visvanatai-pieskirtas-pilsonibas-pamatotibu.a668227/)). Aģentūrai LETA viņš skaidroja, ka komisija pārbauda ziņas, kuras var pārbaudīt, bet neveic izmeklēšanu un padziļinātu izpēti ārvalstīs ([LETA, press.lv](https://press.lv/lat/post/na-velas-parskatit-pilsonibas-pieskirsanu-par-nopelniem-un-nodrosinat-lielaku-atklatibu-saeimas-komisijas-darba)). Divjas Višvanatas lietā Kūtris 22. oktobrī Saeimā teica, ka komisija, skatot materiālus, publikāciju sarakstu «nebija pieprasījusi»; to viņš caur Zinātņu akadēmiju palūdza pēc publiskajām šaubām, kas izskanēja pēc balsojuma ([stenogramma](https://www.saeima.lv/lv/sasaukumi/14-saeima/stenogrammas/latvijas-republikas-saeimas-2026-gada-22-oktobra-karteja-sede/)).
 
 ## Kā likumu pieņem: steidzami, vienā sēdē
+
+<!-- FAKTS: līdz 3 min 35 s | no steidzamības līdz galīgajam balsojumam, bez darba komisijā -->
+
+**Visi 10 likumi pieņemti steidzami, abos lasījumos vienā sēdē.** No steidzamības balsojuma līdz galīgajam balsojumam septiņos gadījumos pagāja mazāk nekā divas minūtes. Steidzamību katru reizi atbalstīja vairāk nekā divas trešdaļas balsojušo, tāpēc Valsts prezidents nevarēja prasīt likumu caurlūkot otrreiz.
 
 Visos 10 gadījumos vienā sēdē bija trīs pieņemšanas balsojumi: par steidzamību, pirmajā lasījumā un otrajā, galīgajā, lasījumā. Dažreiz tajā pašā sēdē atsevišķi balsoja arī par nodošanu komisijai vai darba kārtību. No steidzamības balsojuma līdz galīgajam balsojumam pagāja **no 58 sekundēm līdz 3 minūtēm 35 sekundēm**. Šis laiks neietver komisijas ziņojumu pirms steidzamības balsojuma un darbu komisijā.
 
@@ -120,6 +122,10 @@ No pieciem agrākajiem galīgajiem balsojumiem ar balsīm pret vai atturas četr
 
 ## Kas balso pret
 
+<!-- FAKTS: 6 un 8 | pret un atturas: Višvanatas likums -->
+
+Līdz 2025. gada novembrim neviens deputāts nebalsoja pret. Kopš 2025. gada decembra **katrā galīgajā balsojumā ir balsis pret vai atturas** — visvairāk kopā 15. oktobrī Višvanatas likumam (6 pret, 8 atturas). Debatēs par šo likumprojektu neviens deputāts nepieteicās.
+
 Līdz 2025. gada novembrim — neviena balss pret. Kopš 2025. gada decembra katrā galīgajā balsojumā ir balsis pret vai atturas (grafiks raksta sākumā).
 
 <details class="post-more" markdown="1">
@@ -146,6 +152,10 @@ Divi novērojumi:
 
 ## Salīdzinājumā ar iepriekšējām Saeimām
 
+<!-- FAKTS: 149 | lēmumi 6. Saeimā, lielākais skaits -->
+
+Agrāk šo ceļu izmantoja daudz biežāk: 6. Saeima pieņēma 149 lēmumus, 8. Saeima — 14 likumus. 14. Saeimas skaits ir lielākais kopš 8. Saeimas, bet ne rekords.
+
 Saucējs: Saeimas likumprojektu un lēmumu reģistri 11.–14. Saeimai (pārlūkoti 2026. gada 20. oktobrī) un [komisijas apkopojums par 1995.–2026. gadu](https://pilsoniba.saeima.lv/uznemsana-pilsoniba-par-nopelniem-latvijas-laba/781-informacija-par-latvijas-pilsonibas-iegu%9Aanu-par-nopelniem-latvijas-laba-1995-2022).
 
 <picture>
@@ -167,7 +177,6 @@ Saucējs: Saeimas likumprojektu un lēmumu reģistri 11.–14. Saeimai (pārlūk
 
 </details>
 
-- Agrāk šo ceļu izmantoja daudz biežāk: 6. Saeima pieņēma 149 lēmumus, 8. Saeima — 14 likumus. 14. Saeimas skaits ir lielākais kopš 8. Saeimas, bet ne rekords.
 - Laiks: 12. Saeimā 3 no 7 aktiem pieņemti 2018. gada janvārī–aprīlī, 13. Saeimā 4 no 8 — 2022. gada martā–jūlijā, 14. Saeimā 9 no 11 — kopš 2025. gada septembra.
 - Ceļš ir mainījies: 12. Saeima izmantoja tikai lēmumus, 14. Saeima — gandrīz tikai likumus (10 no 11).
 - Višvanatas likumu Saeima atcēla 2026. gada 22. oktobrī. Komisijas apkopojumā par 1995.–2026. gadu agrāku šādu gadījumu neatradām; citos avotos to neesam pārbaudījuši.
@@ -175,6 +184,10 @@ Saucējs: Saeimas likumprojektu un lēmumu reģistri 11.–14. Saeimai (pārlūk
 Nav zināms, cik iesniegumus komisija noraidījusi — tie plenārsēdē nenonāk. Kūtris LSM minēja, ka komisija gadā saņem ap 15–20 ierosinājumu ([LSM, 16.10.2026](https://www.lsm.lv/raksts/zinas/latvija/16.10.2026-latvijas-pilsoniba-iespeja-piesaistit-talantus-bez-ierastas-naturalizacijas-proceduras.a667959/)).
 
 ## Pēc 22. oktobra: ko piedāvā mainīt
+
+<!-- FAKTS: 68 : 10 : 1 | Saeima atceļ Višvanatas likumu -->
+
+Saeima 22. oktobrī Višvanatas likumu atcēla. Pēc tam izskanēja vairāki priekšlikumi, kā mainīt kārtību. 14. Saeima par tiem nenobalsoja.
 
 Saeima 22. oktobrī Višvanatas likumu atcēla (68 : 10 : 1). Tajā pašā dienā tā nolēma publiskot komisijas 14. oktobra slēgtās sēdes materiālus (65 : 0 : 1) ([sēdes stenogramma, «Latvijas Vēstnesis»](https://www.vestnesis.lv/ta/id/371956)). Kā tas notika — [Višvanatu rakstā](/analizes/visvanati-pilsoniba-2026.html). Pēc tam izskanēja vairāki priekšlikumi:
 
@@ -203,14 +216,19 @@ Kopš 2025. gada beigām daļa deputātu balso pret vai atturas. Visvairāk — 
 - Balsis pret vai atturas mēs neinterpretējam. No septiņiem šādiem galīgajiem balsojumiem debatēs runāja četros, un šīs runas neizskaidro visu deputātu balsojumu.
 - Nezinām, cik iesniegumu komisija noraidījusi, un nezinām, kas tiek runāts slēgtajās komisijas sēdēs, izņemot 14. oktobra sēdi, kuras [stenogrammu](https://www.saeima.lv/wp-content/uploads/2026/10/14.oktobra-sedes-stenogramma.pdf) Saeima publicēja 28. oktobrī.
 
-## Labojumi
-
-- 2026\. gada 26. novembrī papildināts pēc 15. Saeimas sākuma: komisijas vadība, Batņas amats, 14. Saeima priekšlikumus nenobalsoja, jauni pilsonības akti 15. Saeimā nav iesniegti. Skaitļi par 14. Saeimu nav mainīti.
-- 2026\. gada 1. decembrī sadaļa «15. oktobra sēde» papildināta ar abu likumprojektu 14. oktobra pavadvēstulēm un Višvanatas likumprojektam pievienoto dokumentu sarakstu. Skaitļi nav mainīti.
-
 ## Avoti
 
 - Likumprojektu lietas (titania.saeima.lv): [336/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/4F3BFDD676D72C1CC2258A23002A7AF3?OpenDocument), [516/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/1B01D4D6043F4414C2258ABD00341F35?OpenDocument), [1043/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/08BEBEEB22CD9329C2258D020039BAAE?OpenDocument), [1150/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/034B7385B00935E4C2258D4800416D00?OpenDocument), [1151/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/19BD7E79A48D380FC2258D48004285F1?OpenDocument), [1173/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/242F7A8A4587B166C2258D5D003946C8?OpenDocument), [1355/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/FA269557FF4D80B4C2258DF70036EA8D?OpenDocument), [1356/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/81BA95EFFFA5C8B4C2258DF7003786FC?OpenDocument), [1586/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/EFF8F52D829FF21CC2258E90004557BF?OpenDocument), [1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/A456C4BD7C968111C2258E900045B258?OpenDocument); Manska lēmums [874/Lm14](https://titania.saeima.lv/LIVS14/saeimalivs_lmp.nsf/0/6C6B61134BA70660C2258D5D00378785?OpenDocument).
 - Saeimas sēžu stenogrammas: [14.09.2023](https://www.saeima.lv/lv/transcripts/view/2486), [15.02.2024](https://www.saeima.lv/lv/transcripts/view/2525), [18.09.2025](https://www.saeima.lv/lv/transcripts/view/2627), [27.11.2025](https://www.saeima.lv/lv/transcripts/view/2659), [18.12.2025](https://www.saeima.lv/lv/transcripts/view/2668), [21.05.2026](https://www.saeima.lv/lv/transcripts/view/2699), [15.10.2026](https://www.saeima.lv/lv/transcripts/view/2726) (arī [«Latvijas Vēstnesī»](https://www.vestnesis.lv/ta/id/371784)); 22.10.2026 — [«Latvijas Vēstnesis»](https://www.vestnesis.lv/ta/id/371956).
 - [Pilsonības likums](https://likumi.lv/ta/id/57512-pilsonibas-likums); [Satversme](https://likumi.lv/ta/id/57980).
 - Vēsturiskie skaitļi: titania 11.–14. Saeimas likumprojektu un lēmumu reģistri; [komisijas apkopojums 1995–2026](https://pilsoniba.saeima.lv/uznemsana-pilsoniba-par-nopelniem-latvijas-laba/781-informacija-par-latvijas-pilsonibas-iegu%9Aanu-par-nopelniem-latvijas-laba-1995-2022); [kārtība (2026)](https://pilsoniba.saeima.lv/uznemsana-pilsoniba-par-nopelniem-latvijas-laba/780-kartiba,-kada-saeima-izskata-iesniegumus-par-personas-uznemsanu-latvijas-pilsoniba-par-ipasiem-nopelniem-latvijas-laba-vai-atzisanu-par-latvijas-pilsoni).
+
+## Saistītie raksti
+
+- Par Višvanatu ģimeni — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
+
+## Labojumi un papildinājumi
+
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-12-01 | papildināts | Sadaļa «15. oktobra sēde» papildināta ar abu likumprojektu 14. oktobra pavadvēstulēm un Višvanatas likumprojektam pievienoto dokumentu sarakstu. Skaitļi nav mainīti.
+- 2026-11-26 | papildināts | Papildināts pēc 15. Saeimas sākuma: komisijas vadība, Batņas amats, 14. Saeima priekšlikumus nenobalsoja, jauni pilsonības akti 15. Saeimā nav iesniegti. Skaitļi par 14. Saeimu nav mainīti.

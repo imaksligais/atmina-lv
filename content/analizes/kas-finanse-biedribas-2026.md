@@ -26,21 +26,11 @@ og:
 
 **Avoti:** Valsts ieņēmumu dienesta dati biedrību un nodibinājumu monitoringā, Valsts kases maksājumu izvilkums, fonda DOTS gada pārskati, Baltijas Mediju izcilības centra gada pārskati, ASV nodokļu deklarācijas, ASV federālo izdevumu datubāze USAspending, Saeimas stenogrammas | **Dati uz:** 2026. gada 29. novembris (ASV granti — 1. decembris, Baltijas Mediju izcilības centra pārskati un ASV nodokļu deklarāciju papildu pārbaude — 22. decembris)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- 2024\. gadā Latvijas biedrību un nodibinājumu ieņēmumi bija 699 milj. €. Lielākā rinda bija dotācijas un subsīdijas — 169,8 milj. € jeb 24,3 %. ES, EEZ un citu ārvalstu fondu rinda bija 51,6 milj. € jeb 7,4 %.
-- ES naudu organizācijas var uzrādīt gan kā dotāciju, gan kā ārvalstu fondu, tāpēc šīs rindas nemēra naudas izcelsmi. Mūsu atrastajos 2023. gada piemēros lielāko ārvalstu fondu naudu veidoja ES projekti.
-- Agrākais «Sorosa fonds – Latvija» tagad saucas DOTS. Tā ieņēmumi 2017.–2025. gadā bija 0,4–1,1 milj. € gadā. ASV deklarācijās atrasti divi Open Society maksājumi DOTS: 70 000 $ 2021. gadā un 360 000 $ 2023. gadā.
-- Ansis Pūpols rakstīja, ka nodokļu maksātāji «ziedojuši Sorosa fondam» 270 000 € festivālam LAMPA. Summa sakrīt ar visiem valsts maksājumiem DOTS, un pēc mūsu aplēses 91 % no tiem ir saistīti ar LAMPA. Lielāko daļu veidoja konkursos piešķirts finansējums un iestāžu dalības maksas, nevis ziedojumi.
-- Aleksandrs Kiršteins teica, ka Slogas vadītais «Baltijas izcilības žurnālistu fonds» no Sorosa fonda saņēmis «960 tūkstošus, gandrīz miljonu». Visticamāk, runa ir par Baltijas Mediju izcilības centru. «Gandrīz miljons» atbilst piešķīrumam: Open Society 2023. gadā tam piešķīra 991 862 $. Pēc mūsu aprēķina, kura pamatā ir centra gada pārskati, tas līdz 2023. gada beigām no Open Society bija saņēmis ap 1,1 milj. €. Summu, kas būtu tieši 960 tūkstoši, pārskatos neatradām.
-- Jūlijas Stepaņenko 2022. gadā minētie «apmēram 60 tūkstoši» biedrībai «Papardes zieds» sakrīt ar biedrības pārskatu.
-- Linda Liepiņa Saeimā 2025. gada februārī teica, ka Re:Baltica vairs netiks piešķirta nauda «no, teiksim, tāda USAID». ASV izdevumu datubāzē Re:Baltica ir viens grants: 25 311 $ 2020.–2021. gadā no Valsts departamenta, nevis no USAID. USAID tieši piešķirtu grantu saņēmējiem Latvijā tajā neatradām.
-
-</aside>
-
 ## No kurienes nāk biedrību nauda
+
+<!-- FAKTS: 699 milj. € | biedrību un nodibinājumu ieņēmumi 2024. gadā -->
+
+2024\. gadā Latvijas biedrību un nodibinājumu ieņēmumi bija 699 milj. €. Lielākā rinda bija dotācijas un subsīdijas — 169,8 milj. € jeb 24,3 %. ES, EEZ un citu ārvalstu fondu rinda bija 51,6 milj. € jeb 7,4 %. ES naudu organizācijas var uzrādīt gan kā dotāciju, gan kā ārvalstu fondu, tāpēc šīs rindas nemēra naudas izcelsmi. Mūsu atrastajos 2023. gada piemēros lielāko ārvalstu fondu naudu veidoja ES projekti.
 
 <picture>
 <source media="(max-width: 700px)" srcset="../images/analizes/kas-finanse-biedribas-2026-1-avoti-mob.png">
@@ -78,7 +68,11 @@ Valsts kases maksājumu izvilkums ir cits mērs. Tas rāda tikai valsts budžeta
 
 ## Kas saņem ārvalstu fondu naudu
 
-Organizāciju dati pa šīm rindām nav vienā publiskā datu kopā. Izlasījām gada pārskatus organizācijām, kuras saņēma lielākos Eiropas Komisijas un EEZ/Norvēģijas Aktīvo iedzīvotāju fonda grantus. 2023. gadā 21 pārskatā atradām 11,3 milj. € no 67,7 milj. € ārvalstu fondu rindas jeb 16,7 %. Pārējo ~56 milj. € saņēmējus šajā izlasē neidentificējām. Lielākajai daļai organizāciju pārskata ieņēmumu tabulu publiski bez pieslēgšanās neatradām.
+<!-- FAKTS: 16,7 % | no ārvalstu fondu rindas: tik lielai daļai atradām saņēmējus -->
+
+2023\. gadā 21 pārskatā atradām 11,3 milj. € no 67,7 milj. € ārvalstu fondu rindas jeb 16,7 %. Pārējo ~56 milj. € saņēmējus šajā izlasē neidentificējām.
+
+Organizāciju dati pa šīm rindām nav vienā publiskā datu kopā. Izlasījām gada pārskatus organizācijām, kuras saņēma lielākos Eiropas Komisijas un EEZ/Norvēģijas Aktīvo iedzīvotāju fonda grantus. Lielākajai daļai organizāciju pārskata ieņēmumu tabulu publiski bez pieslēgšanās neatradām.
 
 Piemēri no atrastajiem 2023. gada saņēmējiem:
 
@@ -97,6 +91,10 @@ PROVIDUS un «Gribu palīdzēt bēgļiem» ir arī mūsu rakstā [«Amatpersonas
 ASV valdības grantus Latvijas organizācijām galvenokārt piešķīra Valsts departaments, nevis USAID. ASV federālo izdevumu datubāzē USAspending no 2007. gada oktobra līdz 2026. gada septembrim ir 357 granti saņēmējiem Latvijā par 6,46 milj. $: 354 piešķīra Valsts departaments, trīs — Aizsardzības ministrija. USAID piešķirtu grantu vai līgumu saņēmējam Latvijā neatradām. Daļa Valsts departamenta grantu gan finansēta no ārvalstu palīdzības konta, kas ASV budžetā ir zem USAID koda. No tā ir arī seši 2023. gada granti Ukrainas bēgļu atbalstam, piemēram, biedrībām «Drošā māja» un TEV, — pēc 2026. gada augusta samazinājumiem kopā 1,10 milj. $. Tās ir piešķirtās summas dolāros, nevis ieņēmumi eiro. [USAspending, «Drošā māja»](https://www.usaspending.gov/award/ASST_NON_SLG75023GR0031_019), [TEV](https://www.usaspending.gov/award/ASST_NON_SLG75023GR0032_019), [mūsu vaicājumu kopija](/assets/sources/kas-finanse-biedribas-2026/usaspending-2026-12-01.json)
 
 ## Sorosa fonds tad un tagad
+
+<!-- FAKTS: 360 000 $ | Open Society maksājums fondam DOTS 2023. gadā -->
+
+Agrākais «Sorosa fonds – Latvija» tagad saucas DOTS. Tā ieņēmumi 2017.–2025. gadā bija 0,4–1,1 milj. € gadā. ASV deklarācijās atrasti divi Open Society maksājumi DOTS: 70 000 $ 2021. gadā un 360 000 $ 2023. gadā.
 
 Fonds DOTS ir tas pats nodibinājums, kas agrāk saucās «Sorosa fonds – Latvija»; nosaukumu tas mainīja 2014. gadā. Fonda izdevumos bija arī citu devēju nauda: piemēram, 2006. gadā no 2,19 milj. $ izdevumiem 0,48 milj. $ nāca no citiem avotiem. [Nosaukumu vēsture, reģ. nr. 40003080436](https://www.firmas.lv/lv/uznemumi/fonds-atvertai-sabiedribai-dots/40003080436), [OSF 2006. gada pārskats, PDF 143. lpp.](https://www.opensocietyfoundations.org/uploads/cbdbf3ce-5497-4a41-adbc-7160c825817e/a_complete_3.pdf)
 
@@ -129,7 +127,11 @@ Arī ASV vēstniecība Rīgā festivālam LAMPA piešķīra grantus — pa 10 00
 
 ## Ko valsts maksāja fondam DOTS
 
-No 2024. gada līdz 2026. gada 15. jūlijam valsts iestādes DOTS samaksāja 272 220,48 € (32 maksājumu rindas): 2024. gadā 85 438 €, 2025. gadā 94 562 €, 2026. gadā līdz 15. jūlijam 92 220 €. [Valsts kancelejas tabula, lapa «dati_kopā»](https://www.mk.gov.lv/lv/media/27969/download?attachment), [Valsts kancelejas paziņojums](https://www.mk.gov.lv/lv/jaunums/sagatavots-parskats-par-valsts-parvaldes-instituciju-maksajumiem-biedribam-un-nodibinajumiem)
+<!-- FAKTS: 272 220 € | no 2024. gada līdz 15.07.2026. -->
+
+No 2024. gada līdz 2026. gada 15. jūlijam valsts iestādes DOTS samaksāja 272 220,48 € (32 maksājumu rindas): 2024. gadā 85 438 €, 2025. gadā 94 562 €, 2026. gadā līdz 15. jūlijam 92 220 €.
+
+[Valsts kancelejas tabula, lapa «dati_kopā»](https://www.mk.gov.lv/lv/media/27969/download?attachment), [Valsts kancelejas paziņojums](https://www.mk.gov.lv/lv/jaunums/sagatavots-parskats-par-valsts-parvaldes-instituciju-maksajumiem-biedribam-un-nodibinajumiem)
 
 Pūpola ierakstā citēts cita lietotāja attēls ar agrāku tabulas versiju, kurā DOTS kopsumma bija 270 526,48 €. Šeit izmantota 2026. gada septembrī publicētā tabula. Valsts kanceleja raksta, ka iestādes tajā precizēja faktiski izmaksātās summas, tāpēc tās var atšķirties no Valsts kases jūlija datiem.
 
@@ -142,7 +144,13 @@ Pēc mūsu aplēses ar LAMPA ir saistīti 248 209,52 € jeb 91 %:
 
 Maksājumu tabulā LAMPA vārdā nosaukta 17 rindās. SIF un VKKF rindās projektu numuru nav; ar festivālu tās sasaista konkursu lēmumi, kuros saņēmējs ir DOTS un summas atbilst izmaksām. Vēl 6 534 € samaksāti par citiem pakalpojumiem, piemēram, lekciju un mācībām. 17 476,96 € mērķis nav droši noskaidrots: četrām no deviņām rindām saikne ar LAMPA ir ticama, bet nav pierādīta.
 
-## Politiķu apgalvojumi
+## Ansis Pūpols par festivālu LAMPA
+
+<!-- FAKTS: 91 % | no valsts maksājumiem DOTS ir saistīti ar LAMPA, mūsu aplēse -->
+
+Ansis Pūpols rakstīja, ka nodokļu maksātāji «ziedojuši Sorosa fondam» 270 000 € festivālam LAMPA. Nosauktā summa ir tuva visu valsts maksājumu kopsummai fondam DOTS, un pēc mūsu aplēses 91 % no tiem ir saistīti ar LAMPA. Lielāko daļu veidoja konkursos piešķirts finansējums un iestāžu dalības maksas, nevis ziedojumi.
+
+<span id="politiku-apgalvojumi"></span>
 
 **Ansis Pūpols, Rīgas domes deputāts (Nacionālā apvienība), X, 2026. gada 7. augusts:** «Latvijas nodokļu maksātāji ziedojuši Sorosa fondam @FestivalsLAMPA rīkošanai 270 000 EUR!» [Ieraksts](https://x.com/AnsisPupols/status/2085680733348086134)
 
@@ -152,13 +160,31 @@ Maksājumu tabulā LAMPA vārdā nosaukta 17 rindās. SIF un VKKF rindās projek
 
 **Daļēji pareizi.** LAMPA rīko DOTS, agrākais Sorosa fonds. Festivāla avotos fondu ar nosaukumu «Eberharda fonds» neatradām. Tajā dienā Frīdriha Eberta fonds rīkoja vienas LAMPAS debates. Konrāda Adenauera fonds, kas sadarbojas ar Vienotību, 2016. un 2020. gadā bija visa festivāla atbalstītājs. 2026. gada festivāla kodolkomandas sarakstā neviens no šiem fondiem nav minēts. Kuru fondu autors domāja, noteikt nevar. [FES debašu kartīte](https://app.festivalslampa.lv/lv/video-arhivs/3532), [LAMPA 2026. gada atskats](https://app.festivalslampa.lv/lv/festivals/atskats/2026), [LAMPA 2016. gadā par atbalstītājiem](https://festivalslampa.lv/lv/jaunumi/lampa-valsts-parvaldes-daliba-festivala-iespeja-sarunai-ar-sabiedribu-nevis-interesu-konflikts)
 
+## Aleksandrs Kiršteins par «gandrīz miljonu»
+
+<!-- FAKTS: 991 862 $ | Open Society piešķīra 2023. gadā -->
+
+Aleksandrs Kiršteins teica, ka Slogas vadītais «Baltijas izcilības žurnālistu fonds» no Sorosa fonda saņēmis «960 tūkstošus, gandrīz miljonu». Visticamāk, runa ir par Baltijas Mediju izcilības centru. «Gandrīz miljons» atbilst piešķīrumam: Open Society 2023. gadā tam piešķīra 991 862 $. Pēc mūsu aprēķina, kura pamatā ir centra gada pārskati, tas līdz 2023. gada beigām no Open Society bija saņēmis ap 1,1 milj. €. Summu, kas būtu tieši 960 tūkstoši, pārskatos neatradām.
+
 **Aleksandrs Kiršteins, toreizējais Saeimas deputāts, Saeimas sēde, 2025. gada 22. maijs:** jautāja: «vai jūs zināt, ka tā saucamais Baltijas izcilības žurnālistu fonds, ko Sloga vada, ir saņēmis no tā saucamā Sorosa atklātā fonda 960 tūkstošus, gandrīz miljonu.» [Stenogramma](https://www.vestnesis.lv/op/2025/102.4)
 
 **Pareizi par apmēru.** Visticamāk, runa ir par Baltijas Mediju izcilības centru, kura izpilddirektore ir Gunta Sloga. Open Society 2023. gadā šim centram piešķīra 991 862 $ uz 18 mēnešiem Eirāzijas mediju atbalstam. Centra gada pārskatos ieņēmumi no «Open Society Foundation London» ir 8 573 € 2022. gadā un 150 252 € 2023. gadā, un 2023. gada beigās vēl 942 263 € bija saņemti, bet atstāti nākamajiem gadiem. Pēc mūsu aprēķina centrs līdz 2023. gada beigām bija saņēmis ap 1,1 milj. €, no tiem ap 909 000 € 2023. gadā. Summu, kas būtu tieši 960 tūkstoši, pārskatos neatradām. Kiršteins nenosauca ne gadu, ne valūtu, un organizācijas nosaukumu savā runā minēja neprecīzi. Centra 2023. gada pārskats (2. un 12. piezīme) ir Uzņēmumu reģistrā, bez maksas pēc pieslēgšanās. [OSF grants OR2023-90381](https://www.opensocietyfoundations.org/grants/past?grant_id=OR2023-90381), [centra vadība](https://bcme.eu/par-mums/)
 
+## Jūlija Stepaņenko par «Papardes ziedu»
+
+<!-- FAKTS: 61 529 € | Open Society grants biedrības 2017. gada pārskatā -->
+
+Jūlijas Stepaņenko 2022. gadā minētie «apmēram 60 tūkstoši» biedrībai «Papardes zieds» sakrīt ar biedrības pārskatu. Vai tieši šī nauda finansēja viņas minēto kampaņu, pārskatā nav norādīts.
+
 **Jūlija Stepaņenko, toreizējā Saeimas deputāte, Saeimas sēde, 2022. gada 6. oktobris:** «2017. gadā viena sabiedriska organizācija (sauksim to "Papardes zieds") savā atskaitē minēja to, ka ir saņēmusi finansējumu no Open Society Foundations […] naudas līdzekļus – apmēram 60 tūkstošus eiro –, lai pirms Saeimas vēlēšanām varētu ietekmēt "tikumības grozījumu" grozīšanu.» [Stenogramma](https://www.vestnesis.lv/op/2022/198.1)
 
 **Pareizi par summu.** Biedrības 2017. gada pārskatā Open Society grants ir 61 529 € (2016. gadā 58 702 €). Tajā pašā pārskatā aprakstīts projekts, kura mērķis bija līdz 2018. gada Saeimas vēlēšanām panākt «tikumības grozījumu» atcelšanu. Vai tieši šis projekts tika finansēts ar Open Society naudu, pārskatā nav norādīts. [Gada pārskats 2017, 5. un 15. lpp.](https://papardeszieds.lv/wp-content/uploads/2022/06/Gadaparskats_2017-majaslapai-min-1.pdf), [biedrības atskaite, 16. lpp.](https://papardeszieds.lv/wp-content/uploads/2022/06/Atskaite-2018-PZ-majas-lapai-min-1.pdf#page=16)
+
+## Linda Liepiņa par Re:Baltica un USAID
+
+<!-- FAKTS: 25 311 $ | vienīgais atrastais ASV grants, nevis no USAID -->
+
+Linda Liepiņa Saeimā 2025. gada februārī teica, ka Re:Baltica vairs netiks piešķirta nauda «no, teiksim, tāda USAID». ASV izdevumu datubāzē Re:Baltica ir viens grants: 25 311 $ 2020.–2021. gadā no Valsts departamenta, nevis no USAID. USAID tieši piešķirtu grantu saņēmējiem Latvijā tajā neatradām. Vai USAID nauda Re:Baltica nonāca caur starpniekiem, noteikt nevar.
 
 **Linda Liepiņa, Saeimas deputāte («Latvija Pirmajā Vietā»), Saeimas sēde, 2025. gada 6. februāris:** «Šodien, starp citu, ir labas ziņas – “Re:Baltica” vairs netiks piešķirta nauda no, teiksim, tāda USAID … Tagad atklājies, ka ir piešķirtas naudas summas tūkstošos, tajā skaitā uzraugošajām organizācijām, soctīklus uzraugošajām organizācijām Latvijā.» [Stenogramma](https://www.saeima.lv/lv/sasaukumi/14-saeima/stenogrammas/latvijas-republikas-14-saeimas-ziemas-sesijas-sesta-sede-2025-gada-6-februari/)
 
@@ -198,8 +224,9 @@ Sektora skaitļi ir no biedrību un nodibinājumu monitoringa 2025. gada izdevum
 
 ASV valdības grantus meklējām ASV federālo izdevumu datubāzē USAspending 2026. gada 1. decembrī pēc saņēmēja valsts (Latvija), piešķīrējas iestādes, federālā konta un apakšgrantiem laikā no 2007. gada 1. oktobra (agrāk meklēšana nesniedzas) līdz 2026. gada 30. septembrim. ASV summas ir piešķirtās summas (saistības) dolāros, nevis izmaksas. Vaicājumi un atbildes ir [mūsu kopijā](/assets/sources/kas-finanse-biedribas-2026/usaspending-2026-12-01.json).
 
-## Labojumi
+## Labojumi un papildinājumi
 
-- 2026\. gada 29. novembrī Aleksandra Kiršteina apgalvojuma vērtējums «Nevar pārbaudīt» pārvērtēts uz «Daļēji pareizi» pēc tiem pašiem avotiem (Open Society grants OR2023-90381); fakti nav mainīti. Labots «Īsumā», apgalvojuma kartītē un sadaļā «Ko mēs neapgalvojam».
-- 2026\. gada 1. decembrī pievienota Lindas Liepiņas apgalvojuma kartīte un rindkopa par ASV valdības grantiem Latvijas organizācijām; papildinātas sadaļas «Īsumā», «Ko nevar noteikt», «Vienkāršiem vārdiem», «Ko mēs neapgalvojam» un «Metode».
-- 2026\. gada 22. decembrī Aleksandra Kiršteina apgalvojuma vērtējums «Daļēji pareizi» mainīts uz «Pareizi par apmēru». Papildus pārbaudījām Baltijas Mediju izcilības centra gada pārskatu paskaidrojumus, kuros redzama no Open Society saņemtā nauda; iepriekš rakstījām, ka saņemtā summa nav zināma. Pievienots arī 2023. gada maksājums nodibinājumam «Sustainability Foundation», ko agrāk nebijām minējuši. Precizēts arī, kā pieejami gada pārskati: vairs neapgalvojam, ka daļa pieejama tikai par maksu.
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-12-22 | labots | Aleksandra Kiršteina apgalvojuma vērtējums «Daļēji pareizi» mainīts uz «Pareizi par apmēru». Papildus pārbaudījām Baltijas Mediju izcilības centra gada pārskatu paskaidrojumus, kuros redzama no Open Society saņemtā nauda; iepriekš rakstījām, ka saņemtā summa nav zināma. Pievienots arī 2023. gada maksājums nodibinājumam «Sustainability Foundation», ko agrāk nebijām minējuši. Precizēts arī, kā pieejami gada pārskati: vairs neapgalvojam, ka daļa pieejama tikai par maksu.
+- 2026-12-01 | papildināts | Pievienota Lindas Liepiņas apgalvojuma kartīte un rindkopa par ASV valdības grantiem Latvijas organizācijām; papildinātas sadaļas «Īsumā», «Ko nevar noteikt», «Vienkāršiem vārdiem», «Ko mēs neapgalvojam» un «Metode».
+- 2026-11-29 | labots | Aleksandra Kiršteina apgalvojuma vērtējums «Nevar pārbaudīt» pārvērtēts uz «Daļēji pareizi» pēc tiem pašiem avotiem (Open Society grants OR2023-90381); fakti nav mainīti. Labots «Īsumā», apgalvojuma kartītē un sadaļā «Ko mēs neapgalvojam».

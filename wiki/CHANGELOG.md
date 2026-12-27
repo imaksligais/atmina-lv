@@ -6,6 +6,39 @@
 
 Skaitlis bez vaicājuma nav skaitlis: ja ieraksts nes skaitli, tajā pašā rindā stāv arī tā izcelsme.
 
+## 2026-12-27 (4) — «Atradumu» raksti rindās
+- Operators pēc salīdzinājuma lapas (tagad, A, B): «ņemam A un būvējam, un pieliekam to, ko ieteici»; iemesls — «lai nav tāds palags» un apakšā arī papildinājumi. Visi 12 raksti pārveidoti; teikumi, saites, enkuri un attēli salīdzināti ar dzīvajām lapām, 0 pazudušu.
+- Kritika: Opus 5.6 caur API par katru rakstu un Astra 6.3 par uzbūvi. No tās: atrunas aizvērtās rindas tekstā, derīgs `summary`, Ctrl+F un druka. Atceļ 24.10. vietu «Vienkāršiem vārdiem» (tagad lapā pirmā) un «Īsumā» kasti.
+- Noteikumi: `quality-bars.md` (Atradumam), `ui-conventions.md` § «Atraduma» lapa rindās. Tests: `tests/test_finding_page.py`.
+
+## 2026-12-27 (3) — «Par mums» un «Kontakti» jaunā izkārtojumā
+- Operators pēc salīdzinājuma lapas: «Droši būvē». Abām lapām viens divu sleju režģis bez kastēm; «Kontakti» sākas ar kļūdas ziņošanu un pogu ar iesāktu vēstuli. Kritiķis: Opus 5.6 caur API, divas kārtas, un valodas redaktora kārta.
+- Fakti «Par mums» nav mainīti; precizēti seši teikumi, izmaksas ir tabulā. Privātuma teksts tas pats.
+- Noteikumi: `ui-conventions.md` § «Par mums» un «Kontakti». Tests: `test_contact_page_starts_with_error_report_and_about_columns_end_together`.
+
+## 2026-12-27 (2) — Dienas pārskata apakša, kājene un sākumlapa
+- Operators pēc salīdzinājuma lapas «jā, būvē» visiem trim. Dienas pārskatā fons un spriedzes ir savā tēmā, un aizvērta rinda rāda, kas runāja; «Plašāk» paliek tikai nepiesaistāmajam. Pārskata teksts un hešs nemainās.
+- Spriedzes apraksts lapā pazūd, ja tas pats runātājs ar to pašu avotu jau ir tēmā; pilnais teksts paliek `spriedzes.html`. Sākumlapā izņemta josla «Šonedēļ» (`week_fact`) un abas diagrammas.
+- Noteikumi: `ui-conventions.md` § Dienas pārskata lapa, § Chrome, § Sākumlapa. Tests: `test_background_and_tensions_move_into_their_topics`, `test_recent_briefs_are_three_days_and_the_latest_week`.
+
+## 2026-12-27 — Nedēļas pārskats: vāka paneļi atver stāstus
+- Operators: blakus tekstam nedrīkst palikt tukšums, un «telefonā vajag visu apakšu uzlabot». Katrs vāka panelis tagad ir sava stāsta durvis; attēlu augstumu nosaka atvērtais teksts. Lapas beigās «Nedēļa punktos» aizstāj «Plašāk» un «Dienu pārskati».
+- Jauns obligāts lauks «Paneļi» blokā «Vizuālais brief» (`src/weekly_page.py::parse_panels`); robežas atrod `image_variants.panel_boxes`, neatbilstības gadījumā lapa rāda veselu vāku. Noteikumi: `ui-conventions.md`. Tests: `test_cover_panels_open_their_story_and_leave_no_hole`.
+
+## 2026-12-26 (4) — Nedēļas pārskats: attēls lapā un skaitļu grafiks
+- Operators pēc A/B bildēm īstajā lapā: apstiprinātais attēls atgriežas blakus galvenajam stāstam, pretruna, puslokis vai grafiks iet zem tā pilnā platumā; bez attēla objekts stāv blakus. Atceļ ieraksta (2) «bez ilustrācijas lapā».
+- Trešais objekts `<!-- SKAITĻI: … -->` (tikai galvenajā stāstā): glabāšana atsaka skaitli, kura nav avota `documents` tekstā, un rindu summu virs kopskaita. Tests: `test_weekly_stories_e2e.py`.
+
+## 2026-12-26 (3) — Nedēļas pārskata pārbaudes pēc ģenerālmēģinājuma
+- `quality_checks.py --note` nedēļas pārskatam pretrunas un C2 skata visu nedēļu (līdz tam vienu dienu: 8 no 60 rindām), noklusējuma diena ir svētdiena; jauna rinda «Visvairāk runāja» salīdzina ar skeletu. `weekly_brief_words.py` nosauc pazudušu «Skaitli» un avotu divās sadaļās.
+- Glabāšana prasa precīzu `topic`, pirmdienas sākumu un dienu saites nedēļas robežās. `adjacent-surname-repetition` neskaita avotu iekavas.
+- Norādēs: «Ko gaidīt» ir tikai pārskata stāstu turpinājumi (parasti 3–6), ne visi DB datumi; persona ar amatu katrā stāstā; pie kritikas arī kritizētā nostāja. Mēģinājums un Astra 6.3 pārbaude: `.scratch/gm/`.
+
+## 2026-12-26 (2) — Nedēļas pārskats: viens galvenais stāsts, pārējie rindās
+- Operators pēc skices (Opus un Astra 6.3 kritika): viens virsraksts un ievads, galvenais stāsts ar vienu objektu vai bez tā, pārējie atveramās rindās, «Ko gaidīt» kā datumu tabula; bez ilustrācijas lapā, skaitļu kastītēm un koalīcijas joslas. 700 vārdu minimums atcelts.
+- Formu glabāšanai, renderim un skaitītājam sadala viens `src/weekly_page.py`; objektu, ko lapa nevar parādīt, atsaka gan glabāšana, gan `approve_publish.py`. Kods objektu pats neizvēlas (T14). `src/graphics/weekly_chart.py` izņemts.
+- 33 agrākie pārskati paliek vecajā izskatā; saturs un hešs nemainās. Noteikumi: `ui-conventions.md` § Nedēļas pārskata lapa. Tests: `test_weekly_stories_e2e.py`.
+
 ## 2026-12-26 — Raksta galva: virsraksts, ievads un vāks vienā ekrānā
 - Operators: vāks aizņēma visu pirmo ekrānu 26 analīžu, atradumu un sintēžu lapās; pēc paraugiem «zīmējumā dīvainas brīvās vietas», grafikā «divi uzraksti viens pēc otra» → uzlabotajam «jā». Zīmējums tagad tikpat augsts kā teksts blakus, datu vākam lapā izgriezts logo un virsraksts.
 - Jauni frontmatter lauki `lead` un `cover` (`src/render/article_cover.py`); noteikumi: `ui-conventions.md` § Raksta galva. Tests: `test_article_cover.py` (aizstāj `test_atradums_mob_cover.py`).

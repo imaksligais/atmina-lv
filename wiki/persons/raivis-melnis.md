@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (59%), [[topics/droni|Droni]] (22%), [[topics/imigracija|Imigrācija]] (6%)
-- **30d:** 19 claims, 2.1× bāzes līnija
+- **30d:** 17 claims, 1.7× bāzes līnija
 - **Spriedzes:** [[persons/andris-spruds|Andris Sprūds]] (1 spriedze)
 <!-- /SYNC-AUTO -->

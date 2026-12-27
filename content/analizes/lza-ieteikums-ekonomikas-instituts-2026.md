@@ -25,23 +25,6 @@ og:
 
 **Avoti:** Saeima, Latvijas Zinātņu akadēmija (LZA), Uzņēmumu reģistrs (UR), VID, SEC, LSM, NRA, Delfi, Common Crawl, LTV, TVNET/LETA, «Latvijas Avīze» | **Dati uz:** 2026. gada 24. oktobri (ziņas par LZA nodaļas lomu goda doktora grāda piešķiršanā papildinātas 25. oktobrī, par Zoar lapām — 26. oktobrī, par Dr Ashleys komandas lapu — 28. oktobrī, par Zoar skaidrojumu un Salaspils darījumiem — 29. oktobrī, par komisijas sēdes stenogrammu un institūta atbildi LTV — 31. oktobrī, par institūta un Rivžas skaidrojumiem LETA un Kalviņa lūgumu Senātam — 9. novembrī, par UR ierakstu par Kanana Višvanata iecelšanu padomē, Kūtra vēstuli, Senāta atbildēm LETA un Zoar darījuma noslēgšanu — 20. novembrī, par IZM komisijas projektu — 26. novembrī, par LZA pilnsapulces balsojumu — 27. novembrī)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- LZA prezidents Ivars Kalviņš 23. oktobrī rakstīja, ka viņa ieteikums piešķirt pilsonību Divjai Kananai Višvanatai balstījās uz SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts» sniegtajām ziņām.
-- Trīs cilvēki, kas iesaistīti pilsonības lietā, ieņem šajā uzņēmumā amatus. Valdi vada uzņēmēja Ņina Linde, kas kopā ar Kananu Višvanatu ir dalībniece SIA «China Times EU». Padomi vada LZA ģenerālsekretāre Baiba Rivža, kas arī rakstīja Saeimai atbalsta vēstuli. Uzņēmumu reģistrā šīs padomes loceklis ir arī Kanans Višvanats; ieraksts par viņa iecelšanu izdarīts 2024. gada 22. aprīlī.
-- Rivžas atbalsta vēstulē Saeimai viņas amats šajā uzņēmumā nav minēts.
-- Kalviņš tagad raksta, ka viņa personīgais viedoklis kļūdas dēļ tika nosūtīts kā LZA dokuments. Jūnija vēstule ir uz LZA veidlapas, ar LZA dokumenta numuru un rakstīta daudzskaitlī («lūdzam»).
-- Kalviņa 23. oktobra vēstules failā, ko publicēja LSM, kā izveidotāja norādīta «Ņina Linde». Tas ir fakts par failu, nevis pierādījums, ka vēstuli rakstīja viņa.
-- Zoar Limited vietnē 2026. gada 30. jūlijā publicēta sadaļa «Advisory Board». Common Crawl to saglabāja 15. augustā ([kopija](/assets/sources/lza-zoar-2026/zoar-advisory-board-cc-2026-08-15.png)). Tajā kā Zoar konsultatīvās padomes locekļi nosaukti Solomon Darwin, Ivars Kalviņš, Baiba Rivža un Ņina Linde. To apgalvo uzņēmums; Rivža noliedz, ka ieņēmusi amatu uzņēmumā vai bijusi ar to līgumattiecībās, un saka, ka par uzņēmumu nav zinājusi.
-- Zoar vietnē 7. septembrī publicētas arī lapas par Kalviņu, Rivžu un Lindi. Tagad tās nav pieejamas, bet 9. oktobrī tās saglabāja Common Crawl. Kalviņa lapā rakstīts «Member of the Council of Advisors»; Rivžas lapā Zoar loma nav nosaukta.
-- Linde un Gerald Hoppstaedter ar Kanana Višvanata uzņēmumiem saistīti vismaz kopš 2022. gada. Uzņēmumu adreses Rīgā sakrīt.
-- Plašāks konteksts — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html) un [Par ko pilsonība?](/analizes/kanans-visvanats-nopelni-2023.html).
-- Visas saites vienā skatā — [Izpētes tāfele](/analizes/saites-visvanati-2026.html)
-
-</aside>
-
 ## Laika līnija
 
 <ul class="tl-legend" aria-label="Apzīmējumi">
@@ -51,34 +34,38 @@ og:
 </ul>
 
 <ol class="post-timeline">
-<li class="tl-in"><span class="tl-date"><time datetime="2014-09-24">2014. gada 24. septembris</time></span><span class="tl-tag">UR</span><span class="tl-text">Ņina Linde kļūst par SIA «LZA Ekonomikas institūts» valdes priekšsēdētāju. <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/officers">UR</a></span></li>
+<li class="tl-in tl-key"><span class="tl-date"><time datetime="2014-09-24">2014. gada 24. septembris</time></span><span class="tl-tag">UR</span><span class="tl-text">Ņina Linde kļūst par SIA «LZA Ekonomikas institūts» valdes priekšsēdētāju. <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/officers">UR</a></span></li>
 
 <li class="tl-in"><span class="tl-date"><time datetime="2015">2015</time></span><span class="tl-tag">VID</span><span class="tl-text">Baiba Rivža pirmo reizi deklarē šīs SIA padomes priekšsēdētājas amatu; tas ir katrā viņas deklarācijā līdz 2025. gadam. <a class="tl-src" href="https://www6.vid.gov.lv/VAD">VID</a></span></li>
 
-<li class="tl-in"><span class="tl-date"><time datetime="2022-05-09">2022. gada 9. maijs</time></span><span class="tl-tag">Uzņēmums</span><span class="tl-text">Kanana Višvanata uzņēmums Dr Ashleys Limited paziņo, ka Linde un Hoppstaedter pievienojas tā konsultatīvajai padomei. <a class="tl-src" href="https://markets.financialcontent.com/prnews.pressrelease/article/marketersmedia-2022-5-9-dr-ashleys-limited-infuses-academic-researchers-on-board-inducts-top-strategists-into-advisory-board">relīze</a></span></li>
+<li class="tl-in tl-key"><span class="tl-date"><time datetime="2022-05-09">2022. gada 9. maijs</time></span><span class="tl-tag">Uzņēmums</span><span class="tl-text">Kanana Višvanata uzņēmums Dr Ashleys Limited paziņo, ka Linde un Hoppstaedter pievienojas tā konsultatīvajai padomei. <a class="tl-src" href="https://markets.financialcontent.com/prnews.pressrelease/article/marketersmedia-2022-5-9-dr-ashleys-limited-infuses-academic-researchers-on-board-inducts-top-strategists-into-advisory-board">relīze</a></span></li>
 
 <li class="tl-in"><span class="tl-date"><time datetime="2022-07-28">2022. gada 28. jūlijs</time></span><span class="tl-tag">UR</span><span class="tl-text">Reģistrētas divas Kanana Višvanata Honkongas uzņēmumu filiāles — Aptiekas ielā 7 un Gāles ielā 3. <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/uz">UR</a></span></li>
 
-<li class="tl-in"><span class="tl-date"><time datetime="2024-04-22">2024. gada 22. aprīlis</time></span><span class="tl-tag">UR</span><span class="tl-text">UR ierakstīts: Kanans Višvanats iecelts SIA «LZA Ekonomikas institūts» padomē, Tālavs Jundzis no padomes atbrīvots. <a class="tl-src" href="https://info.ur.gov.lv/#/publications/48015">UR</a></span></li>
+<li class="tl-in tl-key"><span class="tl-date"><time datetime="2024-04-22">2024. gada 22. aprīlis</time></span><span class="tl-tag">UR</span><span class="tl-text">UR ierakstīts: Kanans Višvanats iecelts SIA «LZA Ekonomikas institūts» padomē, Tālavs Jundzis no padomes atbrīvots. <a class="tl-src" href="https://info.ur.gov.lv/#/publications/48015">UR</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-06-12">2026. gada 12. jūnijs</time></span><span class="tl-tag">LZA</span><span class="tl-text">Aptiekas ielā 7 atklāta SIA «Dr.Vishys» mākslīgā intelekta laboratorija; starp viesiem LZA min Lindi. <a class="tl-src" href="https://lza.lv/aktualitates/jaunumi/2580-riga-atklata-pirma-maksliga-intelekta-laboratorija-jaunu-zalu-izstradei">LZA</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-06-16">2026. gada 16. jūnijs</time></span><span class="tl-tag">LZA</span><span class="tl-text">LZA prezidenta ieteikuma vēstule Saeimas komisijai, Nr. 1.1.-9/51. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf">1587/Lp14</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-06-16">2026. gada 16. jūnijs</time></span><span class="tl-tag">LZA</span><span class="tl-text">LZA prezidenta ieteikuma vēstule Saeimas komisijai, Nr. 1.1.-9/51. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf">1587/Lp14</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-10-15">2026. gada 15. oktobris</time></span><span class="tl-tag">Saeima</span><span class="tl-text">Divja Kanana Višvanata atzīta par Latvijas pilsoni. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/8753D4C5C8D1BCD0C2258E92000AFDAE?OpenDocument">balsojums</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-10-22">2026. gada 22. oktobris</time></span><span class="tl-tag">Saeima</span><span class="tl-text">Saeima šo likumu atceļ. LZA Prezidijs atzīst, ka Kalviņš rīkojies labticīgi. <a class="tl-src" href="https://nra.lv/neatkariga/komentari/maris-krautmanis-3/532808-saeima-atcel-divjai-visvanatai-pieskirto-latvijas-pilsonibu.htm">NRA</a> <a class="tl-src" href="https://www.tvnet.lv/8570188/lza-prezidijs-aizstav-kalvinu-ieteikuma-vestule-par-pilsonibas-pieskirsanu-sagatavota-labticigi">TVNET</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-10-23">2026. gada 23. oktobris</time></span><span class="tl-tag">LZA</span><span class="tl-text">VID apstiprina, ka pārbauda Kalviņa un Rivžas deklarācijas. Kalviņš atklātā vēstulē nosauc ziņu avotu un apsver atstāt amatu. <a class="tl-src" href="https://nra.lv/latvija/532867-vid-aizdomas-ka-kalvins-un-rivza-slepusi-ienakumus.htm">LETA</a> <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/23.10.2026-zinatnu-akademijas-prezidents-kalvins-apsver-iespeju-atstat-amatu.a668885/">LSM</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-10-23">2026. gada 23. oktobris</time></span><span class="tl-tag">LZA</span><span class="tl-text">VID apstiprina, ka pārbauda Kalviņa un Rivžas deklarācijas. Kalviņš atklātā vēstulē nosauc ziņu avotu un apsver atstāt amatu. <a class="tl-src" href="https://nra.lv/latvija/532867-vid-aizdomas-ka-kalvins-un-rivza-slepusi-ienakumus.htm">LETA</a> <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/23.10.2026-zinatnu-akademijas-prezidents-kalvins-apsver-iespeju-atstat-amatu.a668885/">LSM</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-11-09">2026. gada 9. novembris</time></span><span class="tl-tag">LZA</span><span class="tl-text">LZA Senāts saņem Saeimas komisijas priekšsēdētāja Gunāra Kūtra vēstuli, kurā viņš aizstāv komisijas lēmumu. <a class="tl-src" href="https://www.lza.lv/aktualitates/jaunumi/2681-14-saeimas-pilsonibas-migracijas-un-saliedetibas-komisijas-priekssedetaja-gunara-kutra-vestule-lza-senatam">LZA</a></span></li>
 
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-11-13">2026. gada 13. novembris</time></span><span class="tl-tag">LZA</span><span class="tl-text">LZA Senāts LETA: pierādījumi apzinātam Kalviņa pilnvaru pārkāpumam tam nav zināmi, bet vienpersoniskā rīcība radījusi reputācijas riskus. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/13.11.2026-zinatnu-akademijas-senats-nesaskata-pieradijumus-kalvina-apzinatam-pilnvaru-parkapumam-bet-atzist-reputacijas-riskus.a671770/">LSM/LETA</a></span></li>
 
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-11-26">2026. gada 26. novembris</time></span><span class="tl-tag">LZA</span><span class="tl-text">LZA pilnsapulce Kalviņu no prezidenta amata neatsauc: par atsaukšanu 110, pret 61, nederīgi 11 biļeteni; pēc statūtiem vajadzēja vismaz divu trešdaļu klātesošo LZA locekļu atbalstu. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/26.11.2026-zinatnu-akademijas-pilnsapulce-nepietiek-atbalsta-prezidenta-kalvina-atbrivosanai-no-amata.a673635/">LSM</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-11-26">2026. gada 26. novembris</time></span><span class="tl-tag">LZA</span><span class="tl-text">LZA pilnsapulce Kalviņu no prezidenta amata neatsauc: par atsaukšanu 110, pret 61, nederīgi 11 biļeteni; pēc statūtiem vajadzēja vismaz divu trešdaļu klātesošo LZA locekļu atbalstu. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/26.11.2026-zinatnu-akademijas-pilnsapulce-nepietiek-atbalsta-prezidenta-kalvina-atbrivosanai-no-amata.a673635/">LSM</a></span></li>
 </ol>
 
 ## Kalviņš: ieteikums balstījās uz institūta ziņām
+
+<!-- FAKTS:  | Kalviņa atklātā vēstule, 23.10.2026. -->
+
+LZA prezidents Ivars Kalviņš 23. oktobrī rakstīja, ka viņa ieteikums piešķirt pilsonību Divjai Kananai Višvanatai balstījās uz SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts» sniegtajām ziņām.
 
 Kalviņš 23. oktobrī publicēja atklātu vēstuli. Tajā viņš raksta:
 
@@ -109,6 +96,10 @@ Kūtris tajā pašā sēdē ([no 1:29:29](https://www.youtube.com/watch?v=ovLSjH
 Pēc LSM ziņām, pats prezidents atzina savu kļūdu un uzņēmās par to atbildību. Viņš teica, ka nav iedomājies, ka potenciālo sadarbības partneru sniegtā informācija varētu būt nepatiesa, un ka pārāk uzticējies saviem partneriem.
 
 ## Viens uzņēmums, trīs lomas
+
+<!-- FAKTS: 3 | ar pilsonības lietu saistīti cilvēki institūta valdē un padomē -->
+
+Trīs cilvēki, kas iesaistīti pilsonības lietā, ieņem šajā uzņēmumā amatus. Valdi vada uzņēmēja Ņina Linde, kas kopā ar Kananu Višvanatu ir dalībniece SIA «China Times EU». Padomi vada LZA ģenerālsekretāre Baiba Rivža, kas arī rakstīja Saeimai atbalsta vēstuli. Uzņēmumu reģistrā šīs padomes loceklis ir arī Kanans Višvanats; ieraksts par viņa iecelšanu izdarīts 2024. gada 22. aprīlī. Rivžas atbalsta vēstulē Saeimai viņas amats šajā uzņēmumā nav minēts. Rivža skaidroja, ka viņas rekomendācija bija individuāls vērtējums, balstīts uz personīgo sadarbības pieredzi ar Višvanatu.
 
 SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts» ir atsevišķs uzņēmums, nevis pati Akadēmija. Tas reģistrēts 1997. gadā, un tā adrese ir LZA ēka, Akadēmijas laukums 1. LZA pieder 45 % daļu, Ņinai Lindei — 35,8 % ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members)).
 
@@ -151,6 +142,10 @@ Rivža LETA skaidroja, ka viņas rekomendācija bija individuāls vērtējums, b
 
 ## Jūnija vēstule: personīgs viedoklis vai LZA dokuments?
 
+<!-- FAKTS:  | uz LZA veidlapas, 2026. gada jūnijs -->
+
+Kalviņš tagad raksta, ka viņa personīgais viedoklis kļūdas dēļ tika nosūtīts kā LZA dokuments. Jūnija vēstule ir uz LZA veidlapas, ar LZA dokumenta numuru un rakstīta daudzskaitlī («lūdzam»).
+
 Atklātajā vēstulē Kalviņš raksta: «elektroniskajam parakstam ir noticis pārpratums, kā rezultatā nerediģētā vēstule ir tikusi noformēta un nosūtīta kā LZA dokuments». Viņš uzsver, ka ieteikums bija viņa personīgais viedoklis, nevis LZA oficiālais viedoklis.
 
 Kalviņa skaidrojums un pati vēstule blakus:
@@ -182,6 +177,10 @@ LZA Prezidijs 22. oktobra ārkārtas sēdē atzina, ka Kalviņš rīkojies stat�
 
 ## Atklātās vēstules fails
 
+<!-- FAKTS:  | Word faila iekšējie dati -->
+
+Kalviņa 23. oktobra vēstules failā, ko publicēja LSM, kā izveidotāja norādīta «Ņina Linde». Tas ir fakts par failu, nevis pierādījums, ka vēstuli rakstīja viņa.
+
 LSM 23. oktobrī publicēja Kalviņa atklāto vēstuli kā Word failu. Faila iekšējos datos (metadatos) rakstīts:
 
 - izveidotājs (*creator*): «Ņina Linde»;
@@ -199,6 +198,10 @@ Failu lejupielādējām no LSM raksta pielikuma ([LSM](https://www.lsm.lv/raksts
 
 ## Saites kopš 2022. gada
 
+<!-- FAKTS: 4 gadi | vismaz tik ilgi saites pastāv -->
+
+Linde un Gerald Hoppstaedter ar Kanana Višvanata uzņēmumiem saistīti vismaz kopš 2022. gada. Uzņēmumu adreses Rīgā sakrīt.
+
 Ņina Linde un Gerald Hoppstaedter ar Kanana Višvanata uzņēmumiem saistīti vismaz četrus gadus.
 
 - **2022. gada maijā** Honkongas uzņēmums Dr Ashleys Limited (tagad Zoar HK Limited, Zoar grupas uzņēmums; [SEC, F-4/A](https://www.sec.gov/Archives/edgar/data/2078148/000149315226045654/formf-4a.htm)) paziņoja: «We are pleased to announce Dr Nina Linde and Mr Gerhald Hopstedter on our Board» ([preses relīze](https://markets.financialcontent.com/prnews.pressrelease/article/marketersmedia-2022-5-9-dr-ashleys-limited-infuses-academic-researchers-on-board-inducts-top-strategists-into-advisory-board)). Relīzē viņš nosaukts par AS «LIGHTS» direktoru. Uzskatām, ka domāts Gerald Hoppstaedter, kura vārds relīzē uzrakstīts citādi.
@@ -212,15 +215,17 @@ Failu lejupielādējām no LSM raksta pielikuma ([LSM](https://www.lsm.lv/raksts
 
 ## Salaspils, Miera iela 34
 
+<!-- FAKTS: 155 000 € | galvenās ēkas cena katrā no diviem 2025. gada darījumiem -->
+
+Nekustamā īpašuma darījumu datos šis ēku komplekss (bez zemes) pārdots 2018. gada 12. aprīlī par 173 500 €, bet galvenā ēka — 2025. gadā divreiz: 13. maijā un 25. novembrī, abas reizes par 155 000 €. Kas pārdeva un kas pirka, šie dati nerāda ([VZD darījumu dati](https://data.gov.lv/dati/lv/dataset/nekustama-ipasuma-tirgus-datu-bazes-atvertie-dati)). Kam pieder pati ēka, zemesgrāmatā nepārbaudījām.
+
 Kalviņa vēstulē rakstīts: «Salaspilī ir iegādāta un tiek attīstīta pētniecības un farmaceitiskās ražošanas infrastruktūra». Divja Kanana Višvanata «Neatkarīgajai» teica, ka ģimene «par saviem līdzekļiem ir nopirkusi izsolē» šo objektu ([NRA](https://nra.lv/neatkariga/komentari/maris-krautmanis-3/532808-saeima-atcel-divjai-visvanatai-pieskirto-latvijas-pilsonibu.htm)).
 
 Komisijas 14. oktobra sēdē Kalviņš teica, ka ģimene Salaspilī nopirkusi Neorganiskās ķīmijas institūta ēku, «kuru šobrīd pārveido, diezgan tālu tikuši, par pētniecības centru ar injekciju formu ražotni Latvijā». Višvanata (stenogrammā — tulka tulkojums no angļu valodas) teica, ka Salaspils ražotnē tiks ieguldīti 70 miljoni eiro, abi īpašumi jau iegādāti un fiziskajai infrastruktūrai nav piemērojamu parādsaistību ([stenogramma](https://www.saeima.lv/wp-content/uploads/2026/10/14.oktobra-sedes-stenogramma.pdf), 3., 5. un 6. lpp.). Stenogramma šos apgalvojumus nepierāda; ko rāda reģistri, — zemāk.
 
 Kūtra 9. novembra vēstulē LZA Senātam rakstīts, ka Višvanata komisijas pārstāvjus iepazīstināja ar šī kompleksa «attīstības projektu Baltijā vienīgās injekciju zāļu ražotnes izveidei» ([vēstule, 2. lpp.](https://www.lza.lv/images/pilnsapulces/2026/26.11.2026/LATVIJAS%20ZIN%C4%80T%C5%85U%20AKAD%C4%92MIJAS%20SEN%C4%80TAM.pdf#page=2), [arhīva kopija](https://web.archive.org/web/20261130165717/https://www.lza.lv/images/pilnsapulces/2026/26.11.2026/LATVIJAS%20ZIN%C4%80T%C5%85U%20AKAD%C4%92MIJAS%20SEN%C4%80TAM.pdf)). Jaunzēlandes zāļu reģistrā Olaines SIA «PharmIdea» norādīta kā viena no divām injekciju šķīduma «Sugammadex BNM» gatavās zāļu formas ražošanas vietām; otra ir Turcijā ([Medsafe](https://www.medsafe.govt.nz/DbSearch/ProductDetail?Product_id=21940)). Zāļu valsts aģentūras reģistrā uzņēmumam ir zāļu ražošanas licence Olainē, Rūpnīcu ielā 4 ([ZVA](https://dati.zva.gov.lv/fdu-registrs/info/350267)). Tātad vismaz viens Latvijas uzņēmums jau ir norādīts kā injekciju zāļu ražošanas vieta. Pārbaudītajos publiskajos materiālos nav skaidrots, ar ko tieši Salaspils iecere atšķirtos no esošajām ražotnēm zāļu, jaudas vai tehnoloģiju ziņā.
 
-UR datos šajā adresē reģistrētā SIA «MIERA RESIDENCE 34» pieder Gerald Hoppstaedter, un tās valdi vada Ņina Linde ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members)). Kam pieder pati ēka, zemesgrāmatā nepārbaudījām.
-
-Nekustamā īpašuma darījumu datos šis ēku komplekss (bez zemes) pārdots 2018. gada 12. aprīlī par 173 500 €, bet galvenā ēka — 2025. gadā divreiz: 13. maijā un 25. novembrī, abas reizes par 155 000 €. Kas pārdeva un kas pirka, šie dati nerāda ([VZD darījumu dati](https://data.gov.lv/dati/lv/dataset/nekustama-ipasuma-tirgus-datu-bazes-atvertie-dati)).
+UR datos šajā adresē reģistrētā SIA «MIERA RESIDENCE 34» pieder Gerald Hoppstaedter, un tās valdi vada Ņina Linde ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members)).
 
 Kadastrā komplekss tagad nav viens īpašums, bet 10 atsevišķi ēku īpašumi, katram savs zemesgrāmatas nodalījums; zeme zem tiem pieder fiziskai personai. 2024. un 2025. gadā pārdoti trīs no šiem īpašumiem: galvenā ēka un divas mazākas ēkas. Visiem desmit kadastrā īpašnieks norādīts kā juridiska persona; kura vai kuras, šie dati nerāda ([VZD kadastra dati](https://data.gov.lv/dati/lv/dataset/kadastra-informacijas-sistemas-atvertie-dati), dati uz 2026. gada 20. oktobri).
 
@@ -229,6 +234,12 @@ Komisijā Višvanata runāja par diviem projektiem — laboratoriju Rīgā un ra
 Zoar Limited ziņojumos SEC rūpnīcas apraksts ir mainījies. 2025. gadā rakstīts, ka uzņēmums «has initiated the buildout», tas ir, ir sācis būvēt ražotni Latvijā ([SEC, 2025](https://www.sec.gov/Archives/edgar/data/2078148/000149315225013600/filename1.htm)). 2026. gada oktobrī rakstīts, ka tas «intends to initiate the buildout», tas ir, tikai plāno sākt ([SEC, 2026](https://www.sec.gov/Archives/edgar/data/2078148/000149315226047960/formf-4a.htm)). Tajā pašā ziņojumā rakstīts, ka plānotās Rīgas rūpnīcas izmaksas un pārdošanas ieņēmumi uzņēmuma finanšu prognozēs nav iekļauti, jo būvniecība vēl tikai jāsāk («Riga Plant in Latvia … has been excluded as Zoar is to initiate the buildout»).
 
 ## VID pārbaude un Zoar padome
+
+<!-- FAKTS: 4 | cilvēki Zoar konsultatīvās padomes sarakstā -->
+
+Zoar Limited vietnē 2026. gada 30. jūlijā publicēta sadaļa «Advisory Board». Common Crawl to saglabāja 15. augustā ([kopija](/assets/sources/lza-zoar-2026/zoar-advisory-board-cc-2026-08-15.png)). Tajā kā Zoar konsultatīvās padomes locekļi nosaukti Solomon Darwin, Ivars Kalviņš, Baiba Rivža un Ņina Linde. To apgalvo uzņēmums; Rivža noliedz, ka ieņēmusi amatu uzņēmumā vai bijusi ar to līgumattiecībās, un saka, ka par uzņēmumu nav zinājusi.
+
+Zoar vietnē 7. septembrī publicētas arī lapas par Kalviņu, Rivžu un Lindi. Tagad tās nav pieejamas, bet 9. oktobrī tās saglabāja Common Crawl. Kalviņa lapā rakstīts «Member of the Council of Advisors»; Rivžas lapā Zoar loma nav nosaukta.
 
 VID aģentūrai LETA apstiprināja, ka pārbauda Kalviņa un Rivžas valsts amatpersonu deklarācijas. Pēc LETA neoficiālām ziņām iemesls ir tas, ka viņi nav deklarējuši amatus Zoar Limited konsultatīvajā padomē ([NRA/LETA](https://nra.lv/latvija/532867-vid-aizdomas-ka-kalvins-un-rivza-slepusi-ienakumus.htm)).
 
@@ -286,23 +297,26 @@ Komentāru 2026. gada 24. oktobrī lūdzām Ņinai Lindei, Gerald Hoppstaedter, 
 
 Norādes daļai šā raksta 25. oktobra papildinājumu guvām [LZAgate apkopojumā](https://lzagate.ct.ws/). Ar to [25. oktobrī X dalījās Dace Lindberga](https://x.com/lindberga22/status/2114245298545434693), partijas «Austošā Saule Latvijai» [valdes locekle](https://www.austsaule.lv/valde/). Viņa apkopojumu raksturo kā melnrakstu. Rakstā izmantotos faktus pārbaudījām pirmavotos.
 
-## Labojumi
+## Saistītie raksti
 
-- 2026\. gada 26. oktobrī. Rakstījām, ka sadaļas «Advisory Board» kopijas arhīvos nav un nav redzams, kurā sarakstā Rivža bija, kā arī ka archive.ph ir tikai viena šīs sadaļas kopija. Common Crawl atradām sadaļas kopiju no 15. augusta: tajā Rivža nosaukta Zoar konsultatīvās padomes sarakstā. Arhīvā archive.today ir trīs Zoar kopijas no 23. un 24. oktobra. Precizējām, ka Wayback 2026. gada kopijas ir pārņemtas no Common Crawl. Pievienojām Rivžas 26. oktobra noliegumu.
-- 2026\. gada 26. oktobrī. Rakstījām, ka Zoar lapu par Rivžu neatradām un Kalviņa lapu redzējām tikai meklētāja ierakstā. Pēc norādes abu lapu kopijas atradām arhīvā Common Crawl (9. oktobris), un aprakstu papildinājām. 24. oktobrī mūsu izmantotajos arhīvos (Wayback, archive.today) to nebija. Rivžas lapa viņas lomu Zoar nenosauc.
-- 2026\. gada 29. oktobrī. Rakstījām, ka galvenā ēka Salaspilī 2025. gadā pārdota 13. maijā. VZD datos ir arī otrs darījums ar to pašu ēku — 25. novembrī par to pašu summu. Papildinājām, ka kadastrā komplekss sastāv no 10 atsevišķiem ēku īpašumiem un 2024.–2025. gadā pārdoti trīs no tiem.
-- 2026\. gada 20. novembrī. Rakstījām, ka pilnu institūta padomes sastāvu un Kanana Višvanata iecelšanas datumu neredzējām un ka viņa amatu padomē rāda viņa uzņēmuma ziņojums SEC un institūta atbilde LTV. Uzņēmumu reģistra informācijas portālā redzams, ka ieraksts par viņa iecelšanu padomē izdarīts 2024. gada 22. aprīlī. Precizējām aprakstu, «Īsumā», laika līniju un sadaļu «Viens uzņēmums, trīs lomas».
+- Plašāks konteksts — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html) un [Par ko pilsonība?](/analizes/kanans-visvanats-nopelni-2023.html).
+- Visas saites vienā skatā — [Izpētes tāfele](/analizes/saites-visvanati-2026.html)
 
-Papildinājumi:
+## Labojumi un papildinājumi
 
-- 2026\. gada 25. oktobrī pievienota saite uz skaidrojumu, ka Rivža vadīja LZA nodaļu, kas 2022. gadā nolēma piešķirt goda doktora grādu Kananam Višvanatam.
-- 2026\. gada 25. oktobrī pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.
-- 2026\. gada 28. oktobrī rindkopai «Padomes sastāvs» pievienots, kā Kanans Višvanats nosaukts sava uzņēmuma Dr Ashleys Limited komandas lapā 2023. un 2024. gadā.
-- 2026\. gada 29. oktobrī pievienots Zoar skaidrojums, uz kuru 26. oktobrī atsaucās Rivža; tajā apgalvots, ka vārdi vietnē likti «kā cieņas apliecinājums» un līgumattiecību un atlīdzības nav bijis (LSM/LETA). Sadaļā «Komentāru lūgumi» norādīts, ka līdz termiņam atbildes pēc būtības nesaņēmām.
-- 2026\. gada 31. oktobrī pievienots: institūts LTV apstiprināja, ka Kanans Višvanats ir tā padomes loceklis (iepriekš vienīgais avots bija Zoar ziņojums SEC); Kalviņa un Višvanatas teiktais komisijas 14. oktobra sēdē par ieteikumu un Salaspils ēku; ministres Indriksones iecere izvērtēt arī institūtu.
-- 2026\. gada 31. oktobrī: sadaļā «Komentāru lūgumi» pievienots, ka 30. oktobrī Ņinas Lindes vārdā lūgts pagarināt atbildes termiņu un ka to pagarinājām līdz 6. novembrim.
-- 2026\. gada 9. novembrī pievienoti Lindes un Rivžas skaidrojumi LETA (5. novembris), Kalviņa lūgums LZA Senātam (7. novembris) un ziņa, ka līdz 9. novembra rītam Lindes atbildi neesam saņēmuši.
-- 2026\. gada 20. novembrī pievienota Kūtra 9. novembra vēstule LZA Senātam, Senāta atbildes LETA (13. novembris), 26. novembra pilnsapulces darba kārtība un Zoar darījuma noslēgšana 17. novembrī ar direktoru sarakstu.
-- 2026\. gada 26. novembrī pievienots: IZM rīkojuma projekts par LZA izvērtēšanas komisiju (LETA 18.11.); precizēts Indriksones amats pēc jaunās valdības apstiprināšanas.
-- 2026\. gada 27. novembrī pievienots LZA pilnsapulces 26. novembra balsojums (Kalviņš paliek amatā), atsaukšanas nosacījums LZA statūtos, Senāta priekšsēdētājas teiktais par vēstuli un Kalviņa teiktais; laika līnijā pievienots 26. novembris. LSM rakstam un LZA statūtiem pievienotas Wayback arhīva kopijas.
-- 2026\. gada 1. decembrī pievienots: Koķes un Kūtra teiktais pilnsapulces ierakstā; Juridiskās komisijas 22. oktobra protokols par publikāciju saraksta saņemšanu; sadaļā «Salaspils, Miera iela 34» — Kūtra vēstulē minētais «Baltijā vienīgās injekciju zāļu ražotnes» projekts, reģistru dati par injekciju zāļu ražošanas vietu Olainē un Aptiekas ielas 7 darījums 2024. gadā.
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-12-01 | papildināts | Pievienots: Koķes un Kūtra teiktais pilnsapulces ierakstā; Juridiskās komisijas 22. oktobra protokols par publikāciju saraksta saņemšanu; sadaļā «Salaspils, Miera iela 34» — Kūtra vēstulē minētais «Baltijā vienīgās injekciju zāļu ražotnes» projekts, reģistru dati par injekciju zāļu ražošanas vietu Olainē un Aptiekas ielas 7 darījums 2024. gadā.
+- 2026-11-27 | papildināts | Pievienots LZA pilnsapulces 26. novembra balsojums (Kalviņš paliek amatā), atsaukšanas nosacījums LZA statūtos, Senāta priekšsēdētājas teiktais par vēstuli un Kalviņa teiktais; laika līnijā pievienots 26. novembris. LSM rakstam un LZA statūtiem pievienotas Wayback arhīva kopijas.
+- 2026-11-26 | papildināts | Pievienots: IZM rīkojuma projekts par LZA izvērtēšanas komisiju (LETA 18.11.); precizēts Indriksones amats pēc jaunās valdības apstiprināšanas.
+- 2026-11-20 | labots | Rakstījām, ka pilnu institūta padomes sastāvu un Kanana Višvanata iecelšanas datumu neredzējām un ka viņa amatu padomē rāda viņa uzņēmuma ziņojums SEC un institūta atbilde LTV. Uzņēmumu reģistra informācijas portālā redzams, ka ieraksts par viņa iecelšanu padomē izdarīts 2024. gada 22. aprīlī. Precizējām aprakstu, «Īsumā», laika līniju un sadaļu «Viens uzņēmums, trīs lomas».
+- 2026-11-20 | papildināts | Pievienota Kūtra 9. novembra vēstule LZA Senātam, Senāta atbildes LETA (13. novembris), 26. novembra pilnsapulces darba kārtība un Zoar darījuma noslēgšana 17. novembrī ar direktoru sarakstu.
+- 2026-11-09 | papildināts | Pievienoti Lindes un Rivžas skaidrojumi LETA (5. novembris), Kalviņa lūgums LZA Senātam (7. novembris) un ziņa, ka līdz 9. novembra rītam Lindes atbildi neesam saņēmuši.
+- 2026-10-31 | papildināts | Pievienots: institūts LTV apstiprināja, ka Kanans Višvanats ir tā padomes loceklis (iepriekš vienīgais avots bija Zoar ziņojums SEC); Kalviņa un Višvanatas teiktais komisijas 14. oktobra sēdē par ieteikumu un Salaspils ēku; ministres Indriksones iecere izvērtēt arī institūtu.
+- 2026-10-31 | papildināts | Sadaļā «Komentāru lūgumi» pievienots, ka 30. oktobrī Ņinas Lindes vārdā lūgts pagarināt atbildes termiņu un ka to pagarinājām līdz 6. novembrim.
+- 2026-10-29 | labots | Rakstījām, ka galvenā ēka Salaspilī 2025. gadā pārdota 13. maijā. VZD datos ir arī otrs darījums ar to pašu ēku — 25. novembrī par to pašu summu. Papildinājām, ka kadastrā komplekss sastāv no 10 atsevišķiem ēku īpašumiem un 2024.–2025. gadā pārdoti trīs no tiem.
+- 2026-10-29 | papildināts | Pievienots Zoar skaidrojums, uz kuru 26. oktobrī atsaucās Rivža; tajā apgalvots, ka vārdi vietnē likti «kā cieņas apliecinājums» un līgumattiecību un atlīdzības nav bijis (LSM/LETA). Sadaļā «Komentāru lūgumi» norādīts, ka līdz termiņam atbildes pēc būtības nesaņēmām.
+- 2026-10-28 | papildināts | Rindkopai «Padomes sastāvs» pievienots, kā Kanans Višvanats nosaukts sava uzņēmuma Dr Ashleys Limited komandas lapā 2023. un 2024. gadā.
+- 2026-10-26 | labots | Rakstījām, ka sadaļas «Advisory Board» kopijas arhīvos nav un nav redzams, kurā sarakstā Rivža bija, kā arī ka archive.ph ir tikai viena šīs sadaļas kopija. Common Crawl atradām sadaļas kopiju no 15. augusta: tajā Rivža nosaukta Zoar konsultatīvās padomes sarakstā. Arhīvā archive.today ir trīs Zoar kopijas no 23. un 24. oktobra. Precizējām, ka Wayback 2026. gada kopijas ir pārņemtas no Common Crawl. Pievienojām Rivžas 26. oktobra noliegumu.
+- 2026-10-26 | labots | Rakstījām, ka Zoar lapu par Rivžu neatradām un Kalviņa lapu redzējām tikai meklētāja ierakstā. Pēc norādes abu lapu kopijas atradām arhīvā Common Crawl (9. oktobris), un aprakstu papildinājām. 24. oktobrī mūsu izmantotajos arhīvos (Wayback, archive.today) to nebija. Rivžas lapa viņas lomu Zoar nenosauc.
+- 2026-10-25 | saites | Pievienota saite uz skaidrojumu, ka Rivža vadīja LZA nodaļu, kas 2022. gadā nolēma piešķirt goda doktora grādu Kananam Višvanatam.
+- 2026-10-25 | papildināts | Pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.

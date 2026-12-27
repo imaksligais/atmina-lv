@@ -19,7 +19,7 @@
   "headline": {{ (post.headline or post.display_title or post.title)|tojson }},
   "inLanguage": "lv",
   {% if _date_iso %}"datePublished": {{ _date_iso|tojson }},{% endif %}
-  {% if post.created_at %}"dateModified": {{ post.created_at|iso_datetime_lv|tojson }},{% endif %}
+  {% if post.created_at %}"dateModified": {{ post.created_at|iso_datetime_lv|tojson }},{% elif post.modified %}"dateModified": {{ post.modified|tojson }},{% endif %}
   "image": ["{{ self.og_image() }}"],
   {% if canonical_url %}"mainEntityOfPage": {"@type": "WebPage", "@id": "{{ canonical_url }}"},{% endif %}
   "author": {
@@ -48,7 +48,7 @@
   {#- Raksta galva (2026-12-26): virsraksts, ievads un vāks vienā blokā; src/render/article_cover.py. #}
   <header class="art-head{% if cover %} art-head--{{ cover.layout }}{% endif %}">
     <div class="art-meta">
-      <span>{{ post.type_label }}, {% if post.as_of %}stāvoklis uz {{ post.as_of|lv_date }}{% else %}{{ post.date|lv_date }}{% endif %}</span>
+      <span>{{ post.type_label }}, {% if post.as_of %}stāvoklis uz {{ post.as_of|lv_date }}{% else %}{{ post.date|lv_date }}{% endif %}{% if post.updates_label %} <a class="art-upd" href="#labojumi-un-papildinajumi">{{ post.updates_label }}</a>{% endif %}</span>
       <a href="{{ _back_href }}" class="brief-back">Visas analīzes</a>
     </div>
     <h1 class="art-title">{{ (post.display_title or post.title)|keep_units }}</h1>
@@ -172,5 +172,8 @@
 <script src="{{ assets_prefix }}assets/lbv1.js?v={{ assets_version }}" defer></script>
 {%- if pol_asof %}
 <script src="{{ assets_prefix }}assets/polpop.js?v={{ assets_version }}" defer></script>
+{%- endif %}
+{%- if finding %}
+<script src="{{ assets_prefix }}assets/fpv1.js?v={{ assets_version }}" defer></script>
 {%- endif %}
 {% endblock %}

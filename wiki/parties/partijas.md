@@ -1,6 +1,6 @@
 # Partijas — Indekss
 
-_Atjaunots: 2026-12-25 20:56:14_
+_Atjaunots: 2026-12-26 20:41:36_
 
 **18** partijas
 
@@ -8,12 +8,12 @@ _Visi skaitļi attiecas uz pašreizējiem aktīvajiem biedriem. «Par», «Pret�
 
 | Partija | Biedri | Pozīcijas | Pretrunas | Par | Pret | Atturas |
 |---|---|---|---|---|---|---|
-| [[parties/apvienotais-saraksts\|Apvienotais saraksts]] | 55 | 3062 | 17 | 72314 | 14814 | 6464 |
-| [[parties/nacionala-apvieniba\|Nacionālā apvienība]] | 23 | 2171 | 4 | 57936 | 10570 | 2723 |
-| [[parties/jauna-vienotiba\|Jaunā Vienotība]] | 35 | 2125 | 10 | 104079 | 35796 | 23817 |
-| [[parties/progresivie\|Progresīvie]] | 18 | 1173 | 6 | 38938 | 11352 | 6700 |
-| [[parties/bezpartejisks\|Bezpartejisks]] | 11 | 1168 | 1 | 10488 | 2877 | 1221 |
-| [[parties/latvija-pirmaja-vieta\|Latvija Pirmajā Vietā]] | 23 | 1005 | 3 | 47679 | 11507 | 177 |
+| [[parties/apvienotais-saraksts\|Apvienotais saraksts]] | 55 | 3066 | 17 | 72314 | 14814 | 6464 |
+| [[parties/nacionala-apvieniba\|Nacionālā apvienība]] | 23 | 2172 | 4 | 57936 | 10570 | 2723 |
+| [[parties/jauna-vienotiba\|Jaunā Vienotība]] | 35 | 2126 | 10 | 104079 | 35796 | 23817 |
+| [[parties/progresivie\|Progresīvie]] | 18 | 1175 | 6 | 38938 | 11352 | 6700 |
+| [[parties/bezpartejisks\|Bezpartejisks]] | 11 | 1169 | 1 | 10488 | 2877 | 1221 |
+| [[parties/latvija-pirmaja-vieta\|Latvija Pirmajā Vietā]] | 23 | 1009 | 3 | 47679 | 11507 | 177 |
 | [[parties/zalo-un-zemnieku-savieniba\|Zaļo un Zemnieku savienība]] | 21 | 837 | 0 | 75481 | 17094 | 17603 |
 | [[parties/mmn\|MMN]] | 9 | 704 | 1 | 4310 | 845 | 283 |
 | [[parties/austosa-saule-latvijai\|Austošā Saule Latvijai]] | 4 | 657 | 0 | 0 | 0 | 0 |

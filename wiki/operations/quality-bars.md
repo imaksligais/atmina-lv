@@ -58,13 +58,16 @@ Kanoniskie nesēji: [`.claude/agents/brief-writer.md`](../../.claude/agents/brie
 
 Kanoniskais nesējs: [`.claude/agents/weekly-brief-writer.md`](../../.claude/agents/weekly-brief-writer.md)
 
-- [ ] Visi dienas pārskata punkti
+- [ ] Dienas pārskata punkti par avotiem, atribūciju, valodu un atļauju; dienas uzbūves punkti (`### Pārējās tēmas`, bloku tabula, kastītes, aktieru saraksti) un tā «Skaitlis» likums nedēļai neattiecas
 - [ ] Īsta starpdienu sintēze, ne pārrakstīti daily
-- [ ] Prozas bloki iziet to pašu B noteikumu kā dienas pārskatam (≤120 vārdi, 4+ aktieri sarakstā) — sk. [`brief-shared-rules.md`](agenti/brief-shared-rules.md) § Prozas bloku forma
+- [ ] Prozas bloki ≤120 vārdi (`lint_lv_style`), ieteicams līdz 55 vārdiem un trim cilvēkiem rindkopā
 - [ ] Ministru/partiju atribūcija pārverificēta pret `tracked_politicians.role` + svaigu avota URL — nedēļas sintēze pār vecām piezīmēm gan manto novecojušus faktus, gan mēdz "izlabot" pareizos uz nepareiziem
-- [ ] Bloku/movers statistika pār VISĀM nedēļas pozīcijām, ne top-N
-- [ ] (2026-11-01, «Nedēļas stāsti») 3–5 stāsti pirms `## Īsumā`, katrs 60–220 vārdi, kopā 700–1 000; neviens `source_url` divās sadaļās; `[x.com](` = 0; `Avoti:` rindu = 0; aizliegtie rāmji (`weekly-brief-writer.md` § Valoda) = 0; treknraksts ārpus «Kas kustējās» = 0 — skaitļi atskaitē
-- [ ] (2026-11-01) `STORY_CANDIDATES` = 0; `**Dienu pārskati:**` rinda saglabāta; `## Ko gaidīt` tikai ar datētu notikumu; atskaitē «izskatīti N kandidāti, izvēlēti K»
+- [ ] (2026-12-26) `parse_weekly_page(…).problems` = 0: viens galvenais stāsts ar divu teikumu ievadu, 2–4 «Vēl šonedēļ», «Ko gaidīt» tikai ar datumiem pēc nedēļas, skeleta komentāru nav
+- [ ] (2026-12-27) Vāka paneļi: lapā katrs panelis atver stāstu, ko tas attēlo (lauks «Paneļi»); renderī stderr «[blog] nedēļas vāki bez paneļiem: 0»
+- [ ] (2026-12-26) Garums (`scripts/weekly_brief_words.py`): virsraksts ≤60 zīmes, ievads 2 teikumi un ≤40 vārdi, galvenais 90–130, pārējie 60–100. Virs latiņas saīsina; zem latiņas paskaidro, nepiepilda; kopējā minimuma nav
+- [ ] (2026-12-26) Virsraksts atbilst stāvoklim svētdienas vakarā; stāstu virsraksti nosauc precīzu lēmumu un tā stadiju; ievads neatkārto virsrakstu; viens jautājums stāstā; nav detaļu ar neizteiktu mājienu
+- [ ] (2026-12-26) Objekts (ja ir) izskaidro tieši šo stāstu; pusloka skaitļi tekstā neatkārtojas; bez objekta ir derīgi
+- [ ] Neviens `source_url` divās sadaļās (izņēmums: «Ko gaidīt» datums no stāsta raksta); `[x.com](` = 0; `Avoti:` rindu = 0; aizliegtie rāmji (`weekly-brief-writer.md` § Valoda) = 0; treknraksts prozā = 0; atskaitē «izskatīti N kandidāti, izvēlēti K»
 - [ ] (2026-09-27) Katrs frakciju/balsojumu skaitlis prozā sakrīt ar `weekly_vote_breakdown(week_start=…)` izvadi (ieskaitot `ārpusfrakciju`); `<!-- AGENT` skaits = 0
 
 ## Sociālais pavediens
@@ -107,7 +110,9 @@ Kanoniskie nesēji: rakstīts ar roku (standing lēmums 2026-04-22) + [`.claude/
 - [ ] **Wayback saite der tikai pēc pārbaudes (2026-10-31).** «Save Page Now» uzreiz atdod adresi ar laika zīmogu, bet tas nav pierādījums, ka lapa saglabāta: ja uzņēmuma nav, Wayback klusi pāradresē uz citu datumu vai rāda 404. Pirms saiti liec rakstā, `HEAD` uz to bez pāradresācijas jāatgriež 200 (vai CDX ar tieši šo laika zīmogu un `text/html`/PDF). 2026-10-31 astoņas citētās saites rādīja citu lapu vai 404 (`docs/audits/2026-10-31-arhivs/`, pārbaudes skripts `wayback_cdx31.py`).
 - [ ] Atradumam (`kind: atradums`): `scripts/lint_analysis.py` = 0; § Ierāmējuma vārti attiecas uz virsrakstu; privātpersonām augstāka latiņa — tikai oficiāli reģistri un tikai tas, kas tieši skar publisku lēmumu (balsojumu, piešķīrumu, spriedumu); privātpersonas vārdu raksta tikai, ja tas jau ir oficiālā publiskā lēmumā par viņu (piem., Saeimas lēmums par pilsonību), citādi apraksta («pensionāre Viļānu novadā»); šaubās izlemj operators. Izņēmums (operators 2026-10-17): ja privātpersonas nopelni ir oficiāla lēmuma pamatojums (piem., pilsonība), tos drīkst pārbaudīt arī publikāciju katalogos (Crossref, OpenAlex) un pašas publiskajās lapās — ar datumu, saitēm uz meklējumiem un atrunu, ka neatrasts ≠ nepatiess.
 - [ ] **Komentāru lūgums nav obligāts (operators 2026-11-26).** atmina.lv nav oficiāla organizācija: drīkst publicēt sausus faktus no publiskiem avotiem bez komentāra lūguma, ja tekstā skaidri pateikts, ko nezinām (piem., «vai viņa piedalījās lēmumos, publiskajos avotos nav»), un nav pārkāpuma piedēvējuma. Lūgumu sūta tikai, ja operators to grib.
-- [ ] Atradumam sadaļa «## Vienkāršiem vārdiem» tieši pirms «## Ko mēs neapgalvojam»: 3–4 īsas rindkopas (kopā līdz ~120 vārdiem) bez žargona, kas pasaka, ko fakti nozīmē; tikai fakti no paša raksta, bez jauniem avotiem un secinājumiem, kas pārsniedz raksta saturu; rindkopa nesākas ar «N. » (operators 2026-10-24). `lint_analysis.py` uz `<ol class="post-timeline">` dod prose-block-too-long — zināms viltus signāls (kā dzīvajā Višvanatu rakstā).
+- [ ] Atradumam sadaļa «## Vienkāršiem vārdiem» (lapā tā ir pirmā; vieta failā nav svarīga, operators 2026-12-27): 3–4 īsas rindkopas (kopā līdz ~120 vārdiem) bez žargona, kas pasaka, ko fakti nozīmē; tikai fakti no paša raksta, bez jauniem avotiem un secinājumiem, kas pārsniedz raksta saturu; rindkopa nesākas ar «N. » (operators 2026-10-24). `lint_analysis.py` uz `<ol class="post-timeline">` dod prose-block-too-long — zināms viltus signāls (kā dzīvajā Višvanatu rakstā).
+- [ ] Atraduma uzbūve (operators 2026-12-27; marķējums `src/render/finding_page.py`, nepilns aptur renderu): katrai stāsta sadaļai aiz virsraksta `<!-- FAKTS: skaitlis | paraksts -->` un viena atbildes rindkopa. **Aizvērtā rindā jābūt visam, bez kā tā maldina:** atruna, kas maina fakta nozīmi, un iesaistītā cilvēka atbilde vai noliegums. Paraksts nosauc, ko skaitlis mēra (nominālvērtība, plāns, līgumcena, aplēse). Skaitli atstāj tukšu, ja tas tikai atkārto virsrakstu. «Īsumā» kastes vairs nav. Laika līnijā 5–6 notikumi ar `tl-key`.
+- [ ] Izmaiņas pēc publicēšanas — «## Labojumi un papildinājumi», rinda `- GGGG-MM-DD | veids | teksts`: `labots` tikai tad, ja rakstījām nepareizi vai neprecīzi; `papildināts` = jauna informācija; `saites` = saite, izkārtojums vai norāde uz citu mūsu rakstu. Vienas dienas labojums un papildinājums ir divas rindas.
 - [ ] Atraduma OG kartīte: frontmatter `og:` ar 2 zīmogiem (`label` + `note`), `gap` un ≤2 skaitļiem (`value` + `note`) no raksta faktiem; PNG `assets/og/atradumi/<slug>.png` apskatīta ar acīm (paraugs — pilsonību atradums).
 
 ## Render + deploy

@@ -18,6 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (12%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (12%), [[topics/sociala-politika|Sociālā politika]] (12%)
-- **30d:** 1 claims, 0.2× bāzes līnija
 - **Pretrunas:** 1 apstiprināta; pēdējā par [[topics/sociala-politika|Sociālā politika]], 2026-10-23
 <!-- /SYNC-AUTO -->

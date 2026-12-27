@@ -275,6 +275,15 @@ def lv_gap_label(days: int | None) -> str:
     return _gap_text(days, after=False)
 
 
+def lv_long_gap(days: int) -> str:
+    """Gara atstarpe gados un mēnešos: 1873 → «5 gadi 2 mēn.» (saraksts, kur gadi vien sakrīt)."""
+    months = round(days / 30.44)
+    years, rest = divmod(months, 12)
+    if not years:
+        return lv_gap_label(days)
+    return f"{_lv_count(years, 'gads', 'gadi')}" + (f" {rest} mēn." if rest else "")
+
+
 def lv_after_gap(days: int | None) -> str:
     """Vēlākā izteikuma attālums no agrākā: «pēc 16 dienām», «pēc 21 dienas».
 

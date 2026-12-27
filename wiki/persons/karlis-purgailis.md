@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 62
 votes: 0
 contradictions: 0
-mentioned_in: 378
+mentioned_in: 386
 last_active: 2026-12-22
 top_topics:
 - Ekonomika un uzņēmējdarbība

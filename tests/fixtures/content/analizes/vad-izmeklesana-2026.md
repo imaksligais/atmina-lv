@@ -37,7 +37,7 @@ Publiskais konteksts: šo pašu lietu 2016. gadā atklāja LTV raidījums "De fa
 
 ### [Jūlija Stepaņenko](/politiki/julija-stepanenko.html) — Rīgas domes deputāte («Suverēnā vara»), b. Saeimas deputāte
 
-Deklarācijās: **239 598 € dāvinājums (2022) un 180 000 € dzīvoklis (2023) — abi no tēva Sergeja Fedotova, kopā 419 598,05 €**; kā Rīgas domes deputāte izdeva vairāk nekā 1 milj. € aizdevumus.
+Deklarācijās: **239 598 € dāvinājums (2022) un 180 000 € dzīvoklis (2023) — abi no tēva, kopā 419 598,05 €**; kā Rīgas domes deputāte izdeva vairāk nekā 1 milj. € aizdevumus.
 
 Publiskais konteksts: tēvs dzīvo Krievijā; medijos ziņotā summa sakrīt ar deklarāciju datiem līdz eiro. 2026. gada 16. septembrī KNAB sāka informācijas izvērtēšanu; tieslietu ministrs Edvards Smiltēns vērsies arī VDD, SAB un FID. Avots: [LSM, 2026-09-16](https://www.lsm.lv/raksts/zinas/latvija/16.09.2026-knab-vertes-informaciju-par-stepanenko-teva-apjomigajiem-naudas-davinajumiem-meitai.a663492/).
 
@@ -62,7 +62,6 @@ Atsevišķa kategorija: gadījumi, kad deklarācijās viens cilvēks figurē **a
 - **Ilze Silamiķele** — ZM Meža nozares stratēģijas un atbalsta nodaļas vadītāja vietniece. ~66 000 € alga no Latvijas Meža īpašnieku biedrības (~42 000, 2016.–2019., arī valdes locekle) un kooperatīva MPKS "L.V.Mežs" (~24 000) — mežpolitikas ierēdne, kas paralēli saņem algu no regulētās nozares lobija.
 - **Ģirts Krūmiņš** — ZM valsts sekretārs (atstādināts kopš 2026. gada maija). Sava SIA "Ģirts un Partneri"; apmaksāts LBTU padomes loceklis (universitāte ZM pakļautībā); 2025. gadā valsts kapitāldaļu pārstāvis LVM un Altum; ~41 000 € izdoti aizdevumi nemainīgi 2014.–2025.
 - **Pēters Putniņš** — b. LVM valdes priekšsēdētājs, b. FKTK priekšsēdētājs. Apmaksāts privāta finteh uzņēmuma (DECTA) valdes loceklis, vadot valsts mežu gigantu; ~1,3 milj. € atdāvināts divās viļņos (2017. un 2022.).
-- **Sandris Gaugers** — brigādes ģenerālis, Sauszemes spēku Mehanizētās kājnieku brigādes komandieris 2018.–2023. gadā, vēlāk NATO daudznacionālās divīzijas «Ziemeļi» komandiera vietnieks. Drošības firmas SIA "Snobs.lv" īpašnieks un valdes loceklis 2011.–2018. — armijas dienesta laikā; ASV īpašums Virginia Beach deklarēts "lietošanā".
 - **Juris Staļģevics** — VP Rīgas reģiona pārvaldes priekšnieks. 2010.–2016. otra alga kā apsargs naftas caurules operatoram SIA "LatRosTrans" (~87 000 €), esot dienestā.
 - **Sandijs Vectēvs** — KNAB priekšnieka vietnieks. AML konsultāciju honorāri privātklientiem (~35 000 €, lielākoties jau KNAB laikā); 8 000 € honorārs no komercbankas 2025. gadā; deklarēti 0,15 BTC.
 - **Santa Purgaile** — Latvijas Bankas prezidenta vietniece (kopš 2023. gada), b. Finanšu un kapitāla tirgus komisijas priekšsēdētāja. 308 600 € alga no Citadele bankas pirms kļūšanas par sektora uzraugu — deklarēts "grozāmo durvju" paraugs.
@@ -78,7 +77,6 @@ Toca gadījumā svarīgākais nav summas, bet vienkārša shēma: cilvēks saņe
 Pārbaudē šī shēma atkārtojās:
 
 - **Tocs pats:** VP inspektors — blakus drošības firmu direktors, valdes priekšsēdētājs un šķīrējtiesnesis.
-- **Gaugers:** karjeras virsnieks — drošības SIA īpašnieks un valdes loceklis.
 - **Staļģevics:** policijas pārvaldes priekšnieks — apsargs privātā naftas caurules uzņēmumā.
 - **Silamiķele:** meža politikas ierēdne — meža īpašnieku biedrības valdes locekle un algota darbiniece.
 - **Vectēvs:** KNAB priekšnieka vietnieks — AML konsultants privātklientiem.
@@ -98,7 +96,6 @@ Blakusdarbs pats par sevi nav problēma — deklarēta privātprakse vai otrs da
 - **Mārtiņš Kazāks** (LB prezidents): 146 000 € "pensijas" ienākumi amatā esot — iespējama pensiju kapitāla izmaksa, bet formulējums deklarācijā ir "pensija".
 - **Jānis Vītoliņš** (Ventspils mērs): trīskārša alga (dome + osta + augstskola) plus pensija vienlaikus, ~150 000 €/gadā — legāli, bet ilustratīvi.
 - **Aivars Keišs** (Augstākās tiesas senators): ~300 000 € kokmateriālu pārdošanas līdzās tiesneša algai.
-- **Ieva Jaunzeme** (b. VID ģenerāldirektore): VID maksājusi algu arī 2020.–2024. pēc atlaišanas — ~274 000 € piecos gados; 2020.–2023. gada deklarācijās amats joprojām «Ģenerāldirektors».
 - **Viesturs Burkāns** (b. Kontroles dienesta — tagadējā Finanšu izlūkošanas dienesta — vadītājs, 1998–2018): pēdējā (amata beigšana 2018) deklarācijā uzkrājumi 137 510 € pie ~619 tūkst. € karjeras ienākumiem.
 - **Leons Bemhens** (b. "Rīgas satiksme" vadītājs): ~1,06 milj. € karjeras ienākumi, pēdējā (amata beigšana 2018) deklarācijā uzkrājumi ~17 tūkst. € — deklarācijās sarkanā karoga nav. 2018. gada decembrī KNAB viņu aizturēja kriminālprocesā par trim "Rīgas satiksmes" iepirkumiem; avoti: [LSM, 2018](https://eng.lsm.lv/article/society/crime/former-head-of-rigas-satiksme-detained-as-graft-probe-gathers-momentum.a303029/) · [TVNET, 2018](https://www.tvnet.lv/6478004/tiesa-bemhenam-piemero-apcietinajumu).
 - **Vadims Baraņņiks** (b. VP Rīgas reģiona pārvaldes priekšnieks, 2009.–2020. gadā Rīgas domes deputāts): 13 deklarācijas par deputāta periodu 2009.–2020., ~591 000 € ienākumi — tai skaitā ~44 500 € no uzņēmēja Vjačeslava Stepaņenko.

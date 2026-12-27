@@ -31,7 +31,6 @@ from markupsafe import Markup
 from src.db import CLEAN_START_DATE, today_lv
 from src.render._common import (
     PUBLIC_OPPONENT_WHERE,
-    lv_date,
     BASE_URL,
     ELECTION_DATE,
     LAIME_LINK_DATES,
@@ -50,6 +49,7 @@ from src.render.focus import (
     _hot_topic,
     _quote_of_day,
     _slot_b_contradiction,
+    _topic_slug,
     assemble_focus,
     hero_feed,
 )
@@ -57,6 +57,7 @@ from src.vestnesis import transcript_doc_sql
 from src.render.politicians_tabs import _LV_MONTHS
 from src.render.tensions import _fetch_tensions
 from src.render.votes_matrix import presence_motif_exclusion_sql
+from src.render.weekly_brief import week_label
 
 def _fetch_stats(db: sqlite3.Connection) -> dict[str, int]:
     """Dashboard stats. ``claims`` is now restricted to position-type rows
@@ -121,23 +122,6 @@ def _fetch_stats(db: sqlite3.Connection) -> dict[str, int]:
         "tensions": db.execute("SELECT COUNT(*) FROM political_tensions").fetchone()[0],
         "documents": db.execute("SELECT COUNT(*) FROM documents").fetchone()[0],
     }
-
-
-def week_fact(count: int, last_date: str | None, label: str) -> dict[str, str] | None:
-    """0-vērtības vietā cilvēcīgs fakts ("Saeima brīvlaikā" sajūtas novēršana).
-
-    ``label`` ir pilna etiķetes frāze ar dzimtei atbilstošu locījumu
-    (``"pēdējie balsojumi"`` / ``"pēdējās pretrunas"``) — tā saskan ar
-    lietvārda dzimti, ko fiksēts prefikss nespētu.
-
-    Atgriež ``{"label", "date"}``, lai strip stat saglabātu to pašu
-    divu-līniju anatomiju kā skaitliskie stati (vērtība + etiķete), nevis
-    vienu pelēku vidēja-izmēra rindu. ``None``, ja skaitītājs > 0 (tad
-    rāda parasto ciparu) vai nav datuma.
-    """
-    if count or not last_date:
-        return None
-    return {"label": label, "date": lv_date(last_date)}
 
 
 def _sparkline_svg(series: list[int], width: int = 140, height: int = 28, color: str = "#90A4AE") -> Markup:
@@ -391,6 +375,20 @@ def latest_strip(
     return {"brief": brief, "analysis": analysis}
 
 
+def recent_briefs(blog_posts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sākumlapas «Jaunākie pārskati»: trīs dienas un jaunākā nedēļa.
+
+    `blog_posts[0]` jau ir joslā „Jaunākais"; ja tā ir pati nedēļa, vietā ir ceturtā diena.
+    Aizstāj joslu «Šonedēļ» (2026-12-27): tās skaitļi atkārtoja lapas augšu.
+    """
+    rest = blog_posts[1:]
+    weekly = next((p for p in blog_posts if p.get("note_type") == "weekly_brief"), None)
+    week = [weekly] if weekly is not None and weekly is not blog_posts[0] else []
+    days = [p for p in rest if p.get("note_type") != "weekly_brief"][:4 - len(week)]
+    return days + [{**w, "date_label": week_label(*w["date"].split(" — "))} if " — " in w.get("date", "") else w
+                   for w in week]
+
+
 def render_dashboard(
     env: Environment,
     db: sqlite3.Connection,
@@ -421,28 +419,6 @@ def render_dashboard(
     """
     # 1. Index (hero with metrics + sparklines + live ticker)
     hero_data = _fetch_hero_v2_data(db)
-
-    # "Šonedēļ" strip — factual 7-day recap reusing already-fetched counts
-    # + a link to the most recent weekly brief (return-habit hook).
-    latest_weekly = next(
-        (p for p in blog_posts if p.get("note_type") == "weekly_brief"), None
-    )
-    week_summary = {
-        "claims_7d": stats.get("claims_7d", 0),
-        "votes_7d": stats.get("votes_7d", 0),
-        "contradictions_7d": hero_data.get("contradictions_7d", 0),
-        "votes_fact": week_fact(
-            stats.get("votes_7d", 0),
-            (votes[0].get("vote_date") if votes else None),
-            "pēdējie balsojumi",
-        ),
-        "contradictions_fact": week_fact(
-            hero_data.get("contradictions_7d", 0),
-            (contradictions[0].get("new_date") if contradictions else None),
-            "pēdējās pretrunas",
-        ),
-        "weekly_brief": latest_weekly,
-    }
 
     # Hero cards: build smart excerpts at sentence/clause boundaries instead
     # of the template's old |truncate(120), which chopped quotes mid-word
@@ -511,6 +487,7 @@ def render_dashboard(
     if latest and latest["brief"]:
         latest["brief"]["seats"] = brief_vote_seats(db, latest["brief"])
 
+    topics = trends_data.get("topics", {})
     _render_page(env, "index.html.j2", atmina_dir / "index.html", {
         "stats": stats,
         "days_until_election": days_until,
@@ -519,12 +496,14 @@ def render_dashboard(
         "focus": focus,
         "hero_items": hero_items,
         "rankings": rankings or {},
-        "week_summary": week_summary,
         "recent_votes": votes[:5],
         "latest": latest,
-        "recent_briefs": blog_posts[1:4],   # [0] jau joslā „Jaunākais"
+        "recent_briefs": recent_briefs(blog_posts),
         "more_analyses": items[1:3],
-        "trends_data": trends_data,
+        "top_topics": [
+            {"name": name, "count": count, "slug": _topic_slug(name)}
+            for name, count in list(zip(topics.get("labels", []), topics.get("values", []), strict=True))[:10]
+        ],
         "BASE_URL": BASE_URL,
         **hero_data,
     })

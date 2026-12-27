@@ -131,6 +131,7 @@ from src.render._common.dates import (  # noqa: F401  re-eksportēts
     lv_date_short,
     lv_dates_in_text,
     lv_after_gap,
+    lv_long_gap,
     lv_gap_label,
     trailing_days_cutoff,
 )

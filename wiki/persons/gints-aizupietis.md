@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 8
 votes: 0
 contradictions: 0
-mentioned_in: 677
+mentioned_in: 681
 last_active: 2026-12-23
 top_topics:
 - Degviela un enerģētika

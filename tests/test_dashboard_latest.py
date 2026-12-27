@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from jinja2 import Environment
 
-from src.render.dashboard import analysis_items, latest_strip
+from src.render.dashboard import analysis_items, latest_strip, recent_briefs
 from src.render._orchestrator import _make_env
 
 TODAY = "2026-09-20"
@@ -78,6 +78,17 @@ def test_latest_strip_does_not_mutate_inputs():
     assert "is_new" not in BRIEFS[0] and "is_new" not in items[0]
 
 
+def test_recent_briefs_are_three_days_and_the_latest_week():
+    """Joslas «Šonedēļ» vietā nedēļas pārskats ir kartīte; tas nedrīkst pazust vai atkārtot joslu."""
+    days = [{"slug": f"d{i}", "note_type": "daily_brief", "date": f"2026-09-{20 - i}"} for i in range(6)]
+    week = {"slug": "w", "note_type": "weekly_brief", "date": "2026-09-07 — 2026-09-13"}
+    got = recent_briefs([*days, week])
+    assert [p["slug"] for p in got] == ["d1", "d2", "d3", "w"]
+    assert got[-1]["date_label"] == "07.–13.09.2026" and "date_label" not in week
+    assert [p["slug"] for p in recent_briefs([week, *days])] == ["d0", "d1", "d2", "d3"]
+    assert [p["slug"] for p in recent_briefs([days[0], week, *days[1:]])] == ["d1", "d2", "d3", "w"]
+
+
 # ── šablona līgums ───────────────────────────────────────────────────────
 
 def _env() -> Environment:
@@ -92,7 +103,7 @@ def _env() -> Environment:
 
 def _render(**ctx) -> str:
     base = dict(stats={}, days_until_election=10, focus={}, hero_items=[], rankings={},
-                week_summary={}, recent_votes=[], recent_briefs=[], trends_data={},
+                recent_votes=[], recent_briefs=[], top_topics=[],
                 BASE_URL="https://atmina.lv", latest=None, more_analyses=[])
     base.update(ctx)
     return _env().get_template("index.html.j2").render(**base)

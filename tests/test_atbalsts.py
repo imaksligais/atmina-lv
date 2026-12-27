@@ -107,7 +107,7 @@ def test_support_page_names_the_month_and_links_to_patreon(site):
     about = (site / "about.html").read_text(encoding="utf-8")
     for month, amount in (("oktobrī", "10,10&nbsp;€"), ("novembrī", "10,45&nbsp;€")):
         assert f"2026. gada {month}" in html and amount in html
-        assert f"{month} {amount}" in about
+        assert f"<span>{month.capitalize()} saņēmām no atbalstītājiem</span><b>{amount}</b>" in about
     assert "ap 200&nbsp;€" in html and "ap 200&nbsp;€" in about
     assert '<meta property="og:image" content="https://atmina.lv/assets/og/atbalsts.png">' in html
     assert (site / "assets/og/atbalsts.png").exists()

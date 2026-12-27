@@ -67,10 +67,10 @@ Operators 14.11.: 6 tvītu pavedieni ir maz skatīti. Kamēr operators nav izlē
 ## FB posts (ja prasa)
 
 - → `docs/social/{PUB_DATE}-{dienas|nedelas}-parskats-facebook.md`. Viens posts, **bez @-tagiem** (vārds + partija iekavās), ~1900–3000 zīmes, skaidrojošs tonis.
-- Beigās: `Diena skaitļos: …` no dienas pārskata Koalīcija vs Opozīcija tabulas (summa sakrīt) / `Nedēļa skaitļos: …` no nedēļas pārskata `## Nedēļa skaitļos` kartītēm (`WEEKLY_STATS`; bloku tabulas nedēļā kopš 2026-11-02 nav), tad `Atmiņa nepieraksta vērtējumu, bet secību: datums, pozīcija, avots.` + saite.
+- Beigās: `Diena skaitļos: …` no dienas pārskata Koalīcija vs Opozīcija tabulas (summa sakrīt) / `Nedēļa skaitļos: …` no nedēļas pārskata teksta komentāra `WEEKLY_STATS` (kopš 2026-12-26 lapā tas nav redzams; bloku tabulas nedēļā nav), tad `Atmiņa nepieraksta vērtējumu, bet secību: datums, pozīcija, avots.` + saite.
 - Piezīmēs: skaitļu atšifrējums, izlaistais, plakāta fails.
 
 ## Reddit (ja prasa)
 
-- → `docs/social/{PUB_DATE}-{dienas|nedelas}-parskats-reddit-atminalv.md`. Primāri **r/atminaLV**; r/latvia tikai reizēm atsevišķiem atradumiem, ne pārskatiem (2026-08-14).
+- → `docs/social/{PUB_DATE}-{dienas|nedelas}-parskats-reddit-atminalv.md`. Primāri **r/Atmina_LV**; r/latvia tikai reizēm atsevišķiem atradumiem, ne pārskatiem (2026-08-14).
 - Teksta posts bez attēliem, lietotāju tagiem un aicinājuma sekot; beigās saite un aicinājums norādīt kļūdas komentāros. Pēc pieprasījuma angliska versija šaurākai tēmai.

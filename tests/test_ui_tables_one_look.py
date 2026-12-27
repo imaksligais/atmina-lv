@@ -26,7 +26,7 @@ kartītēm (`td[data-label]`, 2026-09-08), profila pozīcijas — arī. Kartīte
 tabula, tāpēc 390 px skaita tikai tabulas, kurām galvene joprojām redzama un
 `display: table`.
 
-Profilā (`.pp .profile-tab`, 2026-12-24) tabulas malējā šūna ir bez ārējās
+Profilā (`.pp .profile-tab`, 2026-12-24) un sākumlapas balsojumos (`.votes-mini`, 2026-12-27) tabulas malējā šūna ir bez ārējās
 atkāpes, lai teksts sākas uz vienas malas ar virsrakstu un cilnēm. Paraksts tur
 ņem blakus šūnas atkāpi TIKAI tad, ja malējā ir tieši 0 — cita vērtība krīt.
 
@@ -72,7 +72,7 @@ COLLECT = r"""(exceptSel) => {
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const S = (e, props) => {
     const s = getComputedStyle(e), next = e.nextElementSibling;
-    const flush = e.closest('.pp .profile-tab') && !e.previousElementSibling && next && s.paddingLeft === '0px';
+    const flush = e.closest('.pp .profile-tab, .votes-mini') && !e.previousElementSibling && next && s.paddingLeft === '0px';
     return props.map(p => (flush && p === 'paddingLeft' ? getComputedStyle(next) : s)[p]).join(' ');
   };
   const TH = ['fontSize', 'fontWeight', 'letterSpacing', 'textTransform', 'paddingTop',

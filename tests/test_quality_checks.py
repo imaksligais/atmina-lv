@@ -41,12 +41,14 @@ def run(tmp_path, monkeypatch, capsys):
     return _run
 
 
-def test_weekly_brief_gets_its_own_neutrality_and_section_check(run):
+def test_weekly_brief_gets_its_own_neutrality_and_section_check(run, capsys):
     db = src.db.get_db()
     db.executemany(
         "INSERT INTO context_notes (id, note_type, topic, content, created_at) VALUES (?, ?, ?, ?, '2026-12-20 21:00:00')",
         [(1, "daily_brief", f"dienas analīze {DAY}", DAILY),
          (2, "weekly_brief", "nedēļas analīze 2026-12-14 līdz 2026-12-20", WEEKLY)])
+    db.execute("INSERT INTO context_notes (note_type, topic, content, created_at) VALUES "
+               "('context', 'Droni', 'Abi to teica vienā dienā.', '2026-12-16 21:00:00')")
     db.commit()
     db.close()
 
@@ -57,6 +59,10 @@ def test_weekly_brief_gets_its_own_neutrality_and_section_check(run):
     assert weekly["E pārskats"] == ("FAIL", 1)
     assert code == 1
     assert daily["D pārskats"] == weekly["D pārskats"] == ("OK", 1)  # katrs pēc sava note_type
+    # Trešdienas piezīmi redz tikai nedēļas logs (26.12.2026. mēģinājumā nedēļai skatīja vienu dienu).
+    assert daily["C2 laika apgalvojumi"][1] == 0 and weekly["C2 laika apgalvojumi"] == ("LASI", 1)
+    script.main(["--note", "2"])
+    assert f"Rutīnas diena {DAY}:" in capsys.readouterr().out  # bez --day: nedēļas svētdiena, ne šodiena
 
 
 def _claim(db, cid, reasoning, *, confidence=0.7, created="2026-12-20 18:00:00"):

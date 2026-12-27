@@ -62,6 +62,62 @@ def _cover_crop(img: Image.Image, target_w: int, target_h: int) -> Image.Image:
     return resized.crop((left, top, left + target_w, top + target_h))
 
 
+def _bands(light: list[bool], min_gap: int) -> list[tuple[int, int]]:
+    """Posmi starp gaišajām spraugām; malas nogriež, sīkas gaišas vietas (< min_gap) neskaita."""
+    out, start, gap = [], None, 0
+    for i, is_light in enumerate([*light, *[True] * min_gap]):
+        if is_light:
+            gap += 1
+            if gap == min_gap and start is not None:
+                out.append((start, i - gap + 1))
+                start = None
+        else:
+            start = i if start is None else start
+            gap = 0
+    return out
+
+
+def panel_boxes(img: Image.Image) -> list[tuple[int, int, int, int]]:
+    """Nedēļas vāka paneļi no kreisās: atdala gaišas spraugas visā augstumā, platu paneli — arī visā platumā."""
+    grey = img.convert("L")
+    w, h = grey.size
+
+    def light(box: tuple[int, int, int, int], axis: int) -> list[bool]:
+        part = grey.crop(box)
+        if axis:
+            part = part.transpose(Image.Transpose.TRANSPOSE)
+        size, data = part.size, part.tobytes()
+        return [min(data[x::size[0]]) > 200 for x in range(size[0])]
+
+    gap = max(3, w // 300)
+    boxes = []
+    for x1, x2 in _bands(light((0, 0, w, h), 0), gap):
+        if x2 - x1 < w // 12:
+            continue
+        rows = [r for r in _bands(light((x1, 0, x2, h), 1), gap) if r[1] - r[0] > h // 5]
+        if x2 - x1 > w * 0.4 and len(rows) > 1:
+            boxes += [(x1, y1, x2, y2) for y1, y2 in rows]
+        else:
+            boxes.append((x1, 0, x2, h))
+    return boxes
+
+
+def make_panels(png_path: Path, count: int) -> list[Path]:
+    """Vāka paneļi kā ``<stem>-p1.webp``…; tukšs, ja attēlā nav tieši ``count`` paneļu."""
+    with Image.open(png_path) as src:
+        img = src.convert("RGB")
+    boxes = panel_boxes(img)
+    if len(boxes) != count:
+        return []
+    out = []
+    for n, box in enumerate(boxes, 1):
+        dest = png_path.with_name(f"{png_path.stem}-p{n}.webp")
+        if not dest.exists() or dest.stat().st_mtime < png_path.stat().st_mtime:
+            img.crop(box).save(dest, "WEBP", quality=85, method=6)
+        out.append(dest)
+    return out
+
+
 def make_variants(
     png_path: Path | str, *, force: bool = False
 ) -> dict[VariantName, Path]:

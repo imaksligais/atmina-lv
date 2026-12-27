@@ -291,14 +291,14 @@ CASES = [
     ("partija-spriedzes", "partijas/tap.html", "spriedzes", "#tab-spriedzes .card",
      "#tab-spriedzes a", 2),
     ("raksts", "blog/2026-08-14.html", None, ".brief-back",
-     ".brief-back, .brief-footnav-link, .post-content td a", 8),
+     ".brief-back, .brief-footnav-link, .bd-next a, .post-content td a", 8),
     ("saturs", "blog/analize.html", ".post-toc-head", ".post-toc",
      ".post-toc-head, .post-toc-list a", 11),
     ("sakumlapa", "index.html", None, ".focus-grid",
      ".focus-quote-who a, .focus-quote-meta a, .focus-duel-name, .focus-duel-meta a,"
      " .prv2-pane-meta a, .hero-search-input, .hero-search-btn", 14),
-    # Kājene (base.html.j2, katrā lapā): 3 teksta saites + 4 ikonas bija 24 px.
-    ("kajene", "index.html", None, ".footer-links", ".footer-links a", 7),
+    # Kājene (base.html.j2, katrā lapā): zīmols, 4 teksta saites un 4 ikonas (bija 24 px).
+    ("kajene", "index.html", None, ".footer-links", ".footer-brand, .footer-links a, .footer-social a", 9),
 ]
 
 

@@ -60,7 +60,6 @@ def _render() -> str:
         # svarīgi tikai, ka hero bloks (un tā kickers) vispār renderējas.
         hero_items=[{"kind": "contradiction", "item": {}}],
         rankings={"most_contradictions": rank_rows},
-        week_summary={},
         recent_votes=[],
         recent_briefs=[],
         trends_data={},

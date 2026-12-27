@@ -9,6 +9,7 @@ from src.contradiction_labels import SEVERITY_LV, lower_first
 from src.db import get_db, now_lv_dt
 from src.lv_text import split_name
 from src.vestnesis import transcript_doc_sql
+from src import weekly_page
 
 # A claim belongs to a given day's brief if it was stated that day OR extracted
 # (created) that day about a statement made within the last 7 days. The
@@ -1628,47 +1629,8 @@ def weekly_vote_breakdown(db_path: str | None = None, week_start: str | None = N
     return "\n".join(head + body) + "\n"
 
 
-WEEKLY_WORDS_TARGET = (700, 1000)
-WEEKLY_STORY_WORDS_TARGET = (60, 220)
-_WEEKLY_NON_STORY = ("Īsumā", "Ko gaidīt")
-_WEEKLY_WORD = re.compile(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*|\d+(?:[.,]\d+)*")
-
-
-def weekly_brief_word_counts(content: str) -> dict:
-    """«Nedēļas stāstu» vārdu skaits — viens skaitītājs rakstītājam un pārbaudītājam.
-
-    09.11. rakstītājs saskaitīja 754 vārdus, pārbaudītājs 618, publicēts tika
-    681 pret latiņu 700–1 000: katrs skaitīja citu teksta daļu. Definīcija:
-    - skaita visu starp H1 un `## Nedēļa skaitļos` (stāsti, «Īsumā», «Ko gaidīt»);
-      «Kas kustējās» un «Vizuālais brief» neskaita;
-    - `## ` virsrakstu rindas un HTML komentārus neskaita;
-    - saitei `[etiķete](url)` skaita tikai etiķeti;
-    - vārds = burtu virkne (ar defisi vai apostrofu vidū) vai skaitlis
-      («3,5» un «2026» ir pa vienam vārdam; pēdiņas un domuzīmes nav vārdi).
-
-    Tikai ziņo: glabāšanu neaptur (operators 2026-11-15).
-    Atgriež `{"sections": [(virsraksts, vārdi, ir_stāsts)], "stories": N, "total": N}`.
-    """
-    body = re.sub(r"<!--.*?-->", "", content or "", flags=re.S).split("## Nedēļa skaitļos")[0]
-    sections = []
-    for part in re.split(r"^## ", body, flags=re.M)[1:]:
-        title, _, text = part.partition("\n")
-        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-        title = title.strip()
-        sections.append((title, len(_WEEKLY_WORD.findall(text)), title not in _WEEKLY_NON_STORY))
-    return {
-        "sections": sections,
-        "stories": sum(n for _, n, is_story in sections if is_story),
-        "total": sum(n for _, n, _ in sections),
-    }
-
-
-def generate_weekly_brief(db_path: str = None, week_start: str = None,
-                          chart_dir: str = "output/images/briefs") -> str:
-    """Generate a neutral weekly brief in markdown covering 7 days from week_start.
-
-    Writes the deterministic movers chart SVG into `chart_dir` and references it
-    from the markdown. The chart is data (never enters brief_images)."""
+def generate_weekly_brief(db_path: str = None, week_start: str = None) -> str:
+    """Generate a neutral weekly brief in markdown covering 7 days from week_start."""
     if week_start is None:
         today = now_lv_dt()
         week_start = (today - timedelta(days=today.weekday())).strftime("%Y-%m-%d")
@@ -1723,82 +1685,24 @@ def generate_weekly_brief(db_path: str = None, week_start: str = None,
     """, (week_start, week_end)).fetchone()
     top_party = top_party_row["party"] if top_party_row else "—"
 
-    lines = [f"# Nedēļas stāsti — {week_start} līdz {week_end}\n"]
-
-    # «Nedēļas stāsti» (2026-11-01, docs/superpowers/specs/2026-11-01-nedelas-stasti-design.md):
-    # aģents izvēlas 3–5 stāstus no koda kandidātiem, nevis aizpilda tēmu un
-    # bloku sadaļas. Kandidāti ir HTML komentārā — validators atsaka glabāt
-    # pārskatu, kurā tas palicis. Pagājušās nedēļas «Skats uz priekšu» / «Ko
-    # gaidīt» punkti ir `followup` kandidāti.
+    # Forma: src/weekly_page.py (operatora apstiprināta skice 2026-12-26).
+    # Kandidāti un norādes ir HTML komentāros; validators atsaka glabāt pārskatu,
+    # kurā kāds palicis.
+    lines = [f"# Nedēļas pārskats — {week_start} līdz {week_end}\n"]
     lines.append(_story_candidates_comment(weekly_story_candidates(db, week_start)))
-    lines.append("<!-- AGENT: 3–5 stāsti, katrs ar savu `## ` virsrakstu (kas ko "
-                 "izdarīja), 60–220 vārdi. Aizvāc šo komentāru. -->\n")
-    lines.append("## Īsumā\n")
-    lines.append("<!-- AGENT: 0–5 teikumi, katrs ar saiti; ja nav ko teikt, sadaļu "
-                 "dzēs. Aizvāc šo komentāru. -->\n")
-    lines.append("## Ko gaidīt\n")
-    lines.append("<!-- AGENT: tikai datēti notikumi ar nedēļas dienu un datumu; ja "
-                 "tādu nav, sadaļu dzēs. Aizvāc šo komentāru. -->\n")
-
-    # Deterministic stat strip (render-time parsed into cards).
-    lines.append("## Nedēļa skaitļos\n")
-    lines.append(
-        f"<!-- WEEKLY_STATS: positions={position_count} votes={vote_count} "
-        f"contradictions={contradiction_count} top_topic={top_topic} "
-        f"top_party={top_party} -->\n"
-    )
-
-    # Movers leaderboard + deterministic SVG chart (data, not brief_images).
-    lines.append("## Kas kustējās\n")
-    movers = _weekly_movers(db_path, week_start, week_end)
-    from src.coalition import get_coalition_map
-    cmap = get_coalition_map(db)
-    # Coalition vs opposition strip — computed over ALL position claims in the
-    # week, not just the top-6 movers. The movers leaderboard is a raw-count
-    # top-6 and is structurally coalition-heavy (the governing side speaks
-    # most), so summing the bloc bar from it left the opposition segment empty
-    # even in weeks where the opposition was active. Mirror the daily bloc
-    # logic: full-week counts grouped by party, audience/org excluded.
-    coalition = {"coalition": 0, "opposition": 0}
-    bloc_rows = db.execute(
-        f"""SELECT p.party, COUNT(*) AS cnt
-           FROM claims c JOIN tracked_politicians p ON c.opponent_id = p.id
-           WHERE date(c.stated_at) BETWEEN ? AND ? AND c.claim_type = 'position'
-             AND {_NOT_NEEDS_REVIEW_SQL}
-             AND p.relationship_type NOT IN
-                 ('journalist','influencer','neutral','inactive','organization')
-           GROUP BY p.party""",
-        (week_start, week_end),
-    ).fetchall()
-    for r in bloc_rows:
-        status = cmap.get(r["party"], "other")
-        if status in coalition:
-            coalition[status] += r["cnt"]
-    from src.graphics.weekly_chart import make_movers_svg
-    svg = make_movers_svg(movers, coalition)
-    out_dir = Path(chart_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    fname = f"{week_start}-nedelas-movers.svg"
-    (out_dir / fname).write_bytes(svg)
-    lines.append(
-        f"<!-- WEEKLY_BLOC coalition={coalition['coalition']} "
-        f"opposition={coalition['opposition']} -->\n"
-    )
-    # Path is relative to the rendered post at /blog/<slug>.html (mirrors the
-    # hero template's ../images/briefs/ prefix).
-    lines.append(f"![Kas kustējās](../images/briefs/{fname})\n")
-    # Reader-facing legend for the count + delta (the chart/list show raw
-    # numbers; without this the "+6 / -3 / jauns" annotations are unexplained).
-    lines.append(
-        "*Skaitlis = pozīciju skaits nedēļā · +/− = izmaiņa pret iepriekšējo "
-        "nedēļu · «jauns» = iepriekšējā nedēļā nebija.*\n"
-    )
-    for m in movers:
-        d = m["delta"]
-        arrow = "jauns" if d == "jauns" else (f"↑{d}" if isinstance(d, int) and d > 0
-                 else (f"↓{abs(d)}" if isinstance(d, int) and d < 0 else "—"))
-        lines.append(f"- **{m['name']}** ({m['party'] or '—'}) — {m['count']} ({arrow})")
-    lines.append("")  # saraksts beidzas; nākamais bloks nav tā turpinājums
+    lines.append(f"## {weekly_page.LEAD}\n")
+    lines.append("<!-- AGENT: divu teikumu ievads savā rindkopā, tad 90–130 vārdu stāsts. Ja viens "
+                 "objekts izskaidro TIEŠI šo stāstu, starp ievadu un stāstu savā rindā ieliec vienu "
+                 "marķieri: PRETRUNA: <id> | <viens teikums> vai BALSOJUMS: <id> | <ko lēma>, vai SKAITĻI (grafiks), HTML "
+                 "komentārā. Lapas virsrakstu raksti «Galvenā tēze» laukā. -->\n")
+    lines.append(f"## {weekly_page.MORE}\n")
+    lines.append("<!-- AGENT: 2–4 stāsti, katrs ar «### » virsrakstu, 60–100 vārdi; balsojuma stāstā "
+                 "drīkst būt viens BALSOJUMS marķieris. -->\n")
+    lines.append(f"## {weekly_page.BRIEFLY}\n")
+    lines.append("<!-- AGENT: 0–5 punkti, katrs ar saiti; ja nav ko teikt, sadaļu dzēs. -->\n")
+    lines.append(f"## {weekly_page.NEXT}\n")
+    lines.append("<!-- AGENT: gaidāmie notikumi, kas turpina pārskata stāstus, parasti 3–6; katrs «- DD.MM.GGGG: teksts ([avots](saite)).»; "
+                 "nedēļas dienu pieliek lapa. Ja tādu nav, sadaļu dzēs. -->\n")
 
     # Frakciju skaitļi tikai no weekly_vote_breakdown (2026-09-27): divos no
     # trim pārskatiem pārstāstīts frakciju sadalījums bija jālabo pēc
@@ -1807,21 +1711,33 @@ def generate_weekly_brief(db_path: str = None, week_start: str = None,
         lines.append(
             "<!-- AGENT: frakciju un balsojumu skaitļus ņem TIKAI no "
             f'weekly_vote_breakdown(week_start="{week_start}"); pārstāstīts '
-            "skaitlis bez šī avota nav atļauts. Aizvāc šo komentāru. -->\n"
+            "skaitlis bez šī avota nav atļauts. -->\n"
         )
+
+    # Kopskaiti lapā nav redzami; tos lasa /social-thread.
+    lines.append(f"## {weekly_page.PEOPLE}\n")
+    lines.append(
+        f"<!-- WEEKLY_STATS: positions={position_count} votes={vote_count} "
+        f"contradictions={contradiction_count} top_topic={top_topic} "
+        f"top_party={top_party} -->\n"
+    )
+    lines.append("| Politiķis | Partija | Pozīcijas | Iepriekšējā nedēļā |\n|---|---|---|---|")
+    for m in _weekly_movers(db_path, week_start, week_end):
+        lines.append(f"| {m['name']} | {_short_party(m['party']) or '—'} | {m['count']} | {m['prev']} |")
+    lines.append("")
 
     # Dienu pārskati — one line of weekday links to the PUBLISHED daily pages
     # of this week (2026-09-06). Only days with a publish_approvals row are
     # linked: the weekly goes live after the dailies, and a link to an
-    # unapproved day would 404 on the live site. Root-relative so the link
-    # checker (scripts/check_output.py) resolves it from the site root.
+    # unapproved day would 404 on the live site.
     day_links = _weekly_day_links(db, week_start)
     if day_links:
         lines.append("**Dienu pārskati:** " + " · ".join(day_links) + "\n")
 
-    lines.append("## Vizuālais brief\n")
-    lines.append("<!-- AGENT: Tēma / Galvenā tēze / Skaitlis / Metaforas hint. "
-                 "Aizvāc šo komentāru. -->\n")
+    lines.append(f"## {weekly_page.VISUAL}\n")
+    lines.append("<!-- AGENT: pieci saraksta punkti: Tēma / Galvenā tēze (= lapas virsraksts, līdz 60 "
+                 "zīmēm) / Skaitlis / Metaforas hint / "
+                 "Paneļi (kurš stāsts katram vāka panelim no kreisās: «galvenais; 1; 2»). -->\n")
 
     db.close()
     return "\n".join(lines)
@@ -1880,9 +1796,8 @@ def _weekly_day_links(db, week_start: str) -> list[str]:
 
 
 def _weekly_movers(db_path: str, week_start: str, week_end: str, limit: int = 6) -> list[dict]:
-    """Top `limit` politicians by position-claims this week, with delta vs the
-    prior 7-day window. delta is an int, or the string "jauns" when the prior
-    window has zero baseline. Absolute counts only — never percentages."""
+    """Top `limit` politicians by position-claims this week, with the count of the
+    prior 7-day window (`prev`). Absolute counts only — never percentages."""
     db = get_db(db_path)
     prev_start = (datetime.strptime(week_start, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
     prev_end = (datetime.strptime(week_start, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -1902,10 +1817,8 @@ def _weekly_movers(db_path: str, week_start: str, week_end: str, limit: int = 6)
     prev = counts(prev_start, prev_end)
     movers = []
     for pid, r in cur.items():
-        base = prev.get(pid)
-        delta = (r["cnt"] - base["cnt"]) if base else "jauns"
         movers.append({"id": pid, "name": r["name"], "party": r["party"],
-                       "count": r["cnt"], "delta": delta})
+                       "count": r["cnt"], "prev": prev[pid]["cnt"] if pid in prev else 0})
     movers.sort(key=lambda m: m["count"], reverse=True)
     db.close()
     return movers[:limit]

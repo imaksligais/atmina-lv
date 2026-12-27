@@ -17,10 +17,12 @@ from bs4 import BeautifulSoup
 
 from src.db import get_db, init_db
 from src.render.daily_brief import (
+    _short_names,
     brief_vote_pictures,
     brief_vote_seats,
     build_daily_html,
     collapse_repeated_sources,
+    headline_clauses,
 )
 from src.saeima.schema import init_saeima_bills, init_saeima_tables
 
@@ -125,7 +127,8 @@ def test_daily_page_through_the_real_renderer(db_path, tmp_path):
     lead = page.select_one(".brief-lead-text").get_text(" ")
     assert "Pirmais teikums" in lead and "Otrais teikums" in lead
     rows = [s.get_text(" ", strip=True) for s in page.select(".brief-row > summary")]
-    assert rows == ["Otra ziņa", "Izglītība 3", "Koalīcija vs Opozīcija"]
+    # Aizvērta tēmas rinda jau pasaka, kas runāja; koalīcija un opozīcija ir tā paša saraksta beigās.
+    assert rows == ["Otra ziņa", "Izglītība AB Bērziņa KO Ozols +1 3", "Koalīcija un opozīcija"]
     assert not page.select(".brief-row[open]")
 
     # Balsojums: 100 vietas, tukšās pieder BB, jo dienas saraksts ir pilns.
@@ -290,15 +293,48 @@ def test_homepage_seats_never_appear_without_saying_what_was_voted(db_path):
     assert "<title>" not in html and "<a " not in html  # kartīte pati ir saite
 
 
-def test_most_active_row_shows_whole_topics_and_a_count():
-    """Telefonā tēmu rinda aprāvās pusvārdā: redzamas divas pilnas, pārējo skaits un lasītājam pārējās."""
+def test_background_and_tensions_move_into_their_topics():
+    """Fons un spriedzes bija aizvērtās rindās bez satura nosaukuma, un spriedze atkārtoja pozīciju.
+
+    Kļūmes: pazūd pozīcija, ko pārnes no «Pārējās tēmas»; spriedze piesaistās cita cilvēka
+    pozīcijai no tā paša raksta; spriedze bez savas pozīcijas pazūd kopā ar sadaļu.
+    """
+    def table(heads, *rows):
+        return ("<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in heads) + "</tr></thead><tbody>"
+                + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>")
+
+    a, b = f'<a href="{A}">a.lv</a>', f'<a href="{B}">b.lv</a>'
+    heads = ["Tips", "Avots", "Mērķis", "Tēma", "Apraksts", "Saite"]
     html = build_daily_html(
-        "<h2>Aktīvākie politiķi</h2><table><thead><tr><th>Politiķis</th><th>Partija</th><th>Pozīcijas</th>"
-        "<th>Galvenās tēmas</th></tr></thead><tbody><tr><td>A B</td><td>AS</td><td>4</td>"
-        "<td>Droni, Vide, Sports, Kultūra</td></tr></tbody></table>")
-    topics = BeautifulSoup(html, "html.parser").select_one(".ba-topics")
-    assert topics.select_one(".sr-only").extract().get_text() == ", Sports, Kultūra"
-    assert topics.get_text() == "Droni, Vide +2"
+        "<h2>Galvenās tēmas</h2><h3>Droni (1 pozīcija)</h3>"
+        + table(["Politiķis", "Partija", "Pozīcija", "Avots"], ["Jānis Ozols", "AS", "Par droniem.", a])
+        + "<h3>Pārējās tēmas (3 pozīcijas)</h3>"
+        + table(["Politiķis", "Partija", "Tēma", "Pozīcija", "Avots"],
+                ["Anna Ozola", "JV", "Vide", "Par mežu.", a], ["Anna Ozola", "JV", "Vide", "Par upi.", b],
+                ["Jānis Ozols", "AS", "Sports", "Par sportu.", b])
+        + '<h2>Papildu konteksts</h2><div class="context-box"><div class="context-label">Vide</div>'
+          "<p><strong>Mežu plāns</strong></p></div>"
+        + '<div class="context-box"><div class="context-label">Tieslietas</div><p><strong>Tiesnešu algas</strong></p></div>'
+        + "<h2>Spriedzes</h2>" + table(
+            heads, ["spriedze", "Anna Ozola (Jaunā Vienotība)", "Jānis Ozols (AS)", "Vide", "Atstāsts.", a],
+            ["uzbrukums", "Kāds Cits (PRO)", "Anna Ozola (JV)", "Droni", "Paliek aprakstā.", b]))
+    page = BeautifulSoup(html, "html.parser")
+    rows = {r.select_one(".br-t").get_text(): r for r in page.select(".brief-topics .brief-row")}
+    assert list(rows) == ["Vide", "Droni", "Tieslietas", "Pārējās tēmas"]
+    assert [r.select_one(".br-n").get_text() if r.select_one(".br-n") else "" for r in rows.values()] == ["2", "1", "", "1"]
+    vide = [li.get_text(" ", strip=True) for li in rows["Vide"].select(".bp-said li")]
+    assert vide == ["→ Vērsts pret: Jānis Ozols Par mežu. a.lv", "Par upi. b.lv"]
+    assert [n.get_text() for n in rows["Pārējās tēmas"].select(".bp-name")] == ["Jānis Ozols"]
+    assert "Mežu plāns" in rows["Vide"].select_one(".context-box").get_text()
+    assert rows["Tieslietas"].select_one("summary .br-note").get_text() == "Tiesnešu algas"
+    assert not rows["Droni"].select(".bp-to") and "Paliek aprakstā." in rows["Droni"].select_one(".br-tension").get_text()
+    assert "Atstāsts." not in html and "Plašāk" not in html
+
+
+def test_same_surnames_and_organizations_stay_distinguishable():
+    names = ["Jānis Ozols", "Pēteris Ozols", "Anna Liepa", "Latvijas Banka", "Darba devēju konfederācija"]
+    assert _short_names(names, {"Latvijas Banka": {"organization": True}}) == [
+        "J. Ozols", "P. Ozols", "Liepa", "Latvijas Banka", "Darba devēju konfederācija"]
 
 
 def test_brief_list_opens_whole_months_until_enough_are_visible():
@@ -310,3 +346,16 @@ def test_brief_list_opens_whole_months_until_enough_are_visible():
     months = _post_months(posts)
     assert [(m["name"], len(m["posts"]), m["open"]) for m in months] == [
         ("2027. gada janvāris", 4, True), ("2026. gada decembris", 31, True), ("2026. gada novembris", 1, False)]
+
+
+@pytest.mark.parametrize(("title", "parts"), [
+    ("Minimumu tomēr neiesaldēs, atvieglojumu plāno celt",
+     ["Minimumu tomēr neiesaldēs,", "atvieglojumu plāno celt"]),
+    ("Rinkēvičs, Sprūds, Siliņa saskaņo līniju", []),  # uzskaitījums
+    ("Siliņa demisionē, jauns kodols apspriešanā", []),  # īsa pirmā daļa
+    ("Valdība <b>nolemj</b> tagad, Saeima balso vēlāk", ["Valdība <b>nolemj</b> tagad,", "Saeima balso vēlāk"]),
+])
+def test_two_part_headline_breaks_at_the_comma(title, parts):
+    h1 = BeautifulSoup(f"<h1>{headline_clauses(title)}</h1>", "html.parser").h1
+    assert h1.get_text() == title
+    assert [s.get_text() for s in h1.select("span")] == parts

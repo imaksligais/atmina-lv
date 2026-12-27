@@ -13,6 +13,8 @@ created: 2026-09-06
 
 _Turpinājums rakstam [«airBaltic aizdevums: kā 30 miljoni gandrīz izjauca koalīciju»](https://atmina.lv/sintezes/airbaltic-30-miljoni-koalicijas-kulminacija.html) (22.04.2026). Analīzes beigu datums: **2026-09-06**. Obligacionāru sapulce par starpfinansējumu ir paredzēta 11. septembrī — līdz tai darījums ir piedāvājums, ne fakts._
 
+> **Labojums 2026-12-27.** Šis raksts Valaiņa ierakstu #24 sauca par vienīgo airBaltic pretrunu. Ieraksts 2026. gada 13. novembrī ir atsaukts. Tabulā precizēts arī, ka Valainis aprīlī prasīja nodot Satiksmes ministrijas pārvaldību citiem, nenosaucot ZZS.
+
 ## Ko aprīlī lēma un kas kopš tā laika mainījies
 
 Saeima 16. aprīlī ar 49 balsīm pret 23 piekrita 30 miljonu eiro īstermiņa aizdevumam airBaltic bez nodrošinājuma, ar atmaksu līdz 31. augustam ([balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/394F87D8348E921DC2258DDC000AFBBD?OpenDocument)). Pirmā daļa beidzās ar Kulbergu opozīcijā, kurš atteicās balsot par aizdevumu bez restrukturizācijas plāna.
@@ -83,7 +85,7 @@ Tālāk Kulberga līnija bija nemainīga. 20. augustā Saeimā: «bez privātiem
 | 30 miljoni ir tikai starpposms; nākamā cikla balsojums notiks pirms 31.08. | **Piepildījās.** 20. augusta likums. |
 | Kulbergs: ar 30 M nepietiks pret 380 M obligāciju slogu | **Piepildījās.** Septembrī piedāvāti 257 M. |
 | Kulbergs: «tālāk par Jāņiem neizvilks» | **Nepiepildījās.** Uzņēmums darbojas arī septembrī un jau maijā sāka aizdevumu atmaksāt. |
-| Valaiņa prasība pēc Satiksmes ministrijas «būs konkrēta pozīcija» nākamajās koalīcijas sarunās | **Nepiepildījās.** Ministriju saņēma JV; Valainis palika ekonomikas ministrs. |
+| Valaiņa prasība nodot citiem Satiksmes ministrijas pārvaldību «būs konkrēta pozīcija» nākamajās koalīcijas sarunās | **Nepiepildījās.** Ministriju saņēma JV; Valainis palika ekonomikas ministrs. |
 | Švinka: «nesu politisko atbildību par katru lēmumu»; augusta atmaksa būs pārbaude | **Nav nosakāms.** Atmaksa 31.08. nenotika (18 M atlikti), bet Švinka amatā nebija kopš maija, un publiskajā ierakstā nav neviena viņa izteikuma par šo saistību. |
 | ZZS frakcija «netiks pilnīgi disciplinēta arī turpmākajos ekonomikas jautājumos» (secinājums, ko 1. daļas labojums 2026-09-06 pārrakstīja) | **Nepiepildījās tādā formā.** Augustā ZZS balsoja disciplinēti (11 pret, 1 atturas), bet pret savas valdības likumu. |
 
@@ -98,4 +100,4 @@ Tālāk Kulberga līnija bija nemainīga. 20. augustā Saeimā: «bez privātiem
 
 ## Dokumentu bāze
 
-139 pozīcijas (tēma airBaltic, 22.04.–05.09.2026), 13 politiskās spriedzes, 8 Saeimas balsojumi (953/Lm14, 1495/Lp14) ar frakciju sadalījumu, Satiksmes ministrijas un airBaltic paziņojumi, LSM, Diena, Dienas Bizness, NRA, LETA. Vienīgā airBaltic pretruna datubāzē paliek aprīļa Nr. 24 (Valainis); neviena šeit aprakstītā pozīcijas attīstība nav reģistrēta kā pretruna, un tā arī nav pasniegta. Anonīmu tirgus komentāru scenāriji nav izmantoti.
+139 pozīcijas (tēma airBaltic, 22.04.–05.09.2026), 13 politiskās spriedzes, 8 Saeimas balsojumi (953/Lm14, 1495/Lp14) ar frakciju sadalījumu, Satiksmes ministrijas un airBaltic paziņojumi, LSM, Diena, Dienas Bizness, NRA, LETA. Aprīļa pretrunas ieraksts [Nr. 24](https://atmina.lv/pretrunas/24.html) (Valainis) 2026-11-13 ir atsaukts; neviena šeit aprakstītā pozīcijas attīstība nav reģistrēta kā pretruna, un tā arī nav pasniegta. Anonīmu tirgus komentāru scenāriji nav izmantoti.

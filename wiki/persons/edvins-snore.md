@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/imigracija|Imigrācija]] (24%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (15%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (12%)
-- **30d:** 5 claims, 0.6× bāzes līnija
+- **30d:** 5 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/evika-silina|Evika Siliņa]] (2 uzbrukumi), [[persons/antonina-nenaseva|Antoņina Ņenaševa]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

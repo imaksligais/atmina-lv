@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 23
 votes: 14
 contradictions: 0
-mentioned_in: 181
+mentioned_in: 184
 last_active: 2026-12-20
 top_topics:
 - Valsts kapitālsabiedrības

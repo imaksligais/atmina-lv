@@ -118,6 +118,20 @@ def test_adjacent_surname_repetition_in_paragraph():
     assert name in _matches(issues, "adjacent-surname-repetition")
 
 
+def test_surname_in_source_brackets_is_not_a_repetition():
+    """Avota etiķete «([Persona X](…))» nav proza (rakstītāja norādes to prasa), bet
+    atkārtojums prozā un parasta saite ar uzvārdu joprojām ir atradums."""
+    def found(text):
+        return _matches(lint_lv_style(text, surnames={"Kulbergs"}), "adjacent-surname-repetition")
+
+    label = "([Kulbergs X](https://x.com/i/status/1))"
+    assert found(f"Kulbergs vainoja JV {label}.") == []
+    assert found(f"Kulbergs vainoja JV ([lsm.lv](https://lsm.lv/a), {label[1:]}.") == []
+    assert found(f"- Kulbergs vainoja {label}.") == []
+    assert found(f"Kulbergs vainoja JV, Kulbergs to noliedza {label}.") == ["Kulbergs"]
+    assert found("Kulbergs vainoja JV, [Kulbergs](/politiki/a.html) to noliedza.") == ["Kulbergs"]
+
+
 def test_surname_rule_fires_without_db(tmp_path):
     """4. likumam jāstrādā arī tad, kad DB nav — tas ir CI noklusējums.
 

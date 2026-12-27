@@ -1,7 +1,7 @@
 ---
 party: Nacionālā apvienība
 members: 23
-claims: 2171
+claims: 2172
 program_promises: 23
 contradictions: 4
 votes_par: 57936

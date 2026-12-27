@@ -17,5 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 9 claims
+- **30d:** 7 claims
 <!-- /SYNC-AUTO -->

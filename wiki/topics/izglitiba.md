@@ -1,10 +1,10 @@
 ---
 topic: Izglītība
-positions: 398
+positions: 400
 votes: 28129
 politicians: 95
 contradictions: 1
-last_activity: '2026-12-24 00:00:00'
+last_activity: '2026-12-26 00:00:00'
 top_politicians:
 - '[[persons/ilze-indriksone|Ilze Indriksone]]'
 - '[[persons/ceslavs-batna|Česlavs Batņa]]'

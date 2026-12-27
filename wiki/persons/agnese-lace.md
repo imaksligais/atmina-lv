@@ -8,7 +8,7 @@ relationship_type: tracked
 positions: 27
 votes: 153
 contradictions: 0
-mentioned_in: 278
+mentioned_in: 271
 last_active: 2026-12-15
 top_topics:
 - NVO un pilsoniskā sabiedrība

@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 8
 votes: 215
 contradictions: 0
-mentioned_in: 33
+mentioned_in: 34
 last_active: 2026-12-22
 top_topics:
 - airBaltic

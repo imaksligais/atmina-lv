@@ -1,5 +1,4 @@
 import json
-import re
 from datetime import date, datetime
 from typing import Optional
 
@@ -225,10 +224,18 @@ def _validate_brief_structure(content: str, note_type: str) -> None:
                 + "\n- ".join(missing)
             )
     elif note_type == "weekly_brief":
+        from src.weekly_page import parse_weekly_page
+
         missing = []
-        if not content.startswith("# "):
+        page = parse_weekly_page(content)
+        if page:
+            from src.briefs import parse_visual_brief
+            missing += page.problems
+            if not parse_visual_brief(content):
+                missing.append("Vizuālais brief: «Tēma» un «Galvenā tēze» (= lapas virsraksts) ir obligātas")
+        elif not content.startswith("# "):
             missing.append("Jāsākas ar '# ' (H1, ne '##')")
-        if "## Nedēļas stāsts" in content:
+        elif "## Nedēļas stāsts" in content:
             # Vecā forma (līdz 2026-10-11) — paliek derīga, lai vecu pārskatu
             # UPSERT nesalūzt.
             if "## Nedēļas galvenās tēmas" not in content:
@@ -236,7 +243,8 @@ def _validate_brief_structure(content: str, note_type: str) -> None:
             if len(content) < 3000:
                 missing.append(f"Pārāk īss: {len(content)} chars (min 3000)")
         else:
-            # «Nedēļas stāsti» (2026-11-01): neaizpildīts skelets DB nenonāk.
+            # «Nedēļas stāsti» (2026-11-01 līdz 2026-12-20) — derīga tikai vecu
+            # pārskatu labojumiem; jaunā forma ir src/weekly_page.py.
             for marker in ("STORY_CANDIDATES", "<!-- AGENT"):
                 if marker in content:
                     missing.append(f"Skeleta komentārs nav aizvākts: {marker}")
@@ -250,8 +258,8 @@ def _validate_brief_structure(content: str, note_type: str) -> None:
             if len(content) < 2500:
                 missing.append(f"Pārāk īss: {len(content)} chars (min 2500)")
             if missing:
-                missing.append("Vecā forma joprojām derīga: ## Nedēļas stāsts + "
-                               "## Nedēļas galvenās tēmas")
+                missing.append("Jaunu pārskatu sāk ar generate_weekly_brief() skeletu "
+                               "(## Galvenais stāsts)")
         if missing:
             raise ValueError(
                 "Nedēļas pārskats neatbilst formāta prasībām:\n- "
@@ -277,7 +285,9 @@ def store_context_note(
             # must triage the underlying claim and rewrite the bullet first.
             # HTML comments are exempt: the renderer strips them, and the
             # skeleton's own `<!-- NEEDS_REVIEW IZLAISTAS -->` lives there.
-            if "NEEDS_REVIEW" in re.sub(r"<!--.*?-->", "", content, flags=re.DOTALL):
+            # Object captions inside markers ARE published, so they are not exempt.
+            from src.weekly_page import public_text
+            if "NEEDS_REVIEW" in public_text(content):
                 return _json_error(
                     f"brief contains NEEDS_REVIEW marker — triage the "
                     f"underlying claim and rewrite the bullet before storing "
@@ -308,6 +318,17 @@ def store_context_note(
 
         from src.db import now_lv
         db = get_db()
+        if note_type == "weekly_brief":
+            from src.render.weekly_brief import weekly_object_problems
+            from src.weekly_page import parse_weekly_page
+            page = parse_weekly_page(content)
+            if page and note.topic != f"nedēļas analīze {page.start} līdz {page.end}":
+                db.close()
+                return _json_error(f"virsraksta nedēļa {page.start} līdz {page.end} nesakrīt ar topic «{note.topic}» "
+                                   "(jābūt «nedēļas analīze START līdz END»)")
+            if problems := weekly_object_problems(db, content):
+                db.close()
+                return _json_error("Nedēļas pārskata objekti nav parādāmi: " + "; ".join(problems))
         vb_json = json.dumps(visual_brief, ensure_ascii=False) if visual_brief else None
         expires_str = str(note.expires_at) if note.expires_at else None
 

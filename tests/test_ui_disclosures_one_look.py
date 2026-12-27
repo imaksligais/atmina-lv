@@ -1,6 +1,6 @@
 """Izvēršana: pārlūka trijstūri un gadu taisnstūri nedrīkst atgriezties.
 
-Īstais renderētājs, septiņas lapas (saites.html partiju tabulas poga lieto to pašu bultiņas kārtulu), sintētiska DB (produkcijas DB nelasa).
+Īstais renderētājs, sešas lapas (saites.html partiju tabulas poga lieto to pašu bultiņas kārtulu), sintētiska DB (produkcijas DB nelasa).
 Katrs summary, arī slēptajās profila cilnēs: kopīgs bultiņas paraksts abos
 stāvokļos, nav otra marķiera, 44 px telefonā. Gadi = čipi, ritināma rinda.
 DISCLOSURE_TEST_CSS ļauj pierādīt kļūmi ar veco CSS, nemainot darba koku.
@@ -11,6 +11,7 @@ import functools
 import os
 import shutil
 import threading
+import urllib.parse
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -20,13 +21,13 @@ sync_api = pytest.importorskip("playwright.sync_api")
 REPO = Path(__file__).resolve().parent.parent
 PAGES = (
     "politiki/agnese-krasta.html", "blog/2026-10-22.html", "likumprojekti.html",
-    "about.html", "analizes/kanans-visvanats-nopelni-2023.html",
-    "kontakti.html", "statistika/IBE010.html",
+    "about.html", "analizes/kanans-visvanats-nopelni-2023.html", "analizes/vad-2026.html",
+    "statistika/IBE010.html",
 )
 EXPECTED = {
     "profile-bio-more", "pp-chart-table", "pp-quote", "vad-year-more", "vad-section",
     "brief-row", "lpv1-laws", "classless", "post-more",
-    "claim-card", "post-toc-box", "stat-data-table-wrap",
+    "claim-card", "post-toc-box", "stat-data-table-wrap", "fp-row", "fu-kind",
 }
 
 
@@ -204,3 +205,45 @@ def test_disclosures_and_declaration_years_share_one_look(disclosure_site):
         browser.close()
     print(f"\nPārbaudīti {total} summary stāvokļi")
     assert not bad, "\n".join(sorted(set(bad)))
+
+
+def test_contact_page_starts_with_error_report_and_about_columns_end_together(disclosure_site):
+    """Kājene ved uz «Kontakti» ziņot par kļūdu: poga ir pirmajā ekrānā un vēstule jau iesākta.
+
+    Ķer arī: adresi nogriež 200 % tekstā; «Par mums» sleja beidzas agrāk nekā blakus sleja;
+    atvērtā rindā atbilde aizsedz rindu, un to vairs nevar aizvērt.
+    """
+    with sync_api.sync_playwright() as pw:
+        for size, width in ((16, 390), (32, 390), (16, 1280)):
+            browser = pw.chromium.launch(args=[f"--blink-settings=defaultFontSize={size}"])
+            ctx = browser.new_context(viewport={"width": width, "height": 844}, reduced_motion="reduce")
+            ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(disclosure_site)
+                      else r.abort())
+            page = ctx.new_page()
+            for path in ("kontakti.html", "about.html"):
+                page.goto(f"{disclosure_site}/{path}")
+                wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+                assert wide <= 0, f"{path}, {width} px, {size} px burti: par {wide} px platāka"
+                if path == "kontakti.html" and size == 16:
+                    button = page.get_by_role("link", name="Ziņot par kļūdu")
+                    box = button.bounding_box()
+                    assert box["y"] + box["height"] <= 844, "ziņošanas poga nav pirmajā ekrānā"
+                    href = urllib.parse.unquote(button.get_attribute("href"))
+                    assert href.startswith("mailto:redakcija@atmina.lv?subject=Kļūda atmina.lv&body=")
+                    assert "Saite uz ierakstu:" in href and "Kas nav pareizi:" in href
+            if width == 1280:
+                ends = page.evaluate("""() => [...document.querySelectorAll('.pg-sec.pg-two')]
+                    .filter(e => !e.querySelector('.pg-ledger'))
+                    .map(e => [...e.children].map(c => Math.round(c.getBoundingClientRect().bottom)))""")
+                assert len(ends) == 2 and all(abs(a - b) <= 2 for a, b in ends), ends
+                row = page.locator(".pg-more details").first
+                hint, answer = row.locator(".pg-hint"), row.locator(".pg-answer p")
+                hint.scroll_into_view_if_needed()  # citādi klikšķis ritina un mērījumi nav salīdzināmi
+                spot = hint.bounding_box()
+                hint.click()
+                assert answer.is_visible() and not hint.is_visible()
+                assert abs(answer.bounding_box()["y"] - spot["y"]) <= 6, "atbilde nestājas mājiena vietā"
+                summary = row.locator("summary").bounding_box()
+                page.mouse.click(summary["x"] + summary["width"] - 6, summary["y"] + summary["height"] / 2)
+                assert not row.evaluate("d => d.open"), "atvērtu rindu nevar aizvērt ar bultiņu"
+            browser.close()

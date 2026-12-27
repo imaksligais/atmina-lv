@@ -23,21 +23,13 @@ og:
 
 **Avoti:** Uzņēmumu reģistra (UR) izraksti un atvērtie dati, likumi.lv, Ministru kabineta TAP portāls | **Dati uz:** UR atvērtie dati — 2026. gada 17. oktobris, izraksti lasīti 19. oktobrī
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Ārzemnieks var saņemt termiņuzturēšanās atļauju (TUA), ja iegulda 50 000 € vai 100 000 € Latvijas uzņēmuma pamatkapitālā. Atradām 50 uzņēmumus, kuros vismaz trim cilvēkiem katram pieder tieši tik lielas daļas. Kopā tie ir 410 cilvēki.
-- 165 no viņiem reģistrā norādīta ārvalstu pase. Biežākās pasu valstis: Turcija (33), Ķīna (21), Indija (18) un Vjetnama (11). 16 no 21 Ķīnas pasēm ir vienā 2023. gada uzņēmumu grupā.
-- Pārējiem 245 ir Latvijas personas kods, un viņu valsts izrakstā nav redzama. Taču latviskā formā, kā raksta Latvijas pilsoņu un nepilsoņu vārdus, reģistrā ierakstīti tikai 6 vārdi no 410.
-- Divas trešdaļas investoru (267) reģistrā ierakstītas 2026. gadā.
-- Vairumā uzņēmumu investoriem nav balsstiesību, un lēmumus pieņem organizators. Sešos uzņēmumos investori paši ir valdē vai ir uzņēmuma īpašnieki.
-- Tas nepierāda pārkāpumu: likums šo ceļu paredz, un nav zināms, kurš atļauju saņēma.
-- Divu šādu sabiedrību piemērs — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
-
-</aside>
-
 ## Kas ir 410 investori
+
+<!-- FAKTS: 410 | cilvēki 50 uzņēmumos -->
+
+Ārzemnieks var saņemt termiņuzturēšanās atļauju (TUA), ja iegulda 50 000 € vai 100 000 € Latvijas uzņēmuma pamatkapitālā. Atradām 50 uzņēmumus, kuros vismaz trim cilvēkiem katram pieder tieši tik lielas daļas. Kopā tie ir 410 cilvēki. Tas nepierāda pārkāpumu: likums šo ceļu paredz, un nav zināms, kurš atļauju saņēma.
+
+Pārējiem 245 ir Latvijas personas kods, un viņu valsts izrakstā nav redzama. Taču latviskā formā, kā raksta Latvijas pilsoņu un nepilsoņu vārdus, reģistrā ierakstīti tikai 6 vārdi no 410.
 
 <picture>
 <source media="(max-width: 700px)" srcset="../images/analizes/tua-investoru-valstis-2026-1-kas-ir-mob.png">
@@ -65,6 +57,10 @@ Vairāk norāda vārda forma, lai gan pilsonību tā nepierāda. Latvijas pilso�
 
 ## No kurām valstīm ir pases
 
+<!-- FAKTS: 33 no 165 | ārvalstu pases ir Turcijas -->
+
+165 no 410 investoriem reģistrā norādīta ārvalstu pase. Biežākās pasu valstis: Turcija (33), Ķīna (21), Indija (18) un Vjetnama (11). 16 no 21 Ķīnas pasēm ir vienā 2023. gada uzņēmumu grupā.
+
 <picture>
 <source media="(max-width: 700px)" srcset="../images/analizes/tua-investoru-valstis-2026-2-valstis-mob.png">
 <img src="../images/analizes/tua-investoru-valstis-2026-2-valstis.png" alt="Diagramma: pasu valstis 165 investoriem — Turcija 33, Ķīna 21 (16 no tām vienā uzņēmumu grupā), Indija 18, Vjetnama 11 un citas" loading="lazy">
@@ -87,6 +83,10 @@ Ja skatās tikai 2025. un 2026. gadā ienākušos investorus, kuriem redzama pas
 
 ## Kad investori ierakstīti reģistrā
 
+<!-- FAKTS: 267 no 410 | investori ierakstīti 2026. gadā -->
+
+Divas trešdaļas investoru, 267 no 410, reģistrā ierakstītas 2026. gadā (līdz 17. oktobrim).
+
 <picture>
 <source media="(max-width: 700px)" srcset="../images/analizes/tua-investoru-valstis-2026-3-laiks-mob.png">
 <img src="../images/analizes/tua-investoru-valstis-2026-3-laiks.png" alt="Diagramma: investoru skaits pa pusgadiem 2020.–2026. gadā un likuma izmaiņu datumiem" loading="lazy">
@@ -107,6 +107,10 @@ Saeima 2026. gadā pieņēma jauno Imigrācijas likumu, kas stājās spēkā 15.
 
 ## Divi atšķirīgi modeļi
 
+<!-- FAKTS: 34 no 50 | uzņēmumos balsstiesības ir organizatoram -->
+
+Vairumā uzņēmumu investoriem nav balsstiesību, un lēmumus pieņem organizators. Sešos uzņēmumos investori paši ir valdē vai ir uzņēmuma īpašnieki.
+
 <picture>
 <source media="(max-width: 700px)" srcset="../images/analizes/tua-investoru-valstis-2026-4-divi-modeli-mob.png">
 <img src="../images/analizes/tua-investoru-valstis-2026-4-divi-modeli.png" alt="Diagramma: organizatora modelis (34 uzņēmumi, 316 investori) un īpašnieku un ģimenes uzņēmumi (6 uzņēmumi, 25 investori)" loading="lazy">
@@ -125,7 +129,11 @@ Abi modeļi daļēji pārklājas: divi ģimenes uzņēmumi ir arī starp 34 uzņ
 
 ## Organizatori un «sava» valsts
 
-30 no 50 uzņēmumiem veido 11 grupas: tiem ir kopīgi valdes locekļi, patiesie labuma guvēji, adrese vai savstarpējas daļas. Šajās grupās ir 243 investori. Lielākajās grupās katrā uzņēmumā ir ap 10 investoriem, un nākamie investori ierakstīti jau citā grupas uzņēmumā.
+<!-- FAKTS: 11 | uzņēmumu grupas ar 243 investoriem -->
+
+30 no 50 uzņēmumiem veido 11 grupas: tiem ir kopīgi valdes locekļi, patiesie labuma guvēji, adrese vai savstarpējas daļas. Šajās grupās ir 243 investori.
+
+Lielākajās grupās katrā uzņēmumā ir ap 10 investoriem, un nākamie investori ierakstīti jau citā grupas uzņēmumā.
 
 Tikai dažās grupās pārsvarā ir vienas valsts pases. Grupā ap SIA «Cantab Investment Fund LTD» 16 no 17 pasēm ir Ķīnas; investori ienāca 2023. gadā. Grupā ap SIA «ROTUS» 14 no 19 pasēm ir Turcijas, bet 34 no 53 investoriem valsts nav redzama. Pārējās grupās valstis ir jauktas.
 
@@ -155,10 +163,13 @@ Likums šo ceļu atļauj. Kurš no šiem cilvēkiem atļauju saņēma, publiski 
 - 50 uzņēmumi ir visi ar šādu daļu struktūru UR atvērtajos datos 2026. gada 17. oktobrī, nevis visi uzņēmumi, kuros ārzemnieki iegulda, lai saņemtu uzturēšanās atļauju. Daļa no tiem ir ģimenes uzņēmumi.
 - 21 Ķīnas pase neliecina par tendenci: 16 no tām ir vienā 2023. gada uzņēmumu grupā.
 
-## Labojumi
+## Saistītie raksti
 
-Labojumu pagaidām nav. Papildinājumi:
+- Divu šādu sabiedrību piemērs — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
 
-- 2026\. gada 24. oktobrī pievienota sadaļa «Vienkāršiem vārdiem» un saite uz rakstu «Divas Saeimas pilsonības vienai ģimenei».
-- 2026\. gada 12. novembrī sadaļā «Kas ir 410 investori» pievienots, ka UR akcionāru datu kopa vietnē data.gov.lv vairs nav publiski pieejama, un ziņa par Satversmes tiesas 9. novembra spriedumu. Fakti nav mainīti.
-- 2026\. gada 26. novembrī sadaļā «Kas ir 410 investori» pievienota LSM ziņa, ka pēc Satversmes tiesas sprieduma piekļuvi akcionāru vārdiem slēguši Uzņēmumu reģistrs un privātie servisa nodrošinātāji.
+## Labojumi un papildinājumi
+
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-11-26 | papildināts | Sadaļā «Kas ir 410 investori» pievienota LSM ziņa, ka pēc Satversmes tiesas sprieduma piekļuvi akcionāru vārdiem slēguši Uzņēmumu reģistrs un privātie servisa nodrošinātāji.
+- 2026-11-12 | papildināts | Sadaļā «Kas ir 410 investori» pievienots, ka UR akcionāru datu kopa vietnē data.gov.lv vairs nav publiski pieejama, un ziņa par Satversmes tiesas 9. novembra spriedumu. Fakti nav mainīti.
+- 2026-10-24 | saites | Pievienota sadaļa «Vienkāršiem vārdiem» un saite uz rakstu «Divas Saeimas pilsonības vienai ģimenei».

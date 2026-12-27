@@ -10,7 +10,7 @@ image_light: "vad-izmeklesana-2026-light.png"
 
 # VID deklarāciju izmeklēšana: kas atklājas 60 amatpersonu pašu deklarācijās
 
-**Datu avots:** [www6.vid.gov.lv/VAD](https://www6.vid.gov.lv/VAD) | **Izlasīts:** aptuveni 60 personas, ~700 deklarāciju lapas | **Atjaunots:** 2026-11-26
+**Datu avots:** [www6.vid.gov.lv/VAD](https://www6.vid.gov.lv/VAD) | **Izlasīts:** aptuveni 60 personas, ~700 deklarāciju lapas | **Atjaunots:** 2026-12-27
 
 ---
 
@@ -38,7 +38,7 @@ Publiskais konteksts: šo pašu lietu 2016. gadā atklāja LTV raidījums "De fa
 
 ### [Jūlija Stepaņenko](/politiki/julija-stepanenko.html) — 15. Saeimas deputāte («Suverēnā vara»), b. Rīgas domes deputāte
 
-Deklarācijās: **239 598 € dāvinājums (2022) un 180 000 € dzīvoklis (2024) — abi no tēva Sergeja Fedotova, kopā 419 598,05 €**; kā Rīgas domes deputāte izdeva vairāk nekā 1 milj. € aizdevumus.
+Deklarācijās: **239 598 € dāvinājums (2022) un 180 000 € dzīvoklis (2024) — abi no tēva, kopā 419 598,05 €**; kā Rīgas domes deputāte izdeva vairāk nekā 1 milj. € aizdevumus.
 
 Publiskais konteksts: tēvs dzīvo Krievijā; medijos ziņotā summa sakrīt ar deklarāciju datiem līdz eiro. 2026. gada 16. septembrī KNAB sāka informācijas izvērtēšanu; tieslietu ministrs Edvards Smiltēns vērsies arī VDD, SAB un FID. Avots: [LSM, 2026-09-16](https://www.lsm.lv/raksts/zinas/latvija/16.09.2026-knab-vertes-informaciju-par-stepanenko-teva-apjomigajiem-naudas-davinajumiem-meitai.a663492/). 2026. gada 16. oktobrī LETA ziņoja, ka KNAB informāciju par dāvinājumiem vērtē resoriskajā pārbaudē ([LETA/jauns.lv, 2026-10-16](https://jauns.lv/raksts/zinas/733619-knab-sacis-resorisko-parbaudi-par-krievijas-armijas-atbalstitaja-naudas-davinajumiem-stepanenko)).
 
@@ -60,15 +60,14 @@ Deklarācijās: **~1,8 milj. € deklarēti ienākumi pret ~280 000 € VP algā
 
 ## 3. Interešu konfliktu signāli
 
-Atsevišķa kategorija: gadījumi, kad deklarācijās viens cilvēks figurē **abās attiecību pusēs** — valsts amats un regulētās/uzraugamās nozares nauda. Tas nav pārkāpuma konstatējums, bet strukturāls signāls, kuram publiskajā telpā vajadzētu būt redzamam.
+Atsevišķa kategorija: gadījumi, kad deklarācijās vienam cilvēkam redzams gan valsts amats, gan nauda no uzņēmuma vai nozares, kas saistīta ar šo, agrāku vai vēlāku amatu, vai cits algots darbs. **Amats un maksājums ne vienmēr sakrita laikā**, tāpēc pie katra gadījuma norādīti gadi. Tas nav pārkāpuma konstatējums.
 
-- **Ilze Silamiķele** — ZM Meža nozares stratēģijas un atbalsta nodaļas vadītāja vietniece. ~66 000 € alga no Latvijas Meža īpašnieku biedrības (~42 000, 2016.–2019., arī valdes locekle) un kooperatīva MPKS "L.V.Mežs" (~24 000) — mežpolitikas ierēdne, kas paralēli saņem algu no regulētās nozares lobija.
+- **Ilze Silamiķele** — ZM Meža nozares stratēģijas un atbalsta nodaļas vadītāja vietniece. Ienākumi no Latvijas Meža īpašnieku biedrības (~41 700 €, 2016.–2020.; 2016.–2019. gadā projekta vadītāja) un kooperatīva MPKS "L.V.Mežs" (~23 600 €, 2014. un 2016.–2019., 2016.–2018. gadā arī valdes locekle). Lielākā daļa, ~53 700 €, attiecas uz 2016.–2018. gadu, kad ministrijas algas viņas deklarācijās nav: no ministrijas viņa aizgāja 2015. gada augustā un atgriezās 2019. gadā. Gados, kad viņai bija ministrijas alga, no abām organizācijām kopā saņemti ~11 600 € (2014., 2019. un 2020. gads). Cik no 2019. gada summas saņemts pirms atgriešanās, deklarācija nerāda. Par 2024. gadu viņa norādījusi arī biedrības valdes locekles amatu; ienākumu no tās tajā gadā nav.
 - **Ģirts Krūmiņš** — ZM valsts sekretārs (atstādināts kopš 2026. gada maija). Sava SIA "Ģirts un Partneri"; apmaksāts LBTU padomes loceklis (universitāte ZM pakļautībā); 2025. gadā valsts kapitāldaļu pārstāvis LVM un Altum; ~41 000 € izdoti aizdevumi nemainīgi 2014.–2025.
-- **Pēters Putniņš** — b. LVM valdes priekšsēdētājs, b. FKTK priekšsēdētājs. Apmaksāts privāta finteh uzņēmuma (DECTA) valdes loceklis, vadot valsts mežu gigantu; ~1,3 milj. € atdāvināts divās viļņos (2017. un 2022.).
-- **Sandris Gaugers** — brigādes ģenerālis, Sauszemes spēku Mehanizētās kājnieku brigādes komandieris 2018.–2023. gadā, vēlāk NATO daudznacionālās divīzijas «Ziemeļi» komandiera vietnieks. Drošības firmas SIA "Snobs.lv" īpašnieks un valdes loceklis 2011.–2018. — armijas dienesta laikā; ASV īpašums Virginia Beach deklarēts "lietošanā".
-- **Juris Staļģevics** — VP Rīgas reģiona pārvaldes priekšnieks. 2010.–2016. otra alga kā apsargs naftas caurules operatoram SIA "LatRosTrans" (~87 000 €), esot dienestā.
-- **Sandijs Vectēvs** — KNAB priekšnieka vietnieks. AML konsultāciju honorāri privātklientiem (~35 000 €, lielākoties jau KNAB laikā); 8 000 € honorārs no komercbankas 2025. gadā; deklarēti 0,15 BTC.
-- **Santa Purgaile** — Latvijas Bankas prezidenta vietniece (kopš 2023. gada), b. Finanšu un kapitāla tirgus komisijas priekšsēdētāja. 308 600 € alga no Citadele bankas pirms kļūšanas par sektora uzraugu — deklarēts "grozāmo durvju" paraugs.
+- **Pēters Putniņš** — b. LVM valdes priekšsēdētājs, b. FKTK priekšsēdētājs. Kļūstot par LVM vadītāju 2022. gada jūlijā, deklarēja arī valdes locekļa amatu privātā finteh uzņēmumā DECTA; par 2022. gadu no tā saņēmis 4 734 €. No 2023. gada šī amata un ienākumu deklarācijās nav. ~1,3 milj. € atdāvināts divās viļņos (2017. un 2022.).
+- **Juris Staļģevics** — VP Rīgas reģiona pārvaldes priekšnieks. 2010.–2016. gadā, būdams policijas Zemgales reģiona pārvaldes priekšnieka vietnieks un vēlāk tās Kriminālpolicijas biroja priekšnieks, saņēma otru algu kā apsargs naftas caurules operatoram SIA "LatRosTrans" (~87 000 €).
+- **Sandijs Vectēvs** — KNAB priekšnieka vietnieks. Birojā strādā kopš 2024. gada oktobra. Deklarē autoratlīdzības un honorārus, darbu nosaucot par apmācībām un pedagoģisko darbu: ~27 000 € no SIA "Compliance Baltic" (nozare — izglītība; 2019., 2024. un 2025. gads) un 8 000 € no komercbankas 2025. gadā; tajā gadā vēl 7 400 € no trim citiem uzņēmumiem. 2019. gadā viņš bija Finanšu izlūkošanas dienesta priekšnieka vietnieks. No SIA "Compliance Baltic" un bankas KNAB laikā noteikti saņemti 2025. gada ~22 000 €; 2024. gada 12 066 € deklarācija pa mēnešiem nesadala. Par kādām tēmām bija apmācības, deklarācijas nerāda. Deklarēti 0,15 BTC.
+- **Santa Purgaile** — Latvijas Bankas prezidenta vietniece (kopš 2023. gada), b. Finanšu un kapitāla tirgus komisijas priekšsēdētāja. Uz sektora uzraudzes amatu 2019. gada oktobrī pārgāja no bankas Citadele valdes ([LSM](https://www.lsm.lv/raksts/zinas/ekonomika/saeimas-komisija-atbalsta-purgaili-fktk-vaditajas-amata.a335937/)). Deklarācijās redzami bankas ienākumi tikai par laiku no 2012. gada līdz 2015. gada aprīlim: ~308 500 €, no tiem alga ~288 400 €. Par laiku no 2015. gada aprīļa līdz iecelšanai deklarāciju nav.
 
 **Kokrūpnieku lietas konteksts.** Trīs no šīs sadaļas personām — **Silamiķele, Krūmiņš un Putniņš** — 2026. gada maijā ir starp desmit personām, kurām piemērots statuss "persona, pret kuru uzsākts kriminālprocess" tā dēvētajā kokrūpnieku lietā (izmeklēšana par ~50 milj. € zaudējumiem valstij saistībā ar atbalstu kokrūpniekiem; Valsts kontroles revīzija secinājusi, ka krīzes nozarē nebija un atbalsts sasniedzis konkrētus uzņēmumus). Tas nozīmē, ka viņu deklarāciju signālus lasītājs var izvērtēt arī šī aktīvā procesa kontekstā — bet paši par sevi deklarāciju ieraksti nav lietas pierādījumi. Avoti: [LSM, 2026-05-14](https://www.lsm.lv/raksts/zinas/latvija/14.05.2026-kokrupnieku-lieta-10-personas-pret-kuram-sakts-kriminalprocess.a647143/) · [Apollo](https://www.apollo.lv/8477146/neka-personiga-krumins-atzist-kludu-kokrupnieku-atbalsta-lieta-krauze-spiedienu-noliedz).
 
@@ -76,17 +75,16 @@ Atsevišķa kategorija: gadījumi, kad deklarācijās viens cilvēks figurē **a
 
 ## 4. "Toca paraugs": valsts amats plus bizness tajā pašā nozarē
 
-Toca gadījumā svarīgākais nav summas, bet vienkārša shēma: cilvēks saņem algu no valsts dienesta un **tajā pašā laikā** pieder, vada vai strādā kompānijās, kas pelna tajā pašā vai blakus nozarē. Policists, kuram pieder drošības firma. Meža ierēdnis, kas sēž meža īpašnieku biedrības valdē. Korupcijas uzraugs, kas privāti konsultē klientus par naudas atmazgāšanas novēršanu.
+Toca gadījumā svarīgākais nav summas, bet vienkārša shēma: cilvēks saņem algu no valsts dienesta un **tajā pašā laikā** pieder, vada vai strādā kompānijās, kas pelna tajā pašā vai blakus nozarē. Piemēram, policists, kuram pieder drošības firma.
 
-Pārbaudē šī shēma atkārtojās:
+Amats un cits darbs vai uzņēmums laikā pārklājās arī šajos gadījumos:
 
 - **Tocs pats:** VP inspektors — blakus drošības firmu direktors, valdes priekšsēdētājs un šķīrējtiesnesis.
-- **Gaugers:** karjeras virsnieks — drošības SIA īpašnieks un valdes loceklis.
-- **Staļģevics:** policijas pārvaldes priekšnieks — apsargs privātā naftas caurules uzņēmumā.
-- **Silamiķele:** meža politikas ierēdne — meža īpašnieku biedrības valdes locekle un algota darbiniece.
-- **Vectēvs:** KNAB priekšnieka vietnieks — AML konsultants privātklientiem.
+- **Staļģevics:** policijas reģiona pārvaldes priekšnieka vietnieks, vēlāk kriminālpolicijas biroja priekšnieks — apsargs privātā naftas caurules uzņēmumā (2010.–2016.).
+- **Silamiķele:** meža politikas ierēdne — 2019. un 2020. gadā arī ienākumi no meža īpašnieku biedrības un kooperatīva, kopā ~8 400 €. Daļa no tiem var būt saņemta pirms atgriešanās ministrijā.
+- **Vectēvs:** KNAB priekšnieka vietnieks — apmaksātas apmācības uzņēmumiem un bankai. Vai tās skāra KNAB darba jomu, deklarācijas nerāda.
 
-Blakusdarbs pats par sevi nav problēma — deklarēta privātprakse vai otrs darbs ārpus amata lauka ir parasts. Signāls rodas tikai tad, kad privātais darbs ir tajā pašā lauks, ko cilvēks amatā uzrauga, regulē vai par ko izlemj.
+Blakusdarbs pats par sevi nav problēma — deklarēta privātprakse vai otrs darbs ārpus amata lauka ir parasts. Signāls rodas tikai tad, kad privātais darbs ir tajā pašā laukā, ko cilvēks amatā uzrauga, regulē vai par ko izlemj.
 
 ---
 
@@ -101,7 +99,6 @@ Blakusdarbs pats par sevi nav problēma — deklarēta privātprakse vai otrs da
 - **Mārtiņš Kazāks** (LB prezidents): 146 000 € "pensijas" ienākumi amatā esot — iespējama pensiju kapitāla izmaksa, bet formulējums deklarācijā ir "pensija".
 - **Jānis Vītoliņš** (Ventspils mērs): trīskārša alga (dome + osta + augstskola) plus pensija vienlaikus, ~150 000 €/gadā — legāli, bet ilustratīvi.
 - **Aivars Keišs** (Augstākās tiesas senators): ~300 000 € kokmateriālu pārdošanas līdzās tiesneša algai.
-- **Ieva Jaunzeme** (b. VID ģenerāldirektore): VID maksājusi algu arī 2020.–2024. pēc atlaišanas — ~274 000 € piecos gados; 2020.–2023. gada deklarācijās amats joprojām «Ģenerāldirektors».
 - **Viesturs Burkāns** (b. Kontroles dienesta — tagadējā Finanšu izlūkošanas dienesta — vadītājs, 1998–2018): pēdējā (amata beigšana 2018) deklarācijā uzkrājumi 137 510 € pie ~619 tūkst. € karjeras ienākumiem.
 - **Leons Bemhens** (b. "Rīgas satiksme" vadītājs): ~1,06 milj. € karjeras ienākumi, pēdējā (amata beigšana 2018) deklarācijā uzkrājumi ~17 tūkst. € — deklarācijās sarkanā karoga nav. 2018. gada decembrī KNAB viņu aizturēja kriminālprocesā par trim "Rīgas satiksmes" iepirkumiem; avoti: [LSM, 2018](https://eng.lsm.lv/article/society/crime/former-head-of-rigas-satiksme-detained-as-graft-probe-gathers-momentum.a303029/) · [TVNET, 2018](https://www.tvnet.lv/6478004/tiesa-bemhenam-piemero-apcietinajumu).
 - **Vadims Baraņņiks** (b. VP Rīgas reģiona pārvaldes priekšnieks, 2009.–2020. gadā Rīgas domes deputāts): 13 deklarācijas par deputāta periodu 2009.–2020., ~591 000 € ienākumi — tai skaitā ~44 500 € no uzņēmēja Vjačeslava Stepaņenko.
@@ -155,9 +152,14 @@ Viss šīs lapas saturs ir šādi verificējams. Tas, iespējams, ir interesant�
 
 ---
 
-*Publicēts: 2026-09-19. Papildināts: 2026-10-20 (Toca sadaļa — Uzņēmumu reģistra ieraksts), 2026-11-26 (labojumi, sk. zemāk). Datu kopa: ~60 amatpersonas, ~700 deklarāciju lapas no [VID VAD](https://www6.vid.gov.lv/VAD). Saistītā analīze: [VID amatpersonu deklarāciju statistika](vad-2026.html). Metodoloģija: homonīmu šķelšana pārbaudīta ar LLM "tā pati persona?" krustpārbaudi; skaitļi attīrīti no atkārtojumiem; parādsaistības saglabātas, bet bez kreditoru vārdiem (skat. § 8).*
+*Publicēts: 2026-09-19. Papildināts: 2026-10-20 (Toca sadaļa — Uzņēmumu reģistra ieraksts), 2026-11-26 un 2026-12-27 (labojumi, sk. zemāk). Datu kopa: ~60 amatpersonas, ~700 deklarāciju lapas no [VID VAD](https://www6.vid.gov.lv/VAD). Saistītā analīze: [VID amatpersonu deklarāciju statistika](vad-2026.html). Metodoloģija: homonīmu šķelšana pārbaudīta ar LLM "tā pati persona?" krustpārbaudi; skaitļi attīrīti no atkārtojumiem; parādsaistības saglabātas, bet bez kreditoru vārdiem (skat. § 8).*
 
 ## Labojumi
 
 - 2026\. gada 26. novembrī labots: Jūlijas Stepaņenko dzīvokļa dāvinājuma gads ir 2024., ne 2023. Viņas deklarācijā par laiku no 2023. gada 1. novembra līdz 2024. gada 31. oktobrim rakstīts: «2024.gada 12.janvārī saņēmu dāvinājumā dzīvokli Rīgā no sava tēva». Summa nav mainīta.
 - 2026\. gada 26. novembrī labots: par Armandu Ruku rakstījām, ka pret viņu «notiek» dienesta pārbaude. Iekšlietu ministrijas komisijas pārbaude pabeigta oktobrī, un pēc ministrijas teiktā LETA tā nebija vērsta pret Ruku. Pievienota arī ziņa par KNAB resorisko pārbaudi Stepaņenko gadījumā un viņas pašreizējais amats.
+- 2026\. gada 27. decembrī atsaukts ieraksts par Ievu Jaunzemi 5. sadaļā. Rakstījām, ka VID viņai maksāja algu «arī 2020.–2024. pēc atlaišanas». Tas nav pareizi: viņa bija VID ģenerāldirektore līdz 2024. gada 12. februārim, kad beidzās amata termiņš ([LSM](https://www.lsm.lv/raksts/zinas/ekonomika/08.08.2023-jaunzeme-12-februari-atstas-vid-vaditajas-amatu.a519339/)). Deklarētā alga ir par darbu šajā amatā.
+- 2026\. gada 27. decembrī atsaukts ieraksts par Sandri Gaugeru 3. un 4. sadaļā. Rakstījām, ka viņam piederēja drošības firma. Tas nav pareizi: SIA «Snobs.lv» reģistros norādītā nozare ir medicīnas preču un apģērbu mazumtirdzniecība, un uzņēmums 2019. gadā likvidēts ([Lursoft](https://company.lursoft.lv/snobs-lv/40103366893)). Saistību ar viņa dienestu deklarācijas nerāda.
+- 2026\. gada 27. decembrī labots, vai amats un nauda sakrita laikā. Silamiķele lielāko daļu nozares ienākumu saņēma gados, kad ministrijas algas viņai nebija, un 2016.–2019. gadā bija meža īpašnieku biedrības projekta vadītāja, ne valdes locekle. Purgailei ~308 500 € ir visi deklarētie ienākumi no bankas par 2012.–2015. gadu, ne tikai alga. Putniņam DECTA amats deklarēts tikai 2022. gadā. Staļģevics tajā laikā strādāja Zemgales, ne Rīgas reģiona pārvaldē.
+- 2026\. gada 27. decembrī labots: Sandija Vectēva ienākumus nosaucām par konsultācijām privātklientiem. Viņa deklarācijās tie ir honorāri un autoratlīdzības par apmācībām un pedagoģisko darbu.
+- 2026\. gada 27. decembrī izņemts deklarētājas radinieka vārds. VID deklarācijās norādīto ģimenes locekļu vārdus nepublicējam.

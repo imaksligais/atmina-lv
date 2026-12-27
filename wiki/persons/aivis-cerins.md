@@ -7,7 +7,7 @@ relationship_type: tracked
 positions: 109
 votes: 0
 contradictions: 0
-mentioned_in: 1237
+mentioned_in: 1239
 last_active: 2026-12-24
 top_topics:
 - Imigrācija
@@ -19,6 +19,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/imigracija|Imigrācija]] (25%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (9%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (9%)
-- **30d:** 28 claims, 1.0× bāzes līnija
+- **30d:** 26 claims, 0.9× bāzes līnija
 - **Spriedzes:** [[persons/janis-dombrava|Jānis Dombrava]] (4 atbalsti), [[persons/andris-kulbergs|Andris Kulbergs]] (2 atbalsti), [[persons/baiba-braze|Baiba Braže]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

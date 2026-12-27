@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/izglitiba|Izglītība]] (12%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (12%), [[topics/sociala-politika|Sociālā politika]] (12%)
-- **30d:** 4 claims, 1.0× bāzes līnija
+- **30d:** 3 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/janis-dombrava|Jānis Dombrava]] (1 spriedze), [[persons/edvards-smiltens|Edvards Smiltēns]] (1 atbalsts)
 <!-- /SYNC-AUTO -->

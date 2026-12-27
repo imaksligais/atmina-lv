@@ -251,7 +251,7 @@ def test_skeleton_lists_candidates_and_defuses_comment_close(tmp_path):
     db.execute("UPDATE claims SET topic = 'Tēma --> x'")
     db.commit()
     path = db.execute("PRAGMA database_list").fetchone()[2]
-    md = generate_weekly_brief(path, week_start=WEEK, chart_dir=str(tmp_path / "c"))
+    md = generate_weekly_brief(path, week_start=WEEK)
     start = md.index("<!-- STORY_CANDIDATES (")
     block = md[start:md.index("\n-->", start)]
     assert "[topic_surge] Tēma —> x: 8 pozīcijas" in block
@@ -262,6 +262,6 @@ def test_skeleton_of_empty_week(tmp_path):
     from src.briefs import generate_weekly_brief
     db = _db(tmp_path)
     path = db.execute("PRAGMA database_list").fetchone()[2]
-    md = generate_weekly_brief(path, week_start=WEEK, chart_dir=str(tmp_path / "c"))
+    md = generate_weekly_brief(path, week_start=WEEK)
     assert "<!-- STORY_CANDIDATES (0)" in md and "- kandidātu nav" in md
-    assert "## Nedēļa skaitļos" in md
+    assert "## Visvairāk runāja" in md

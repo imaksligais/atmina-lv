@@ -21,29 +21,6 @@ og:
 
 **Avoti:** Saeima, Uzņēmumu reģistrs (UR), VID, LSM, Zenodo, DataCite, zinātnisko publikāciju katalogi, SEBI, SEC, Bombejas Augstā tiesa, Moneylife, KNAB, PMLP | **Dati uz:** 2026. gada 16. oktobri (zinātniskais profils — 17. un 25. oktobri, Indijas dokumenti — 18. un 25. oktobri un 22. decembri, reakcijas, Saeimas sēde, komisijas sēdes, SEC — 21. oktobra ziņojums, UR — 24. oktobri, KNAB — 8. aprīli; komisijas lietas materiāli un 14. oktobra stenogramma, KNAB un PMLP pārbaudes — 30. oktobri; publikāciju ieraksti, žurnālu lapas un ziņas — 8. novembri; Zoar darījuma noslēgšana, jaunie Zenodo ieraksti un Kūtra teiktais par publikāciju sarakstu — 20. novembri; brīdinājumi kritiķiem un ģimenes paziņojumi — 24. novembri; policijas pārbaude, «Ir» ziņa par atļaujām un komisijas vadība — 26. novembri; LZA pilnsapulces balsojums — 27. novembri; Juridiskās komisijas protokols par publikāciju sarakstu — 1. decembri)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Saeima 2023. gadā ar likumu atzina par Latvijas pilsoni Indijas uzņēmēju Kananu Višvanatu (91 par, neviens pret). 2026. gadā tāpat pilsonību saņēma viņa sieva Divja Kanana Višvanata (69 par, 6 pret, 8 atturējās).
-- Abas reizes pilsonību atbalstīja Latvijas Zinātņu akadēmijas (LZA) vadība.
-- Indijas vērtspapīru tirgus uzraugs SEBI 2019. gadā secināja, ka no naudas, ko akciju emisijā piesaistīja uzņēmums, kura rīkotājdirektors bija Kanans Višvanats, «vismaz 69,27 kroras» rūpiju piesavinātas vai novirzītas citiem mērķiem. Uz trim gadiem viņam aizliedza darboties vērtspapīru tirgū. Tas ir regulatora lēmums, nevis tiesas spriedums krimināllietā.
-- Saeimas un LZA dokumentos par Kanana Višvanata pilsonību un goda doktora grādu Indijas lietas nav minētas.
-- Uzņēmums, kurā Kanans Višvanats ir kontrolējošais akcionārs, 2026. gada ziņojumā ASV vērtspapīru uzraugam SEC pats raksta, ka Indijā ar viņa agrāko uzņēmējdarbību saistītas civillietas un krimināllietas joprojām turpinās. Kādas tās ir, ziņojumā nav teikts.
-- Trīs rakstus, kas 17. oktobrī bija minēti sievas mājaslapā, publikāciju katalogos neatradām. Vēlāk viņa norādīja uz desmit citiem darbiem. Vismaz četri no tiem, datēti ar 2018. gadu, 2025. gadā bija publicēti ar vienu citu autoru; 2026. gada oktobrī Divja Višvanata pievienota kā pirmā autore. 19. oktobra vakarā vecajos ierakstos autora vārdu aizstāja ar «Author». Višvanata saka, ka diplomu autentiskumu apliecinājušas iestādes (sk. «Zinātniskais profils»).
-- No 29. oktobra līdz 8. novembrim žurnālu izdevējs Zenodo ievietoja 66 Kanana Višvanata rakstus ar līdzautoru no Zambijas un 49 Divjas Višvanatas rakstus. Raksti datēti ar 2020.–2026. gadu. Rakstā, kas datēts ar 2024. gadu, minēta 2026. gada augustā iznākusi programmatūras versija (sk. «Kanana Višvanata raksti»).
-- SIA «Dr.Vishys», kuras vienīgais dalībnieks ir Kanans Višvanats, neto apgrozījums no 2020. līdz 2025. gadam katru gadu ir 0 €.
-- AS «GTECH» un AS «LIGHTS» akcionāriem kopā ir 21 akciju pakete bez balsstiesībām, katras nominālvērtība ir 50 000 €. Ar šādu summu ārzemnieks var pretendēt uz uzturēšanās atļauju. Mēs neapgalvojam, ka kāds būtu pārkāpis likumu (sk. «Ko mēs neapgalvojam»).
-- 22\. oktobrī Saeima pieņēma likumu, ar kuru atceļ 15. oktobra likumu par Divjas Kananas Višvanatas pilsonību (68 par, 10 pret, 1 atturas; sk. «Pēc publikācijas»).
-- Ko 2023. gada likumprojekta pamatojumā teica par Kanana Višvanata nopelniem un ko rāda reģistri — atsevišķā rakstā [Par ko pilsonība? Septiņi apgalvojumi Saeimai](/analizes/kanans-visvanats-nopelni-2023.html).
-- Kas sagatavoja ziņas LZA ieteikumam Divjas Kananas Višvanatas pilsonībai — [atsevišķā rakstā](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html); portāls euresidencies.com un 50 000 € ieguldījumi — [S-Baltic rakstā](/analizes/s-baltic-uzturesanas-atlaujas-2026.html).
-- Visas saites vienā skatā — [Izpētes tāfele](/analizes/saites-visvanati-2026.html)
-- Kā Saeima piešķir pilsonību ar atsevišķu likumu — visi 11 gadījumi 14. Saeimā, balsojumi un vēsture: [Pilsonība ar Saeimas balsojumu](/analizes/pilsoniba-ar-likumu-14-saeima.html)
-
-</aside>
-
-![Shēma: divi Saeimas balsojumi par pilsonību, AS «GTECH» un AS «LIGHTS» akcionāri, SIA «Dr.Vishys», SIA «China Times EU» un Salaspils, Miera iela 34](../images/analizes/visvanati-pilsoniba-2026.png)
-
 ## Laika līnija
 
 <ul class="tl-legend" aria-label="Apzīmējumi">
@@ -54,14 +31,14 @@ og:
 <ol class="post-timeline">
 <li class="tl-in"><span class="tl-date"><time datetime="2011">2011</time></span><span class="tl-tag">Indija</span><span class="tl-text">Aanjaneya Lifecare, laižot akcijas biržā, piesaista 117 kroras rūpiju. <a class="tl-src" href="https://www.sebi.gov.in/sebi_data/attachdocs/sep-2019/1568376154503.pdf">SEBI</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2017">2017</time></span><span class="tl-tag">Indija</span><span class="tl-text">SEBI uzliek Kananam Višvanatam divus mazākus naudas sodus. <a class="tl-src" href="https://www.sebi.gov.in/sebi_data/attachdocs/apr-2017/1492515076723.pdf">SEBI 1</a> <a class="tl-src" href="https://www.sebi.gov.in/sebi_data/attachdocs/oct-2017/1509116706762.pdf">SEBI 2</a></span></li>
-<li class="tl-in"><span class="tl-date"><time datetime="2019-09-13">2019. gada 13. septembris</time></span><span class="tl-tag">Indija</span><span class="tl-text">SEBI rīkojums: «vismaz 69,27 kroras» piesavinātas vai novirzītas; trīs gadu aizliegums darboties vērtspapīru tirgū. <a class="tl-src" href="https://www.sebi.gov.in/sebi_data/attachdocs/sep-2019/1568376154503.pdf">SEBI</a></span></li>
+<li class="tl-in tl-key"><span class="tl-date"><time datetime="2019-09-13">2019. gada 13. septembris</time></span><span class="tl-tag">Indija</span><span class="tl-text">SEBI rīkojums: «vismaz 69,27 kroras» piesavinātas vai novirzītas; trīs gadu aizliegums darboties vērtspapīru tirgū. <a class="tl-src" href="https://www.sebi.gov.in/sebi_data/attachdocs/sep-2019/1568376154503.pdf">SEBI</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2022-09">2022. gada septembris</time></span><span class="tl-tag">Indija</span><span class="tl-text">Aizliegums beidzas. <a class="tl-src" href="https://www.sebi.gov.in/sebi_data/attachdocs/sep-2019/1568376154503.pdf">SEBI</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2022">2022</time></span><span class="tl-tag">Latvija</span><span class="tl-text">LZA piešķir Kananam Višvanatam goda doktora grādu un publicē viņa CV. <a class="tl-src" href="https://www.lza.lv/images/LZA_CV_godadoktori/Resume_of_Promoter_Dr_Kannan_Vishwanatth_2022.pdf">LZA CV</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2023-04-20">2023. gada 20. aprīlis</time></span><span class="tl-tag">Indija</span><span class="tl-text">Bombejas Augstā tiesa atļauj braukt uz Londonu un Rīgu no 24. aprīļa līdz 5. jūnijam. <a class="tl-src" href="https://www.latestlaws.com/judgements/bombay-high-court/2023/april/2023-latest-caselaw-3968-bom">tiesa</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2023-06-09">2023. gada 9. jūnijs</time></span><span class="tl-tag">Indija</span><span class="tl-text">Tiesa atļauj braukt uz Honkongu, Rīgu un Dubaiju no 12. jūnija līdz 20. jūlijam. <a class="tl-src" href="https://www.latestlaws.com/judgements/bombay-high-court/2023/june/2023-latest-caselaw-5395-bom">tiesa</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2023-08-24">2023. gada 24. augusts</time></span><span class="tl-tag">Indija</span><span class="tl-text">Tiesa atļauj braukt uz Rīgu no 4. līdz 24. septembrim un vēl uz četrām vietām. <a class="tl-src" href="https://indiankanoon.org/doc/171753625/">tiesa</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2023-09-06">2023. gada 6. septembris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Komisijas slēgtā sēde — vienīgā pirms 7. septembra vēstules, ar kuru komisija iesniedz likumprojektu par Kanana Višvanata pilsonību; darba kārtībā lieta nav nosaukta, protokols un ieraksts nav publiskoti. <a class="tl-src" href="https://titania.saeima.lv/livs/saeimasnotikumi.nsf/0/612666138BBAE3DFC2258A1D00328CA7?OpenDocument">Saeima</a></span></li>
-<li class="tl-lv"><span class="tl-date"><time datetime="2023-09-14">2023. gada 14. septembris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeima atzīst Kananu Višvanatu par Latvijas pilsoni: 91 par, neviens pret. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/0D5B9A29EA09C0E6C2258A2B000AFD55?OpenDocument">balsojums</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2023-09-14">2023. gada 14. septembris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeima atzīst Kananu Višvanatu par Latvijas pilsoni: 91 par, neviens pret. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/0D5B9A29EA09C0E6C2258A2B000AFD55?OpenDocument">balsojums</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2023-12-06">2023. gada 6. decembris</time></span><span class="tl-tag">Indija</span><span class="tl-text">Tiesa atļauj braukt uz Rīgu no 15. decembra līdz 4. janvārim un vēl uz trim vietām. <a class="tl-src" href="https://indiankanoon.org/doc/35154799/">tiesa</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2024-08">2024. gada augusts</time></span><span class="tl-tag">Latvija</span><span class="tl-text">SIA «CREATURA Scientific Consulting» pārdēvēta par «China Times EU»; reģistrēti tāda paša nosaukuma masu informācijas līdzeklis un biedrība «Latvijas-Ķīnas draudzības asociācija». <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/tiesibu-subjektu-vesturiskie-nosaukumi">UR</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2024-10">2024. gada oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Kanans Višvanats — SIA «Dr.Vishys» vienīgais dalībnieks. Divja Kanana Višvanata tur kopš 2024. gada vada mākslīgā intelekta laboratoriju. <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/members">UR</a> <a class="tl-src" href="https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf">1587/Lp14</a></span></li>
@@ -70,17 +47,21 @@ og:
 <li class="tl-lv"><span class="tl-date"><time datetime="2025-11-20">2025. gada 20. novembris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Salaspilī, Miera ielā 34, reģistrēta SIA «MIERA RESIDENCE 34». <a class="tl-src" href="https://data.gov.lv/dati/lv/dataset/uz">UR</a></span></li>
 <li class="tl-in"><span class="tl-date"><time datetime="2026-10">2026. gada oktobris</time></span><span class="tl-tag">ASV</span><span class="tl-text">Ziņojumā ASV uzraugam SEC uzņēmums raksta, ka Indijā turpinās ar Kanana Višvanata agrāko uzņēmējdarbību saistītas civillietas un krimināllietas. <a class="tl-src" href="https://www.sec.gov/Archives/edgar/data/2078148/000149315226045654/formf-4a.htm">SEC</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-10-14">2026. gada 14. oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeimas komisija slēgtā sēdē izskata Divjas Kananas Višvanatas pilsonību. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/saeimalivs_lmp.nsf/webSasaiste?OpenView&amp;restricttocategory=1144/Lm14">Saeima</a></span></li>
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-10-15">2026. gada 15. oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Pilsonību saņem Divja Kanana Višvanata: 69 par, 6 pret, 8 atturas. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/8753D4C5C8D1BCD0C2258E92000AFDAE?OpenDocument">balsojums</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-10-15">2026. gada 15. oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeima pieņem likumu par Divjas Kananas Višvanatas atzīšanu par Latvijas pilsoni: 69 par, 6 pret, 8 atturas. <a class="tl-src" href="https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/8753D4C5C8D1BCD0C2258E92000AFDAE?OpenDocument">balsojums</a></span></li>
 <li class="tl-lv"><span class="tl-date"><time datetime="2026-10-19">2026. gada 19. oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeimas komisija un Valsts policija apstiprina, ka saņēmušas iesniegumus par šo pilsonību. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/19.10.2026-saeima-vertes-indijas-pilsonei-visvanatai-pieskirtas-pilsonibas-pamatotibu.a668227/">LSM</a></span></li>
-<li class="tl-lv"><span class="tl-date"><time datetime="2026-10-22">2026. gada 22. oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeima pieņem likumu, ar kuru 15. oktobra likumu atceļ: 68 par, 10 pret, 1 atturas. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/22.10.2026-saeima-atcel-likumu-par-latvijas-pilsonibas-pieskirsanu-zinatniecei-divjai-kananai-visvanatai.a668654/">LSM</a> <a class="tl-src" href="https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/webSasaiste?OpenView&amp;restricttocategory=1592/Lp14">1592/Lp14</a></span></li>
-<li class="tl-in"><span class="tl-date"><time datetime="2026-11-17">2026. gada 17. novembris</time></span><span class="tl-tag">ASV</span><span class="tl-text">Zoar Limited un Impact BioMedical darījums noslēgts; Kanans Višvanats kontrolē balsu vairākumu biržā kotētajā Zoar Limited. <a class="tl-src" href="https://www.sec.gov/Archives/edgar/data/1834105/000149315226053017/form8-k.htm">SEC</a></span></li>
+<li class="tl-lv tl-key"><span class="tl-date"><time datetime="2026-10-22">2026. gada 22. oktobris</time></span><span class="tl-tag">Latvija</span><span class="tl-text">Saeima pieņem likumu, ar kuru 15. oktobra likumu atceļ: 68 par, 10 pret, 1 atturas. <a class="tl-src" href="https://www.lsm.lv/raksts/zinas/latvija/22.10.2026-saeima-atcel-likumu-par-latvijas-pilsonibas-pieskirsanu-zinatniecei-divjai-kananai-visvanatai.a668654/">LSM</a> <a class="tl-src" href="https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/webSasaiste?OpenView&amp;restricttocategory=1592/Lp14">1592/Lp14</a></span></li>
+<li class="tl-in tl-key"><span class="tl-date"><time datetime="2026-11-17">2026. gada 17. novembris</time></span><span class="tl-tag">ASV</span><span class="tl-text">Zoar Limited un Impact BioMedical darījums noslēgts; Kanans Višvanats kontrolē balsu vairākumu biržā kotētajā Zoar Limited. <a class="tl-src" href="https://www.sec.gov/Archives/edgar/data/1834105/000149315226053017/form8-k.htm">SEC</a></span></li>
 </ol>
 
 <p class="tl-note">Ja norādīts tikai gads vai mēnesis, notikumu secība tā ietvaros nav zināma.</p>
 
 ## Divi likumi, viena ģimene
 
-Saeima 2023. gada 14. septembrī ar likumu atzina par Latvijas pilsoni Indijas uzņēmēju Kananu Višvanatu. Galīgajā balsojumā par balsoja 91 deputāts, pret — neviens ([balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/0D5B9A29EA09C0E6C2258A2B000AFD55?OpenDocument)). 2026. gada 15. oktobrī tāpat pilsonību saņēma Divja Kanana Višvanata: 69 par, 6 pret, 8 atturējās ([balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/8753D4C5C8D1BCD0C2258E92000AFDAE?OpenDocument)). Savā iesniegumā Saeimai viņa raksta:
+<!-- FAKTS: 91 un 69 | balsis par 2023. un 2026. gadā; otrais likums atcelts -->
+
+Saeima 2023. gadā ar likumu atzina par Latvijas pilsoni Indijas uzņēmēju Kananu Višvanatu (91 par, neviens pret). 2026. gada 15. oktobrī Saeima pieņēma likumu par viņa sievas Divjas Kananas Višvanatas atzīšanu par Latvijas pilsoni (69 par, 6 pret, 8 atturējās). Pēc nedēļas Saeima likumu atcēla, vēl pirms tas stājās spēkā. Abas reizes pilsonību atbalstīja Latvijas Zinātņu akadēmijas (LZA) vadība.
+
+Saeima 2023. gada 14. septembrī ar likumu atzina par Latvijas pilsoni Indijas uzņēmēju Kananu Višvanatu. Galīgajā balsojumā par balsoja 91 deputāts, pret — neviens ([balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/0D5B9A29EA09C0E6C2258A2B000AFD55?OpenDocument)). 2026. gada 15. oktobrī Saeima pieņēma tādu pašu likumu par Divju Kananu Višvanatu: 69 par, 6 pret, 8 atturējās ([balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/8753D4C5C8D1BCD0C2258E92000AFDAE?OpenDocument)). Savā iesniegumā Saeimai viņa raksta:
 
 > «…mana vīra Dr. Kanana Višvanata farmācijas un cilvēku veselības aizsardzības uzņēmumos.» ([1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf), 4. lpp.)
 
@@ -104,6 +85,10 @@ PMLP ziņu 2023. gadā Saeimas sēdē minēja Līdaka ([stenogramma](https://www
 </details>
 
 ## Zinātniskais profils: ko izdevās pārbaudīt
+
+<!-- FAKTS: vismaz 4 | raksti ar papildinātu autoru sarakstu -->
+
+Trīs rakstus, kas 17. oktobrī bija minēti Divjas Višvanatas mājaslapā, publikāciju katalogos neatradām. Vēlāk viņa norādīja uz desmit citiem darbiem. Vismaz četri no tiem, datēti ar 2018. gadu, 2025. gadā bija publicēti ar vienu citu autoru; 2026. gada oktobrī Divja Višvanata pievienota kā pirmā autore. 19. oktobra vakarā vecajos ierakstos autora vārdu aizstāja ar «Author». Kas ierakstus mainīja un kāpēc, nezinām. Višvanata saka, ka diplomu autentiskumu apliecinājušas iestādes.
 
 Likumprojekta anotācijā rakstīts, ka Divja Kanana Višvanata «ir ieguvusi zinātņu doktora grādu datorzinātnēs» ([1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf), 3. lpp.). Viņas mājaslapā 17. oktobrī kā doktora grāda augstskola bija norādīta «RLN University, India» ([ddv.world, archive.today kopija 17.10.](https://archive.ph/e1SRB), [kopijas ekrānattēls](/assets/sources/visvanati-2026/ddv-world-rln-university-2026-10-17.png)). Augstskolu ar šādu nosaukumu atrast neizdevās. Vēlāk lapā norādīta cita augstskola — tā, ko Višvanata nosauca Latvijas Radio (sk. «Višvanatas atbilde» zemāk; [arhīva kopija 20.10.](https://web.archive.org/web/20261020005632/https://ddv.world/)).
 
@@ -172,6 +157,12 @@ Uz neatrodamajām publikācijām X vietnē norādīja lietotāja @ancetetere ([p
 
 ## Kanans Višvanats: ko rāda Indijas regulatora un tiesas dokumenti
 
+<!-- FAKTS: vismaz 69,27 | kroras rūpiju (krora ir 10 miljoni); regulatora lēmums, ne spriedums -->
+
+Indijas vērtspapīru tirgus uzraugs SEBI 2019. gadā secināja, ka no naudas, ko akciju emisijā piesaistīja uzņēmums, kura rīkotājdirektors bija Kanans Višvanats, «vismaz 69,27 kroras» rūpiju piesavinātas vai novirzītas citiem mērķiem. Uz trim gadiem viņam aizliedza darboties vērtspapīru tirgū. Tas ir regulatora lēmums, nevis tiesas spriedums krimināllietā. Saeimas un LZA dokumentos par Kanana Višvanata pilsonību un goda doktora grādu Indijas lietas nav minētas.
+
+Uzņēmums, kurā Kanans Višvanats ir kontrolējošais akcionārs, 2026. gada ziņojumā ASV vērtspapīru uzraugam SEC pats raksta, ka Indijā ar viņa agrāko uzņēmējdarbību saistītas civillietas un krimināllietas joprojām turpinās. Kādas tās ir, ziņojumā nav teikts.
+
 Indijā Kanana Višvanata vārds atrodams vērtspapīru tirgus uzrauga un tiesas dokumentos. 2019. gadā Indijas Vērtspapīru un biržu padome (SEBI) secināja, ka no uzņēmuma, kura rīkotājdirektors viņš bija, «vismaz 69,27 kroras» rūpiju piesavinātas vai novirzītas neizskaidrotiem mērķiem, un uz trim gadiem aizliedza viņam darboties vērtspapīru tirgū. Tas ir regulatora lēmums, nevis tiesas spriedums krimināllietā.
 
 Bombejas Augstā tiesa 2023. gadā vismaz četras reizes atļāva viņam uz laiku izbraukt no Indijas, katru reizi arī uz Rīgu. Saeimas un LZA dokumentos par viņa pilsonību un goda doktora grādu Indijas lietas nav minētas.
@@ -208,6 +199,10 @@ Uz Indijas dokumentiem X vietnē norādīja lietotāji @787Tsr un @MataHariEl, u
 </details>
 
 ## Kanana Višvanata raksti
+
+<!-- FAKTS: 66 + 49 | Kanana un Divjas raksti, ko izdevējs ievietoja no 29.10. līdz 8.11. -->
+
+No 29. oktobra līdz 8. novembrim žurnālu izdevējs Zenodo ievietoja 66 Kanana Višvanata rakstus ar līdzautoru no Zambijas un 49 Divjas Višvanatas rakstus. Raksti datēti ar 2020.–2026. gadu. Rakstā, kas datēts ar 2024. gadu, minēta 2026. gada augustā iznākusi programmatūras versija. Programmatūras versija nenosaka, kad teksts pirmo reizi uzrakstīts.
 
 No 29. oktobra līdz 8. novembrim no tā paša Zenodo konta, kas ievieto šo žurnālu rakstus, ievietoti 66 raksti ar autoriem «Kannan Vishwanath & Lloyd Zulu» ([Zenodo meklējums](https://zenodo.org/search?q=creators.name%3A%22Kannan%20Vishwanath%20%26%20Lloyd%20Zulu%22)). Tajās pašās dienās ievietoti arī 49 Divjas Višvanatas un Paula Džonsona Asamoa raksti. Ierakstu ar autoru «Kannan Vishwanath», kas Zenodo ievietoti līdz 28. oktobrim, neatradām. Raksti datēti ar 2020.–2026. gadu un iekļauti deviņos vienas izdevēju grupas žurnālos. Tēmas ir ļoti dažādas: stabilkoini, gēnu terapija, insulīna uzglabāšana, narkotiku konfiskācijas, satelītu sakari.
 
@@ -260,7 +255,11 @@ X vietnē uz rakstu vilni un PDF metadatiem norādīja @zinukare, uz grāmatām 
 
 ## Zoar: darījums ASV biržā
 
-Kanana Višvanata uzņēmums Zoar Limited apvienojās ar ASV biržā kotēto uzņēmumu Impact BioMedical. Oktobra ziņojumā rakstīts, ka pēc darījuma Kananam Višvanatam būs ap 93,32 % jaunās sabiedrības akciju, Impact akcionāriem — ap 4,8 %. Impact akcionāru balsojums tajā bija paredzēts 2026. gada 13. novembrī ([SEC, Zoar Limited, F-4/A, 21.10.2026](https://www.sec.gov/Archives/edgar/data/2078148/000149315226047960/formf-4a.htm)).
+<!-- FAKTS: 877,6 milj. $ | vērtējums darījumā, ne samaksāta nauda -->
+
+Kanana Višvanata uzņēmums Zoar Limited apvienojās ar ASV biržā kotēto uzņēmumu Impact BioMedical.
+
+Oktobra ziņojumā rakstīts, ka pēc darījuma Kananam Višvanatam būs ap 93,32 % jaunās sabiedrības akciju, Impact akcionāriem — ap 4,8 %. Impact akcionāru balsojums tajā bija paredzēts 2026. gada 13. novembrī ([SEC, Zoar Limited, F-4/A, 21.10.2026](https://www.sec.gov/Archives/edgar/data/2078148/000149315226047960/formf-4a.htm)).
 
 **Darījums noslēgts 17. novembrī.** Kananam Višvanatam izsniegtas 167 976 000 Zoar Limited akciju. Impact ziņojumā tās ir ap 94,02 % no visām akcijām, Zoar paziņojumā — ap 93,32 % no aptuveni 180 miljoniem akciju. Kāpēc procenti atšķiras, ziņojumi nepaskaidro. Abos gadījumos viņš kontrolē balsu vairākumu ([Impact BioMedical, 8-K](https://www.sec.gov/Archives/edgar/data/1834105/000149315226053017/form8-k.htm), [Zoar Limited, 6-K](https://www.sec.gov/Archives/edgar/data/2078148/000149315226053003/ex99-1.htm)).
 
@@ -291,9 +290,13 @@ Atmaksai paredzēts Kanana Višvanata personīgais galvojums, Zoar Limited galvo
 
 ## SIA «Dr.Vishys»: apgrozījums 0 € sešus gadus
 
+<!-- FAKTS: 0 € | apgrozījums katru gadu, 2020–2025 -->
+
+SIA «Dr.Vishys», kuras vienīgais dalībnieks ir Kanans Višvanats, neto apgrozījums no 2020. līdz 2025. gadam katru gadu ir 0 €. Nulles apgrozījums pats par sevi nav pārkāpums, tāds var būt arī jaunam vai pētniecības uzņēmumam.
+
 Uzņēmuma vienīgais dalībnieks kopš 2024. gada oktobra ir Kanans Višvanats, viņš ir arī valdes loceklis ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members), [UR amatpersonu dati](https://data.gov.lv/dati/lv/dataset/officers)). Divja Kanana Višvanata šajā uzņēmumā kopš 2024. gada vada mākslīgā intelekta laboratoriju (pēc likumprojekta anotācijas, [1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf), 3. lpp.).
 
-Uzņēmuma gada pārskatos neto apgrozījums no 2020. līdz 2025. gadam katru gadu ir 0 €. Nulles apgrozījums pats par sevi nav pārkāpums, tāds var būt arī jaunam vai pētniecības uzņēmumam.
+Uzņēmuma gada pārskatos neto apgrozījums no 2020. līdz 2025. gadam katru gadu ir 0 €.
 
 <details class="post-more" markdown="1">
 <summary>Sīkāk un avoti</summary>
@@ -308,7 +311,11 @@ VID nodokļu parādnieku datos (parāds virs 150 €) uzņēmums parādās 19 m�
 
 ## SIA «China Times EU»
 
-Kopš 2025. gada 29. jūlija Kanans Višvanats ir arī SIA «China Times EU» dalībnieks ar 150 daļām ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members)). Otra dalībniece (2800 daļas), kas valdē ir kopš 2013. gada, ir uzņēmēja Ņina Linde. Viņa ir arī SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts» valdes priekšsēdētāja ([UR amatpersonu dati](https://data.gov.lv/dati/lv/dataset/officers)). Šis institūts ir atsevišķs uzņēmums, kura dalībnieku vidū ir LZA; tā nav pati Akadēmija.
+<!-- FAKTS: 5,1 % | pieder Kananam Višvanatam, 94,9 % — Ņinai Lindei -->
+
+Kopš 2025. gada 29. jūlija Kanans Višvanats ir arī SIA «China Times EU» dalībnieks ar 150 daļām ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members)).
+
+Otra dalībniece (2800 daļas), kas valdē ir kopš 2013. gada, ir uzņēmēja Ņina Linde. Viņa ir arī SIA «Latvijas Zinātņu akadēmijas Ekonomikas institūts» valdes priekšsēdētāja ([UR amatpersonu dati](https://data.gov.lv/dati/lv/dataset/officers)). Šis institūts ir atsevišķs uzņēmums, kura dalībnieku vidū ir LZA; tā nav pati Akadēmija.
 
 Pēc UR datiem Kananam Višvanatam pieder 5,1 % «China Times EU» daļu, Ņinai Lindei — 94,9 % ([UR dalībnieku dati](https://data.gov.lv/dati/lv/dataset/members)).
 
@@ -322,6 +329,15 @@ KNAB datubāzē ir 22 Ņinas Lindes ziedojumi: «Zaļo un Zemnieku savienībai»
 </details>
 
 ## AS «GTECH» un AS «LIGHTS»: 21 akciju pakete pa 50 000 €
+
+<!-- FAKTS: 21 | akciju pakete, katras nominālvērtība 50 000 € -->
+
+AS «GTECH» un AS «LIGHTS» akcionāriem kopā ir 21 akciju pakete bez balsstiesībām, katras nominālvērtība ir 50 000 €. Ar šādu summu ārzemnieks var pretendēt uz uzturēšanās atļauju. Akcijas pašas par sevi neapliecina, ka atļauja saņemta. Mēs neapgalvojam, ka kāds būtu pārkāpis likumu (sk. «Ko mēs neapgalvojam»).
+
+<picture>
+<source media="(max-width: 700px)" srcset="../images/analizes/visvanati-pilsoniba-2026-uznemumi-mob.png">
+<img src="../images/analizes/visvanati-pilsoniba-2026-uznemumi.png" alt="Shēma: AS «GTECH» un AS «LIGHTS» akcionāri, SIA «Dr.Vishys», SIA «China Times EU» un Salaspils, Miera iela 34" loading="lazy">
+</picture>
 
 Abu akciju sabiedrību akcionāru sarakstus redzējām UR izdrukās (2026. gada 16. oktobrī). Tos rādīja arī UR atvērtie dati ([akcionāri](https://data.gov.lv/dati/lv/dataset/stockholders)). Satversmes tiesa 2026. gada 9. novembrī nolēma, ka ziņas par akcionāriem, kas ir fiziskas personas, nedrīkst būt pieejamas ikvienam bez pamatojuma ([paziņojums](https://www.satversmestiesa.lv/lv/jaunums/satversmei-neatbilst-neierobezota-piekluve-akcionaru-personas-datiem)). 12. novembrī šī datu kopa vietnē data.gov.lv vairs nebija publiski pieejama, un saites uz to šajā rakstā rāda kļūdu 404. Datu kopas nepieejamības iemesls vietnē nav norādīts. LSM 23. novembrī ziņoja, ka pēc sprieduma «Uzņēmumu reģistrs un privātie servisa nodrošinātāji piekļuvi akcionāru vārdiem un citiem datiem ir slēguši» ([LSM/«De facto»](https://www.lsm.lv/raksts/zinas/ekonomika/23.11.2026-pec-satversmes-tiesas-sprieduma-ierobezo-piekluvi-uznemumu-akcionaru-vardiem.a672956/)); data.gov.lv tajā nav nosaukts. Datu kopu, ar kuru salīdzinājām šos skaitļus, saglabājām 9. novembrī un pierakstījām tās kontrolsummu (SHA-256).
 
@@ -341,13 +357,19 @@ LSM 2026. gada aprīļa rakstā skaidro, ka ārzemnieks var pretendēt uz uztur�
 
 ## Salaspils, Miera iela 34
 
+<!-- FAKTS:  | 20.11.2025. reģistrēta SIA «MIERA RESIDENCE 34» -->
+
+Bijušā Neorganiskās ķīmijas institūta ēkas atrodas Salaspilī, Miera ielā 34 ([Ministru kabineta rīkojums](https://likumi.lv/ta/id/46920)). Šajā adresē 2025. gada 20. novembrī reģistrēta SIA «MIERA RESIDENCE 34». Tās vienīgais dalībnieks ir Gerald Hoppstaedter, un valdi vada Ņina Linde ([firmas.lv](https://www.firmas.lv/lv/uznemumi/miera-residence-34/40203698578)). Kam ēkas pieder, nepārbaudījām.
+
 LZA prezidenta ieteikuma vēstulē Saeimai rakstīts:
 
 > «Dr. Divja Višvanats kopā ar vīru Dr. Kananu Višvanats ir uzņēmusies atbildību arī par bijušā Neorganiskās ķīmijas institūta ēku kompleksa Salaspilī atjaunošanu un modernizāciju.» ([1587/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/554642f45cbe25b7c2258e900045c27d/$FILE/1587_Lp14.pdf), 8. lpp.)
 
-Institūta ēkas atrodas Salaspilī, Miera ielā 34 ([Ministru kabineta rīkojums](https://likumi.lv/ta/id/46920)). Šajā adresē 2025. gada 20. novembrī reģistrēta SIA «MIERA RESIDENCE 34». Tās vienīgais dalībnieks ir Gerald Hoppstaedter, un valdi vada Ņina Linde ([firmas.lv](https://www.firmas.lv/lv/uznemumi/miera-residence-34/40203698578)). Kam ēkas pieder, nepārbaudījām.
-
 ## Pēc publikācijas: komisija, policija un politiķi
+
+<!-- FAKTS: 68 : 10 : 1 | Saeima atceļ likumu par Divjas Višvanatas pilsonību -->
+
+19\. oktobrī Saeimas komisija un Valsts policija apstiprināja, ka saņēmušas iesniegumus par šo pilsonību. Vai tas saistīts ar šo rakstu, nezinām. 22\. oktobrī Saeima pieņēma likumu, ar kuru atceļ 15. oktobra likumu par Divjas Kananas Višvanatas pilsonību (68 par, 10 pret, 1 atturas).
 
 Šīs ziņas parādījās 19. oktobrī. Nezinām, vai tās saistītas ar šo rakstu.
 
@@ -403,9 +425,9 @@ Institūta ēkas atrodas Salaspilī, Miera ielā 34 ([Ministru kabineta rīkojum
 
 ## Vienkāršiem vārdiem
 
-Saeima 2023. gadā piešķīra pilsonību Kananam Višvanatam, 2026. gadā — viņa sievai Divjai. Abas reizes to atbalstīja LZA vadība.
+Saeima 2023. gadā ar likumu piešķīra pilsonību Kananam Višvanatam. 2026. gadā tā pieņēma tādu pašu likumu par viņa sievu Divju, bet pēc nedēļas to atcēla. Abas reizes pilsonību atbalstīja LZA vadība.
 
-Indijas vērtspapīru tirgus uzraugs 2019. gadā konstatēja, ka liela daļa naudas, ko piesaistīja Kanana Višvanata vadītais uzņēmums, piesavināta vai novirzīta citiem mērķiem. Saeimas un LZA dokumentos par viņa pilsonību tas nav minēts.
+Indijas vērtspapīru tirgus uzraugs 2019. gadā konstatēja, ka liela daļa naudas, ko piesaistīja Kanana Višvanata vadītais uzņēmums, piesavināta vai novirzīta citiem mērķiem. Tas ir regulatora lēmums, nevis tiesas spriedums krimināllietā. Saeimas un LZA dokumentos par viņa pilsonību tas nav minēts.
 
 Vismaz četriem Divjas publikāciju sarakstā minētajiem rakstiem atradām atšķirīgus autoru sarakstus. Agrākajās kopijās viņas vārda nav. Deviņu darbu ieraksti izveidoti 2026. gada 18. un 19. oktobrī. Kas tos izveidoja un kāpēc, nezinām.
 
@@ -431,47 +453,52 @@ SIA «Dr.Vishys» apgrozījums sešus gadus bijis 0 €. Divās ar Kanana Višva
 
 Norādes daļai šā raksta 25. oktobra papildinājumu guvām [LZAgate apkopojumā](https://lzagate.ct.ws/). Ar to [25. oktobrī X dalījās Dace Lindberga](https://x.com/lindberga22/status/2114245298545434693), partijas «Austošā Saule Latvijai» [valdes locekle](https://www.austsaule.lv/valde/). Viņa apkopojumu raksturo kā melnrakstu. Rakstā izmantotos faktus pārbaudījām pirmavotos.
 
-## Labojumi
+## Saistītie raksti
 
-- 2026\. gada 24. oktobrī labots: iepriekš rakstījām, ka atvērtajos UR datos akciju sabiedrību akcionāri nav redzami. Tie ir redzami, un skaitļi rakstā ar tiem sakrīt.
-- 2026\. gada 31. oktobrī labots: rakstījām, ka 2026. gadā PMLP komisijai ziņoja, ka iestādēm nav ziņu par Pilsonības likuma 11. panta ierobežojumiem, un ka 2023. gadā tā bija vienīgā pārbaude. Tā rakstīts likumprojekta anotācijā. Komisijas lietas materiālos ir divas PMLP vēstules: 17. jūlijā atbilde par 11. panta 1. un 5. punktu atlikta līdz Indijas dokumentam un Valsts policijas atzinumam, 21. septembrī sniegta atbilde tikai par 1. punktu. Teksts sadaļās «Divi likumi, viena ģimene» un «Kanans Višvanats» precizēts.
-- 2026\. gada 28. oktobrī labots: saite «arhīva kopija 27.10.» uz Višvanatas mājaslapu atvēra 20. oktobra kopiju (27. oktobra kopijas arhīvā nav). Tagad tā ved uz 19. oktobra kopiju, kurā jau norādīta cita augstskola. Teksts nav mainīts.
-- 2026\. gada 5. novembrī labots: trīs Wayback saites uz Višvanatas mājaslapu vairs nerādīja citētās kopijas (saites uz 17. un 19. oktobra kopijām atvēra 20. oktobra versiju, saite uz 16. oktobra lapu `research` — kļūdu 404; iemesls nav zināms). 17. oktobra un `research` saites tagad ved uz archive.today kopijām ar tiem pašiem datumiem, saite par vēlāk norādīto augstskolu — uz 20. oktobra Wayback kopiju; pievienots 17. oktobra kopijas ekrānattēls. Apgalvojumi nav mainīti.
-- 2026\. gada 11. novembrī labots: četras saites uz 4. un 8. novembra arhīva kopijām (LETA ziņa par 95 izsaukumiem, Zenodo raksts par narkotiku konfiskācijām, žurnāla 2024. gada otrais numurs un LSM ziņa par prokuratūru) atvēra kļūdu 404 — norādītās kopijas nebija pieejamas. Trīs lapas saglabātas no jauna 11. novembrī; to saturs atbilst rakstā aprakstītajam (numurā joprojām 16 raksti, no Zenodo lejupielādētajā PDF pārbaudīta tā pati rinda par Python 3.12.14). LSM ziņu 11. novembrī neizdevās saglabāt Wayback arhīvā, tāpēc saite uz arhīva kopiju noņemta; saite uz pašu ziņu paliek. Raksta teksts nav mainīts.
-- 2026\. gada 12. novembrī labots: četras saites uz 4. un 8. novembra arhīva kopijām, kas 11. novembrī atvēra kļūdu 404, 12. novembrī atkal atveras; iemesls nav zināms. Saites uz šīm kopijām atjaunotas: LSM ziņai par prokuratūru — 8. novembra kopija, pārējām trim — saites uz agrākajām kopijām blakus 11. novembra kopijām. Arhīva kopiju datumi norādīti pēc UTC. Raksta teksts nav mainīts.
-- 2026\. gada 26. novembrī sadaļa «Pēc publikācijas» papildināta ar policijas resorisko pārbaudi (24.11.) un žurnāla «Ir» ziņu par astoņām atļaujām caur «Lights» (26.11.); pievienots LSM 27. oktobra precizējums par uzaicinātāju, LSM ziņa par piekļuves slēgšanu akcionāru datiem un komisijas vadība 15. Saeimā.
-- 2026\. gada 22. decembrī labots: rakstījām, ka Bombejas Augstā tiesa 2023. gadā Kananam Višvanatam izbraukt atļāva divreiz. Atradām vēl divus rīkojumus, 24. augusta un 6. decembra, tātad atļaujas bija vismaz četras. Vārdu «iemaksas» par 50 000 € akcijām aizstājām ar «akciju paketes»: reģistrs rāda akciju nominālvērtību, bet ne to, kurš un kad par tām samaksāja. Tas labots arī shēmā.
+- Ko 2023. gada likumprojekta pamatojumā teica par Kanana Višvanata nopelniem un ko rāda reģistri — atsevišķā rakstā [Par ko pilsonība? Septiņi apgalvojumi Saeimai](/analizes/kanans-visvanats-nopelni-2023.html).
+- Kas sagatavoja ziņas LZA ieteikumam Divjas Kananas Višvanatas pilsonībai — [atsevišķā rakstā](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html); portāls euresidencies.com un 50 000 € ieguldījumi — [S-Baltic rakstā](/analizes/s-baltic-uzturesanas-atlaujas-2026.html).
+- Visas saites vienā skatā — [Izpētes tāfele](/analizes/saites-visvanati-2026.html)
+- Kā Saeima piešķir pilsonību ar atsevišķu likumu — visi 11 gadījumi 14. Saeimā, balsojumi un vēsture: [Pilsonība ar Saeimas balsojumu](/analizes/pilsoniba-ar-likumu-14-saeima.html)
 
-Papildinājumi:
+## Labojumi un papildinājumi
 
-- 2026\. gada 17. oktobrī papildināts ar sadaļu «Zinātniskais profils: ko izdevās pārbaudīt».
-- 2026\. gada 18. oktobrī papildināts ar sadaļu «Kanans Višvanats: ko rāda Indijas regulatora un tiesas dokumenti».
-- 2026\. gada 18. oktobrī raksts pārkārtots vieglākai lasīšanai; fakti nav mainīti.
-- 2026\. gada 20. oktobrī papildināts ar Višvanatas atbildi sadaļā «Zinātniskais profils» un ar sadaļu «Pēc publikācijas: komisija, policija un politiķi».
-- 2026\. gada 22. oktobrī papildināts ar Valsts prezidenta vēstuli, ziņu, ka uz mūsu komentāra lūgumiem atbildes nav, un Saeimas 22. oktobra sēdes lēmumiem.
-- 2026\. gada 22. oktobrī vakarā papildināts ar ziņām par komisijas slēgtajām sēdēm, SEC ziņojumu un «China Times EU» dalībniekiem un ziedojumiem.
-- 2026\. gada 23. oktobrī pievienota saite uz rakstu «Par ko pilsonība? Septiņi apgalvojumi Saeimai un ko rāda reģistri».
-- 2026\. gada 24. oktobrī pievienota sadaļa «Vienkāršiem vārdiem» un saite uz rakstu «410 cilvēki un 50 uzņēmumi».
-- 2026\. gada 24. oktobrī vakarā papildināts ar sadaļu «Zoar: darījums ASV biržā» un ar SIA «Dr.Vishys» pamatlīdzekļiem un UR izraksta datiem.
-- 2026\. gada 24. oktobrī vakarā laika līnijā pie katra notikuma pievienota avota saite.
-- 2026\. gada 25. oktobrī pievienotas saites uz rakstiem par LZA ieteikumu un S-Baltic un uz izpētes tāfeli.
-- 2026\. gada 25. oktobrī papildināts ar jaunā publikāciju saraksta pārbaudi, divu rakstu autorības versijām un DataCite izmaiņu žurnāliem. Pievienots 2024. gada Indijas tiesas rīkojums un Zoar HK parāda atmaksas nosacījumi.
-- 2026\. gada 25. oktobrī pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.
-
-- 2026\. gada 25. oktobrī pievienota Moneylife 2016. gada publikācija par agrāku investora vēstuli un saite uz CV patentu pārbaudi.
-
-- 2026\. gada 26. oktobrī saite uz Višvanatas mājaslapas sadaļu «research» aizstāta ar Wayback kopiju (16. oktobris), jo lapa vairs nav pieejama.
-- 2026\. gada 27. oktobrī saite uz Višvanatas mājaslapas 17. oktobra versiju aizstāta ar arhīva kopiju, jo augstskolas nosaukums lapā kopš tā laika mainīts; pievienota arī 27. oktobra kopija.
-- 2026\. gada 31. oktobrī papildināts ar Višvanatas CV no komisijas lietas materiāliem, 14. oktobra komisijas sēdes stenogrammu un KNAB un PMLP pārbaudēm (sadaļas «Zinātniskais profils» un «Pēc publikācijas»).
-- 2026\. gada 1. novembrī pievienoti seši Zenodo ieraksti, kas ievietoti 31. oktobrī (sadaļa «Diviem rakstiem — atšķirīgi autoru saraksti»).
-- 2026\. gada 4. novembrī papildināts ar PMLP ziņām LETA par 95 izsaukumiem un 2 ielūgumiem (sadaļa «Pēc publikācijas»).
-- 2026\. gada 9. novembrī papildināts ar 29. oktobra–8. novembra Zenodo ierakstiem (66 Kanana Višvanata un 49 Divjas Višvanatas raksti), programmatūras versiju pārbaudi, žurnāla numura DOI datumiem un 2015. gada grāmatu, kurā ir 29. oktobrī X publicētā tabula (jauna sadaļa «Kanana Višvanata raksti»). Sadaļa par autoru sarakstiem papildināta no diviem līdz četriem 2018. gadā datētiem rakstiem un vienā rakstā izņemtajiem vai mainītajiem atsauču gadiem. Pievienotas iesnieguma policijā (27. okt.), prokuratūras (4. nov.), LETA (5. nov.) un Kalviņa (7. nov.) ziņas. Jaunajiem avotiem pievienotas Wayback arhīva kopijas.
-- 2026\. gada 9. novembrī sadaļā par AS «GTECH» un AS «LIGHTS» pievienota ziņa par Satversmes tiesas spriedumu par akcionāru datiem. Fakti nav mainīti.
-- 2026\. gada 11. novembrī sadaļa «Kanana Višvanata raksti» papildināta ar Zambijas HEA reģistra 9. augusta kopiju no arhīva Common Crawl.
-- 2026\. gada 12. novembrī sadaļā par AS «GTECH» un AS «LIGHTS» pievienots, ka UR akcionāru datu kopa vietnē data.gov.lv vairs nav publiski pieejama. Fakti nav mainīti.
-- 2026\. gada 20. novembrī papildināts ar Zoar darījuma noslēgšanu 17. novembrī (laika līnija un sadaļa «Zoar: darījums ASV biržā»), Kūtra 22. oktobrī Saeimā teikto par publikāciju saraksta pieprasīšanu un viņa 9. novembra vēstuli LZA Senātam (sadaļa «Pēc publikācijas») un 11 Zenodo ierakstiem, kas izveidoti 15. un 16. novembrī (sadaļa «Kanana Višvanata raksti»).
-- 2026\. gada 23. novembrī sadaļā «Zoar: darījums ASV biržā» pievienoti 11. jūnija akciju ķīlas līguma nosacījumi par ķīlas vērtības uzturēšanu.
-- 2026\. gada 24. novembrī sadaļa «Pēc publikācijas» papildināta ar 22.–23. novembra brīdinājumiem kritiķiem un ģimenes paziņojumiem jauns.lv un The Hype Magazine. 5. novembra ierakstam par diplomu apostillēm pievienota avota saite un ģimenes LETA sniegtais skaidrojums, ka doktora diplomam iepriekšējā apostille izdota 2024. gadā.
-- 2026\. gada 27. novembrī sadaļa «Pēc publikācijas» papildināta ar LZA pilnsapulces 26. novembra balsojumu (Kalviņš paliek amatā), atsaukšanas nosacījumu LZA statūtos un Kalviņa teikto. LSM rakstam un LZA statūtiem pievienotas Wayback arhīva kopijas.
-- 2026\. gada 1. decembrī sadaļā «Pēc publikācijas» pievienots Juridiskās komisijas 22. oktobra protokols: sēdē, kas beidzās plkst. 11.01, Kūtris teica, ka publikāciju sarakstu jau pieprasījis un saņēmis. Pie Višvanatas teiktā par ieguldījumu plāniem pievienota saite uz sēdes audioierakstu oriģinālvalodā.
-- 2026\. gada 22. decembrī sadaļā «Kanans Višvanats: ko rāda Indijas regulatora un tiesas dokumenti» pievienots, kas ar izbraukšanas ierobežojumu notika 2024. gadā, un rindkopa par apsūdzības dokumentu, kas minēts tiesas 2024. gada sprieduma pielikumā.
+- 2026-12-27 | labots | Rakstījām, ka Divja Kanana Višvanata 2026. gada 15. oktobrī saņēma pilsonību. Tajā dienā Saeima pieņēma likumu, bet 22. oktobrī to atcēla, pirms tas stājās spēkā. Labota sadaļa «Vienkāršiem vārdiem», «Divi likumi, viena ģimene» un laika līnija.
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-12-27 | papildināts | Sadaļā «Vienkāršiem vārdiem» pievienots, ka Indijas vērtspapīru tirgus uzrauga secinājums ir regulatora lēmums, nevis tiesas spriedums krimināllietā.
+- 2026-12-22 | labots | Rakstījām, ka Bombejas Augstā tiesa 2023. gadā Kananam Višvanatam izbraukt atļāva divreiz. Atradām vēl divus rīkojumus, 24. augusta un 6. decembra, tātad atļaujas bija vismaz četras. Vārdu «iemaksas» par 50 000 € akcijām aizstājām ar «akciju paketes»: reģistrs rāda akciju nominālvērtību, bet ne to, kurš un kad par tām samaksāja. Tas labots arī shēmā.
+- 2026-12-22 | papildināts | Sadaļā «Kanans Višvanats: ko rāda Indijas regulatora un tiesas dokumenti» pievienots, kas ar izbraukšanas ierobežojumu notika 2024. gadā, un rindkopa par apsūdzības dokumentu, kas minēts tiesas 2024. gada sprieduma pielikumā.
+- 2026-12-01 | papildināts | Sadaļā «Pēc publikācijas» pievienots Juridiskās komisijas 22. oktobra protokols: sēdē, kas beidzās plkst. 11.01, Kūtris teica, ka publikāciju sarakstu jau pieprasījis un saņēmis. Pie Višvanatas teiktā par ieguldījumu plāniem pievienota saite uz sēdes audioierakstu oriģinālvalodā.
+- 2026-11-27 | papildināts | Sadaļa «Pēc publikācijas» papildināta ar LZA pilnsapulces 26. novembra balsojumu (Kalviņš paliek amatā), atsaukšanas nosacījumu LZA statūtos un Kalviņa teikto. LSM rakstam un LZA statūtiem pievienotas Wayback arhīva kopijas.
+- 2026-11-26 | papildināts | Sadaļa «Pēc publikācijas» papildināta ar policijas resorisko pārbaudi (24.11.) un žurnāla «Ir» ziņu par astoņām atļaujām caur «Lights» (26.11.); pievienots LSM 27. oktobra precizējums par uzaicinātāju, LSM ziņa par piekļuves slēgšanu akcionāru datiem un komisijas vadība 15. Saeimā.
+- 2026-11-24 | papildināts | Sadaļa «Pēc publikācijas» papildināta ar 22.–23. novembra brīdinājumiem kritiķiem un ģimenes paziņojumiem jauns.lv un The Hype Magazine. 5. novembra ierakstam par diplomu apostillēm pievienota avota saite un ģimenes LETA sniegtais skaidrojums, ka doktora diplomam iepriekšējā apostille izdota 2024. gadā.
+- 2026-11-23 | papildināts | Sadaļā «Zoar: darījums ASV biržā» pievienoti 11. jūnija akciju ķīlas līguma nosacījumi par ķīlas vērtības uzturēšanu.
+- 2026-11-20 | papildināts | Papildināts ar Zoar darījuma noslēgšanu 17. novembrī (laika līnija un sadaļa «Zoar: darījums ASV biržā»), Kūtra 22. oktobrī Saeimā teikto par publikāciju saraksta pieprasīšanu un viņa 9. novembra vēstuli LZA Senātam (sadaļa «Pēc publikācijas») un 11 Zenodo ierakstiem, kas izveidoti 15. un 16. novembrī (sadaļa «Kanana Višvanata raksti»).
+- 2026-11-12 | saites | Četras saites uz 4. un 8. novembra arhīva kopijām, kas 11. novembrī atvēra kļūdu 404, 12. novembrī atkal atveras; iemesls nav zināms. Saites uz šīm kopijām atjaunotas: LSM ziņai par prokuratūru — 8. novembra kopija, pārējām trim — saites uz agrākajām kopijām blakus 11. novembra kopijām. Arhīva kopiju datumi norādīti pēc UTC. Raksta teksts nav mainīts.
+- 2026-11-12 | papildināts | Sadaļā par AS «GTECH» un AS «LIGHTS» pievienots, ka UR akcionāru datu kopa vietnē data.gov.lv vairs nav publiski pieejama. Fakti nav mainīti.
+- 2026-11-11 | saites | Četras saites uz 4. un 8. novembra arhīva kopijām (LETA ziņa par 95 izsaukumiem, Zenodo raksts par narkotiku konfiskācijām, žurnāla 2024. gada otrais numurs un LSM ziņa par prokuratūru) atvēra kļūdu 404 — norādītās kopijas nebija pieejamas. Trīs lapas saglabātas no jauna 11. novembrī; to saturs atbilst rakstā aprakstītajam (numurā joprojām 16 raksti, no Zenodo lejupielādētajā PDF pārbaudīta tā pati rinda par Python 3.12.14). LSM ziņu 11. novembrī neizdevās saglabāt Wayback arhīvā, tāpēc saite uz arhīva kopiju noņemta; saite uz pašu ziņu paliek. Raksta teksts nav mainīts.
+- 2026-11-11 | papildināts | Sadaļa «Kanana Višvanata raksti» papildināta ar Zambijas HEA reģistra 9. augusta kopiju no arhīva Common Crawl.
+- 2026-11-09 | papildināts | Papildināts ar 29. oktobra–8. novembra Zenodo ierakstiem (66 Kanana Višvanata un 49 Divjas Višvanatas raksti), programmatūras versiju pārbaudi, žurnāla numura DOI datumiem un 2015. gada grāmatu, kurā ir 29. oktobrī X publicētā tabula (jauna sadaļa «Kanana Višvanata raksti»). Sadaļa par autoru sarakstiem papildināta no diviem līdz četriem 2018. gadā datētiem rakstiem un vienā rakstā izņemtajiem vai mainītajiem atsauču gadiem. Pievienotas iesnieguma policijā (27. okt.), prokuratūras (4. nov.), LETA (5. nov.) un Kalviņa (7. nov.) ziņas. Jaunajiem avotiem pievienotas Wayback arhīva kopijas.
+- 2026-11-09 | papildināts | Sadaļā par AS «GTECH» un AS «LIGHTS» pievienota ziņa par Satversmes tiesas spriedumu par akcionāru datiem. Fakti nav mainīti.
+- 2026-11-05 | saites | Trīs Wayback saites uz Višvanatas mājaslapu vairs nerādīja citētās kopijas (saites uz 17. un 19. oktobra kopijām atvēra 20. oktobra versiju, saite uz 16. oktobra lapu `research` — kļūdu 404; iemesls nav zināms). 17. oktobra un `research` saites tagad ved uz archive.today kopijām ar tiem pašiem datumiem, saite par vēlāk norādīto augstskolu — uz 20. oktobra Wayback kopiju; pievienots 17. oktobra kopijas ekrānattēls. Apgalvojumi nav mainīti.
+- 2026-11-04 | papildināts | Papildināts ar PMLP ziņām LETA par 95 izsaukumiem un 2 ielūgumiem (sadaļa «Pēc publikācijas»).
+- 2026-11-01 | papildināts | Pievienoti seši Zenodo ieraksti, kas ievietoti 31. oktobrī (sadaļa «Diviem rakstiem — atšķirīgi autoru saraksti»).
+- 2026-10-31 | labots | Rakstījām, ka 2026. gadā PMLP komisijai ziņoja, ka iestādēm nav ziņu par Pilsonības likuma 11. panta ierobežojumiem, un ka 2023. gadā tā bija vienīgā pārbaude. Tā rakstīts likumprojekta anotācijā. Komisijas lietas materiālos ir divas PMLP vēstules: 17. jūlijā atbilde par 11. panta 1. un 5. punktu atlikta līdz Indijas dokumentam un Valsts policijas atzinumam, 21. septembrī sniegta atbilde tikai par 1. punktu. Teksts sadaļās «Divi likumi, viena ģimene» un «Kanans Višvanats» precizēts.
+- 2026-10-31 | papildināts | Papildināts ar Višvanatas CV no komisijas lietas materiāliem, 14. oktobra komisijas sēdes stenogrammu un KNAB un PMLP pārbaudēm (sadaļas «Zinātniskais profils» un «Pēc publikācijas»).
+- 2026-10-28 | saites | Saite «arhīva kopija 27.10.» uz Višvanatas mājaslapu atvēra 20. oktobra kopiju (27. oktobra kopijas arhīvā nav). Tagad tā ved uz 19. oktobra kopiju, kurā jau norādīta cita augstskola. Teksts nav mainīts.
+- 2026-10-27 | saites | Saite uz Višvanatas mājaslapas 17. oktobra versiju aizstāta ar arhīva kopiju, jo augstskolas nosaukums lapā kopš tā laika mainīts; pievienota arī 27. oktobra kopija.
+- 2026-10-26 | saites | Saite uz Višvanatas mājaslapas sadaļu «research» aizstāta ar Wayback kopiju (16. oktobris), jo lapa vairs nav pieejama.
+- 2026-10-25 | saites | Pievienotas saites uz rakstiem par LZA ieteikumu un S-Baltic un uz izpētes tāfeli.
+- 2026-10-25 | papildināts | Papildināts ar jaunā publikāciju saraksta pārbaudi, divu rakstu autorības versijām un DataCite izmaiņu žurnāliem. Pievienots 2024. gada Indijas tiesas rīkojums un Zoar HK parāda atmaksas nosacījumi.
+- 2026-10-25 | papildināts | Pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.
+- 2026-10-25 | papildināts | Pievienota Moneylife 2016. gada publikācija par agrāku investora vēstuli un saite uz CV patentu pārbaudi.
+- 2026-10-24 | labots | Iepriekš rakstījām, ka atvērtajos UR datos akciju sabiedrību akcionāri nav redzami. Tie ir redzami, un skaitļi rakstā ar tiem sakrīt.
+- 2026-10-24 | saites | Pievienota sadaļa «Vienkāršiem vārdiem» un saite uz rakstu «410 cilvēki un 50 uzņēmumi».
+- 2026-10-24 | papildināts | Vakarā papildināts ar sadaļu «Zoar: darījums ASV biržā» un ar SIA «Dr.Vishys» pamatlīdzekļiem un UR izraksta datiem.
+- 2026-10-24 | saites | Vakarā laika līnijā pie katra notikuma pievienota avota saite.
+- 2026-10-23 | saites | Pievienota saite uz rakstu «Par ko pilsonība? Septiņi apgalvojumi Saeimai un ko rāda reģistri».
+- 2026-10-22 | papildināts | Papildināts ar Valsts prezidenta vēstuli, ziņu, ka uz mūsu komentāra lūgumiem atbildes nav, un Saeimas 22. oktobra sēdes lēmumiem.
+- 2026-10-22 | papildināts | Vakarā papildināts ar ziņām par komisijas slēgtajām sēdēm, SEC ziņojumu un «China Times EU» dalībniekiem un ziedojumiem.
+- 2026-10-20 | papildināts | Papildināts ar Višvanatas atbildi sadaļā «Zinātniskais profils» un ar sadaļu «Pēc publikācijas: komisija, policija un politiķi».
+- 2026-10-18 | papildināts | Papildināts ar sadaļu «Kanans Višvanats: ko rāda Indijas regulatora un tiesas dokumenti».
+- 2026-10-18 | saites | Raksts pārkārtots vieglākai lasīšanai; fakti nav mainīti.
+- 2026-10-17 | papildināts | Papildināts ar sadaļu «Zinātniskais profils: ko izdevās pārbaudīt».

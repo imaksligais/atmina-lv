@@ -1742,79 +1742,37 @@ img.prv2-avatar.prv2-avatar-photo {
 
 /* Footer */
 .footer {
-  border-top: 1px solid var(--border);
-  padding: 2rem 0;
-  margin-top: 3rem;
+  border-block-start: 1px solid var(--border);
+  margin-block-start: 3rem;
+  padding-block: 1.5rem;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 .footer .container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-.footer-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 2rem;
-  align-items: start;
-  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 2.5rem;
 }
-.footer-grid small { display: block; margin-top: 0.35rem; line-height: 1.5; }
-.footer-end { text-align: right; }
-.footer-links { display: inline-flex; flex-wrap: wrap; max-inline-size: 100%; align-items: center; gap: 0.9rem; font-size: 0.8rem; }
-@media (max-width: 768px) {
-  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; text-align: center; }
-  .footer-links { justify-content: center; }
-  .footer-end { text-align: center; }
-  .footer-brand { justify-content: center; }
-}
-.footer a { color: var(--text-muted); }
-@media (hover: hover) and (pointer: fine) {
-  .footer a:hover { color: var(--accent); }
-}
+.footer a { color: var(--text); text-decoration: none; }
+.footer-brand, .footer-links a, .footer-social a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); }
+.footer-brand { gap: 0.5rem; font-size: 1rem; }
+.footer-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.footer-social { display: flex; margin-inline-end: calc((18px - var(--tap-target)) / 2); }
+.footer .footer-social a { justify-content: center; min-inline-size: var(--tap-target); color: var(--text-muted); }
+.footer-say { grid-area: 2 / 1 / auto / -1; margin: 0; line-height: 1.55; text-wrap: pretty; }
+.footer .footer-say a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .footer a:active { opacity: 0.7; }
-.footer-x-link,
-.footer-fb-link,
-.footer-reddit-link,
-.footer-gh-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.6;
-  transition: opacity 0.15s ease, color 0.15s ease;
-}
 @media (hover: hover) and (pointer: fine) {
-  .footer-x-link:hover,
-  .footer-fb-link:hover,
-  .footer-reddit-link:hover,
-  .footer-gh-link:hover { opacity: 1; }
-}
-@media (max-width: 768px), (pointer: coarse) {
-  /* Kājenes saites telefonā — 44 px pieskāriena mērķi (UI audits 2026-10-27;
-     agrāk 24 px). Teksts un ikonas nemainās, aug tikai rindas augstums;
-     ikonu 44 px platums jau dod atstarpi, tāpēc kolonnu sprauga mazāka. */
-  .footer-links { column-gap: 0.6rem; row-gap: 0; }
-  .footer-links a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); }
-  .footer-x-link, .footer-fb-link, .footer-reddit-link, .footer-gh-link { min-inline-size: var(--tap-target); }
+  .footer :is(a, .footer-social a, .footer-say a):hover { color: var(--accent); }
 }
 @media (max-width: 768px) {
-  /* 3 saites + 4×44 px ikonas 390 px rindā neietilpst — ikonas pārnestu pa
-     vienai. Apzināts rindas lūzums: teksta saites augšā, ikonas zem tām. */
-  .footer-links::before { content: ""; flex-basis: 100%; order: 1; }
-  .footer-x-link, .footer-fb-link, .footer-reddit-link, .footer-gh-link { order: 2; }
+  .footer .container { grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; }
+  .footer-links { grid-area: 3 / 1 / auto / -1; justify-content: space-between; column-gap: 1rem; margin-block-start: 0.5rem; }
 }
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.footer-logo-icon {
-  height: 20px;
-  width: auto;
-  opacity: 0.5;
+@media (max-width: 22em) {
+  .footer-social { grid-area: 4 / 1 / auto / -1; margin-inline-start: calc((18px - var(--tap-target)) / 2); }
 }
 
 /* Grid layouts */
@@ -2751,6 +2709,139 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
 }
 .post-content .edu-table { margin-block: 0 1.5rem; }
 .post-content .edu-table td:first-child { color: var(--text-soft); }
+
+/* ── «Atraduma» lapa rindās (2026-12-27; src/render/finding_page.py) ──
+   Trīs dziļumi: atbilde aizvērtā rindā → sadaļas teksts → «Sīkāk un avoti».
+   Viens režģis visai lapai: --fp-num (skaitlis, datums, virsraksts) | teksts. */
+.fp, .fu { --fp-num: 11.5rem; --fp-gap: 2rem; --fp-text: 44rem; }
+.post-content .fp { font-size: 1rem; line-height: 1.65; }
+.post-content :is(.fp, .fu) :is(h2, h3) { margin: 0; font-family: var(--serif); font-weight: 600; line-height: 1.3; color: var(--text); }
+.fp :is(h2, h3), .fu h2, #labojumi { scroll-margin-block-start: calc(var(--nav-block-size) + 1.5rem); }
+.art-upd { margin-inline-start: 0.85rem; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Virsraksts kreisajā slejā, saturs labajā: kopsavilkums, atrunas, saistītie raksti. */
+.fp-side { display: grid; grid-template-columns: var(--fp-num) minmax(0, var(--fp-text)); column-gap: var(--fp-gap); padding-block: 1.25rem; border-block-start: 1px solid var(--border); }
+.fp-side > * { grid-column: 2; }
+.fp-side > h2 { grid-column: 1; grid-row: 1 / span 20; font-size: 1.25rem; }
+.post-content .fp-side > :is(p, ul) { margin: 0; }
+.post-content .fp-side > ul { padding-inline-start: 1.1rem; }
+.post-content .fp-side > ul > li { margin-block-end: 0.6rem; }
+.fp-plain { padding-block: 0 0.5rem; border: 0; }
+/* Rindu saraksts jau beidzas ar līniju. */
+.fp-facts + .fp-side { padding-block-start: 0; border: 0; }
+.post-content .fp-plain > p { margin-block-end: 0.8rem; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.5; color: var(--text); }
+.post-content .fp-main-cav { max-inline-size: var(--fp-text); margin: 0 0 2.25rem calc(var(--fp-num) + var(--fp-gap)); }
+.fp-main-cav a { white-space: nowrap; }
+
+/* Fakti */
+.fp-facts { margin-block-end: 3rem; border-block-end: 1px solid var(--border); }
+.fp-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-block-end: 2px solid var(--text); }
+.fp-head h2, .fp-tl > h2, .fu > h2 { padding-block: 0.6rem; font-size: 1.5rem; }
+.fp-toggle { min-block-size: var(--tap-target); padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fp-toggle[hidden] { display: none; }
+.fp-row + .fp-row { border-block-start: 1px solid var(--border); }
+.fp-row > summary { position: relative; display: grid; grid-template-columns: var(--fp-num) minmax(0, var(--fp-text)) 1fr auto; grid-template-rows: auto 1fr; align-items: start; gap: 0 var(--fp-gap); padding-block: 1.15rem; }
+.fp-row > summary::after { position: absolute; inset-inline-end: 0.15rem; inset-block-start: 1.85rem; }
+.fp-num { grid-row: 1 / 3; display: grid; gap: 0.2rem; }
+.fp-num:not(:has(b)) { padding-block-start: 0.35rem; }
+.fp-num b { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums; color: var(--text); white-space: nowrap; }
+.fp-num b.fp-long { font-size: 1.6rem; line-height: 1.3; }
+.fp-num small { font-size: 0.95rem; font-weight: 400; letter-spacing: 0; color: var(--text-muted); }
+.fp-num > span { font-size: 0.8125rem; line-height: 1.35; color: var(--text-muted); text-wrap: balance; }
+.fp-row > summary > h2 { grid-column: 2; font-size: 1.3125rem; text-wrap: balance; }
+.fp-row[open] > summary > h2 { font-weight: 700; }
+.fp-ans { grid-column: 2; margin-block-start: 0.35rem; font-weight: 400; line-height: 1.55; color: var(--text-soft); }
+.fp-min { grid-area: 1 / 4; padding-block-start: 0.35rem; padding-inline-end: 1.5rem; font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+.fp-row[open] { background: var(--paper); box-shadow: -0.9rem 0 0 var(--paper), 0.9rem 0 0 var(--paper); }
+/* Līnija sniedzas līdz tonējuma malai. */
+.fp-row[open], .fp-row[open] + .fp-row { border-image: linear-gradient(var(--border) 0 0) 1 / 1px 0 0 / 0 0.9rem; }
+.fp-in { margin-inline-start: calc(var(--fp-num) + var(--fp-gap)); padding-block: 0.75rem 1.5rem; }
+.fp-in > :is(p, ul, ol, blockquote, details, h3) { max-inline-size: var(--fp-text); }
+.post-content .fp-in :is(p, ul, ol) { margin-block: 0 0.9rem; }
+.post-content .fp-in h3 { margin-block: 1.75rem 0.6rem; font-size: 1.15rem; }
+.fp-src { font-size: 0.875rem; color: var(--text-muted); }
+
+/* «Kas.» etiķete savā slejā */
+.post-content .fp-in ul:has(> .fp-pair) { margin-inline-start: 0; padding: 0; list-style: none; }
+.post-content .fp-in .fp-pair { display: grid; grid-template-columns: 10rem minmax(0, 1fr); column-gap: 1.25rem; max-inline-size: var(--fp-text); margin: 0; padding-block: 0.7rem; border-block-start: 1px solid var(--border); }
+.fp-pair-k { font-size: 0.95rem; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+.fp-pair-t { min-inline-size: 0; }
+.post-content .fp-pair-t > :is(p, ul, ol) { margin-block: 0.7rem 0; }
+.post-content .fp .post-more { margin-block: 0.5rem 0; padding-inline: 0; border-block-end: 0; }
+.post-content .fp .post-more[open] > summary { margin-block-end: 0; }
+.post-content .fp .post-more[open] > summary + :not(.fp-pair) { margin-block-start: 0.85rem; }
+
+/* Pārējās atrunas un notikumi */
+.fp-rest > summary, .fp-more { min-block-size: var(--tap-target); font-size: 0.95rem; font-weight: 600; color: var(--accent); }
+.post-content .fp-rest > ul { margin: 0; padding-inline-start: 1.1rem; }
+.post-content .fp-rest > ul > li { margin-block-end: 0.6rem; }
+.fp-more { align-self: flex-start; padding: 0; border: 0; background: none; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fp-more[hidden] { display: none; }
+
+/* Laika līnija: datums | kur | kas */
+.fp-tl { display: flex; flex-direction: column; margin-block-end: 3rem; }
+.fp-tl > h2 { border-block-end: 2px solid var(--text); }
+.post-content .fp-tl > .tl-legend { display: none; }
+.post-content .fp-tl > .tl-note { margin-block: 0.5rem 0; }
+.post-content .fp-tl > .post-timeline { margin: 0; }
+.post-content .fp-tl > .post-timeline > li { display: grid; grid-template-columns: 6.25rem minmax(0, calc(var(--fp-num) - 6.25rem)) minmax(0, 1fr); gap: 0; padding: 0.7rem 0; border: 0; border-block-end: 1px solid var(--border); }
+.post-content .fp-tl > .post-timeline > li::before { display: none; }
+.post-content .fp-tl > .post-timeline > li[hidden] { padding: 0; border: 0; }
+.post-content .fp-tl > .post-timeline > li[hidden]:not([hidden="until-found"]) { display: none; }
+.post-content .fp-tl .tl-tag { justify-self: start; padding: 0; border: 0; font-size: 0.875rem; }
+.post-content .fp-tl .tl-text { max-inline-size: var(--fp-text); margin-inline-start: var(--fp-gap); color: var(--text); }
+
+/* Metode, avoti, komentāru lūgumi: vajadzīgi retāk, tāpēc aizvērti. */
+.fp-notes > details { border-block-end: 1px solid var(--border); }
+.fp-notes > details > summary { min-block-size: var(--tap-target); padding-block: 0.6rem; }
+.post-content .fp-notes h2 { font-family: inherit; font-size: 1rem; }
+.fp-notes > details > div { margin-inline-start: calc(var(--fp-num) + var(--fp-gap)); max-inline-size: var(--fp-text); padding-block-end: 0.6rem; font-size: 0.95rem; color: var(--text-soft); }
+
+/* Labojumi un papildinājumi (arī izpētes tāfeles lapā) */
+.fu { border-block-start: 1px solid var(--border); padding-block-start: 1.25rem; }
+.fu > h2 { border-block-end: 2px solid var(--text); }
+.fu-kind { border-block-end: 1px solid var(--border); }
+.fu-kind > summary { display: grid; grid-template-columns: var(--fp-num) minmax(0, 1fr) auto auto; gap: 0 var(--fp-gap); align-items: center; padding-block: 0.85rem; }
+.fu-n { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.fu-fix .fu-n { color: var(--accent-highlight-text); }
+.fu-h { display: grid; }
+.fu-h strong { font-weight: 600; }
+.fu-h span, .fu-d { font-size: 0.875rem; font-weight: 400; color: var(--text-muted); }
+.fu-d { font-variant-numeric: tabular-nums; }
+.post-content .fu-kind > ol { margin: 0; padding: 0 0 0.75rem; list-style: none; }
+.post-content .fu-kind li { display: grid; grid-template-columns: var(--fp-num) minmax(0, var(--fp-text)); column-gap: var(--fp-gap); margin: 0; padding-block: 0.6rem; font-size: 0.95rem; line-height: 1.55; }
+.fu-kind time { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.post-content:has(.fp) + .support-line { margin-block-start: 0; border-block-start: 0; }
+
+@media (max-width: 768px) {
+  .fp, .fu { --fp-num: 0rem; --fp-gap: 0rem; }
+  .art-head .art-meta { flex-wrap: wrap; align-items: flex-start; }
+  .art-upd { display: flex; align-items: center; min-block-size: var(--tap-target); margin: -0.6rem 0; }
+  .fp-side { display: flex; flex-direction: column; }
+  .fp-side > h2 { margin-block-end: 0.6rem !important; }
+  .post-content .fp-plain > p { font-size: 1.125rem; }
+  .post-content .fp-main-cav { margin-block-end: 1.75rem; }
+  .fp-row > summary { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; padding-block: 1rem; }
+  .fp-row > summary::after { inset-block-start: 1.5rem; }
+  .fp-num { grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; margin-block-end: 0.5rem; min-inline-size: 0; }
+  .fp-num b { white-space: normal; }
+  .fp-num :is(b, b.fp-long) { font-size: 1.6rem; line-height: 1.15; }
+  .fp-min { grid-area: 1 / 2; }
+  .fp-row > summary > h2 { grid-column: 1 / -1; font-size: 1.2rem; }
+  .fp-ans { grid-column: 1 / -1; }
+  .post-content .fp-in .fp-pair { grid-template-columns: minmax(0, 1fr); row-gap: 0.15rem; }
+  .post-content .fp-tl > .post-timeline > li { grid-template-columns: 6.25rem minmax(0, 1fr); }
+  .post-content .fp-tl .tl-text { grid-column: 1 / -1; }
+  .fu-kind > summary { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0.15rem 0.5rem; }
+  .fu-n { grid-row: 1 / span 2; align-self: start; padding-block-start: 0.2rem; }
+  .fu-d { grid-area: 2 / 2; }
+  .fu-kind > summary::after { grid-area: 1 / 3 / span 2; }
+  .post-content .fu-kind li { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .fp details::details-content, .fu details::details-content { block-size: auto; content-visibility: visible; }
+  .fp-toggle, .fp-more, .fp-min, .fp summary::after { display: none !important; }
+}
 
 /* Raksta attēlu pilnekrāna skats — klases pieliek assets/lbv1.js (tikai
    blog-post.html.j2). Fons tumšs abās tēmās, lai attēls izceļas; poga un
@@ -4246,9 +4337,7 @@ a.profile-party-tag:hover {
 .hero-v2 {
   position: relative;
   --hero-block-space: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
-  margin-block: 1.5rem 3rem;
-  padding-block: var(--hero-block-space) 0;
-  border-block: 1px solid var(--border);
+  padding-block: var(--hero-block-space) 0;   /* augšējā līnija ir galvenei: divas pēc kārtas nav vajadzīgas */
 }
 
 /* Viena rinda, kas atkārto meklētāja pill valodu (fons/borderis/radiuss no
@@ -4316,6 +4405,8 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
     border-inline-start: 1px solid var(--border);
   }
 }
+.hero-v2-metric:first-child { padding-inline-start: 0; }
+.hero-v2-metric:last-child { padding-inline-end: 0; }
 @media (hover: hover) and (pointer: fine) {
   .hero-v2-metric:hover .hero-v2-metric-label { text-decoration: underline; }
 }
@@ -4340,7 +4431,7 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
   font-variant-numeric: tabular-nums;
 }
 .hero-v2-metric-delta {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -4529,64 +4620,20 @@ html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { 
 .brief-footnav-link:hover { color: var(--accent); }
 .brief-footnav-center { text-align: center; }
 
-/* Homepage featured briefs — 3-column grid */
-.brief-featured-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+/* Sākumlapa: trīs dienas un jaunākā nedēļa, bez kastēm (tāpat kā «Jaunākais»). */
+.brief-featured-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.brief-featured-card { min-inline-size: 0; color: inherit; text-decoration: none; }
+.brief-featured-card img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.brief-featured-body { padding-block-start: 0.75rem; }
+.brief-featured-meta { display: flex; flex-wrap: wrap; column-gap: 0.6rem; margin-block-end: 0.3rem; color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.brief-featured-headline { font-family: var(--serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.brief-featured-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.brief-featured-card:active .brief-featured-headline { color: var(--accent-highlight-text); }
+@media (hover: hover) and (pointer: fine) {
+  .brief-featured-card:hover .brief-featured-headline { color: var(--accent-highlight-text); }
 }
-.brief-featured-card {
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--surface);
-  transition: border-color var(--transition), transform 0.15s ease;
-}
-.brief-featured-card:hover {
-  border-color: var(--accent-highlight);
-  transform: translateY(-2px);
-}
-.brief-featured-card img {
-  width: 100%;
-  height: auto;           /* override HTML height attr so aspect-ratio wins */
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  display: block;
-}
-.brief-featured-body {
-  padding: 0.9rem 1rem 1rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.brief-featured-meta {
-  display: flex;
-  gap: 0.6rem;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  margin-bottom: 0.4rem;
-}
-.brief-featured-type { font-weight: 700; color: var(--accent); }
-.brief-featured-type.is-weekly { color: var(--orange); }
-.brief-featured-headline {
-  font-size: 0.98rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
 @media (max-width: 900px) {
-  .brief-featured-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 560px) {
-  .brief-featured-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 768px) {
-  .brief-featured-headline { font-size: 1.05rem; }
+  .brief-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* =========================================================
@@ -5033,6 +5080,90 @@ html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { 
     gap: 18px;
   }
 }
+/* ── «Par mums» un «Kontakti» (2026-12-27): viss uz divām vienādām slejām, viena līnija
+   starp sadaļām, bez kastēm. Slejas saliekas pašas, kad vienai nav 26rem, tāpēc arī
+   200 % tekstā. Robeža 57em ir tā pati vieta datora režģiem. ── */
+.pagehead-section:has(> .pg-head) { padding-block-end: 0; }
+.pg-head, .pg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+.pg-head { gap: 1.5rem 3rem; border-block-end-color: var(--border); }
+.pg-two { gap: 0.75rem 3rem; align-items: end; align-items: last baseline; }
+:is(.pg-head, .pg-two) > * { min-inline-size: 0; }
+:is(.pg-side, .pg-sec) h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; letter-spacing: -0.4px; line-height: 1.25; }
+.pg-side h2 { margin-block-end: 0.35rem; }
+.pg-sec h2 { margin-block-end: 0.75rem; }
+:is(.pg-side, .pg-sec) p { color: var(--text-soft); line-height: 1.6; overflow-wrap: break-word; }
+.pg-sec p + p { margin-block-start: 0.75rem; }
+:is(.pg-side p a, .pg-sec p a, .pg-addr, .pg-target) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.pg-sec { padding-block: 1.75rem; border-block-start: 1px solid var(--border); }
+.pg-sec:last-child { padding-block-end: 0; }
+.pg-nums, .pg-links, .pg-ledger { margin: 0; padding: 0; list-style: none; }
+:is(.pg-nums, .pg-links, .pg-ledger) li + li, .pg-more details + details { border-block-start: 1px solid var(--border); }
+:is(.pg-nums, .pg-links) a { display: grid; color: var(--text); }
+
+.pg-nums { margin-block: -0.75rem 1rem; }
+.pg-nums a { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 0.75rem; align-items: center; padding-block: 0.5rem; }
+.pg-nums a::after { content: "›"; grid-area: 1 / 3 / 3; color: var(--text-muted); }
+.pg-nums b { grid-area: 1 / 2 / 3; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; line-height: 1.1; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.pg-nums span { font-weight: 600; }
+.pg-nums small { grid-area: 2 / 1; color: var(--text-muted); font-size: 0.875rem; line-height: 1.4; }
+
+.pg-ledger { display: grid; grid-auto-rows: 1fr; align-self: stretch; }
+.pg-ledger li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; line-height: 1.4; }
+.pg-ledger b { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+
+.pg-more summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; min-block-size: 3rem; padding-block: 0.5rem; }
+.pg-more summary::after { grid-area: 1 / 2 / 3; }
+.pg-hint { grid-area: 2 / 1; color: var(--text-muted); font-size: 0.875rem; }
+.pg-more details > div { padding-block-end: 1.1rem; }
+
+.pg-side:has(> .pg-addr) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.pg-addr { color: var(--text); font-family: var(--serif); font-size: 1.75rem; line-height: 2.75rem; letter-spacing: -0.5px; }
+.pg-btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem; padding-inline: 1.5rem; border-radius: var(--radius); background: var(--accent-brand); color: #fff; font-weight: 600; }
+.pg-btn:active { translate: 0 2px; background: var(--accent-brand-hover); }
+.pg-links { margin-block-start: -24px; }
+.pg-links a { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.1rem 0.75rem; align-items: baseline; padding-block: 0.8rem; line-height: 1.5; }
+.pg-links a::after { content: "›"; grid-area: 1 / 3; color: var(--text-muted); }
+.pg-links b { font-weight: 600; }
+.pg-target { grid-area: 1 / 2; }
+.pg-note { grid-area: 2 / 1 / auto / -1; color: var(--text-soft); }
+
+@media (min-width: 57em) {
+  .pg-nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 1.5rem; margin-block: 0 1.5rem; }
+  .pg-nums li + li { border: 0; }
+  .pg-nums a { display: block; padding: 0; }
+  .pg-nums a::after { content: none; }
+  .pg-nums :is(b, span, small) { display: block; }
+  .pg-nums b { font-size: 2.5rem; letter-spacing: -0.8px; }
+  .pg-nums span { margin-block-start: 0.35rem; }
+  .pg-nums span::after { content: " ›"; font-weight: 400; color: var(--text-muted); }
+  .pg-nums small { max-inline-size: 10rem; }
+  .pg-more summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0; }
+  .pg-more summary::after { grid-area: 1 / 3; }
+  .pg-hint { grid-area: 1 / 2; padding-inline-start: 1.875rem; font-size: 0.9375rem; }
+  /* Atvērtā rindā atbilde stājas īsā paskaidrojuma vietā; klikšķi zem tās pieder rindai. */
+  .pg-more details[open]:has(.pg-answer) .pg-hint { visibility: hidden; }
+  .pg-more .pg-answer { position: relative; margin-block-start: -2.3rem; padding-inline: calc(50% + 1.5rem) 2.5rem; }
+  .pg-more details:has(.pg-answer)::details-content, .pg-answer { pointer-events: none; }
+  .pg-answer p { pointer-events: auto; }
+  .pg-links a { grid-template-columns: 25% 25% minmax(0, 1fr) auto; column-gap: 0; padding-block: 0.9rem; }
+  .pg-links a::after { grid-area: 1 / 4; }
+  .pg-note { grid-area: 1 / 3; padding-inline: 1.5rem; }
+}
+@media (max-width: 56.99em) {
+  .pg-more details[open]:has(.pg-answer) .pg-hint { display: none; }
+}
+@media (max-width: 36em) { .pg-btn { inline-size: 100%; } }
+@media (max-width: 22em) {
+  .pg-target { grid-area: 2 / 1; }
+  .pg-note { grid-area: 3 / 1 / auto / -1; }
+}
+:is(.pg-nums a, .pg-links a):active { background: color-mix(in oklch, var(--accent) 12%, transparent); }
+:is(.pg-nums a, .pg-links a, .pg-addr, .pg-btn):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.pg-nums a, .pg-links a, .pg-addr):hover { color: var(--accent); }
+  .pg-btn:hover { color: #fff; background: var(--accent-brand-hover); }
+}
+
 /* Pozīcijas: filtru josla sākas tieši zem galvenes apmales (kā agrākā .pzv1-header). */
 .pagehead-header.pagehead--pozicijas { margin-block-end: 0; }
 
@@ -6445,7 +6576,7 @@ a.cover-row:active { background:var(--surface2); }
 }
 .hero-entry-link:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
 
-/* Svētku saite uz laime.html: piliens karājas no hero augšējās līnijas brīvajā
+/* Svētku saite uz laime.html: piliens karājas no galvenes līnijas brīvajā
    vietā starp virsrakstu un meklētāju, tāpēc lapas augstumu nemaina. */
 .hero-laime {
   align-self: flex-start; flex: none;
@@ -6649,76 +6780,86 @@ a.cover-row:active { background:var(--surface2); }
 /* ── Index: recent-votes table ── */
 .vote-link { color: var(--text); text-decoration: none; }
 .vote-link:hover, .vote-link:focus-visible { color: var(--accent); }
+.votes-mini :is(th, td):nth-child(n+4) { text-align: end; font-variant-numeric: tabular-nums; }
+.votes-mini :is(th, td):first-child { padding-inline-start: 0; }
+.votes-mini :is(th, td):last-child { padding-inline-end: 0; }
+@media (max-width: 768px) {
+  /* Telefonā balsojums ir divas rindas: nosaukums un zem tā datums, rezultāts, balsis. */
+  .votes-mini, .votes-mini tbody { display: block; min-inline-size: 0; }
+  .votes-mini thead { display: none; }
+  .votes-mini tr { display: flex; flex-wrap: wrap; gap: 0.1rem 0.6rem; padding-block: 0.75rem; border-block-start: 1px solid var(--border); }
+  .votes-mini tr:first-child { border-block-start: 0; padding-block-start: 0; }
+  .votes-mini tbody td { display: block; padding: 0; border: 0; color: var(--text-muted); font-size: 0.875rem; }
+  .votes-mini tbody td:nth-child(2) { order: -1; flex: 0 0 100%; font-size: 1rem; }
+  .votes-mini td[data-label]::after { content: " " attr(data-label); }
+}
+
+/* ── Sākumlapa: sadaļu ritms un analīžu kartītes bez kastēm ── */
+main:has(> .hero-v2) > .section { padding: 0; margin-block-start: 3.5rem; }
+main:has(> .hero-v2) .section-head { align-items: baseline; margin-block-end: 1.25rem; }
+main:has(> .hero-v2) .section-head-link { font-family: inherit; font-size: 0.875rem; }
+main:has(> .hero-v2) .focus-hot { border-block-start: 0; padding-block-start: 0; }
+main:has(> .hero-v2) .analysis-feat { border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+main:has(> .hero-v2) .analysis-feat-body { padding: 0.9rem 0 0; }
+main:has(> .hero-v2) :is(.analysis-feat-meta, .analysis-feat-meta > *) { font-family: inherit; font-size: 0.8125rem; color: var(--text-muted); }
+main:has(> .hero-v2) .analysis-feat-title { font-size: 1.25rem; font-weight: 600; }
+main:has(> .hero-v2) .analysis-feat-cta { display: none; }   /* virsraksts un attēls jau ir saites */
+@media (max-width: 768px) {
+  main:has(> .hero-v2) > .section { margin-block-start: 2.75rem; }
+}
 @media (max-width: 600px) {
-  /* Šaurā skatā paliek Datums / Jautājums / Rezultāts; balsu sadalījums dzīvo balsojumi.html */
-  .votes-mini th:nth-child(n+4), .votes-mini td:nth-child(n+4) { display: none; }
+  main:has(> .hero-v2) .analysis-feat-body { padding: 0; }
+  main:has(> .hero-v2) .analysis-feat-title { font-size: 1rem; }
 }
 
-/* ── Discovery ranks ("Atklāj bez meklēšanas") ── */
-.ranks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
-/* 4 kartītes ar auto-fit wrap-ojas 3+1 (burtā kartīte + tukšums blakus)
-   viewport joslā 769–1015px (content 721–967px: trūkst ~1px līdz 4×230+gap).
-   Šajā joslā piespiežam līdzsvarotu 2×2. */
-@media (min-width: 769px) and (max-width: 1015px) {
-  .ranks-grid { grid-template-columns: repeat(2, 1fr); }
+/* ── Līderu josla: četri vienādi saraksti (2026-12-27: bez krāsainām sānu svītrām) ── */
+.ranks-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem 2rem; }
+.rank-card { min-inline-size: 0; }
+.rank-card-title { margin-block-end: 0.4rem; font-family: var(--serif); font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: var(--tap-target);
+  padding-block: 0.35rem;
+  border-block-start: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.9375rem;
+  text-decoration: none;
 }
-.rank-card { padding-block: 1rem; padding-inline: 0; border-block-start: 1px solid var(--border); min-inline-size: 0; }
-.rank-card-title { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 0.7rem; letter-spacing: -0.01em; }
-.rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-.rank-card-note { margin-top: 0.65rem; font-size: 0.7rem; color: var(--text-muted); opacity: 0.85; line-height: 1.4; }
-
-/* Līderu josla — Rangi ar sejām (landing redesign 2026-07-04). */
-.rank-leader { display: flex; align-items: center; gap: 0.6rem; padding-block: 0.5rem; padding-inline: 0.6rem; border-inline-start: 3px solid var(--pc, var(--accent)); border-block-end: 1px solid var(--border); margin-block-end: 0.5rem; text-decoration: none; color: var(--text); }
-@media (hover: hover) and (pointer: fine) { .rank-leader:hover { color: var(--accent); } }
-.rank-leader-photo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc, var(--border)); flex-shrink: 0; }
-.rank-leader-initials { display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; color: var(--pc, var(--text-muted)); background: color-mix(in srgb, var(--pc, var(--border)) 18%, transparent); }
-.rank-leader-name { font-weight: 600; min-inline-size: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
-.rank-leader-value { margin-inline-start: auto; font-family: var(--mono); font-size: 0.9rem; }
-.rank-row { display: flex; align-items: center; gap: 0.45rem; padding-block: 0.28rem; padding-inline: 0.6rem; border-inline-start: 3px solid var(--pc, var(--accent)); border-block-end: 1px solid var(--border); text-decoration: none; color: var(--text-muted); font-size: 0.85rem; }
-@media (hover: hover) and (pointer: fine) { .rank-row:hover { color: var(--text); } }
-.rank-row-photo { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.rank-row-initials { background: color-mix(in srgb, var(--pc, var(--border)) 22%, transparent); }
-.rank-row-name { min-inline-size: 0; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
-.rank-row-value { margin-inline-start: auto; font-family: var(--mono); }
-@media (max-width: 768px) {
-  /* Līderu rindas telefonā — 44 px pieskāriena mērķis. */
-  .rank-row { min-height: 44px; }
+.rank-row-photo { flex: none; inline-size: 1.875rem; block-size: 1.875rem; border-radius: 50%; object-fit: cover; }
+.rank-row-initials { display: grid; place-items: center; background: var(--surface2); color: var(--text-muted); font-size: 0.625rem; font-weight: 600; }
+.rank-row-name { min-inline-size: 0; }
+.rank-row-value { margin-inline-start: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank-card-note { margin-block-start: 0.35rem; color: var(--text-muted); font-size: 0.8125rem; line-height: 1.4; }
+@media (hover: hover) and (pointer: fine) { .rank-row:hover .rank-row-name { color: var(--accent); } }
+@media (max-width: 63.4em) { .ranks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 37.5em) {
+  .ranks-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .rank-row:nth-child(n+4) { display: none; }   /* telefonā trīs pirmie katrā sarakstā */
 }
 
-/* ── "Šonedēļ" strip ── */
-.week-section { padding-top: 1rem; }
-.week-strip {
-  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
-  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-deep) 100%);
-  border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.4rem;
+/* ── Tēmas 14 dienās: nosaukums, josla, skaits ── */
+.top-topics { display: grid; column-gap: 3.5rem; margin: 0; padding: 0; list-style: none; }
+.top-topics a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34% 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: var(--tap-target);
+  border-block-start: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
 }
-.week-strip-head { display: flex; flex-direction: column; }
-.week-strip-title { font-family: var(--serif); font-size: 1.4rem; color: var(--text); letter-spacing: -0.4px; }
-.week-strip-stats { display: flex; flex-wrap: wrap; }
-/* Stat-iem vienāda divu-līniju anatomija (vērtība + etiķete) un matu
-   dalītāji starp tiem — iepriekš "fact" režīms (0 balsojumu/pretrunu)
-   renderējās kā viena pelēka vidēja rinda, kas sarāva visa strip ritmu. */
-.week-stat { display: flex; flex-direction: column; text-decoration: none; padding: 0 1.75rem; border-left: 1px solid var(--border); }
-.week-stat:first-child { border-left: 0; padding-left: 0; }
-.week-stat-num { font-size: 1.6rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
-.week-stat:hover .week-stat-num { color: var(--accent); }
-/* Datums kā "vērtības" līnija fact režīmā — vizuālais svars tuvu ciparam,
-   lai statu rinda paliek vienā līmenī. 1.05rem × 1.52 ≈ cipara 1.6rem. */
-.week-stat-date { font-size: 1.05rem; line-height: 1.52; }
-.week-stat-label { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem; }
-.week-stat:hover .week-stat-label { color: var(--accent); }
-.week-strip-cta { margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--accent); white-space: nowrap; text-decoration: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.5rem 1rem; transition: border-color var(--transition), color var(--transition); }
-.week-strip-cta:hover { color: var(--accent-highlight-text); border-color: var(--accent); }
-@media (max-width: 768px) {
-  .week-strip { gap: 1rem; }
-  /* `white-space: normal`: ar nowrap garā «Nedēļas pārskats · datumi →» pill
-     (≈330 px) 360 px skatā spieda visu LAPU horizontālā ritināšanā. */
-  .week-strip-cta {
-    margin-left: 0; white-space: normal; text-align: center;
-    display: flex; align-items: center; justify-content: center; min-height: 44px;
-  }
-  .week-strip-stats { gap: 1.25rem; }
-  .week-stat { padding: 0; border-left: 0; }
+.top-topics li:first-child a { border-block-start: 0; }   /* līnija jau ir virsrakstam */
+.tt-bar { block-size: 0.5rem; inline-size: calc(var(--v) * 100%); background: var(--accent); }
+.tt-n { text-align: end; font-variant-numeric: tabular-nums; }
+.top-topics a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top-topics a:active { color: var(--accent-highlight-text); }
+@media (hover: hover) and (pointer: fine) { .top-topics a:hover { color: var(--accent); } }
+@media (min-width: 900px) {
+  .top-topics { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; }
+  .top-topics li:nth-child(6) a { border-block-start: 0; }
 }
 
 /* ── "Turpini rakt" keep-digging blocks (dossier cards) ── */
@@ -6972,17 +7113,18 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
    (serifs paliek pretrunas.html un politiķu lapās, kur tas ir apzināts stils).
    --prv2-serif sedz .prv2-summary p, .prv2-stance, .prv2-quote. */
 .focus-slot .prv2-card { --prv2-serif: var(--ed-sans); }
-.focus-hot-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.focus-hot-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 2rem; }
 .focus-hot, .focus-slot { border-block-start: 1px solid var(--border); padding-block: 18px; min-inline-size: 0; }
-.focus-hot-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
-.focus-hot-title { margin: 2px 0 0; font-size: 1.35rem; }
-.focus-hot-title a { color: inherit; text-decoration: none; }
-.focus-hot-chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.focus-chip { font-size: .72rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-soft); white-space: nowrap; }
-.focus-chip-dim { opacity: .65; }
-.focus-kicker { font-family: var(--mono); font-size: .7rem; opacity: .7; margin-bottom: 8px; }
-.focus-quote-card { border-inline-start: 3px solid var(--pc, var(--accent)); border-block-end: 1px solid var(--border); padding-block: 10px; padding-inline: 12px; margin: 0; }
-.focus-quote-text { margin: 0 0 8px; font-style: italic; font-size: .95rem; }
+/* Pirmajam blokam līnija jau ir no .section-head. */
+.focus-grid > :first-child,
+.focus-grid > .focus-slot:first-child + .focus-slot:not(.focus-slot-full) { border-block-start: 0; padding-block-start: 0; }
+.focus-hot-head { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; margin-block-end: 12px; }
+.focus-hot-title { margin: 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+.focus-hot-title a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); margin-block: -0.6rem; color: inherit; text-decoration: none; }
+.focus-hot-sum { margin-inline-start: auto; color: var(--text-muted); font-size: 0.875rem; }
+.focus-kicker { margin-block-end: 8px; font-family: var(--serif); font-size: 1rem; font-weight: 600; color: var(--text-muted); }
+.focus-quote-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; margin: 0; padding-block: 0.85rem; border-block-start: 1px solid var(--border); }
+.focus-quote-text { margin: 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.45; }
 .focus-quote-attr { display: flex; gap: 10px; align-items: center; }
 .focus-avatar { width: 40px; height: 40px; font-size: .8rem; }
 .focus-quote-who a { font-weight: 600; text-decoration: none; }
@@ -7011,8 +7153,7 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
    Lielāks mērogs atšķir to no labās kolonnas saraksta. */
 .focus-slot-lead .focus-duel-pair { font-size: 1.08rem; }
 .focus-slot-lead .focus-duel-desc { font-size: .95rem; line-height: 1.6; }
-.focus-slot-lead .focus-quote-card { padding-block: 16px; padding-inline: 18px; }
-.focus-slot-lead .focus-quote-card .focus-quote-text { font-size: 1.14rem; line-height: 1.55; margin-bottom: 12px; }
+.focus-slot-lead .focus-quote-card .focus-quote-text { font-size: 1.14rem; line-height: 1.55; }
 .focus-slot-lead .focus-avatar { width: 48px; height: 48px; font-size: .85rem; }
 @media (max-width: 900px) {
   .focus-grid { grid-template-columns: 1fr; }
@@ -7779,13 +7920,25 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
 :is(.prv2-row-body-inner, .focus-slot) .prv2-card {
   margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
+/* Sākumlapas pretruna stāv uz lapas malām: bez krāsainas augšējās joslas, birku rāmjiem un sānu svītrām. */
+.focus-slot .prv2-partybar { display: none; }
+.focus-slot :is(.prv2-head, .prv2-summary) { padding-inline: 0; }
+.focus-slot .prv2-pane-old { padding-inline-start: 0; }
+.focus-slot .prv2-pane-new { padding-inline-end: 0; }
+.focus-slot .prv2-context { margin-inline: 0; padding-inline: 0; border-inline-start: 0; font-style: normal; font-size: 0.875rem; }
+.focus-slot :is(.prv2-sevbadge, .prv2-topic) { padding: 0; border: 0; background: none; color: var(--text-muted); font-size: 0.875rem; }
+.focus-slot :is(.prv2-kicker, .prv2-pane-meta, .prv2-role, .prv2-context-kicker) { font-family: inherit; font-size: 0.8125rem; color: var(--text-muted); }
+.focus-slot .prv2-quote { padding-inline-start: 0; border-inline-start: 0; font-family: var(--serif); font-style: normal; }
+@media (max-width: 768px) {
+  .focus-slot .prv2-pane { padding-inline: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .prv2-row-body { transition: grid-template-rows 0.25s ease; }
   .prv2-row-body-inner { transition: visibility 0.25s; }
 }
-:is(.rank-leader, .rank-row, .tema-card, .tema-politiks, .tema-sinteze, .prv2-row-head):focus-visible,
+:is(.rank-row, .tema-card, .tema-politiks, .tema-sinteze, .prv2-row-head):focus-visible,
 .focus-grid a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-:is(.rank-leader, .rank-row, .tema-card, .tema-politiks, .tema-sinteze, .prv2-row-head):active,
+:is(.rank-row, .tema-card, .tema-politiks, .tema-sinteze, .prv2-row-head):active,
 .focus-grid a:active { opacity: 0.7; }
 
 .prv2-group { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
@@ -9031,7 +9184,7 @@ html[data-theme="light"] .slv {
 .slv-short { display: none; }
 
 /* Pusloks */
-.slv-arc { position: relative; max-width: 640px; margin: 0 auto; }
+.slv-arc { container-type: inline-size; position: relative; max-width: 640px; margin: 0 auto; }
 .slv-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .seat { cursor: pointer; outline: 2px solid transparent; --dot: var(--seat-list); }
 .seat-hit { fill: transparent; }
@@ -9061,7 +9214,7 @@ html[data-theme="light"] .slv {
 }
 .slv-center-n {
   font-family: var(--xv1-serif);
-  font-size: clamp(1.875rem, 8vw, 3.5rem);
+  font-size: clamp(1.25rem, 12cqi - 10px, 3.5rem);   /* pēc pusloka, ne ekrāna: 320 px skaitlis neaizsedz sēdvietas */
   font-weight: 500;
   letter-spacing: -1px;
   line-height: 1;
@@ -9297,12 +9450,17 @@ html[data-theme="light"] .slv {
 
 /* ── Saraksts zem puslokā ── */
 .slv-group { border-top: 1px solid var(--border-soft); }
+.section-head:has(+ .slv-group) { margin-block-end: 0.5rem; }
+.section-head + .slv-group { border-top: 0; }   /* līnija jau ir virsraksta blokam */
 .slv-group:last-child { border-bottom: 1px solid var(--border-soft); }
 .slv-group-sum {
   display: flex; align-items: center; gap: 0.7rem;
   padding: 0.9rem 0;
   min-height: 52px;
 }
+/* Vērtība pati aiziet pa labi; bultiņas «auto» atkāpe brīvo vietu dalītu uz pusēm. */
+.slv-group-sum::after,
+.slv-dep-sum::after { margin-inline-start: 0; }
 .slv-group-sum .slv-key { width: 14px; height: 14px; }
 .slv-group-name { font-family: var(--xv1-serif); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.2px; line-height: 1.2; }
 .slv-group-n {
@@ -9336,7 +9494,7 @@ html[data-theme="light"] .slv {
 .slv-dep-dot {
   width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%;
   background: var(--dot);
-  border: var(--ring-w, 0) solid var(--ring, transparent);
+  border: calc(var(--ring-w, 0) * 1px) solid var(--ring, transparent);   /* --ring-w ir bez mērvienības (SVG) */
   box-sizing: border-box;
   transition: background 0.35s ease, border-color 0.35s ease;
 }
@@ -9357,7 +9515,7 @@ html[data-theme="light"] .slv {
   background: var(--surface2); color: var(--text-muted);
   font-family: var(--xv1-mono); font-size: 0.6875rem; letter-spacing: 0.5px;
 }
-.slv-dep-ident { display: flex; flex-direction: column; min-width: 0; }
+.slv-dep-ident { display: flex; flex-direction: column; flex: 1 1000 auto; min-inline-size: min-content; }   /* vispirms lūst vārds, tad vērtība */
 .slv-dep-name { font-family: var(--xv1-serif); font-size: 1rem; font-weight: 500; line-height: 1.2; }
 .slv-dep-region {
   font-family: var(--xv1-mono); font-size: 0.59375rem; color: var(--text-muted);
@@ -9366,7 +9524,7 @@ html[data-theme="light"] .slv {
   display: none;
   margin-left: auto;
   font-family: var(--xv1-mono); font-size: 0.6875rem;
-  color: var(--text-muted); white-space: nowrap; text-align: right;
+  color: var(--text-muted); text-align: right;
 }
 .slv[data-lens="koalicija"] .slv-val[data-lens-val="gov"],
 .slv[data-lens="uzticiba"] .slv-val[data-lens-val="uzt"],
@@ -9395,20 +9553,20 @@ html[data-theme="light"] .slv {
 .slv-ring-note {
   display: flex; align-items: center; justify-content: center; gap: 0.6rem;
   margin-block: 0.8rem 0; margin-inline: 0;
-  font-size: 0.8rem; color: var(--text-muted); text-align: center;
+  font-size: 0.8rem; color: var(--text-muted);
 }
 .slv-key-ring { background: var(--text-muted); box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 2.75px var(--text); }
 
 /* Amats rindā novada vietā — vienā rindā, lai visas rindas vienā augstumā;
    pilns teksts kartītē un sēdvietas aria-label. */
 .slv-dep-role {
-  min-inline-size: 0;
+  contain: inline-size;   /* garš amats neizspiež vārdu un vērtību */
   white-space: nowrap; overflow: clip; text-overflow: ellipsis;
   font-size: 0.75rem; line-height: 1.15; color: var(--text-soft);
 }
 /* Aizvērtas grupas galvenē — frakcijas priekšsēdētājs (teksts, ne saite);
    atvērtā grupā to aizstāj pilnā vadības rinda. */
-.slv-group-title { display: grid; min-inline-size: 0; }
+.slv-group-title { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 auto; min-inline-size: 0; }
 .slv-group-chair {
   font-size: 0.8rem; line-height: 1.35; color: var(--text-muted);
   white-space: nowrap; overflow: clip; text-overflow: ellipsis;
@@ -10411,6 +10569,8 @@ html[data-theme="light"] .tf {
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
+/* Divdaļīgs virsraksts lūst pie komata (daily_brief.headline_clauses). */
+.bd-title > span { display: inline-block; }
 .brief-daily .post-content { line-height: 1.6; }
 .brief-daily .post-content h2 {
   margin: 0 0 0.5rem;
@@ -10548,7 +10708,7 @@ html[data-theme="light"] .tf {
 }
 .bp-head { min-inline-size: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .bp-name { font-weight: 600; }
-.bp-party, .ba-topics { color: var(--text-muted); font-size: 0.875rem; }
+.bp-party { color: var(--text-muted); font-size: 0.875rem; }
 .brief-daily .post-content .bp-person {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr);
@@ -10561,7 +10721,8 @@ html[data-theme="light"] .tf {
 .brief-daily .post-content .bp-said { grid-column: 2; margin-block-start: 0.4rem; }
 .brief-daily .post-content .bp-said li { margin: 0; }
 .brief-daily .post-content .bp-said li + li { margin-block-start: 0.75rem; }
-.bp-topic { display: block; color: var(--text-muted); font-size: 0.875rem; }
+.bp-topic, .bp-to { display: block; color: var(--text-muted); font-size: 0.875rem; }
+.brief-daily .post-content .bp-to a { color: inherit; }
 .bp-src { white-space: nowrap; }
 .brief-daily .post-content .ba-row {
   display: flex;
@@ -10589,11 +10750,102 @@ html[data-theme="light"] .tf {
 .bc-side dt { color: var(--text-muted); font-size: 0.875rem; }
 .bc-side dd { margin: 0.15rem 0 0; font-family: var(--serif); font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
 
-.bd-share { display: flex; gap: 1rem; margin-block: 2rem 1rem; }
+/* Tēmu rindas (2026-12-27): aizvērtā rindā redzams, kas runāja. Robežas `em`, lai seko lasītāja burtiem. */
+.brief-topics { --topic: 16.5rem; }
+.brief-topics .ba-title, .bd-next .ba-title { margin-block-end: 0.5rem; }
+.brief-daily .post-content .ba-title h2 { margin: 0; }
+.brief-topics > .brief-row > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+}
+.brief-topics > .brief-row > summary::after { grid-area: 1 / 3; }
+.brief-topics .br-n { grid-area: 1 / 2; min-inline-size: 1.6rem; color: var(--text); text-align: end; }
+.br-who {
+  grid-area: 2 / 1 / auto / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  min-inline-size: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.br-note { display: block; }
+.brief-row[open] > summary > .br-who { display: none; }
+.br-p { display: inline-flex; align-items: center; gap: 0.4rem; min-inline-size: 0; white-space: nowrap; }
+.br-p .bp-face { inline-size: 1.625rem; block-size: 1.625rem; font-size: 0.625rem; }
+.br-p > span:last-child { max-inline-size: min(11.5rem, 50vw); overflow: hidden; text-overflow: ellipsis; }
+.br-m { display: none; white-space: nowrap; }
+.br-tension { padding-block: 1rem; border-block-start: 1px solid var(--border-soft); }
+.brief-daily .post-content .br-tension p { margin: 0; }
+.br-pair { font-weight: 600; }
+
+/* Lapas beigas: no kā pārskats tapis, dalīšanās un ko lasīt tālāk */
+.bd-imprint { display: grid; gap: 0.75rem; margin-block-start: 1.25rem; }
+.bd-imprint p { margin: 0; color: var(--text-muted); font-size: 0.875rem; line-height: 1.55; text-wrap: pretty; }
+.bd-share { display: flex; gap: 1rem; }
+.bd-next { margin-block-start: 2.5rem; }
+.bd-next h2 { margin: 0; font-family: var(--serif); font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
+.bd-next .ba-title > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-target);
+  margin-block: -0.6rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.2em;
+}
+.bd-next-row > a { display: block; padding-block: 0.85rem; border-block-start: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.bd-next-row span { display: block; margin-block-end: 0.15rem; color: var(--text-muted); font-size: 0.875rem; }
+.bd-next-row strong { display: block; font-family: var(--serif); font-size: 1.125rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.bd-next a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bd-next-row > a:active strong { color: var(--accent-highlight-text); }
+.brief-daily:has(.bd-next) { padding-block-end: 0; }
+
+@media (max-width: 56.24em) {
+  .br-wide, .br-p:nth-of-type(n+3) { display: none; }
+  .br-m2 { display: inline; }
+}
+@media (max-width: 23em) {
+  .br-who { flex-wrap: wrap; }
+  .br-p { flex: none; max-inline-size: 100%; }
+  .br-p > span:last-child { max-inline-size: none; }
+  .br-p:nth-of-type(n+2), .br-m2 { display: none; }
+  .br-m1 { display: inline; }
+}
+@media (min-width: 56.25em) and (max-width: 71.99em) {
+  .br-p:nth-of-type(n+4) { display: none; }
+  .br-m3 { display: inline; }
+}
+@media (min-width: 72em) { .br-m4 { display: inline; } }
+@media (min-width: 56.25em) {
+  .br-slim { display: none; }
+  /* Tēma | kas runāja | skaits; atvērtā rindā cilvēks stāv tēmas kolonnā, teksts otrajā. */
+  .brief-topics > .brief-row > summary { grid-template-columns: var(--topic) minmax(0, 1fr) auto auto; }
+  .brief-topics > .brief-row > summary::after { grid-area: 1 / 4; }
+  .brief-topics .br-n { grid-area: 1 / 3; }
+  .br-who { grid-area: 1 / 2; column-gap: 1.25rem; }
+  .brief-topics .br-body > :not(.bp-list) { margin-inline-start: calc(var(--topic) + 0.6rem); }
+  .brief-daily .post-content .brief-topics .br-body :where(p, li) { max-inline-size: none; }
+  .brief-daily .post-content .brief-topics .bp-person { grid-template-columns: 2.5rem calc(var(--topic) - 3.4rem) minmax(0, 1fr); align-items: start; }
+  .brief-daily .post-content .brief-topics .bp-said { grid-column: 3; margin: 0; }
+  .brief-daily .post-content .ba-list { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 1rem; border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
+  .brief-daily .post-content .ba-row { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 0.5rem 0.75rem; min-block-size: 0; padding: 0; border: 0; }
+  .brief-daily .post-content .ba-row:last-child { border: 0; }
+  .ba-n { grid-area: 1 / 2; }
+  .ba-row .bp-head { grid-column: 1 / -1; }
+  .bd-imprint { grid-template-columns: minmax(0, 1fr) auto; column-gap: 3.5rem; align-items: start; }
+  .bd-next-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 2.5rem; }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .bd-days a:hover { color: var(--accent); }
   .brief-more:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .bd-next-row > a:hover strong { color: var(--accent-highlight-text); }
   .brief-daily .post-content a[href^="http"]:hover { color: var(--accent); text-decoration-color: currentColor; }
 }
 @media (min-width: 900px) {
@@ -10608,11 +10860,210 @@ html[data-theme="light"] .tf {
   .brief-lead.has-visual:has(.vote-pic) > .brief-stories { grid-column: 1; }
   .brief-daily .post-content > .brief-lead:has(.vote-pic):has(.brief-stories) + p.support-line { margin-block-start: 1.5rem; }
   .brief-daily .post-content > section.brief-contra .bc-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3.5rem; }
-  .brief-active .ba-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3.5rem; }
-  .brief-daily .post-content .ba-row { border-block-end: 0; }
   .br-body { padding-inline-end: 2.5rem; }
 }
 
+/* ── Nedēļas pārskats (_weekly_page.html.j2 + src/render/weekly_brief.py, 2026-12-26) ──
+   Dienas pārskata izskats; te vāka paneļi ar stāstiem, divas slejas un «Nedēļa punktos». */
+.wk-two { display: grid; gap: 2.5rem; }
+.wk-two > * { min-inline-size: 0; }
+.br-body > .wk-two > div > :last-child { margin-block-end: 0; }
+.brief-daily .post-content :is(.wk-brief ul, .wk-next) { list-style: none; margin: 0; padding: 0; }
+.brief-daily .post-content :is(.wk-brief li, .wk-next > div) { margin: 0; padding-block: 0.8rem; border-block-start: 1px solid var(--border); }
+.brief-daily .post-content :is(.wk-brief li, .wk-next > div):last-child { border-block-end: 1px solid var(--border); }
+.wk-next > div { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); }
+.wk-next dt { font-weight: 600; font-variant-numeric: tabular-nums; }
+.wk-next dt span { display: block; font-weight: 400; font-size: 0.875rem; color: var(--text-muted); }
+.wk-next dd { margin: 0; }
+/* Skaitļu grafiks: joslas vienā krāsā, jo zaļš un sarkans pie nodokļiem būtu vērtējums. */
+.nf { margin: 0; padding-block-start: 1rem; border-block-start: 1px solid var(--border); }
+.nf figcaption { margin: 0; color: var(--text); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: start; }
+.nf-group { padding-block: 0.9rem; }
+.nf-group + .nf-group { border-block-start: 1px solid var(--border); }
+.brief-daily .post-content .nf-total { display: flex; align-items: baseline; gap: 0.75rem; margin: 0 0 0.4rem; }
+.nf-total strong { font-family: var(--serif); font-size: 2.75rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brief-daily .post-content .nf-rows { list-style: none; margin: 0; padding: 0; }
+.brief-daily .post-content .nf-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; margin: 0; padding-block: 0.35rem; line-height: 1.4; }
+.nf-rows b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nf-rows li::after { content: ""; grid-column: 1 / -1; inline-size: var(--pct); block-size: 0.375rem; margin-block-start: 0.25rem; background: var(--accent); }
+.brief-daily .post-content .nf > .br-src { margin: 0.25rem 0 0; }
+.brief-daily .post-content .wk-brief :is(li, .wk-next > div):last-child { border-block-end: 0; }
+.brief-weekly .wk-object { margin-block-start: 1.5rem; }
+.brief-daily .post-content > .wk-lead { margin-block-start: 0; }
+
+/* Vāka paneļi ir stāstu durvis (assets/wkv1.js). Telefonā — rindas ar sīkattēlu; datorā
+   atvērtā stāsta teksts nosaka augstumu un attēli to aizpilda, tāpēc tukšuma nav. */
+.wk-panel {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  column-gap: 0.9rem;
+  align-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wk-panel:first-child { padding-block-start: 0; border: 0; }
+.wk-panel:disabled { cursor: default; opacity: 1; }
+.wk-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wk-panel[aria-expanded="false"]:active .wk-pic { translate: 0 2px; }
+.wk-pic { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; }
+.wk-pic img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--focus, 50% 60%); }
+/* Zīmējuma krēmīgais fons ir lapas krāsā: bez toņa attēla mala nav redzama un izskatās pēc tukšuma. */
+.wk-pic::after { content: ""; position: absolute; inset: 0; background: #f6eddb; mix-blend-mode: multiply; }
+html:not([data-theme="light"]) .wk-pic { filter: brightness(0.88); }
+.wk-panel-t { font-family: var(--serif); font-size: 1.125rem; line-height: 1.3; text-wrap: pretty; }
+.wk-story > :last-child { margin-block-end: 0; }
+.brief-daily .post-content .wk-story h2 { margin-block-end: 0.9rem; font-size: 1.75rem; line-height: 1.15; text-wrap: balance; }
+@media (scripting: none) {
+  .wk-book > [hidden] { display: block; }
+}
+@media (max-width: 899px) {
+  .wk-panel::after {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline: 0.3rem;
+    border-inline-end: 2px solid var(--text-muted);
+    border-block-end: 2px solid var(--text-muted);
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+  }
+  .wk-panel[aria-expanded="true"] { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.75rem; }
+  .wk-panel[aria-expanded="true"] .wk-pic { grid-area: 2 / 1 / auto / -1; aspect-ratio: 6 / 5; }
+  .wk-panel[aria-expanded="true"] .wk-panel-t { grid-area: 1 / 1; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+  .wk-panel[aria-expanded="true"]::after { grid-area: 1 / 2; rotate: -135deg; translate: 0 0.15rem; }
+  .wk-panel:first-child { display: block; }
+  .wk-panel:first-child::after { display: none; }
+  .wk-panel:first-child .wk-panel-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .brief-daily .post-content .wk-story h2 { display: none; }
+  .wk-story { padding-block: 0.35rem 1.5rem; }
+  .wk-book > .wk-object { margin: 0; padding-block-end: 1.5rem; }
+}
+
+/* «Nedēļa punktos» */
+.brief-daily .post-content .wk-key { max-inline-size: none; margin: -0.25rem 0 1.25rem; color: var(--text-muted); font-size: 0.9375rem; }
+.wk-key i { display: inline-block; inline-size: 0.6rem; block-size: 0.6rem; margin-inline: 0.35rem; border-radius: 50%; background: var(--wk-hot); }
+.wk-key b { font-weight: 400; white-space: nowrap; }
+.brief-weekly { --wk-hot: #e9a820; --wk-dot: color-mix(in srgb, var(--text) 32%, var(--bg)); }
+html[data-theme="light"] .brief-weekly { --wk-hot: var(--accent); --wk-dot: color-mix(in srgb, var(--text) 24%, var(--bg)); }
+.wk-week svg { display: block; inline-size: 100%; overflow: visible; }
+.wk-week path { fill: none; stroke: var(--wk-dot); stroke-width: 6.6; stroke-linecap: round; }
+.wk-week path.wk-hot { stroke: var(--wk-hot); }
+.brief-daily .post-content :is(.wk-days, .wk-people) { list-style: none; margin: 0; padding: 0; }
+.brief-daily .post-content :is(.wk-days, .wk-people) > li { margin: 0; max-inline-size: none; }
+.wk-days > li > * { display: grid; color: var(--text); text-decoration: none; }
+.wk-days a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wk-days a:active .wk-day-head { color: var(--accent); }
+.wk-day { color: var(--text-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.wk-day b { color: var(--text); }
+.wk-day-head { font-family: var(--serif); font-size: 1rem; line-height: 1.3; text-wrap: pretty; }
+.wk-day-votes { color: var(--text-muted); font-size: 0.8125rem; }
+.brief-daily .post-content .wk-week h3 { margin: 2rem 0 0; font-family: var(--serif); font-size: 1.0625rem; font-weight: 600; }
+.wk-n { font-family: var(--serif); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.wk-sub { color: var(--text-muted); font-size: 0.8125rem; }
+@media (max-width: 899px) {
+  .wk-key > span { display: block; }
+  .wk-key i { margin-inline-start: 0; }
+  .wk-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 0.5rem; align-items: end; margin-block-end: 0.75rem; }
+  .wk-chart b { display: block; margin-block-start: 0.35rem; padding-block-start: 0.3rem; border-block-start: 1px solid var(--text); font-size: 0.875rem; font-weight: 600; }
+  .wk-dots, .wk-day-n > span { display: none; }
+  .wk-days > li { border-block-start: 1px solid var(--border); }
+  .wk-days > li:last-child { border-block-end: 1px solid var(--border); }
+  .wk-days > li > * { grid-template-columns: 4.75rem minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: baseline; padding-block: 0.7rem; }
+  .wk-day-n { grid-area: 1 / 3; min-inline-size: 2.25rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+  .wk-day-head { grid-area: 1 / 2; }
+  .wk-day-votes { grid-area: 2 / 2; margin-block-start: 0.15rem; }
+  .brief-daily .post-content .wk-heads { display: flex; justify-content: flex-end; max-inline-size: none; margin: -1.35rem 0 0.3rem; color: var(--text-muted); font-size: 0.8125rem; }
+  .wk-heads > span { inline-size: 3.75rem; text-align: end; }
+  .wk-people > li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 3.75rem 3.75rem; align-items: center; min-block-size: 3.25rem; padding-block: 0.4rem; border-block-start: 1px solid var(--border); line-height: 1.3; }
+  .wk-people .bp-face { grid-area: 1 / 1 / span 2; inline-size: 2.25rem; block-size: 2.25rem; }
+  .wk-people .bp-name { grid-area: 1 / 2; align-self: end; margin-inline-start: 0.75rem; }
+  .wk-people > li:not(:has(.wk-party)) .bp-name { grid-row: 1 / span 2; align-self: center; }
+  .wk-sub { display: contents; }
+  .wk-party { grid-area: 2 / 2; align-self: start; margin-inline-start: 0.75rem; color: var(--text-muted); font-size: 0.8125rem; }
+  .wk-n { grid-area: 1 / 3 / span 2; font-size: 1.25rem; text-align: end; }
+  .wk-before { grid-area: 1 / 4 / span 2; color: var(--text-muted); font-size: 1rem; font-variant-numeric: tabular-nums; text-align: end; }
+  .wk-before > span { display: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-panel[aria-expanded="false"]:hover .wk-panel-t, .wk-days a:hover .wk-day-head { color: var(--accent); }
+}
+@media (min-width: 900px) {
+  .wk-two { grid-template-columns: 1fr 1fr; column-gap: 3.5rem; }
+  .brief-daily .post-content .wk-lead > .brief-standfirst { max-inline-size: none; margin-block: 0 1.9rem; font-size: 1.375rem; }
+  .wk-book { --open: minmax(0, 26%); --shut: minmax(0, 14%); display: grid; grid-template-rows: minmax(0, 1fr) auto; column-gap: 0.625rem; }
+  .wk-book[data-open="0"] { grid-template-columns: var(--open) minmax(0, 1fr) var(--shut); }
+  .wk-book[data-open="0"][data-panels="3"] { grid-template-columns: var(--open) minmax(0, 1fr) var(--shut) var(--shut); }
+  .wk-book[data-open="1"] { grid-template-columns: var(--shut) var(--open) minmax(0, 1fr); }
+  .wk-book[data-open="1"][data-panels="3"] { grid-template-columns: var(--shut) var(--open) minmax(0, 1fr) var(--shut); }
+  .wk-book[data-open="2"] { grid-template-columns: var(--shut) var(--shut) var(--open) minmax(0, 1fr); }
+  .wk-panel, .wk-panel:first-child { grid-row: 1 / span 2; grid-template-columns: none; grid-template-rows: subgrid; align-items: stretch; padding: 0; border: 0; }
+  /* Malas abās pusēs atvērtajam: katra ar sava paraksta augstumu, citādi īsākajam apakšā paliek caurums. */
+  .wk-book[data-open="1"] > .wk-panel { grid-template-rows: minmax(0, 1fr) auto; }
+  .wk-pic { aspect-ratio: auto; min-block-size: 8rem; } /* lielāks minimums īsam stāstam atstātu caurumu */
+  .wk-panel[aria-expanded="true"] { cursor: default; }
+  .wk-panel[aria-expanded="true"] .wk-pic { grid-row: 1 / span 2; }
+  .wk-panel[aria-expanded="true"] .wk-panel-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wk-panel-t { margin-block-end: -0.3rem; padding-block-start: 0.6rem; font-size: 1rem; }
+  .wk-panel-t::after { content: ""; display: inline-block; inline-size: 0.5rem; block-size: 0.5rem; margin-inline-start: 0.5rem; border-inline-end: 2px solid; border-block-end: 2px solid; rotate: 45deg; translate: 0 -0.2em; }
+  .wk-story { grid-row: 1 / span 2; padding-inline: 1.5rem 1.75rem; }
+  .wk-story:nth-last-child(1 of .wk-story) { padding-inline-end: 0; }
+  .wk-story > :first-child { margin-block-start: -0.4rem; }
+  .wk-story > :last-child { margin-block-end: -0.45rem; }
+  .wk-book > .wk-object { grid-row: 3; grid-column: 1 / -1; margin-block-start: 2.5rem; }
+
+  .brief-weekly .br-body { padding-inline-end: 0; }
+  /* Divas slejas bez atstarpēm starp rindkopām: tad to apakšas atšķiras ne vairāk kā par rindu. */
+  .brief-weekly .wk-text { columns: 2; column-gap: 3.5rem; }
+  .brief-daily .post-content .wk-text > p { margin: 0; line-height: 1.6rem; orphans: 1; widows: 1; }
+  .brief-daily .post-content .wk-text > p a { line-height: 1; }
+  .wk-text > p + p { text-indent: 1.5rem; }
+
+  .wk-object :is(.bc-pair, .nf-groups:has(.nf-group + .nf-group), .vote-pic) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; }
+  .wk-object .nf-group + .nf-group { border-block-start: 0; }
+  .wk-object .vote-pic { grid-template-rows: auto auto 1fr; align-items: start; }
+  .wk-object .vote-pic > figcaption { grid-column: 1 / -1; }
+  .wk-object .vote-pic > .vote-seats { grid-area: 2 / 1; }
+  .wk-object .vote-pic > .brief-more { grid-area: 3 / 1; justify-self: start; }
+  .wk-object .vote-pic > .vp-scroll { grid-area: 2 / 2 / span 2; }
+
+  /* «Īsumā» un «Ko gaidīt»: platumu attiecību saliek _split(), pēdējās rindas beidzas vienā līnijā. */
+  .wk-brief { grid-template-columns: var(--split-s, 1fr 1fr); }
+  .wk-brief > div { display: grid; grid-template-rows: auto 1fr; }
+  .wk-brief :is(ul, .wk-next) { display: grid; align-content: space-between; }
+
+  .wk-chart, .brief-daily .post-content .wk-heads { display: none; }
+  .wk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 1.25rem; }
+  .wk-days > li, .wk-days > li > * { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+  .wk-dots { align-self: end; padding-block-end: 0.6rem; }
+  .wk-day { padding-block-start: 0.5rem; border-block-start: 1px solid var(--text); }
+  .wk-day-n { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .wk-day-head { margin-block-start: 0.5rem; }
+  .wk-days a .wk-day-head { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  .wk-day-votes { margin-block-start: 0.35rem; }
+  .brief-daily .post-content .wk-people { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; margin-block-start: 0.75rem; padding-block-start: 1rem; border-block-start: 1px solid var(--border); }
+  .wk-people > li { display: grid; grid-template-columns: 2.5rem 1fr; grid-template-rows: auto auto 1fr; column-gap: 0.7rem; align-items: center; line-height: 1.3; }
+  .wk-n { font-size: 1.75rem; }
+  .wk-people :is(.bp-name, .wk-sub) { grid-column: 1 / -1; align-self: start; }
+  .wk-people .bp-name { margin-block-start: 0.5rem; }
+  .wk-party::after { content: " · "; }
+}
+@media (min-width: 1000px) {
+  .wk-brief { grid-template-columns: var(--split-m, 1fr 1fr); }
+}
+@media (min-width: 1150px) {
+  .wk-book { --open: minmax(0, 30%); }
+  .wk-brief { grid-template-columns: var(--split-l, 1fr 1fr); }
+}
 /* ── Balsojuma pusloks (src/render/daily_brief.py::_seats_svg): pārskatā un sākumlapā ── */
 .vote-seats { display: block; inline-size: 100%; block-size: auto; }
 .vote-seats text { text-anchor: middle; fill: var(--text); }
@@ -10632,7 +11083,6 @@ html[data-theme="light"] .tf {
 @media (max-width: 600px) {
   .hero-v2-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero-v2-metric { grid-row: span 2; row-gap: 0.25rem; padding-inline: 0.75rem 0; }
-  .hero-v2-metric:first-child { padding-inline-start: 0; }
   .hero-v2-metric + .hero-v2-metric { border-block-start: 0; border-inline-start: 1px solid var(--border); }
   .hero-v2-metric-num { font-size: 1.5rem; }
   .hero-v2-metric-spark, .hero-v2-metric-delta { display: none; }
@@ -10663,29 +11113,12 @@ html[data-theme="light"] .tf {
   .brief-featured-grid, .analysis-feed.is-duo { container-type: inline-size; }
   @container (inline-size < 16rem) {
     .brief-featured-card, .analysis-feed.is-duo .analysis-feat.has-image { grid-template-columns: minmax(0, 1fr); row-gap: 0.4rem; }
-    .brief-featured-meta { flex-wrap: wrap; }
   }
   @container hero-figures (inline-size < 14rem) {
     .hero-v2-metric { grid-column: 1 / -1; padding-inline: 0; }
     .hero-v2-metric + .hero-v2-metric { border-inline-start: 0; border-block-start: 1px solid var(--border); }
   }
 
-  /* Līderi: četri saraksti blakus, pārvelkami ar pirkstu. */
-  .ranks-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 86%;
-    gap: 1.25rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .ranks-grid::-webkit-scrollbar { display: none; }
-  .rank-card { scroll-snap-align: start; }
-
-  /* «Šonedēļ» skaitļi telefonā jau ir augšā, nedēļas pārskats — pārskatu sarakstā. */
-  .week-section { display: none; }
 }
 
 /* Profila Pārskats telefonā: vispirms pretruna un tēmas, tad jaunākais (2026-12-24). */

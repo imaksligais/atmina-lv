@@ -1,7 +1,7 @@
 ---
 party: Apvienotais saraksts
 members: 55
-claims: 3062
+claims: 3066
 program_promises: 23
 contradictions: 17
 votes_par: 72314

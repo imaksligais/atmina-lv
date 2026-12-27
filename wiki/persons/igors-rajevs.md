@@ -18,7 +18,7 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/ukraina-un-krievija|Ukraina un Krievija]] (35%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (23%), [[topics/arpolitika|Ārpolitika]] (12%)
-- **30d:** 8 claims, 1.1× bāzes līnija
+- **30d:** 7 claims, 0.9× bāzes līnija
 - **Spriedzes:** [[persons/janis-dombrava|Jānis Dombrava]] (1 spriedze)
 - **Pretrunas:** 1 apstiprināta; pēdējā par [[topics/sociala-politika|Sociālā politika]], 2026-10-28
 <!-- /SYNC-AUTO -->

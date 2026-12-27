@@ -418,3 +418,60 @@ TEXT_GROWS = """() => {
   const after = size();
   return [els.filter((e, i) => after[i] < before[i] * 1.35).map(e => e.className || e.localName), els.length];
 }"""
+
+
+# ── Saeimas lapa un sākumlapa: dubulta līnija, vērtības rindās (2026-12-26) ──
+
+def test_saeima_list_lines_values_and_seats(rendered_site):
+    """Operatora ekrānuzņēmums: zem «Deputāti pa sarakstiem» divas līnijas, «41 vieta»
+    rindas vidū. Turpat atrasts: filtrā garš uzvārds zem vērtības, «nebalsoja» bez
+    apļa un 320 px «100» virs sēdvietām. Dubultā līnija bija arī sākumlapā."""
+    with sync_api.sync_playwright() as pw:
+        browser = _browser(pw)
+        for width in (1280, 320):
+            page = _context(browser, width).new_page()
+            for name, floor in (("index", 1), ("saeima", 3)):  # fikstūrā nav valdības bloka
+                page.goto((rendered_site / f"{name}.html").as_uri())
+                heads, double = page.evaluate(DOUBLE_LINE)
+                assert heads >= floor, f"{name}: tikai {heads} virsraksti"
+                assert len(double) == 0, f"{name} {width}px, divas līnijas: {double[:3]}"
+            page.evaluate("document.querySelectorAll('.slv-group').forEach(g => { g.open = true; })")
+            groups, seats, bad = page.evaluate(SAEIMA_ROWS)
+            assert groups >= 5 and seats == 100, f"grupas {groups}, sēdvietas {seats}"
+            assert len(bad) == 0, f"{width}px: {bad[:5]}"
+        browser.close()
+
+
+DOUBLE_LINE = """() => {
+  const heads = [...document.querySelectorAll('.section-head')].filter(e => e.checkVisibility());
+  const line = e => { const s = getComputedStyle(e); return parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) === 0; };
+  return [heads.length, heads.flatMap(h => {
+    const y = h.getBoundingClientRect().bottom, next = h.nextElementSibling;
+    return next ? [next, ...next.querySelectorAll('*')].filter(e => e.checkVisibility() && line(e)
+      && e.getBoundingClientRect().top - y < 40).map(e => e.className) : [];
+  })];
+}"""
+
+SAEIMA_ROWS = """() => {
+  const box = e => e.getBoundingClientRect(), bad = [];
+  const text = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const groups = [...document.querySelectorAll('.slv-group-n')];
+  for (const n of groups) if (box(n.parentElement).right - box(n).right > 40) bad.push('skaits tālu no bultiņas');
+  for (const lens of document.querySelectorAll('.slv-lens')) {
+    lens.click();
+    for (const row of document.querySelectorAll('.slv-dep-sum')) {
+      const val = [...row.querySelectorAll('.slv-val')].find(v => v.checkVisibility());
+      const name = row.querySelector('.slv-dep-name');
+      if (val && text(name).right > box(val).left) bad.push(lens.dataset.lens + ': vērtība virs vārda ' + name.textContent);
+      if (val && box(row).right - text(val).right > 45) bad.push(lens.dataset.lens + ': vērtība tālu no bultiņas');
+      if (row.scrollWidth > row.clientWidth) bad.push(lens.dataset.lens + ': rinda par platu ' + name.textContent);
+      const dot = getComputedStyle(row.querySelector('.slv-dep-dot'));
+      if (dot.backgroundColor === 'rgba(0, 0, 0, 0)' && !parseFloat(dot.borderTopWidth)) bad.push(lens.dataset.lens + ': neredzams aplis');
+    }
+  }
+  // Serifa cipara augša ir ~0,35 em zem rindas kastes augšas; vajag vismaz 2 px spraugu.
+  const n = document.querySelector('.slv-center-n'), c = text(n), top = box(n).top + box(n).height * .35;
+  const seats = [...document.querySelectorAll('.seat-dot')];
+  for (const s of seats) { const r = box(s); if (r.left < c.right && r.right > c.left && r.bottom + 2 > top) bad.push('skaitlis virs sēdvietas'); }
+  return [groups.length, seats.length, [...new Set(bad)]];
+}"""

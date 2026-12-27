@@ -38,6 +38,7 @@ from src.render._common.dates import _initials_from_name, iso_datetime_lv, lv_da
 from src.scope import NOT_ATTENDANCE_SQL
 from src.render._common import (
     lv_after_gap,
+    lv_long_gap,
     lv_date,
     lv_date_short,
     lv_dates_in_text,
@@ -69,7 +70,8 @@ from src.render.article_cover import keep_units
 from src.render.analyses import _draft_analysis_image_stems, _load_analyses, render_analyses
 from src.render.bills import _fetch_bills, render_bills, render_bills_index
 from src.render.blog import _fetch_blog_posts, _fetch_context_notes, render_blog
-from src.render.daily_brief import brief_vote_pictures, contradictions_by_day
+from src.render.daily_brief import brief_vote_pictures, contradictions_by_day, headline_clauses
+from src.render.weekly_brief import all_weekly_days, all_weekly_objects
 from src.render.feed import write_feed
 from src.render.contradictions import (
     _fetch_contradictions,
@@ -246,8 +248,10 @@ def _make_env() -> Environment:
     env.filters["lv_money"] = _lv_money
     env.filters["lv_number"] = _lv_number
     env.filters["keep_units"] = keep_units
+    env.filters["headline_clauses"] = headline_clauses
     env.filters["salience_label"] = _salience_label
     env.filters["lv_after_gap"] = lv_after_gap
+    env.filters["lv_long_gap"] = lv_long_gap
     # Griež pie vārda robežas, viens «…», bez «,…» (Jinja `truncate` ar
     # killwords vai «...» noklusējumu to nedara).
     env.filters["word_trunc"] = lambda s, n: word_truncate(str(s or ""), int(n))
@@ -292,7 +296,8 @@ def _politician_summaries(db: Any, politicians: list[dict[str, Any]]) -> dict[st
         }
         if (photos_dir / f"{p['slug']}.jpg").exists():
             data["photo"] = f"../assets/photos/{p['slug']}.jpg"
-        people.append({"id": p["id"], "name": p["name"], "slug": p["slug"], "data": data})
+        people.append({"id": p["id"], "name": p["name"], "slug": p["slug"], "data": data,
+                       "organization": p.get("relationship_type") == "organization"})
     return {"as_of": lv_date_accusative(now_lv()), "people": people}
 
 
@@ -667,13 +672,19 @@ def _generate_public_site(
         vote_pictures, vote_problems = brief_vote_pictures(db, blog_posts)
         print(f"[blog] balsojuma attēli: {len(vote_pictures)}; nederīgi marķieri: "
               f"{'; '.join(vote_problems) or '0'}", file=sys.stderr)
+        weekly_objects, weekly_problems = all_weekly_objects(db, blog_posts, contradictions)
+        print(f"[blog] nedēļas pārskati jaunajā formā: {len(weekly_objects)}; kļūdas: "
+              f"{'; '.join(weekly_problems) or '0'}", file=sys.stderr)
         render_blog(env, atmina_dir, blog_posts,
                     latest_analysis=analyses[0] if analyses else None,
                     pol_summaries=pol_summaries,
                     day_politician_ids=brief_day_politician_ids(db),
                     vote_pictures=vote_pictures,
                     day_contradictions=contradictions_by_day(contradictions),
-                    topic_pages=frozenset(map(_slugify, get_all_group_names())))
+                    topic_pages=frozenset(map(_slugify, get_all_group_names())),
+                    weekly_objects=weekly_objects,
+                    weekly_days=all_weekly_days(db, blog_posts),
+                    briefs_src=briefs_src)
 
     # 9b. feed.xml — visos domēnos, kuros blog_posts ir ielādēts (_heavy_fetch_plan).
     # Arī `analizes`: jauns Atradums citādi plūsmā neparādās līdz pilnam renderim.

@@ -104,7 +104,6 @@ def _render(hero_items) -> str:
         focus={},
         hero_items=hero_items,
         rankings={},
-        week_summary={},
         recent_votes=[],
         recent_briefs=[],
         trends_data={},

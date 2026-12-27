@@ -25,18 +25,11 @@ og:
 
 **Avoti:** partiju vēlēšanu deklarācijas Korupcijas novēršanas un apkarošanas biroja (KNAB) datubāzē, Centrālās vēlēšanu komisijas (CVK) rezultāti, Politisko organizāciju (partiju) finansēšanas likums | **Dati uz:** 2026. gada 25. decembris
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Visi 14 saraksti Saeimas vēlēšanu kampaņā kopā iztērēja 5,04 milj. €, vidēji 6,35 € uz vienu balsi. To rāda deklarācijas: pārskati par kampaņas ieņēmumiem un izdevumiem, ko partijas iesniedz KNAB.
-- Visvairāk uz balsi iztērēja «Latvijas attīstībai» (27,51 €) un Zaļo un Zemnieku savienība (23,24 €). Saeimā neiekļuva neviena no tām.
-- Lielāko summu, 880 070 €, iztērēja Apvienotais saraksts. Tas saņēma arī visvairāk balsu, tāpēc uz vienu balsi iznāk 3,10 €.
-- Aptuveni trešdaļa visas naudas aizgāja reklāmai telpās un publiskās vietās, piemēram, ielās un laukumos. Televīzijai un internetam kopā tika mazāk nekā desmitā daļa.
-
-</aside>
-
 ## Daudz naudas, nevienas vietas Saeimā
+
+<!-- FAKTS: 5,04 milj. € | iztērēja visi 14 saraksti kopā -->
+
+Visi 14 saraksti Saeimas vēlēšanu kampaņā kopā iztērēja 5,04 milj. €, vidēji 6,35 € uz vienu balsi. To rāda deklarācijas: pārskati par kampaņas ieņēmumiem un izdevumiem, ko partijas iesniedz KNAB. Visvairāk uz balsi iztērēja «Latvijas attīstībai» (27,51 €) un Zaļo un Zemnieku savienība (23,24 €). Saeimā neiekļuva neviena no tām.
 
 Zaļo un Zemnieku savienība (ZZS) kampaņā iztērēja 822 748 €. Vairāk iztērēja tikai Apvienotais saraksts. Par ZZS nobalsoja 35 405 vēlētāji jeb 4,4 %, bet Saeimā iekļūst saraksti, kas saņēmuši vismaz 5 % ([Saeimas vēlēšanu likuma 38. pants](https://likumi.lv/ta/id/35261-saeimas-velesanu-likums#p38)).
 
@@ -45,6 +38,10 @@ Zaļo un Zemnieku savienība (ZZS) kampaņā iztērēja 822 748 €. Vairāk i
 Astoņi saraksti, kas Saeimā neiekļuva, kopā iztērēja 1,76 milj. €. Tā ir vairāk nekā trešdaļa no visiem kampaņas izdevumiem.
 
 ## Kurš uz balsi iztērēja mazāk un kurš vairāk
+
+<!-- FAKTS: 3,10 € | uz vienu balsi iztērēja Apvienotais saraksts -->
+
+Lielāko summu, 880 070 €, iztērēja Apvienotais saraksts. Tas saņēma arī visvairāk balsu, tāpēc uz vienu balsi iznāk 3,10 €.
 
 No sarakstiem, kas iekļuva Saeimā, vismazāk uz balsi iztērēja Suverēnās varas un Apvienības Jaunlatvieši kopīgais saraksts: 2,25 €. Apvienotais saraksts uz balsi iztērēja 3,10 €, «Latvija Pirmajā Vietā» — 4,67 €.
 
@@ -76,6 +73,10 @@ Balsis: [CVK rezultāti](https://dati.cvk.lv/SV2026/velesanu-rezultati/), saskai
 
 ## Kur nauda aizgāja
 
+<!-- FAKTS: 33 % | reklāmai telpās un publiskās vietās -->
+
+Aptuveni trešdaļa visas naudas aizgāja reklāmai telpās un publiskās vietās, piemēram, ielās un laukumos. Televīzijai un internetam kopā tika mazāk nekā desmitā daļa.
+
 <picture>
 <source media="(max-width: 700px)" srcset="../images/analizes/kampanas-izdevumi-2026-1-kur-mob.png">
 <img src="../images/analizes/kampanas-izdevumi-2026-1-kur.png" alt="Diagramma: kampaņas izdevumi pa veidiem — reklāma telpās un publiskās vietās 1 648 004 € (33 %), reklāmas sagatavošana 675 033 € (13 %), radio 484 459 € (10 %), pasts 387 066 € (8 %), internets 377 572 € (7 %), prese 319 735 € (6 %), televīzija 123 328 € (2 %), pārējais 1 027 183 € (20 %)" loading="lazy">
@@ -89,9 +90,13 @@ ZZS labdarības pasākumiem, sponsorēšanai, pabalstiem un dāvinājumiem iztē
 
 ## Kas var saņemt valsts naudu
 
+<!-- FAKTS: 3 | saraksti ārpus Saeimas ar vairāk nekā 2 % balsu -->
+
+No tiem, kas Saeimā neiekļuva, vairāk nekā 2 % balsu saņēma trīs saraksti: ZZS, «Mēs mainām noteikumus» un «Latvijas attīstībai». Vai un cik katra partija saņems, šajos datos nav redzams.
+
 Valsts finansējumu var saņemt partijas un partiju apvienības, par kurām nobalsojuši vairāk nekā 2 % vēlētāju, arī tad, ja tās Saeimā neiekļuva. Summa ir atkarīga arī no balsu skaita. Finansējums jāpieprasa, un KNAB pārbauda pārējos nosacījumus ([Partiju finansēšanas likuma 7.¹–7.³ pants](https://likumi.lv/ta/id/36189-politisko-organizaciju-partiju-finansesanas-likums)).
 
-No tiem, kas Saeimā neiekļuva, vairāk nekā 2 % balsu saņēma trīs saraksti: ZZS, «Mēs mainām noteikumus» un «Latvijas attīstībai». Partijai «Stabilitātei!» līdz 2 % pietrūka pavisam nedaudz: tā saņēma 1,997 %. Vai un cik katra partija saņems, šajos datos nav redzams.
+Partijai «Stabilitātei!» līdz 2 % pietrūka pavisam nedaudz: tā saņēma 1,997 %.
 
 ## Ko nevar noteikt
 
@@ -118,3 +123,7 @@ Visvairāk naudas aizgāja reklāmai telpās un publiskās vietās, piemēram, i
 ## Metode
 
 Katram sarakstam ņēmām jaunāko 2026. gada Saeimas vēlēšanu deklarāciju, kas KNAB datubāzē bija 25. decembrī. Izdevumu rindu «Izdevumi kopā» dalījām ar balsu skaitu CVK rezultātos. Šis skaitlis salīdzina izdevumus ar rezultātu, bet nepasaka, cik balsu deva kampaņa. Pārbaudījām, ka katrā deklarācijā izdevumu rindas kopā dod norādīto kopsummu. Radio, televīzijas un preses summās saskaitītas pa divām deklarācijas rindām: radio un televīzijai tie ir sabiedriskie un komerciālie mediji, presei — valsts mēroga un vietējā prese. «Pārējais» ir plānošana, atalgojums, īre, iespieddarbi, labdarība un citi izdevumi. Procenti ir noapaļoti, tāpēc to summa var nebūt tieši 100. Visi skaitļi vienā tabulā: [mūsu kopija (CSV)](/assets/sources/kampanas-izdevumi-2026/kampanas-2026.csv). Partiju ziedojumi un gada pārskati: [Partiju finanses](/finanses.html).
+
+## Labojumi un papildinājumi
+
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.

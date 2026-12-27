@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (20%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (20%), [[topics/tieslietas|Tieslietas]] (20%)
-- **30d:** 16 claims, 1.5× bāzes līnija
+- **30d:** 15 claims, 1.3× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (4 spriedzes), [[persons/evika-silina|Evika Siliņa]] (1 atbalsts), [[persons/edvards-smiltens|Edvards Smiltēns]] (1 spriedze)
 <!-- /SYNC-AUTO -->

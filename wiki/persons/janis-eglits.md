@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (14%), [[topics/mezsaimnieciba|Mežsaimniecība]] (11%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (9%)
-- **Spriedzes:** [[persons/zanda-kalnina-lukasevica|Zanda Kalniņa-Lukaševica]] (1 spriedze), [[persons/linda-liepina|Linda Liepiņa]] (1 spriedze)
+- **Spriedzes:** [[persons/zanda-kalnina-lukasevica|Zanda Kalniņa-Lukaševica]] (1 politikas nostāju konflikts), [[persons/linda-liepina|Linda Liepiņa]] (1 spriedze)
 <!-- /SYNC-AUTO -->

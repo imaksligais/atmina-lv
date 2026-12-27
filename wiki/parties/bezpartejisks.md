@@ -1,7 +1,7 @@
 ---
 party: Bezpartejisks
 members: 11
-claims: 1168
+claims: 1169
 program_promises: 0
 contradictions: 1
 votes_par: 10488

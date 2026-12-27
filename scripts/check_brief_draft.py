@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -14,6 +14,7 @@ from src.briefs import brief_subject_date  # noqa: E402
 from src.db import get_db  # noqa: E402
 from src.lv_style import _sentences, long_sentences  # noqa: E402
 from src.support import unverbatim_quotes  # noqa: E402
+from src.weekly_page import public_text  # noqa: E402
 
 _LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
 _DATE = re.compile(
@@ -50,7 +51,7 @@ def _without_stance_cells(db, line: str, urls: list[str]) -> str:
 def inspect_draft(db, content: str, day: str) -> list[str]:
     # Preserve original line numbers while skipping editorial instructions.
     body = re.split(r"^## Vizuālais brief\b", content, maxsplit=1, flags=re.M)[0]
-    body = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), body, flags=re.S)
+    body = public_text(body)
     findings = []
     checked = linked = resolved = 0
     for i, line in enumerate(body.splitlines(), 1):
@@ -61,7 +62,8 @@ def inspect_draft(db, content: str, day: str) -> list[str]:
         if table and not links:
             continue
         checked += 1
-        text = _LINK.sub("", line).replace("**", "").strip()
+        # Iekšējā saite «[visa pretruna](/pretrunas/99.html)» ir teksts; tās numurs nav skaitlis.
+        text = re.sub(r"\[([^\]]+)\]\(/[^)\s]*\)", r"\1", _LINK.sub("", line)).replace("**", "").strip()
         if not table:
             for n, start in long_sentences(text):
                 findings.append(f"{i}. rinda [garums] {n} vārdi — {start}")
@@ -149,11 +151,13 @@ def main(argv=None) -> int:
                 parser.error("--file prasa --day")
             content, day = args.file.read_text(encoding="utf-8-sig"), args.day.isoformat()
         else:
-            note = db.execute("SELECT topic, content, created_at FROM context_notes "
+            note = db.execute("SELECT topic, content, created_at, note_type FROM context_notes "
                               "WHERE id=? AND note_type IN ('daily_brief', 'weekly_brief')", (args.note,)).fetchone()
             if not note:
                 parser.error("Pārskats nav atrasts.")
-            day = brief_subject_date(*note)
+            day = brief_subject_date(*note[:3])
+            if note["note_type"] == "weekly_brief":  # temats ir pirmdiena, bet raksta par visu nedēļu
+                day = (date.fromisoformat(day) + timedelta(days=6)).isoformat()
             content = note["content"]
         if not day or not (content or "").strip():
             parser.error("Nav pārskata teksta vai datuma.")

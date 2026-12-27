@@ -5,17 +5,17 @@ disagreed: the site rendered ``ST`` for Stabilitātei! while the daily brief
 and the weekly movers chart rendered ``S!`` for the same faction, and each
 map knew a different partial subset of the table (11 / 10 / 8 entries out of
 19 parties). CLAUDE.md T6 second corollary makes ``parties.short_name`` the
-canonical label form, so all three now route through
-``src.coalition.lookup_party_short_name()``.
+canonical label form, so all route through
+``src.coalition.lookup_party_short_name()`` (the chart was removed 2026-12-26).
 
 What is locked here:
 
 1. Every key of the offline fallback map resolves — either the DB answers it
    or the fallback does. A key that resolves nowhere is a dead entry.
-2. The three call sites agree with each other AND with ``short_name`` for
+2. Both call sites agree with each other AND with ``short_name`` for
    every row of ``parties``.
 3. An unknown label still gets each site's own display fallback (initials /
-   pass-through / 5-char truncation) — the resolver must not guess.
+   pass-through) — the resolver must not guess.
 """
 
 import sqlite3
@@ -31,7 +31,6 @@ from src.coalition import (
     party_short_name,
 )
 from src.db import PRODUCTION_DB_PATH
-from src.graphics.weekly_chart import _short_party as chart_short_party
 from src.render._common import _party_short_name as site_short_name
 
 # Fallback keys that the live `parties` table does NOT carry. Pinned so that
@@ -144,16 +143,15 @@ def test_three_call_sites_agree_for_every_party(monkeypatch):
     clear_party_short_name_cache()
     diverged = []
     for name, short in live:
-        got = (site_short_name(name), brief_short_party(name), chart_short_party(name))
-        if got != (short, short, short):
+        got = (site_short_name(name), brief_short_party(name))
+        if got != (short, short):
             diverged.append((name, short, got))
         # the already-short form must round-trip too (tracked_politicians.party
         # stores 'MMN' and 'JKP' as short forms — CLAUDE.md § Coalition)
-        got_short = (site_short_name(short), brief_short_party(short),
-                     chart_short_party(short))
-        if got_short != (short, short, short):
+        got_short = (site_short_name(short), brief_short_party(short))
+        if got_short != (short, short):
             diverged.append((short, short, got_short))
-    assert not diverged, f"party label disagreement (site, brief, chart): {diverged}"
+    assert not diverged, f"party label disagreement (site, brief): {diverged}"
 
 
 # --- 3. each site keeps its own display fallback ---------------------------
@@ -167,11 +165,6 @@ def test_brief_falls_back_to_passthrough():
     assert brief_short_party("Nekad Nebijusi") == "Nekad Nebijusi"
     assert brief_short_party(None) == ""
     assert brief_short_party("") == ""
-
-
-def test_chart_falls_back_to_truncation():
-    assert chart_short_party("Nekad Nebijusi") == "Nekad"
-    assert chart_short_party(None) == "—"
 
 
 def test_resolver_survives_a_missing_parties_table():

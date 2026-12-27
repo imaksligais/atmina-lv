@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/imigracija|Imigrācija]] (18%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (15%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (12%)
-- **30d:** 42 claims, 1.9× bāzes līnija
+- **30d:** 41 claims, 1.8× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (15 spriedzes), [[persons/andris-spruds|Andris Sprūds]] (2 uzbrukumi), [[persons/evika-silina|Evika Siliņa]] (1 spriedze)
 <!-- /SYNC-AUTO -->

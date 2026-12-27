@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/veselibas-aprupe|Veselības aprūpe]] (49%), [[topics/izglitiba|Izglītība]] (14%), [[topics/sociala-politika|Sociālā politika]] (14%)
-- **30d:** 17 claims, 1.8× bāzes līnija
+- **30d:** 15 claims, 1.4× bāzes līnija
 - **Spriedzes:** [[persons/ivars-kalvins|Ivars Kalviņš]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

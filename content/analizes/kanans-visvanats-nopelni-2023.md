@@ -24,20 +24,11 @@ og:
 
 **Avoti:** Saeima, Latvijas Zinātņu akadēmija (LZA), Uzņēmumu reģistrs (UR), VID, Labklājības ministrija, Zāļu valsts aģentūra, SEBI, Bombejas birža, SEC, TVNET, Indijas Patentu birojs, ANO (CSTD) | **Dati uz:** 2026. gada 22. oktobri (UR atvērtie dati — 21. oktobri, LZA dokumentu pārbaude par grāda piešķiršanu — 25. oktobri, Indijas Patentu biroja reģistra statusu attēli — 25. oktobri, ANO CSTD dalībnieku saraksti — 28. oktobri, Zenodo ieraksti un Zoar mājaslapa — 8. un 9. novembri)
 
-<aside class="post-brief" aria-label="Īsumā" markdown="1">
-
-<p class="post-brief-title">Īsumā</p>
-
-- Saeima 2023. gadā ar atsevišķu likumu atzina par Latvijas pilsoni Indijas uzņēmēju Kananu Višvanatu. Likumprojekta pamatojumā bija septiņi apgalvojumi par viņa darbu.
-- Salīdzinājām tos ar publiskiem reģistriem un viņa paša biogrāfijām: **viens apstiprinās, divi — daļēji, četriem apstiprinājumu neatradām.**
-- Apstiprinās LZA goda doktora grāds. Daļēji — farmācijas uzņēmumi: Latvijā bija divas filiāles, bet 2023. gadā bez darbiniekiem un nodokļiem.
-- Viņa izglītība dokumentos no 2011. līdz 2026. gadam aprakstīta atšķirīgi, pat viena gada ietvaros.
-- Plašāks konteksts — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
-- Kas sagatavoja ziņas LZA ieteikumam viņa sievas pilsonībai — [Kas sagatavoja ziņas LZA ieteikumam?](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html)
-
-</aside>
-
 ## Septiņi apgalvojumi un ko rāda avoti
+
+<!-- FAKTS: 1 no 7 | apgalvojumiem apstiprinās pilnībā | atvērts -->
+
+Saeima 2023. gadā ar atsevišķu likumu atzina par Latvijas pilsoni Indijas uzņēmēju Kananu Višvanatu. Likumprojekta pamatojumā bija septiņi apgalvojumi par viņa darbu. Salīdzinājām tos ar publiskiem reģistriem un viņa paša biogrāfijām: **viens apstiprinās, divi — daļēji, četriem apstiprinājumu neatradām.** Apstiprinās LZA goda doktora grāds. Daļēji — farmācijas uzņēmumi: Latvijā bija divas filiāles, bet 2023. gadā bez darbiniekiem un nodokļiem.
 
 Katram likumprojektam pievieno **anotāciju** — paskaidrojumu, kāpēc likums vajadzīgs. Pilsonības likumprojektos tajā uzskaita cilvēka nopelnus. Likumprojektu «Par Kanana Višvanata (Kannan Vishwanatth) atzīšanu par Latvijas pilsoni» sagatavoja Saeimas Pilsonības, migrācijas un sabiedrības saliedētības komisija. Tā anotācijā (turpmāk — pamatojumā) aprakstīts, ko viņš darījis un dara Latvijā ([336/Lp14](https://titania.saeima.lv/LIVS14/saeimalivs14.nsf/0/dacf8306e02cb8c7c2258a23002b680b/$FILE/336.pdf), 3. lpp.). Tur ir septiņi pārbaudāmi apgalvojumi.
 
@@ -134,11 +125,19 @@ LZA ziņā grāds piešķirts «Kalifornijas Bērklija universitātes goda profe
 
 ## Ko Saeimā teica referents
 
+<!-- FAKTS: 91 : 0 | galīgais balsojums tajā pašā sēdē -->
+
+Saeima likumprojektu atzina par steidzamu un pieņēma abos lasījumos tajā pašā sēdē. Debašu nebija.
+
 Saeimā likumprojektu 2023. gada 14. septembrī komisijas vārdā ziņoja tās priekšsēdētājs [Ingmārs Līdaka](/politiki/ingmars-lidaka.html). Viņš teica, ka Višvanatu pilsonībai «rekomendēja Latvijas Zinātņu akadēmijas vadība». Līdaka runāja par «pasaulē farmācijas jomā labi pazīstamā zinātnieka un uzņēmēja» vēlmi saistīt dzīvi ar Latviju ([stenogramma](https://www.saeima.lv/lv/transcripts/view/2486)).
 
-Saeima likumprojektu atzina par steidzamu un pieņēma abos lasījumos tajā pašā sēdē. Par steidzamību balsoja 93 deputāti, par pirmo lasījumu — 92, par otro — 91. Pret nebalsoja neviens. Debašu nebija.
+Par steidzamību balsoja 93 deputāti, par pirmo lasījumu — 92, par otro — 91. Pret nebalsoja neviens.
 
 ## Izglītība: viens cilvēks, vairāki apraksti
+
+<!-- FAKTS:  | dokumenti no 2011. līdz 2026. gadam -->
+
+Kanana Višvanata izglītība dokumentos no 2011. līdz 2026. gadam aprakstīta atšķirīgi, pat viena gada ietvaros.
 
 Anotācijā par izglītību nekas nav teikts. Tā aprakstīta viņa paša un viņa vadīto uzņēmumu dokumentos. Tie ir 2011. gada akciju emisijas prospekts Indijā un 2012.–2013. gada uzņēmumu pārskati. Vēl ir 2022. gada CV LZA vietnē, Bērklijas programmas dalībnieku lapa (2022–2023) un 2026. gada ziņojums ASV uzraugam SEC. Apraksti nesakrīt.
 
@@ -246,16 +245,19 @@ Tas nenozīmē, ka apgalvojumi ir nepatiesi. Tas nozīmē tikai to, ka publiskos
 
 Norādes daļai šā raksta 25. oktobra papildinājumu guvām [LZAgate apkopojumā](https://lzagate.ct.ws/). Ar to [25. oktobrī X dalījās Dace Lindberga](https://x.com/lindberga22/status/2114245298545434693), partijas «Austošā Saule Latvijai» [valdes locekle](https://www.austsaule.lv/valde/). Viņa apkopojumu raksturo kā melnrakstu. Rakstā izmantotos faktus pārbaudījām pirmavotos.
 
-## Labojumi
+## Saistītie raksti
 
-- 2026\. gada 31. oktobrī labots: newsvoir.com paziņojuma Wayback saite (28. oktobra) atvēra 2025. gada 14. aprīļa kopiju, jo 28. oktobrī lapa netika saglabāta. Saite tagad tieši norāda uz 14.04.2025. kopiju; tās teksts sakrīt ar pašreizējo lapu.
+- Plašāks konteksts — [Divas Saeimas pilsonības vienai ģimenei](/analizes/visvanati-pilsoniba-2026.html).
+- Kas sagatavoja ziņas LZA ieteikumam viņa sievas pilsonībai — [Kas sagatavoja ziņas LZA ieteikumam?](/analizes/lza-ieteikums-ekonomikas-instituts-2026.html)
 
-Papildinājumi:
+## Labojumi un papildinājumi
 
-- 2026\. gada 24. oktobrī pievienota sadaļa «Vienkāršiem vārdiem».
-- 2026\. gada 25. oktobrī pievienota saite uz rakstu «Kas sagatavoja ziņas LZA ieteikumam?».
-- 2026\. gada 25. oktobrī 7. apgalvojumam pievienots, ka grādu vispirms nolēma piešķirt LZA nodaļa, ko vadīja Baiba Rivža.
-- 2026\. gada 25. oktobrī pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.
-- 2026\. gada 25. oktobrī izglītības sadaļai pievienota rindkopa «Patenti CV» par sešu CV minēto patentu pieteikumu statusiem Indijas reģistrā.
-- 2026\. gada 28. oktobrī 7. apgalvojumam pievienota rindkopa «ANO komisija» par 2025. gada preses relīzi un ANO CSTD dalībnieku sarakstiem.
-- 2026\. gada 9. novembrī 5. apgalvojumam pievienoti 66 Zenodo raksti ar līdzautoru no Zambijas, Bērklijas rindkopai — afiliācija rakstos pēc programmas beigām, izglītības sadaļai — Zoar mājaslapas grāda apraksts un 2015. gada grāmata ar viņa vārdu.
+- 2026-12-27 | saites | Raksts pārkārtots vieglākai lasīšanai: sadaļas var atvērt pa vienai, un «Īsumā» punkti stāv pie savām sadaļām. Fakti nav mainīti.
+- 2026-11-09 | papildināts | 5. apgalvojumam pievienoti 66 Zenodo raksti ar līdzautoru no Zambijas, Bērklijas rindkopai — afiliācija rakstos pēc programmas beigām, izglītības sadaļai — Zoar mājaslapas grāda apraksts un 2015. gada grāmata ar viņa vārdu.
+- 2026-10-31 | saites | Newsvoir.com paziņojuma Wayback saite (28. oktobra) atvēra 2025. gada 14. aprīļa kopiju, jo 28. oktobrī lapa netika saglabāta. Saite tagad tieši norāda uz 14.04.2025. kopiju; tās teksts sakrīt ar pašreizējo lapu.
+- 2026-10-28 | papildināts | 7. apgalvojumam pievienota rindkopa «ANO komisija» par 2025. gada preses relīzi un ANO CSTD dalībnieku sarakstiem.
+- 2026-10-25 | saites | Pievienota saite uz rakstu «Kas sagatavoja ziņas LZA ieteikumam?».
+- 2026-10-25 | papildināts | 7. apgalvojumam pievienots, ka grādu vispirms nolēma piešķirt LZA nodaļa, ko vadīja Baiba Rivža.
+- 2026-10-25 | papildināts | Pievienota atsauce uz LZAgate apkopojumu un Daces Lindbergas X ierakstu.
+- 2026-10-25 | papildināts | Izglītības sadaļai pievienota rindkopa «Patenti CV» par sešu CV minēto patentu pieteikumu statusiem Indijas reģistrā.
+- 2026-10-24 | saites | Pievienota sadaļa «Vienkāršiem vārdiem».

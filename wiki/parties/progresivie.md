@@ -1,7 +1,7 @@
 ---
 party: Progresīvie
 members: 18
-claims: 1173
+claims: 1175
 program_promises: 22
 contradictions: 6
 votes_par: 38938
