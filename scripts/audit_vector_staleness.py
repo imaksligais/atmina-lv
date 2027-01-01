@@ -53,7 +53,7 @@ CONTROL_IDS_FILE = "vector_control_positions.ids"  # mapē data/
 # neietilpst embed tekstā, bet quote labojumi bieži nāk kopā ar stance — lēts
 # iekļaut, un sakritība tad vienkārši apstiprinās.
 # Divas WHERE formas: `WHERE id = N` un bulk `WHERE id IN (N1, N2, …)` — IN
-# saraksts var plūst pāri rindām (sk. data/fix_drone_topic_boundary_*.sql).
+# saraksts var plūst pāri rindām (sk. data/rollback/2026-06/fix_drone_topic_boundary_*.sql).
 _ID_RE = re.compile(
     r"UPDATE claims\s+SET\s+(?:stance|topic|quote)[^;]*?"
     r"WHERE\s+id\s+(?:=\s*(\d+)|IN\s*\(([^)]*)\))",
@@ -62,11 +62,11 @@ _ID_RE = re.compile(
 
 
 def extract_fix_file_ids(data_dir: Path | str) -> list[int]:
-    """Kandidātu kopa = visi claim id, ko `data/fix_*.sql` faili ir labojuši
+    """Kandidātu kopa = visi claim id, ko `fix_*.sql` faili zem `data/` ir labojuši
     embedotajos laukos. Rollback faili apzināti netiek skenēti — tie satur
     pirms-stāvokli, ne piemērotu labojumu."""
     ids: set[int] = set()
-    for f in sorted(Path(data_dir).glob("fix_*.sql")):
+    for f in sorted(Path(data_dir).rglob("fix_*.sql")):
         text = f.read_text(encoding="utf-8", errors="replace")
         for single, in_list in _ID_RE.findall(text):
             if single:

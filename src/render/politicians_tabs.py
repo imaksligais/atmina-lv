@@ -1,6 +1,6 @@
 """Profile tab builders for the per-politician page ("Pārskats" + "Saites").
 
-Phase 5.6 of docs/plans/2026-09-05-strukturas-tirisanas-plans.md — a pure
+Phase 5.6 of docs/plans/archive/2026-09-05-strukturas-tirisanas-plans.md — a pure
 move of the two tab-builder clusters out of ``src.render.politicians``
 (former L55-57, L215-401 and L462-583). No behaviour change;
 ``src.render.politicians`` re-imports every name below, so the historical
@@ -561,7 +561,7 @@ def _fetch_saites_for_profile(
 
 
 # ── Profila galvene: skaitļu josla + mēnešu aktivitātes grafiks ─────
-# Plāns docs/plans/2026-10-07-profilu-dizains.md, B uzd. 3. un 5. punkts.
+# Plāns docs/plans/archive/2026-10-07-profilu-dizains.md, B uzd. 3. un 5. punkts.
 
 _LV_MONTHS = (
     "janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs",

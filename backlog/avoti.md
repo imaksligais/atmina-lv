@@ -1,12 +1,12 @@
 # BACKLOG tēmas fails
 
-_Sadalīts no `BACKLOG.md` 2026-08-19 — saturs nemainīts. Statusa tagi, uzturēšanas kontrakts un ienākšanas noteikumi: [`../BACKLOG.md`](../BACKLOG.md) preambula. „§ Ne-darīt" un „§ Atliktais pēc 2026-09-06 verdiktiem" (agrāk „§ Operatora verdikti") paliek galvenajā failā._
+_Statusa tagi un uzturēšana: [`BACKLOG.md`](../BACKLOG.md). Noraidītais šajā tēmā: [`ne-darit.md`](ne-darit.md#avoti-un-ielāde)._
 
 ## Avoti
 
 ### [OPEN] Vēsturisko dokumentu atlikums — deputāti bez dokumentiem un pozīcijas pēc izvēles
 
-`subject` backlogs iztukšots 2026-10-05 ([atskaite](../docs/audits/2026-10-05-backlog-sweep/README.md)); jaunu neuzkrāj [vārti](../docs/plans/2026-10-05-backlog-uzkrasanas-varti.md). Neizlasītu dokumentu nezīmogo ar `empty_doc_ids` (T5/T11).
+`subject` backlogs iztukšots 2026-10-05 ([atskaite](../docs/audits/2026-10-05-backlog-sweep/README.md)); jaunu neuzkrāj [vārti](../docs/plans/archive/2026-10-05-backlog-uzkrasanas-varti.md). Neizlasītu dokumentu nezīmogo ar `empty_doc_ids` (T5/T11).
 - **15. Saeimas deputāti:** 2026-12-08 no 109 balsojušajiem 14 bez `subject` doka, 15 bez pozīcijas — `/historic-backfill`, operatora laiks.
 - **`mentioned` josla** (Šnore, Staķis, Ozols, Pūpols, Lindberga; 2026-09-25: 157–1 196 doki katram) — izskatīšanas vērta tikai mērķēti.
 - **Pēc izvēles (handoffi 10-04…10-12):** Kulbergs doki 118396 un 85876; Valainis doc 120027 («ZZS vērsies Satversmes tiesā»); Rinkēviča JEF detaļa #725099; Zeltīta #725159 avots ir Velpa RT; Šlesera citāts doc 123761; Judins doc 26496 (pārlāde); doc 64398 (atvēršana — operatora lēmums). Nav DB: LSM a665578, Diena 2026-03-20 Smiltēna intervija.
@@ -23,7 +23,7 @@ Doc 87866 ir laika prognozes raksts; Rinkēviča vārds tajā ir tikai navigāci
 
 ### [OPEN] Saeimas stenogrammas — pirmais īstais rutīnas solis 2e
 
-Plāna fāzes A–D ieviestas ([plāns](../docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md), CHANGELOG 2026-12-22); 03.12. un 10.12. sēdes apstrādātas ar roku.
+Plāna fāzes A–D ieviestas ([plāns](../docs/plans/archive/2026-11-30-stenogrammas-pa-runatajiem.md), CHANGELOG 2026-12-22); 03.12. un 10.12. sēdes apstrādātas ar roku.
 - **Pirmais īstais skrējiens:** 17.12. stenogramma, 25.12. «Vēstnesī» vēl nebija (`/dienas-rutina` § 2e). Pirms pārskata pārbaudi, ka skeletā nav sēdes runu.
 - **Komisijas balss** kopš 2026-12-24 pārnesas arī uz ziņotāja turpinājuma rindām (45 stenogrammās 714 → 3150 no 6272 runām; 22 no 22 izlasē pareizi). Pārbaudi pirmajā skrējienā.
 
@@ -33,7 +33,6 @@ Plāna fāzes A–D ieviestas ([plāns](../docs/plans/2026-11-30-stenogrammas-pa
 
 - **Stāvoklis:** konteksta glabāšana ieviesta 2026-11-10 (CHANGELOG 2026-11-10 (3), `documents.context_json`); vecajiem dokumentiem konteksta nav.
 - **Rīcība:** `docs/plans/2026-11-10-citetais-tvits.md` 7. solis — vispirms 3 ID zonde, ziņot «aizpildīti N no 153»; izmanto X kontu. Plašākais kandidātu loks: `replies_before_floor` = 2142.
-- **Atbilžu robs (15.12.) labots 23.12.:** partija ņem visu pirmo lapu (`limit=40`), ne 10 jaunākās; pieprasījumu skaits nemainās. 8 aktīvākajiem kontiem ar 10 bija zuduši 11 garāki tvīti. Ja kontekstā joprojām parādās nesaglabāti pašu tvīti, tad paņemt tos ar `fetch_tweets_by_ids()`.
 - **Īpašnieks:** orķestrators, kad operators saka.
 
 ### [BLOKĒTS] tv3.lv raksti netiek ielādēti — gaida TV3 atbildi uz atļaujas lūgumu (2026-11-07)

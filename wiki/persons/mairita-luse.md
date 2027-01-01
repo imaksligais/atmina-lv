@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/sociala-politika|Sociālā politika]] (24%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (10%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (10%)
-- **30d:** 8 claims, 2.3× bāzes līnija
+- **30d:** 7 claims, 1.8× bāzes līnija
 <!-- /SYNC-AUTO -->

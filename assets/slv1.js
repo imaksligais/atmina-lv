@@ -5,7 +5,8 @@
 //   2) sēdvietas klikšķis: kartīte panelī blakus puslokam (≥768 px) vai
 //      apakšējā lapā (šaurā ekrānā); Esc / klikšķis ārpusē aizver, fokuss atpakaļ;
 //   3) hover/fokuss: sēdvieta ↔ saraksta rinda izceļ viena otru;
-//   4) šaurā ekrānā sarakstu grupas aizvērtas, izņemot pirmo.
+//   4) šaurā ekrānā sarakstu grupas aizvērtas, izņemot pirmo;
+//   5) komisijas: garš projektu saraksts aiz «Rādīt vēl», pagājis termiņš.
 // Bez JS: pogas paslēptas, «Saraksta» lēca, sēdvieta = enkurs uz rindu (#dep-…).
 (function () {
   var root = document.getElementById('slv');
@@ -135,6 +136,34 @@
   if (!wide.matches) {
     root.querySelectorAll('.slv-group').forEach(function (g, i) { if (i > 0) g.open = false; });
   }
+
+  // ── 5. Komisiju projekti ──
+  var SHOWN = 6;
+  root.querySelectorAll('.slv-bills').forEach(function (ul) {
+    var rest = Array.prototype.slice.call(ul.children, SHOWN);
+    if (rest.length < 3) return;
+    rest.forEach(function (li) { li.hidden = true; });
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'slv-bills-more';
+    more.textContent = 'Rādīt vēl ' + rest.length;
+    more.addEventListener('click', function () {
+      rest.forEach(function (li) { li.hidden = false; });
+      more.remove();
+      rest[0].querySelector('a').focus();
+    });
+    ul.after(more);
+  });
+  // Lapu būvē reizi dienā vai retāk: termiņš pa to laiku var beigties (kā lpv1.js).
+  var now = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Riga' });
+  root.querySelectorAll('.slv-bill-due').forEach(function (el) {
+    var due = el.getAttribute('data-due');
+    if (due < now.slice(0, due.length)) {
+      el.hidden = true;
+      el.nextElementSibling.hidden = false;
+    }
+  });
+
   var m = /^#lens=([a-z0-9]+)$/.exec(location.hash);
   if (m) setLens(m[1], false);
   openRowFromHash();

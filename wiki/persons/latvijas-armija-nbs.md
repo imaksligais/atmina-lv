@@ -6,7 +6,7 @@ relationship_type: organization
 positions: 92
 votes: 0
 contradictions: 0
-mentioned_in: 3261
+mentioned_in: 3274
 last_active: 2026-12-16
 top_topics:
 - Aizsardzība un drošība
@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (58%), [[topics/droni|Droni]] (29%), [[topics/imigracija|Imigrācija]] (7%)
-- **30d:** 3 claims, 0.2× bāzes līnija
+- **30d:** 1 claims, 0.1× bāzes līnija
 <!-- /SYNC-AUTO -->

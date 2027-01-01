@@ -368,7 +368,7 @@ TOPIC_GROUPS: dict[str, list[str]] = {
     # 2026-07-31 atlikšanas nostrādāja pie 85 ekrāna kandidātiem). NVO
     # finansējuma/pārvaldības debate kopš 07-22 šķēlās pa 8+ tēmām un tāpēc
     # nekad neparādījās tēmu tabulās. Kurēts backfill + re-embed:
-    # data/fix_nvo_topic_migration_2026-08-06.sql.
+    # data/rollback/2026-08/fix_nvo_topic_migration_2026-08-06.sql.
     "NVO un pilsoniskā sabiedrība": [
         "NVO",
         "NVO finansējums",

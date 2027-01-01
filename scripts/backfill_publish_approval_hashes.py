@@ -4,13 +4,13 @@
 Kāpēc (2026-11-03). Kopš A1 apstiprinājums attiecas uz konkrētu saturu: deploy
 preflight bloķē rindu bez heša. Rindas, kas ierakstītas pirms A1, heša nav, tāpēc
 bez šī backfill katrs jau publicētais pārskats un Atradums bloķētu deploy.
-Backfill ieraksta PAŠREIZĒJĀ satura hešu (`src.briefs.publish_content_hash`) —
+Backfill ieraksta PAŠREIZĒJĀ satura hešu (`src.briefs.publish_approval_hash`) —
 tas ir saturs, kas jau ir live.
 
 Raksta TIKAI rindām ar `content_sha256 IS NULL`. Rindas bez atrodama satura
 paliek NULL un tiek uzskaitītas (orfāni vai lapas, kuru nav kokā) — neko nedzēš.
 
-Rollback: data/rollback_publish_approval_hashes_2026-11-03.sql
+Rollback: data/rollback/2026-11/rollback_publish_approval_hashes_2026-11-03.sql
 
 Lietošana:
     .venv/Scripts/python.exe scripts/backfill_publish_approval_hashes.py            # --dry-run
@@ -27,7 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from src.briefs import publish_content_hash  # noqa: E402
+from src.briefs import publish_approval_hash  # noqa: E402
 from src.db import DB_PATH  # noqa: E402
 
 
@@ -46,7 +46,7 @@ def backfill(db_path: str | Path, apply: bool, content_dir: Path | None = None) 
     filled: list[tuple[str, str]] = []
     without: list[str] = []
     for (key,) in rows:
-        digest = publish_content_hash(db, key, content_dir=content_dir)
+        digest = publish_approval_hash(db, key, content_dir=content_dir)
         if digest is None:
             without.append(key)
         else:

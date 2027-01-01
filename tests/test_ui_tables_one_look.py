@@ -54,7 +54,6 @@ PAGES = [
     "analizes/vad-2026.html",
     "analizes/nvo-valsts-maksajumi.html",
     "analizes/partiju-tests.html",
-    "likumi/satversme.html",
     "partijas.html",
     "partijas/as.html",
     "politiki/andris-kulbergs.html",

@@ -22,7 +22,7 @@ python -m pytest tests -q -m "not integration and not slow"
 
 Those last two commands are exactly what CI runs, and they are the gate your PR has to pass.
 
-**`bash scripts/check.sh` will not work on a fresh clone**, and that is expected. Its third step is a `generate_public_site()` smoke that reads `data/atmina.db` — the operator's populated database, which is not distributed (it is gitignored, and it holds the full scraped corpus). `check.sh` is the maintainer's last-mile gate before deploy, not a contributor requirement.
+**On a fresh clone `bash scripts/check.sh` runs only `ruff` and the tests**, and its last line says what it skipped (exit code 3). The `generate_public_site()` smoke and the check of its output read `data/atmina.db` — the operator's populated database, which is not distributed (it is gitignored, and it holds the full scraped corpus). `check.sh` is the maintainer's last-mile gate before deploy, not a contributor requirement.
 
 Detailed setup: [`wiki/operations/dev-setup.md`](wiki/operations/dev-setup.md).
 

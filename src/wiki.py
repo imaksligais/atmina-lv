@@ -425,7 +425,7 @@ def wiki_sync(
     (persons_dir / "personas.md").write_text(_build_persons_index(db), encoding="utf-8")
     (topics_dir / "temas.md").write_text(_build_topics_index(db), encoding="utf-8")
     (parties_dir / "partijas.md").write_text(_build_parties_index(db), encoding="utf-8")
-    (laws_dir / "likumi.md").write_text(_build_laws_index(wiki), encoding="utf-8")
+    (laws_dir / "likumi.md").write_text(_build_laws_index(wiki, db), encoding="utf-8")
 
     # Write main index. The wiki root stays index.md (not a Latvian name like
     # the sub-indexes above): Obsidian recognises index.md as the vault home note.

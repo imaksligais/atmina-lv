@@ -6,7 +6,7 @@ relationship_type: journalist
 positions: 118
 votes: 0
 contradictions: 0
-mentioned_in: 7518
+mentioned_in: 7595
 last_active: 2026-08-20
 top_topics:
 - Tieslietas

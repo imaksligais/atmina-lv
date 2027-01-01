@@ -26,13 +26,15 @@ import markdown
 from jinja2 import Environment
 
 from src.render.article_cover import cover_context, parse_cover
+from src.render.finding_page import (
+    build_finding_page, is_finding_page, parse_updates, render_updates, updates_label,
+)
 from src.render._common import (
     BASE_URL,
     WIKI_DIR,
     _label_table_cells,
     _parse_frontmatter,
     _render_page,
-    _sanitize_html,
     _slugify,
     _wrap_tables,
     escape_year_list_markers,
@@ -223,11 +225,18 @@ def _load_syntheses(atmina_dir: Path = Path("output/atmina")) -> list[dict[str, 
         body_lines = body.split("\n")
         if body_lines and body_lines[0].startswith("# "):
             body = "\n".join(body_lines[1:]).lstrip()
-        md_renderer = markdown.Markdown(extensions=["tables", "fenced_code"])
-        content_html = _sanitize_html(md_renderer.convert(escape_year_list_markers(body)))
+        body = escape_year_list_markers(body)
+        updates = parse_updates(md_file.name, body)
+        finding = is_finding_page(body)
+        # Bez bleach, tāpat kā content/analizes: lapas raksta šajā repo, un tas
+        # izmestu FAKTS marķējumu, laika līniju, <details> un enkurus <span id>.
+        content_html = markdown.markdown(body, extensions=["tables", "fenced_code", "md_in_html"])
+        content_html = render_updates(content_html)
         # Post-sanitize enrichment: widget injection, table scroll wrap, empty-
         # cell muting, h2 anchors + TOC. See `_enhance_synthesis_html`.
         content_html, toc = _enhance_synthesis_html(content_html, md_file.stem)
+        if finding:  # rindas pašas ir satura rādītājs
+            content_html, toc = build_finding_page(md_file.name, content_html), []
         img_name = f"{md_file.stem}.png"
         has_image = (syn_img_dir / img_name).exists()
         # Neobligāts gaišās tēmas dvīnis <slug>-light.png (tas pats
@@ -238,12 +247,17 @@ def _load_syntheses(atmina_dir: Path = Path("output/atmina")) -> list[dict[str, 
             "slug": md_file.stem,
             "title": fm.get("title", ""),
             "description": fm.get("description", ""),
+            "group": fm.get("group") or "",
+            "list_line": fm.get("list_line") or "",
             "created": str(fm.get("created", "")),
             "politicians": fm.get("politicians", []) or [],
             "topics": _normalize_synthesis_topics(
                 fm.get("topics", []) or [], md_file.name
             ),
             "content_html": content_html,
+            "finding": finding,
+            "as_of": str(fm.get("as_of") or ""),
+            "updates": updates,
             # TOC only when there are ≥3 h2 headings (short pages don't warrant
             # a "Saturs" block); template gates on truthiness.
             "toc": toc if len(toc) >= 3 else [],
@@ -339,7 +353,10 @@ def render_syntheses(
         post_ctx: dict[str, Any] = {
             "title": syn["title"],
             "date": syn["created"],
+            "as_of": syn.get("as_of") or "",
             "type_label": "Sintēze",
+            "updates_label": updates_label(syn.get("updates") or []),
+            "modified": max((u["date"] for u in syn.get("updates") or []), default=""),
             "lead": (syn.get("cover") or {}).get("lead") or syn.get("description", ""),
         }
         if syn.get("description"):
@@ -363,6 +380,7 @@ def render_syntheses(
             "post": post_ctx,
             "content_html": syn["content_html"],
             "toc": syn.get("toc") or [],
+            "finding": syn.get("finding", False),
             "back_href": "../analizes.html#sintezes",
             "BASE_URL": BASE_URL,
         })

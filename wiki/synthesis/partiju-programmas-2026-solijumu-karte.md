@@ -1,147 +1,209 @@
 ---
-title: "Partiju programmas 2026: solījumu karte"
-description: Visu 14 startējošo sarakstu oficiālās CVK programmas vienā kartē — piecas pilna pārklājuma tēmas, kvantificēto solījumu tabula, četras polarizācijas asis (Krievija, valoda, ģimenes politika, zaļais kurss), lielprojektu skepse un klusēšanas zonas.
-lead: "Visu 14 sarakstu oficiālās programmas vienā kartē: par ko runā visi, ko sola skaitļos, kur viedokļi šķiras un par ko partijas klusē."
+group: "Vēlēšanas un nozares"
 politicians: []
 topics: [koalicija-un-partijas, budzets-un-finanses, aizsardziba-un-drosiba]
 created: 2026-07-08
+title: "Partiju programmas 2026: solījumu karte"
+as_of: "2026-07-08"
+lead: "Ko 14 saraksti solīja pirms 2026. gada 3. oktobra Saeimas vēlēšanām: kopīgās tēmas, solījumi ar skaitļiem un jautājumi, kuros programmas atšķiras."
+description: "14 sarakstu oficiālās vēlēšanu programmas vienā kartē: aizsardzība, Krievija, valoda, ģimene, nodokļi, pensijas, Rail Baltica un vēlēšanu kārtība (pirms vēlēšanām, labots 2026-12-27)"
+list_line: "Ko 14 saraksti solīja pirms Saeimas vēlēšanām un kur solījumi atšķīrās."
 ---
 
 # Partiju programmas 2026: solījumu karte
 
-## Konteksts
+**Avoti:** 14 sarakstu programmas [Centrālajā vēlēšanu komisijā](https://dati.cvk.lv/SV2026/kandidatu-saraksti) | **Dati uz:** 2026. gada 8. jūliju, pirms 3. oktobra vēlēšanām
 
-Gaidāmajās 2026. gada 3. oktobra Saeimas vēlēšanās startē 14 kandidātu saraksti, un visi ir iesnieguši oficiālās priekšvēlēšanu programmas Centrālajai vēlēšanu komisijai. Šīs programmas ir konsolidētas 276 pozīcijās 31 tēmā — katrai partijai viena apkopota pozīcija tēmā, ar atsauci uz oficiālo CVK publikāciju. Pilnas programmu sadaļas pieejamas katras partijas lapā.
+## Vienkāršiem vārdiem
 
-Šī sintēze atbild uz trim jautājumiem: kur programmas sola vienu un to pašu, kur tās šķiras pa skaidri nolasāmām asīm, un par ko lielākā daļa sarakstu izvēlas klusēt.
+Salīdzinājām 14 sarakstu programmas pirms Saeimas vēlēšanām. Visas runā par aizsardzību, budžetu, izglītību, sociālo atbalstu un veselību, bet solījumi atšķiras.
+
+Lielas atšķirības ir attieksmē pret Krieviju, valodu, ģimeni un klimatu.
+
+Šeit ir solījumi. Vai kāds no tiem pēc vēlēšanām izpildīts, neesam pārbaudījuši.
+
+Saīsinājumi: JV – Jaunā Vienotība, NA – Nacionālā apvienība, AS – Apvienotais saraksts, ZZS – Zaļo un zemnieku savienība, LPV – «Latvija pirmajā vietā», PRO – Progresīvie, ASL – «Austošā Saule Latvijai», ST – «Stabilitātei!», MMN – «Mēs mainām noteikumus», LA – «Latvijas attīstībai», SC – «Saskaņas Centrs», GS – Gobzema saraksts, JKP – Jaunā konservatīvā partija, SV-AJ – «Suverēnā vara/Jaunlatvieši».
+
+## Par ko runā katrs saraksts
+
+<!-- FAKTS: 276 | programmu pozīcijas 31 tēmā, ko apkopojām -->
+
+Karte rāda, kurai tēmai kurā programmā ir atsevišķa pozīcija. Punkts nenozīmē atbalstu. Ja punkta nav, tēma var būt pieminēta citā programmas vietā.
+
+<span id="konteksts"></span><span id="karte-kurs-par-ko-runa"></span>
 
 [vidžets:saraksti]
 
-## Karte: kurš par ko runā
-
-Pārklājuma karte rāda, kurai tēmai kurā programmā ir atsevišķa konsolidēta pozīcija. Aizpildīts punkts ved uz attiecīgā saraksta lapas sadaļu "Programma", kur pozīcija lasāma pilnā tekstā ar atsauci uz avotu.
+Aizpildīts laukums ved uz partijas lapas sadaļu «Programma» ar pilnu pozīciju un atsauci.
 
 [vidžets:solijumu-matrica]
 
-## Kur visi runā par vienu: piecas pilna pārklājuma tēmas
+## Ko sola visi saraksti
 
-Piecās tēmās pozīcija ir visiem 14 sarakstiem: **aizsardzība un drošība, budžets un nodokļi, izglītība, sociālā politika un veselības aprūpe**. Valsts pārvaldes reformas pozīcijas trūkst tikai LA programmai, kas birokrātijas mazināšanu piemin ekonomikas sadaļā.
+<!-- FAKTS: 14 no 14 | programmas sola uzlabot veselības aprūpes pieejamību -->
 
-Tomēr tēmas pārklājums nav satura konsenss. Aizsardzībā "runā visi", bet divi saraksti faktiski sola pretējo: ST — atteikties no obligātā valsts aizsardzības dienesta, SV-AJ — atcelt iesaukšanu un pārdalīt aizsardzības budžetu iekšējām vajadzībām. Patiesais satura konsenss ir šaurāks, toties konkrēts:
+Rindu mazināšanu tieši sola 11 no tām. Visiem 14 sarakstiem ir pozīcija arī par aizsardzību, budžetu, izglītību un sociālo politiku, bet kopīga tēma nenozīmē vienādu solījumu.
 
-- **Veselības aprūpes pieejamību — rindas, pierakstu, gaidīšanas laikus — skar visas 14 programmas**, un 11 no tām rindu mazināšanu sola tieši; atšķiras tikai mehānisms (vienots pieraksts, kvotu reforma, privāto pakalpojumu sniedzēju integrācija, centralizēta rindu pārvaldība).
-- **Pedagogu atalgojuma celšanu vai sakārtošanu** tieši sola 9 no 14.
-- **Birokrātijas mazināšanu un pārvaldes aparāta samazināšanu** dažādā radikalitātē sola 13 no 14 — no ZZS "vienas pieturas aģentūras" līdz MMN "kompaktākajai pārvaldei Eiropā" un ST solītajam pārvaldes samazinājumam par 30%.
-- **Lielākus vai ar ES vidējo līmeni izlīdzinātus lauksaimniecības tiešmaksājumus** prasa 8 saraksti — reta tēma, kur koalīcijas, opozīcijas un ārpusparlamenta programmas saka gandrīz vienu un to pašu teikumu.
-- **Imigrācijas pozīcija ir 11 programmās, un deviņās no tām dominē kontroles un ierobežošanas valoda**; jūnijā fiksētais starppartiju konsenss (sk. sintēzi ["Imigrācija: kā nacionālā bloka karogjautājums kļuva par starppartiju konsensu"](imigracijas-konsenss-2026-06.html)) programmās ir nostiprinājies kā norma, pret kuru neviens nepolemizē — LA, SC un ST par imigrāciju vienkārši klusē; iebildumu nav nevienā programmā.
+<span id="kur-visi-runa-par-vienu-piecas-pilna-parklajuma-temas"></span><span id="secinajumi"></span>
+
+- **Veselība.** Risinājumi atšķiras: vienots pieraksts, citas kvotas, privāto iestāžu iesaiste, centralizēta rindu pārvaldība.
+- **Pedagogu atalgojumu** celt vai sakārtot sola 9 no 14.
+- **Valsts pārvaldes** reformai atsevišķa pozīcija ir 13 programmās. ST sola pārvaldi samazināt par 30 %, ZZS sola «vienas pieturas aģentūras», MMN «kompaktāko un efektīvāko valsts pārvaldi Eiropā». LA birokrātijas mazināšanu min pie ekonomikas.
+- **Lielākus vai vienādus ES maksājumus lauksaimniekiem** prasa 8 saraksti: LPV, JV, SC, MMN, JKP, ZZS, AS un SV-AJ.
+- **Imigrācijai** pozīcija ir 11 programmās, un deviņas uzsver kontroli un ierobežošanu. LA, SC un ST atsevišķas pozīcijas nav, un tas nenozīmē piekrišanu. Par maija un jūnija strīdu: [Imigrācija 2026. gada maijā un jūnija sākumā](imigracijas-konsenss-2026-06.html).
 
 [vidžets:konsensa-joslas]
 
-## Kvantificētie solījumi
+## Ko sola ar skaitļiem
 
-Skaitliski izmērāmi solījumi, kurus pēc vēlēšanām varēs pārbaudīt:
+<!-- FAKTS: 5 no 14 | sola aizsardzībai 5 % no IKP vai vairāk -->
+
+To sola JV, NA, ZZS, Progresīvie un LA. Lielākā daļa citu skaitļu ir par pabalstiem, algām un pensijām. Kur ņems naudu, mūsu apkopotajās pozīcijās lielākoties nav pateikts.
+
+<span id="kvantificetie-solijumi"></span>
 
 | Saraksts | Aizsardzība | Veselība | Algas / pensijas | Ģimenes pabalsti |
 |---|---|---|---|---|
-| JV | 5% no IKP | ≥6% no IKP | min. alga 50% no vidējās | — |
-| NA | virs 5% no IKP | — | — | kopšanas pabalsts 600 €; 100/300/600 € par bērniem; 15 000 € mājokļa atbalsts par bērnu |
-| ZZS | virs 5% no IKP | līdz 6% no IKP | min. alga 1250 €, vidējā 2500 €, vidējā pensija 1000 € (2030) | piedzimšanas pabalsts 2000 € |
+| JV | 5 % no IKP | ≥6 % no IKP | min. alga 50 % no vidējās | — |
+| NA | virs 5 % no IKP | — | — | kopšanas pabalsts 600 €; ģimenes pabalsts 100 € par vienu, 300 € par diviem, 600 € par trim un vairāk bērniem; 15 000 € mājokļa atbalsts par bērnu |
+| ZZS | virs 5 % no IKP | līdz 6 % no IKP | min. alga 1250 €, vidējā 2500 €, vidējā pensija 1000 € (2030) | piedzimšanas pabalsts 2000 € |
 | AS | — | — | — | — |
-| PRO | ≥5% no IKP | — | pedagogu zemākā likme ≥2100 € | — |
+| PRO | ≥5 % (programmā nav rakstīts, no kā) | — | pedagogu zemākā likme ≥2100 € | — |
 | LPV | — | — | — | 5000 € par katru jaundzimušo |
-| ST | atteikties no VAD | — | — | — |
-| LA | ≥5% no IKP | — | pedagogiem ≥1,2 vidējās algas | — |
+| ST | atteikties no obligātā valsts aizsardzības dienesta | PVN recepšu zālēm 5 % | — | — |
+| LA | ≥5 % no IKP | — | pedagogiem ≥1,2 vidējās algas | — |
 | JKP | — | ES attīstīto valstu vidējais līmenis | — | — |
-| ASL | 30 dienu patstāvīga noturība | rindas ≤30 dienas | neapliekamais minimums 1900 € | piedzimšanas pabalsts 3 vidējo algu apmērā; 20 000 € pensijas kapitāls par bērnu |
-| SC | iesauktajiem 500 €, brīvprātīgajiem 800 € | PVN zālēm 5% | min. pensija virs nabadzības sliekšņa | piedzimšanas pabalsts 1000 €; par otro bērnu pieckāršs pabalsts |
-| GS | dubultas algas policistiem, ugunsdzēsējiem, robežsargiem | — | — | ≥5000 € piedzimšanas pabalsts; 1000 € mēnesī līdz 2 gadu vecumam |
+| ASL | 30 dienu patstāvīga noturība | rindas ≤30 dienas | neapliekamais minimums 1900 € | piedzimšanas pabalsts Latvijas pilsonēm 3 vidējo algu apmērā; 20 000 € pensijas kapitāls Latvijas pilsonei par katru bērnu |
+| SC | iesauktajiem 500 €, brīvprātīgajiem 800 € | PVN būtiskākajām zālēm 5 % | min. pensija virs nabadzības sliekšņa | piedzimšanas pabalsts 1000 €; par otro bērnu pieckāršs pabalsts |
+| GS | dubultas algas policistiem, ugunsdzēsējiem, robežsargiem | PVN visām zālēm 5 % | — | ≥5000 € piedzimšanas pabalsts; 1000 € mēnesī līdz 2 gadu vecumam |
 | MMN | — | — | — | IIN atvieglojums 500 € mēnesī par bērnu |
-| SV-AJ | budžeta pārdale iekšējai drošībai | PVN zālēm 5% | min. pensija puse no min. algas | ģimenes pabalsts ¼ min. algas par bērnu |
+| SV-AJ | budžeta pārdale iekšējai drošībai | PVN zālēm 5 % | min. pensija puse no min. algas | ģimenes pabalsts ¼ min. algas par bērnu |
 
-Divi solījumu tipi ir kļuvuši par šī gada modi:
+Svītra nozīmē, ka šajā ailē skaitli neesam ierakstījuši, nevis to, ka saraksts par šo tēmu neko nesola. Tabulā ir arī daži solījumi bez skaitļa. SC solītajām summām dienestā un ZZS pabalstam laika periods mūsu kopsavilkumā nav norādīts.
 
-- **Nekustamā īpašuma nodokļa atcelšanu vienīgajam mājoklim (vai visiem mājokļiem)** sola 8 saraksti — ASL, GS, JKP, LPV, MMN, ST, ZZS un SV-AJ. Neviena programma nenorāda, kā kompensēt pašvaldību ieņēmumu zudumu; JV vienīgā iet pretējā virzienā, solot NĪN padarīt par pilnvērtīgu pašvaldību nodokli.
-- **Pensiju 2. līmeņa atvēršanu vai pārbūvi** piedāvā 7 saraksti: GS (pilnībā brīvprātīgs), LPV un SV-AJ (tiesības izņemt uzkrājumu), MMN (brīva rīcība ar priekšlaicīgām izmaksām), ASL (pārcelšana uz 1. līmeni), JKP (lielākas dalībnieku tiesības), NA (automātiska mantošana ģimenē). Fondēto pensiju sistēmas neaizskaramība programmu līmenī vairs nav noklusēta norma.
+## Krievija, Ukraina un aizsardzība
 
-[vidžets:modes-joslas]
+<!-- FAKTS: 10 no 14 | programmās ir pozīcija par Ukrainu un Krieviju -->
 
-## Polarizācijas asis
+ASL sola pārtraukt tirdzniecību ar Krieviju un Baltkrieviju. ST sola ekonomisko sadarbību atjaunot un pārskatīt dalību sankcijās. Obligāto dienestu sola atcelt ST un SV-AJ.
 
-### Krievija, Ukraina un drošības arhitektūra
+<span id="polarizacijas-asis"></span>
 
 [vidžets:ass-krievija]
 
-Dziļākā šķirtne. Vienā galā ASL sola pilnībā pārtraukt tirdzniecību ar Krieviju un Baltkrieviju un nojaukt dzelzceļa sliedes pie austrumu robežas, NA — atbalstīt Ukrainu "līdz uzvarai" un pārraut ekonomiskās saites; JV, LA, AS, ZZS un JKP dažādās intensitātēs sola atbalstu Ukrainai līdz taisnīgam mieram. LPV pozīcija ir šaurākā atbalsta pusē — programma sola atbalstīt Ukrainas uzņemšanu ES. Otrā galā ST sola atjaunot ekonomisko sadarbību ar Krieviju un Baltkrieviju, pārskatīt Latvijas dalību sankcijās un atjaunot valsts neitralitāti, SV-AJ — nepieļaut Latvijas iesaistīšanos militāros konfliktos un to finansēšanā, GS — konfliktā "neieņemt aktīvu pozīciju". SC ieņem starppozīciju: nosodīt agresiju, bet likt uzsvaru uz diplomātiju.
+**Atbalsts Ukrainai vai saišu pārtraukšana ar Krieviju.** ASL sola pilnībā pārtraukt tirdzniecību ar Krieviju un Baltkrieviju un nojaukt dzelzceļa sliedes pie austrumu robežas, NA — atbalstīt Ukrainu "līdz uzvarai" un pārraut ekonomiskās saites; JV un LA sola atbalstu Ukrainai līdz taisnīgam mieram, AS un ZZS — nelokāmu atbalstu, JKP — militāri tehnoloģisku aliansi ar Ukrainu. LPV sola atbalstīt Ukrainas uzņemšanu ES.
 
-Tas pats dalījums atkārtojas aizsardzības dienesta jautājumā (ST un SV-AJ — atcelt, pārējie — stiprināt) un aizsardzības finansējumā (pieci saraksti sola 5% no IKP vai vairāk; SV-AJ vienīgā sola aizsardzības budžetu pārdalīt).
+**Citā virzienā.** ST sola atjaunot ekonomisko sadarbību ar Krieviju un Baltkrieviju, pārskatīt Latvijas dalību sankcijās un atjaunot valsts neitralitāti, SV-AJ — nepieļaut Latvijas iesaistīšanos militāros konfliktos un to finansēšanā, GS — konfliktā "neieņemt aktīvu, priekšplānā ejošu pozīciju". SC sola nosodīt agresiju, bet uzsver diplomātiju.
 
-### Valodu politika
+Obligāto dienestu sola atcelt ST un SV-AJ. Aizsardzībai 5 % no IKP vai vairāk sola pieci saraksti, bet SV-AJ vienīgais sola aizsardzības budžetu pārdalīt iekšējās drošības un infrastruktūras vajadzībām.
+
+**Dienests.** AS sola Valsts aizsardzības dienestu paplašināt, JKP pilnveidot, NA atbalstīt dienošos, SC palielināt atlīdzību.
+
+## Valoda un nepilsoņi
+
+<!-- FAKTS: 8 no 14 | programmās ir atsevišķa pozīcija par valodu -->
+
+ASL un NA sola stingrākas prasības latviešu valodas lietošanai, JV — stingri iestāties par tās kvalitatīvu lietojumu, JKP — stiprināt tās lomu. ST, SV-AJ un SC sola vairāk iespēju citām valodām. LPV piedāvā angļu valodu biznesam.
 
 [vidžets:ass-valoda]
 
-Astoņas programmas valodai velta atsevišķu pozīciju, un tās veido divus polus un vienu atsevišķu virzienu. Stingrāku latviešu valodas režīmu sola ASL (darba vide, apkalpošana, mediji un reklāma tikai valsts valodā; atbildība par nepamatotu krievu valodas prasību darba tirgū), NA (tiesības uz jebkuru pakalpojumu latviski, derusifikācijas deklarācija), JKP un JV. Pretējā virzienā ST sola plašākas krievu valodas lietošanas iespējas un izglītību dzimtajā valodā, SV-AJ — atjaunot krievu valodas apguvi skolās izvēles kārtībā un pieļaut mazākumtautību valodu apmācību privātskolās, SC — Mazākumtautību izglītības iestāžu likumu. LPV neiekļaujas nevienā polā: tā piedāvā angļu valodu kā oficiālo starptautiskā biznesa valodu.
+**Stingrākas prasības latviešu valodai** sola ASL (darba vide, apkalpošana, mediji un reklāma tikai valsts valodā; atbildība par nepamatotu krievu valodas prasību darba tirgū), NA (tiesības uz jebkuru pakalpojumu latviski, derusifikācijas deklarācija). JV sola stingri iestāties par kvalitatīvu latviešu valodas lietojumu, JKP — stiprināt tās lomu izglītībā, publiskajā telpā un valsts pārvaldē. 
 
-Atsevišķi jāizceļ nepilsoņu jautājums, kur pretēji poli sola vienu un to pašu galamērķi pa pretējiem ceļiem: ASL grib nepilsoņa statusu izbeigt ar repatriāciju, bet ST, SC un SV-AJ — ar atvieglotu naturalizāciju un pilsonības piešķiršanu.
+**Plašākas tiesības citām valodām.** ST sola plašākas krievu valodas lietošanas iespējas un izglītību dzimtajā valodā, SV-AJ — atjaunot krievu valodas apguvi skolās izvēles kārtībā un pieļaut mācības mazākumtautību valodās privātskolās, SC — Mazākumtautību izglītības iestāžu likumu. LPV piedāvā angļu valodu kā oficiālo starptautiskā biznesa valodu.
 
-### Ģimenes politika un Stambulas konvencija
+**Nepilsoņi.** ASL grib nepilsoņa statusu izbeigt ar repatriāciju, bet ST, SC un SV-AJ — ar atvieglotu naturalizāciju un pilsonības piešķiršanu.
+
+## Ģimene un Stambulas konvencija
+
+<!-- FAKTS: 1 no 14 | sola laulību vienlīdzību (Progresīvie) -->
+
+Progresīvie sola Stambulas konvenciju aizstāvēt. LPV sola no tās izstāties, un arī SV-AJ iebilst pret šo konvenciju. ASL un GS raksta vispārīgāk un konvenciju mūsu kopsavilkumā nenosauc.
 
 [vidžets:ass-gimene]
 
-PRO vienīgie programmā sola laulību vienlīdzību un visu ģimeņu aizsardzību. Pretējā pusē LPV sola denonsēt Stambulas konvenciju un Satversmē nostiprināt ģimenes definīciju, kurā "tēvs ir vīrietis un māte — sieviete", SV-AJ iebilst pret konvenciju kā "ģimenes vērtības graujošu ideoloģiju", ASL sola pārtraukt to starptautisko dokumentu darbību, kas, pēc programmas ieskata, grauj ģimenes un bioloģiskā dzimuma jēdzienus, GS — atteikties no "moderniem sociāliem eksperimentiem". Pārējās deviņas programmas šo jautājumu apiet — ģimeņu atbalstu tās formulē tikai naudas izteiksmē.
+PRO vienīgie programmā sola laulību vienlīdzību un visu ģimeņu aizsardzību, un raksta: «Mēs aizstāvēsim Stambulas konvenciju» ([programma](https://dati.cvk.lv/SV2026/kandidatu-saraksti/progresivie/)). LPV sola denonsēt Stambulas konvenciju un Satversmē nostiprināt ģimenes definīciju, kurā "tēvs ir vīrietis un māte — sieviete", SV-AJ iebilst pret konvenciju kā "ģimenes vērtības graujošu ideoloģiju", ASL sola pārtraukt to starptautisko dokumentu darbību, kas, pēc programmas ieskata, grauj ģimenes un bioloģiskā dzimuma jēdzienus, GS — atteikties no "modernajiem sociālajiem eksperimentiem" (konvencija tur nav nosaukta). ZZS sola stiprināt Satversmē noteiktos ģimenes pamatus, sīkāk to nepaskaidrojot. Pārējo astoņu programmu kopsavilkumos laulību vienlīdzība, Stambulas konvencija un ģimenes definīcija nav minēta.
 
-### Zaļais kurss
+## Klimats un Zaļais kurss
+
+<!-- FAKTS: 7 no 14 | programmās ir atsevišķa pozīcija par klimatu -->
+
+Klimatneitralitāti sola tikai Progresīvie. SV-AJ sola atteikties no Zaļā kursa noteikumiem, kas apgrūtina iedzīvotājus un uzņēmējus. AS, ZZS, MMN, NA un LA grib tos saskaņot ar ekonomiku.
 
 [vidžets:ass-zalais]
 
-Pilns spektrs ar gandrīz tukšu atbalsta polu: klimatneitralitāti un klimata nodokļus piesārņotājiem programmā aizstāv tikai PRO. Vidusdaļa — AS, ZZS, MMN, NA un LA — zaļo kursu sola "pārskatīt", "ieviest saprātīgi" vai pakārtot konkurētspējai. SV-AJ sola no Zaļā kursa noteikumiem atteikties. Septiņas programmas klimatu nemin vispār.
+Klimatneitralitāti un klimata nodokļus piesārņotājiem programmā aizstāv tikai PRO. AS, ZZS, MMN, NA un LA klimata pasākumus sola pārskatīt, ieviest saprātīgi vai pakārtot konkurētspējai. SV-AJ sola atteikties no tiem Zaļā kursa noteikumiem, kas apgrūtina iedzīvotājus un uzņēmējus. Septiņās programmās atsevišķas klimata pozīcijas nav.
 
-## Valsts lielprojekti: skepse kā jaunā norma
+## Nodokļi, pensijas un budžets
 
-**Rail Baltica** pozīciju ieņem septiņi saraksti, un neviens to neaizstāv bez atrunām. Spektrs: pabeigt ar izmaksu kontroli un atbildības izvērtēšanu (JV, ASL, JKP) → samazināt līdz minimālajam apjomam (AS) → pasludināt vietējo dzelzceļu par svarīgāku (MMN) → apturēt vai pārtraukt finansēšanu (LPV, SV-AJ). Septiņas programmas — tostarp divu koalīcijas partneru, NA un ZZS — projektu nemin nemaz.
+<!-- FAKTS: 8 no 14 | sola atcelt nekustamā īpašuma nodokli mājoklim -->
 
-**airBaltic** min četras programmas, visas kritiski vai nosacīti: ASL un SV-AJ sola valsts finansēšanu izbeigt, LPV — slēgt Tallinas un Viļņas bāzes, JKP — atbalstu tikai pēc darbības izvērtējuma. Beznosacījumu atbalsta pozīcijas valsts aviokompānijai programmās nav nevienai partijai.
+Lielākā daļa to sola vienīgajam mājoklim, JKP un SV-AJ visiem mājokļiem. Pensiju 2. līmeni mainīt sola septiņi saraksti, budžetu bez deficīta četri.
 
-## Varas arhitektūra: iekšpuse pret ārpusi
+<span id="fiskala-aritmetika"></span>
 
-Politiskās sistēmas pārbūves solījumi sadalās nevis pa ideoloģiskām, bet pa statusa līnijām:
+[vidžets:modes-joslas]
 
-- **Tautas vēlētu Valsts prezidentu** sola pieci saraksti — GS, LPV, SC, ST un SV-AJ. Neviens no tiem nav valdības koalīcijā; trīs nav Saeimā vispār.
-- **Saeimas samazināšanu līdz 50 deputātiem** sola ST un SV-AJ.
-- **Vēlēšanu sistēmas maiņu** piedāvā MMN (pārnesamās balss sistēma pēc Īrijas parauga un 5% barjeras atcelšana), SC (mažoritārā sistēma ar deputātu atsaukšanu) un SV-AJ (jauktā sistēma).
-- **Referendumu sliekšņa pazemināšanu** sola GS, LPV, MMN, SC un SV-AJ.
+- **Nekustamā īpašuma nodokli** atcelt sola ASL, GS, JKP, LPV, MMN, ST, ZZS un SV-AJ. JV sola to padarīt par pilnvērtīgu pašvaldību nodokli.
+- **Pensiju 2. līmenis.** GS: pilnībā brīvprātīgs. LPV un SV-AJ: tiesības uzkrājumu izņemt. MMN: ja izmaksā priekšlaikus, valsts nenosaka, kā to tērēt. ASL: pārcelt uz 1. līmeni. JKP: vairāk tiesību ietekmēt ieguldījumus. NA: automātiska mantošana ģimenē.
+- **Budžets bez deficīta.** AS četros gados, LA līdz 2030. gadam, MMN viena sasaukuma laikā, ST bez kredītiem. JV sola valsts ārējo parādu zem 55 % no IKP. ST un MMN sola arī lielus nodokļu samazinājumus, SV-AJ piecus gadus nodokļus necelt.
 
-Nevienai no četrām koalīcijas partijām šādu solījumu nav, un opozīcijā tos nesola vienīgi PRO. Politiskās sistēmas pārbūve ir tikai to sarakstu dienaskārtībā, kuri šobrīd nav pie varas.
+## Rail Baltica un airBaltic
 
-## Klusēšanas zonas
+<!-- FAKTS: 7 no 14 | programmās ir pozīcija par Rail Baltica -->
+
+JV, ASL un JKP sola Rail Baltica turpināt ar izmaksu kontroli. AS sola projektu samazināt, LPV apturēt esošo projektu, SV-AJ pārtraukt finansēšanu.
+
+<span id="valsts-lielprojekti-skepse-ka-jauna-norma"></span>
+
+**Rail Baltica.** LPV projektu īstenotu tikai ar ES naudu. MMN uzskata, ka vietējais dzelzceļš un ceļi ir svarīgāki. Pārējās septiņās programmās, arī NA un ZZS, atsevišķas pozīcijas nav.
+
+**airBaltic** min četri saraksti. ASL sola nedot jaunus aizdevumus un izbeigt valsts līdzdalību, ja uzņēmums noteiktā laikā nekļūst pelnošs. SV-AJ sola finansēšanu pārtraukt, LPV slēgt Tallinas un Viļņas bāzes. JKP atbalstu saista ar darbības izvērtējumu.
+
+## Prezidenta un Saeimas vēlēšanas
+
+<!-- FAKTS: 5 no 14 | sola tautas vēlētu Valsts prezidentu -->
+
+To sola GS, LPV, SC, ST un SV-AJ. ST un SV-AJ sola arī Saeimu ar 50 deputātiem.
+
+<span id="varas-arhitektura-iekspuse-pret-arpusi"></span>
+
+- **Citu vēlēšanu sistēmu** piedāvā MMN (pārnesamā balss pēc Īrijas parauga: vēlētājs kandidātus sarindo vēlamā secībā; bez 5 % barjeras), SC (mažoritārā, ar deputātu atsaukšanu) un SV-AJ (jauktā). ZZS sola esošo sistēmu pilnveidot, tostarp diasporas balsojumus piesaistīt reģioniem.
+- **Mazāku parakstu vai balsu skaitu referendumam** sola GS, LPV, MMN un SV-AJ. SC sola vienkāršot tautas nobalsošanu.
+
+Neviens no šiem sešiem sarakstiem 2026. gada jūlijā nebija valdībā. No pieciem, kas sola tautas vēlētu prezidentu, trīs nebija Saeimā. Progresīvie, LA, JKP un ASL arī nebija valdībā, bet šādu solījumu viņiem nebija.
+
+## Ko programmās min retāk
+
+<!-- FAKTS: 5 no 14 | programmās ir pozīcija par sabiedriskajiem medijiem -->
+
+Tikpat bieži ir pozīcija par digitālo politiku. Partiju finansēšanu min trīs programmas. Kāpēc tēmas nav, programmas nepaskaidro.
+
+<span id="klusesanas-zonas"></span>
 
 - **Digitālā politika** kā atsevišķa pozīcija ir tikai 5 programmās (AS, JV, MMN, SV-AJ, ZZS) — lai gan mākslīgais intelekts kā instruments parādās vēl vismaz piecās citās, visbiežāk birokrātijas mazināšanai.
-- **Klimats** — 7 programmās, ar pozitīvu dienaskārtību tikai vienā.
-- **Sabiedriskie mediji** — 5 programmās, un redzējumi ir pretēji: NA valsts atbalstu sasaista ar saturu tikai latviešu valodā, PRO — ar finansēšanas modeļa depolitizāciju, MMN — ar "reālo sabiedrības pieprasījumu".
+- **Klimats** — 7 programmās.
+- **Sabiedriskie mediji** — 5 programmās; solījumi atšķiras: NA valsts atbalstu sasaista ar saturu tikai latviešu valodā, PRO — ar finansēšanas modeļa depolitizāciju, MMN — ar "reālo sabiedrības pieprasījumu".
 - **ES politika** kā atsevišķa pozīcija — 6 programmās; MMN vienīgā formulē tiešu suverenitātes atrunu pret pārnacionālām institūcijām.
-- **Partiju finansēšanu** min tikai JKP (pilnveidot) un MMN (valsts finansējumu atcelt).
+- **Partiju finansēšanu** min JKP (pilnveidot), MMN (valsts finansējumu atcelt) un SV-AJ (ļaut iedzīvotājam daļu ienākuma nodokļa novirzīt izvēlētai partijai).
 
 [vidžets:klusesanas-joslas]
 
-## Fiskālā aritmētika
+## Ko mēs neapgalvojam
 
-Sabalansētu vai bezdeficīta budžetu sola četri saraksti: AS (četros gados), LA (līdz 2030. gadam), MMN (viena sasaukuma laikā, ar nulles budžeta principu) un ST (bez kredītiem un aizņēmumiem); JV sola fiskālo disciplīnu ar valsts ārējo parādu zem 55% no IKP. Vienlaikus ST un MMN ir arī starp plašāko nodokļu samazinājumu solītājiem, un SV-AJ piedāvā piecu gadu moratoriju nodokļu celšanai līdzās plašiem izdevumu solījumiem. Īsais CVK programmu formāts finansējuma avotus nepieprasa, un neviena no 14 programmām tos sistemātiski nenorāda — solījumu segums paliek jautājums, uz kuru programmās atbildes nav.
+- Neapgalvojam, ka partija ar nodomu izvairās no tēmas, ja tai nav atsevišķas pozīcijas.
+- Nevērtējam, vai solījumi ir izpildāmi, un neesam pārbaudījuši, vai pēc vēlēšanām tie izpildīti.
+- Ja naudas avots mūsu kopsavilkumā nav minēts, tas nenozīmē, ka partijai nav aprēķina.
+- Koalīcijas un opozīcijas statuss ir 2026. gada jūlija statuss.
 
-## Secinājumi
+## Metode
 
-1. **Tēmu konsenss ir plats, satura konsenss — šaurs.** Visas 14 programmas runā par aizsardzību, budžetu, izglītību, sociālo politiku un veselību, bet vienīgais solījums, kas kaut kādā formā atkārtojas visās 14, ir veselības aprūpes pieejamības uzlabošana.
+<span id="dokumentu-baze"></span>
 
-2. **Dziļākā šķirtne ir attieksme pret Krieviju un drošības arhitektūru** — no ASL solījuma nojaukt sliedes pie robežas līdz ST solījumam atjaunot ekonomisko sadarbību un neitralitāti. Valodu politika ir otrā ass, un abas asis partiju lauku sašķeļ gandrīz vienādos polos.
+No 14 oficiālajām programmām apkopojām 276 pozīcijas 31 tēmā: katram sarakstam ne vairāk kā viena pozīcija katrā tēmā. Saites uz programmām ir sarakstu pārskatā, pilnās pozīcijas partiju lapās. 27. decembrī skaitļus un formulējumus vēlreiz salīdzinājām ar šīm 276 pozīcijām, bet ne ar pilnajiem programmu tekstiem.
 
-3. **Vēlēšanu gada modes solījumi ir NĪN atcelšana mājoklim (8 saraksti) un pensiju 2. līmeņa atvēršana (7 saraksti)** — abi maina līdzšinējās noklusētās normas, un nevienam nav norādīts segums.
+## Labojumi un papildinājumi
 
-4. **Valsts lielprojektiem programmās aizstāvju vairs nav.** Rail Baltica un airBaltic pozīcijas svārstās no "pabeigt ar nosacījumiem" līdz "pārtraukt"; beznosacījumu atbalsta nav nevienā programmā.
-
-5. **Varas arhitektūras pārbūve ir ārpussistēmas partiju kopsaucējs** — tautas vēlēts prezidents, mazāka Saeima, cita vēlēšanu sistēma un zemāki referendumu sliekšņi parādās tikai to sarakstu programmās, kuri šobrīd nav pie varas.
-
-## Dokumentu bāze
-
-Šī sintēze balstās uz:
-
-- 276 konsolidētām programmu pozīcijām (14 saraksti, 31 tēma), kas izgūtas no oficiālajām CVK priekšvēlēšanu programmām ([dati.cvk.lv/SV2026](https://dati.cvk.lv/SV2026/kandidatu-saraksti)) — saites uz katru programmu sarakstu pārskatā sadaļā "Konteksts"
-- pilnajām programmu sadaļām katras partijas lapā ("Programma")
-- sintēzi ["Imigrācija: kā nacionālā bloka karogjautājums kļuva par starppartiju konsensu"](imigracijas-konsenss-2026-06.html) (2026-06-03) imigrācijas konsensa kontekstam
+- 2026-12-27 | labots | Rakstījām, ka ASL sola izbeigt airBaltic finansēšanu. Programma sola nedot jaunus aizdevumus un līdzdalību izbeigt tikai tad, ja uzņēmums noteiktajā termiņā nekļūst pelnošs.
+- 2026-12-27 | labots | Rakstījām, ka SC sola pazemināt referendumu slieksni. Programma sola vienkāršot tautas nobalsošanas procedūras.
+- 2026-12-27 | labots | Rakstījām, ka obligāto dienestu pārējie 12 saraksti sola stiprināt. Tagad nosaukti tikai tie, kuru programmā par to ir solījums.
+- 2026-12-27 | labots | Izņemti mūsu vērtējumi: ka partijas «klusē» un «apiet» jautājumus, ka solījumi ir «gada mode» un ka lielprojektiem vairs nav aizstāvju. Izņemts arī apgalvojums par CVK programmu formātu, kuram nebija avota.

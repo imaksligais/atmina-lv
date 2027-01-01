@@ -11,7 +11,7 @@ Vispārīgais tests: **iestādes slots atbild uz «vai iestāde to saka?», pers
 | `journalist` | `relay` | visi 7 žurnālistu ieraksti (Lapsa, Madžiņš, Ozols, Kasems, K. Kļaviņš, Tetarenko-Supe, Iļjinska) | Atklāšanas kanāls, ne pozīciju avots: slota pasei noklusējums `empty_doc_ids`. Text-scan piesaista politiķus, ko viņi citē |
 | `organization` | `relay` | LETA, TV3 Ziņas, TV24, IR žurnāls, Saeimas ziņas | ~95–99 % tukši: ziņu virsraksti un RT. TV24 (kopš 2026-11-14) tvīti atstāsta raidījumu: pozīcija tikai kā «TV24 atstāsta…», citāts — tikai tas, kas tvītā pēdiņās |
 | `organization` | `first_party` | NBS, LVM, LDDK | Tikai nostāja, ko pauž pati iestāde (reti) |
-| `neutral` | dažādi | Rajevskis, G. Vītols, Slaidiņš | Kā parasts politiķis — lēmums par katru dokumentu |
+| `neutral` | dažādi | Rajevskis, Slaidiņš, Sārts | Kā parasts politiķis — lēmums par katru dokumentu |
 
 - Tabulai netici — pārbaudi: `SELECT tp.relationship_type, sa.feed_type, COUNT(*) FROM social_accounts sa JOIN tracked_politicians tp ON tp.id=sa.opponent_id GROUP BY 1,2`.
 - `journalist` = `relay` kopš 2026-08-21 (CLAUDE.md inv #11). Šaurs izņēmums: dokuments IR paša žurnālista parakstīts viedokļraksts — tad lemj kā parasti. Citāts ziņu rakstā, kurā žurnālists ir runātājs, izņēmums nav (2026-11-07, Madžiņš, doc 151892). Sveša cilvēka vārdi, kas izplatīti caur žurnālista kontu, pieder tam cilvēkam, ne žurnālistam.
@@ -45,7 +45,7 @@ Ja izteikumu pauž parlamentārais sekretārs, padomnieks, preses sekretārs vai
 
 ## Komisijas balss Saeimas stenogrammā
 
-Runa pēc pieteikuma «… komisijas vārdā» ir komisijas ziņojums (ko komisija atbalstīja, termiņi, priekšlikumu numuri), **nav** runātāja pozīcija (operatora «jā» 2026-11-30, `docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md`). Izņēmums ir fragments, kurā ziņotājs skaidri saka savu vai frakcijas viedokli («man arī personīgi …», «frakcijas vārdā») — tā daļa ir viņa pozīcija. Zvērests un procedūras replikas (pateicība, termiņi, «Paldies») ir tukši. Paketē runa ar `committee_voice: true` ir jau atzīmēta. Procedūra — `stenogrammas.md`.
+Runa pēc pieteikuma «… komisijas vārdā» ir komisijas ziņojums (ko komisija atbalstīja, termiņi, priekšlikumu numuri), **nav** runātāja pozīcija (operatora «jā» 2026-11-30, `docs/plans/archive/2026-11-30-stenogrammas-pa-runatajiem.md`). Izņēmums ir fragments, kurā ziņotājs skaidri saka savu vai frakcijas viedokli («man arī personīgi …», «frakcijas vārdā») — tā daļa ir viņa pozīcija. Zvērests un procedūras replikas (pateicība, termiņi, «Paldies») ir tukši. Paketē runa ar `committee_voice: true` ir jau atzīmēta. Procedūra — `stenogrammas.md`.
 
 ## Komentētāji (commentary ceļš slēgts 2026-04-25)
 

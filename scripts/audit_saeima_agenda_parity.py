@@ -252,6 +252,30 @@ def _select_sessions(in_year: list[dict], requested: list[str],
     return sessions, future
 
 
+def _in_year(manifest: list[dict], year: int) -> list[dict]:
+    """Sēdes, kurām KĀDA diena (arī turpinājuma) ir `year` gadā.
+
+    Decembra sēde, kas turpinās janvārī, stāv manifestā ar decembra datumu;
+    filtrs tikai pēc bāzes gada to `--year` nākamā gada skrējienā nerādīja.
+    """
+    return [s for s in manifest if any(d[:4] == str(year) for d in _session_dates(s))]
+
+
+def _other_year_advice(manifest: list[dict], requested: list[str], year: int,
+                       flags: str) -> str | None:
+    """Padoms, ja prasītā diena manifestā IR, tikai citā gadā nekā `--year`."""
+    known = {d for s in manifest for d in _session_dates(s)}
+    if not any(d in known and d[:4] != str(year) for d in requested):
+        return None
+    by_year: dict[str, list[str]] = {}
+    for d in sorted(set(requested)):
+        by_year.setdefault(d[:4], []).append(d)
+    return "\n".join(
+        ["  Šīs dienas manifestā ir, bet citā gadā nekā `--year`. Palaid katram gadam atsevišķi:"]
+        + [f"    .venv/Scripts/python.exe scripts/audit_saeima_agenda_parity.py "
+           f"--year {y} --dates {','.join(days)}{flags}" for y, days in by_year.items()])
+
+
 def _uncovered_dates(in_year: list[dict], requested: list[str]) -> list[str]:
     """Pieprasītie datumi, kuriem manifestā nav NEVIENAS sēdes rindas
     (ieskaitot turpinājuma dienas)."""
@@ -490,8 +514,11 @@ def main() -> int:
 
     manifest, generated_at = load_manifest(MANIFEST_PATH)
     manifest_years = {s["year"] for s in manifest}
-    in_year = [s for s in manifest if s["year"] == args.year]
+    in_year = _in_year(manifest, args.year)
     requested = [d.strip() for d in args.dates.split(",") if d.strip()] if args.dates else []
+    # `--max-year` padomā: gads, kas aptver arī prasītos datumus. Ar mazāku gadu
+    # pārģenerēšana izmestu no manifesta tieši to sēdi, ko meklē.
+    hint_year = max([args.year, *(int(d[:4]) for d in requested if d[:4].isdigit())])
 
     # Pirms visiem STOP: šim skaitam nevajag ne tīklu, ne manifestu.
     parentid = _parentid_counts(DB_PATH, date.today())
@@ -504,9 +531,17 @@ def main() -> int:
     # 1. VĀRTI — manifesta vecums. Iet PIRMS gada vārtiem: „šis manifests
     # nevar atbildēt par šo dienu" ir pamatīgāks fakts nekā „šajā gadā nav
     # sēžu", un abu remonts ir viens un tas pats.
-    age_stop = _manifest_age_stop(generated_at, requested, args.year, date.today())
+    age_stop = _manifest_age_stop(generated_at, requested, hint_year, date.today())
     if age_stop:
         print(age_stop, file=sys.stderr)
+        return 2
+
+    # Nepareizs `--year` prasītajai dienai: manifests ir kārtībā, remonts ir cita
+    # komanda, ne pārģenerēšana. Iet pirms 2. un 3. vārtiem, kas ieteiktu to.
+    other_year = _other_year_advice(manifest, requested, args.year, " --tech" if args.tech else "")
+    if other_year:
+        print(f"STOP: `--year {args.year}` neatbilst visiem pieprasītajiem datumiem "
+              f"({', '.join(requested)}).\n{other_year}", file=sys.stderr)
         return 2
 
     # 2. VĀRTI — T8 PAŠA RĪKA LĪMENĪ. Līdz 2026-08-01 manifestā bija tikai 2022.–2025. gads,
@@ -520,7 +555,7 @@ def main() -> int:
             f"sēdes.\n"
             f"  Manifestā ir gadi: {', '.join(str(y) for y in sorted(manifest_years))}\n"
             "  Tas ir MANIFESTA ROBS, ne tīrs gads (T8).\n"
-            + _regenerate_hint(args.year),
+            + _regenerate_hint(hint_year),
             file=sys.stderr,
         )
         return 2
@@ -536,7 +571,7 @@ def main() -> int:
             f"sēdes šajos pieprasītajos datumos: {', '.join(sorted(uncovered))}\n"
             "  Datums bez manifesta rindas nav tīra diena — audits tam neatver "
             "nevienu darba kārtību un izdrukā „trūkst 0“ (T8).\n"
-            + _regenerate_hint(args.year),
+            + _regenerate_hint(hint_year),
             file=sys.stderr,
         )
         return 2
@@ -555,7 +590,7 @@ def main() -> int:
     # sēdes datuma, ieskaitot turpinājumus — sk. `_select_sessions()`.
     today = date.today().isoformat()
     sessions, future = _select_sessions(in_year, requested, today)
-    sessions.sort(key=lambda s: (s["month"], s["day"]))
+    sessions.sort(key=_session_date)
 
     # 4. VĀRTI — DZĪVĀ sēde (2026-09-16). Šķirtne ir `not s.get("uuid")`, nevis
     # jaunā `live` atslēga: vecos manifestos tās nav, un vārti, kas paļaujas uz

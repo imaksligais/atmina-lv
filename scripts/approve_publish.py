@@ -18,10 +18,11 @@ maiņu tā NEpārdzīvo.
 
 Atļauja attiecas uz saturu: pēc jebkura labojuma palaid vēlreiz (2026-11-03,
 audits A1). Rindā tiek ierakstīts satura SHA-256 (`src.briefs.
-publish_content_hash`), un deploy preflight (`check_output.py
+publish_approval_hash`), un deploy preflight (`check_output.py
 --publish-gate-only`) atsaka, ja saturs pēc apstiprināšanas ir mainījies.
 Atslēgai bez satura (nav pārskata ar šo slugu, nav content/analizes/<slug>.md)
-apstiprinājums netiek ierakstīts.
+apstiprinājums netiek ierakstīts. Pārskatam kopš 2026-12-28 klāt ir arī attēla
+faila SHA-256: vispirms apstiprina attēlu, tad pārskatu.
 
 Lietošana:
     .venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18
@@ -30,12 +31,19 @@ Lietošana:
     .venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18 --revoke
     .venv/Scripts/python.exe scripts/approve_publish.py --list
 
+Teksta labojums vecā pārskatā, kura tabulu skaiti nesakrīt jau kopš uzrakstīšanas
+(82 no 265 dienas pārskatiem, 2026-12-30): PIRMS labojuma saglabā apstiprināto
+tekstu failā un pēc labojuma palaid ar `--pirms FAILS`. Nesakritība ir tikai
+brīdinājums, ja fails ir tieši apstiprinātais teksts (hešs) un abi skaiti nav
+mainījušies.
+
 Izejas kods: 0 = izdarīts, 1 = nekas netika ierakstīts/atsaukts.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sqlite3
 import sys
 from pathlib import Path
@@ -48,7 +56,7 @@ from src.briefs import (  # noqa: E402
     bloc_table_position_sum,
     brief_subject_date,
     count_brief_position_rows,
-    publish_content_hash,
+    publish_approval_hash,
 )
 from src.db import DB_PATH, now_lv  # noqa: E402
 
@@ -64,7 +72,7 @@ def _connect(db_path: str | None) -> sqlite3.Connection:
         db.close()
         raise SystemExit(
             "publish_approvals tabulas nav — palaid init_db() vai "
-            "data/fix_publish_approvals_backfill_2026-08-18.sql"
+            "data/rollback/2026-08/fix_publish_approvals_backfill_2026-08-18.sql"
         )
     return db
 
@@ -103,6 +111,17 @@ def _position_count_mismatch(db: sqlite3.Connection, key: str) -> tuple[int, int
     return None
 
 
+def _gap_was_approved(db: sqlite3.Connection, key: str, mismatch: tuple[int, int],
+                      previous: Path | None) -> bool:
+    """Vai `previous` ir tieši iepriekš apstiprinātais teksts ar to pašu tabulu nesakritību."""
+    row = db.execute("SELECT content_sha256 FROM publish_approvals WHERE subject_key = ?", (key,)).fetchone()
+    if previous is None or row is None or not row[0]:
+        return False
+    text = previous.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    return (hashlib.sha256(text.encode("utf-8")).hexdigest() == row[0].partition("+")[0]
+            and (count_brief_position_rows(text), bloc_table_position_sum(text)) == mismatch)
+
+
 def _weekly_object_problems(db: sqlite3.Connection, key: str) -> list[str]:
     """Nedēļas pārskata objekti, ko lapa nevar parādīt (piem., pēc glabāšanas atsaukta pretruna)."""
     if not key.startswith("nedela-"):
@@ -116,12 +135,16 @@ def _weekly_object_problems(db: sqlite3.Connection, key: str) -> list[str]:
     return []
 
 
-def approve(key: str, db_path: str | None = None, content_dir: Path | None = None) -> int:
+def approve(key: str, db_path: str | None = None, content_dir: Path | None = None,
+            previous: Path | None = None) -> int:
     if not _valid(key):
         return 1
     db = _connect(db_path)
     mismatch = _position_count_mismatch(db, key)
-    if mismatch:
+    if mismatch and _gap_was_approved(db, key, mismatch, previous):
+        print(f"BRĪDINĀJUMS: {key} — tēmu tabulās {mismatch[0]} pozīcijas, bloku tabulā {mismatch[1]}; "
+              "tā bija jau apstiprinātajā tekstā.", file=sys.stderr)
+    elif mismatch:
         db.close()
         print(
             f"NEAPSTIPRINĀTS: {key} — tēmu tabulās {mismatch[0]} pozīcijas, "
@@ -134,7 +157,7 @@ def approve(key: str, db_path: str | None = None, content_dir: Path | None = Non
         db.close()
         print(f"NEAPSTIPRINĀTS: {key} — {'; '.join(problems)}", file=sys.stderr)
         return 1
-    digest = publish_content_hash(db, key, content_dir=content_dir)
+    digest = publish_approval_hash(db, key, content_dir=content_dir)
     if digest is None:
         db.close()
         print(
@@ -154,6 +177,9 @@ def approve(key: str, db_path: str | None = None, content_dir: Path | None = Non
     db.commit()
     db.close()
     print(f"apstiprināts publicēšanai: {key} ({ts}, saturs {digest[:12]})")
+    if digest.endswith("+nav"):
+        print(f"UZMANĪBU: {key} nav apstiprināta attēla vai tā faila; pēc attēla "
+              "apstiprināšanas palaid šo vēlreiz, citādi deploy atteiks.", file=sys.stderr)
     return 0
 
 
@@ -196,6 +222,8 @@ def main() -> int:
                     help="YYYY-MM-DD, nedela-YYYY-MM-DD vai analizes/<slug>")
     ap.add_argument("--revoke", action="store_true", help="atsaukt apstiprinājumu")
     ap.add_argument("--list", action="store_true", help="pēdējie 10 apstiprinājumi")
+    ap.add_argument("--pirms", type=Path, metavar="FAILS",
+                    help="iepriekš apstiprinātais teksts (vecs pārskats ar tabulu nesakritību)")
     args = ap.parse_args()
 
     if args.list:
@@ -203,7 +231,7 @@ def main() -> int:
     if not args.key:
         ap.print_help()
         return 1
-    return revoke(args.key) if args.revoke else approve(args.key)
+    return revoke(args.key) if args.revoke else approve(args.key, previous=args.pirms)
 
 
 if __name__ == "__main__":

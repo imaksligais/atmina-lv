@@ -202,73 +202,8 @@ class TestKnabTables:
 
 
 # ---------------------------------------------------------------------------
-# Donation page HTML parsing tests
+# Parsing helper tests
 # ---------------------------------------------------------------------------
-
-
-def test_parse_donations_page():
-    """Parse a real KNAB donations HTML page into structured data."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_donations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_donations_page
-    donations = parse_donations_page(html)
-    assert len(donations) > 0
-    assert len(donations) <= 50
-    d = donations[0]
-    assert "party" in d
-    assert "donation_type" in d
-    assert "amount_eur" in d
-    assert "donor_name" in d
-    assert "date" in d
-    assert isinstance(d["amount_eur"], float)
-    assert d["amount_eur"] > 0
-
-
-def test_parse_donations_page_fields_complete():
-    """Every donation dict has all expected keys."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_donations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_donations_page
-    donations = parse_donations_page(html)
-    expected_keys = {
-        "knab_id", "party", "donation_type", "amount_eur", "currency",
-        "original_amount", "donor_name", "donor_pid_masked", "date", "detail_url",
-    }
-    for d in donations:
-        assert expected_keys.issubset(d.keys()), f"Missing keys: {expected_keys - d.keys()}"
-
-
-def test_parse_donations_page_date_format():
-    """Dates should be in ISO yyyy-mm-dd format."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_donations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_donations_page
-    import re as _re
-    donations = parse_donations_page(html)
-    for d in donations:
-        assert _re.match(r"\d{4}-\d{2}-\d{2}$", d["date"]), f"Bad date: {d['date']}"
-
-
-def test_parse_donations_page_knab_id():
-    """Each donation should have a non-empty knab_id."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_donations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_donations_page
-    donations = parse_donations_page(html)
-    for d in donations:
-        assert d["knab_id"], f"Empty knab_id for {d['donor_name']}"
-
-
-def test_parse_amount():
-    """Unit test for _parse_amount helper."""
-    from src.knab.parse import _parse_amount
-    assert _parse_amount("EUR 200.00") == (200.0, "EUR")
-    assert _parse_amount("LVL 50.00") == (50.0, "LVL")
-    assert _parse_amount("EUR 3000.00") == (3000.0, "EUR")
 
 
 def test_parse_date_lv():
@@ -278,102 +213,9 @@ def test_parse_date_lv():
     assert _parse_date_lv("01.01.2020") == "2020-01-01"
 
 
-def test_extract_donor_pid():
-    """Unit test for _extract_donor_pid helper."""
-    from src.knab.parse import _extract_donor_pid
-    name, pid = _extract_donor_pid("Aleksejs Stecs\n060880*****")
-    assert name == "Aleksejs Stecs"
-    assert pid == "060880*****"
-    # No PID case
-    name2, pid2 = _extract_donor_pid("SIA Kompānija")
-    assert name2 == "SIA Kompānija"
-    assert pid2 == ""
-
-
-# ---------------------------------------------------------------------------
-# Declaration page HTML parsing tests
-# ---------------------------------------------------------------------------
-
-
-def test_parse_declarations_page():
-    """Parse a real KNAB declarations HTML page."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_declarations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_declarations_page
-    declarations = parse_declarations_page(html)
-    assert len(declarations) > 0
-    d = declarations[0]
-    assert "party" in d
-    assert "declaration_type" in d
-    assert "year" in d
-    assert isinstance(d["year"], int)
-
-
-def test_parse_declarations_page_fields_complete():
-    """Every declaration dict has all expected keys."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_declarations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_declarations_page
-    declarations = parse_declarations_page(html)
-    expected_keys = {"knab_id", "party", "declaration_type", "year", "date", "detail_url"}
-    for d in declarations:
-        assert expected_keys.issubset(d.keys()), f"Missing keys: {expected_keys - d.keys()}"
-
-
-def test_parse_declarations_page_date_format():
-    """Dates should be in ISO yyyy-mm-dd format."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_declarations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_declarations_page
-    import re as _re
-    declarations = parse_declarations_page(html)
-    for d in declarations:
-        assert _re.match(r"\d{4}-\d{2}-\d{2}$", d["date"]), f"Bad date: {d['date']}"
-
-
-def test_parse_declarations_page_knab_id():
-    """Each declaration should have a non-empty knab_id."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_declarations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_declarations_page
-    declarations = parse_declarations_page(html)
-    for d in declarations:
-        assert d["knab_id"], f"Empty knab_id for {d['party']}"
-
-
 # ---------------------------------------------------------------------------
 # Fetch engine tests (Task 4)
 # ---------------------------------------------------------------------------
-
-
-def test_build_url():
-    from src.knab.ingest import _build_url
-    from src.knab.parse import DONATIONS_URL
-    url = _build_url(DONATIONS_URL, page=3, per_page=500)
-    assert "page=3" in url
-    assert "recordsPerPage=500" in url
-
-
-def test_build_url_with_filters():
-    from src.knab.ingest import _build_url
-    from src.knab.parse import DONATIONS_URL
-    url = _build_url(DONATIONS_URL, page=0, per_page=500, party="JV")
-    assert "party=JV" in url or "party=" in url
-
-
-def test_get_total_pages_from_fixture():
-    """_get_total_pages extracts correct page count from fixture HTML."""
-    fixture_path = os.path.join("tests", "fixtures", "knab_donations_page.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.ingest import _get_total_pages
-    # Fixture has recordsPerPage=50, last page link is page=1466 → 1467 pages
-    pages = _get_total_pages(html, per_page=50)
-    assert pages == 1467
 
 
 def test_upsert_donor_creates_and_deduplicates(tmp_path):
@@ -539,7 +381,7 @@ def test_get_party_summary(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Declaration detail page parsing tests (Task 9)
+# Declaration detail parsing tests (Task 9)
 # ---------------------------------------------------------------------------
 
 
@@ -552,54 +394,6 @@ def test_parse_euro():
     assert _parse_euro("-") == 0.0
     assert _parse_euro("") == 0.0
     assert _parse_euro("  \u20ac  52185.00  ") == 52185.0
-
-
-def test_parse_declaration_detail():
-    """Parse a real KNAB declaration detail HTML page."""
-    # No skip-if-missing branch: the fixture is tracked in git (29 KB, since
-    # 2026-04-07), so "not yet captured" cannot happen — and if it ever does go
-    # missing, this test must go RED, not quietly green. A skip reads as
-    # coverage in the summary while asserting nothing.
-    fixture_path = os.path.join("tests", "fixtures", "knab_declaration_detail.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_declaration_detail
-    result = parse_declaration_detail(html)
-    assert result["income_total"] is not None
-    assert isinstance(result["income_total"], float)
-    assert result["expenses_total"] is not None
-    assert "raw_data" in result
-    import json
-    raw = json.loads(result["raw_data"])
-    assert len(raw) > 10  # should have many fields
-
-
-def test_parse_declaration_detail_specific_values():
-    """Verify specific financial values from the PROGRESIVIE fixture."""
-    # No skip-if-missing branch: the fixture is tracked in git (29 KB, since
-    # 2026-04-07), so "not yet captured" cannot happen — and if it ever does go
-    # missing, this test must go RED, not quietly green. A skip reads as
-    # coverage in the summary while asserting nothing.
-    fixture_path = os.path.join("tests", "fixtures", "knab_declaration_detail.html")
-    with open(fixture_path, "r", encoding="utf-8") as f:
-        html = f.read()
-    from src.knab.parse import parse_declaration_detail
-    result = parse_declaration_detail(html)
-    assert result["income_total"] == 582466.0
-    assert result["income_donations"] == 54222.0
-    assert result["income_membership"] == 21698.0
-    assert result["income_state_budget"] == 506426.0
-    assert result["expenses_total"] == 530281.0
-    assert result["expenses_advertising"] == 100537.0
-    assert result["expenses_salaries"] == 218837.0
-
-
-def test_parse_declaration_detail_empty_html():
-    """Gracefully handle empty/invalid HTML."""
-    from src.knab.parse import parse_declaration_detail
-    result = parse_declaration_detail("")
-    assert result["raw_data"] == "{}"
-    assert result.get("income_total") is None
 
 
 # ---------------------------------------------------------------------------

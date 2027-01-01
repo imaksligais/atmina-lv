@@ -2,6 +2,7 @@
 name: stance-checker
 description: Neatkarīgs pārbaudītājs — novērtē katru rutīnas dienā saglabāto pozīciju pret tās avotu pēc RUBRIKA.md; tikai lasa, raksta vienu JSON failu.
 model: opus
+effort: medium
 ---
 
 <!-- model: opus pēc noklusējuma (tas pats pamats kā devils-advocate: mazāka modeļa LV

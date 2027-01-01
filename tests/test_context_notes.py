@@ -9,6 +9,7 @@ import sqlite3
 
 from src.render._common import _clean_context_note
 from src.render.blog import _fetch_context_notes
+from src.render.trends import group_notes
 
 
 # ── _clean_context_note ──────────────────────────────────────────────
@@ -75,9 +76,17 @@ def test_fetch_excludes_json_and_polling():
     assert notes[0]["topic"] == "Rail Baltica"
 
 
-def test_fetch_adds_clean_content_html():
-    db = _seed_db()
-    note = _fetch_context_notes(db)[0]
-    assert "content_html" in note
-    assert "<strong>" in note["content_html"]
-    assert "#208" not in note["content_html"]
+def test_notes_are_titled_grouped_and_never_lost(capsys):
+    notes = [
+        {"id": 3, "topic": "Droni", "created_at": "2026-12-26 20:00:00",
+         "content": "Tendence (2026-12-26, «Tet» — cena (bez PVN) nav zināma):\nSarunā:\n- Pirmais (AS) saka.\n- Otrais. claim #208"},
+        {"id": 2, "topic": "Vide", "created_at": "2026-12-25 20:00:00", "content": "Brīvs teksts."},
+        {"id": 1, "topic": "Droni", "created_at": "2026-12-24 20:00:00", "content": "Tendence (2026-12-24, otrā): Teksts."},
+    ]
+    droni, vide = group_notes(notes)
+    assert [n["title"] for n in droni["notes"]] == ["«Tet» — cena (bez PVN) nav zināma", "Otrā"]
+    # Saraksts bez tukšas rindas pirms «- » agrāk salipa vienā rindkopā.
+    assert droni["notes"][0]["body_html"].count("<li>") == 2
+    assert "#208" not in droni["notes"][0]["body_html"]
+    assert vide["notes"][0]["title"] is None and "Brīvs teksts." in vide["notes"][0]["body_html"]
+    assert "piezīme 2" in capsys.readouterr().err

@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/velesanas|Vēlēšanas]] (28%), [[topics/valsts-parvalde|Valsts pārvalde]] (23%), [[topics/pilsetvide|Pilsētvide]] (16%)
-- **30d:** 1 claims, 0.2× bāzes līnija
+- **30d:** 1 claims, 0.3× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze)
 <!-- /SYNC-AUTO -->

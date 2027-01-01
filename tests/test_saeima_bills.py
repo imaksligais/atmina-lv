@@ -108,7 +108,7 @@ class TestValidation:
             "iesniegts", "1.lasījums", "2.lasījums", "2.lasījums priekšlikums",
             "3.lasījums", "3.lasījums priekšlikums", "atgriezts komisijā",
             "atsaukts", "tiesneša_amats", "procesuāls", "Lm14 cits",
-            "paziņojuma_balsojums", "nezināms",
+            "paziņojuma_balsojums", "atbilde", "nezināms",
             "otrreizēja caurlūkošana", "otrreizēja caurlūkošana priekšlikums",
         }
         assert _VALID_STAGE_NAMES == frozenset(expected)
@@ -231,31 +231,33 @@ class TestReadingFromMotif:
 
 
 class TestResolveBaseLawSlug:
-    @pytest.fixture
-    def laws_index(self):
-        return {
-            "udens-apsaimniekosanas-likums": "Ūdens apsaimniekošanas likums",
-            "celu-satiksmes-likums": "Ceļu satiksmes likums",
-            "valsts-aizsardzibas-finansesanas-likums": "Valsts aizsardzības finansēšanas likums",
-        }
+    """Kļūme (28.12.2026.): nosaukumu meklēja kā teksta gabalu. Pie Meža likuma stāvēja tiesneses
+    Mežales atbrīvošana, pie Izglītības likuma — Vispārējās izglītības likuma grozījumi, bet
+    Satversmes lapa rādīja 0 likumprojektu. 30 no 109 saitēm bija nepareizas, 11 trūka."""
 
-    def test_exact_title_match(self, laws_index):
-        assert _resolve_base_law_slug(
-            "Ūdens apsaimniekošanas likuma jautājumā", laws_index
-        ) == "udens-apsaimniekosanas-likums"
+    LAWS = {
+        "satversme": "Latvijas Republikas Satversme",
+        "par-piesarnojumu": 'Likums "Par piesārņojumu"',
+        "selija": 'Militārā poligona "Sēlija" izveides likums',
+        "izglitibas-likums": "Izglītības likums",
+        "imigracijas-likums": "Imigrācijas likums",
+        "meza-likums": "Meža likums",
+    }
 
-    def test_grozijumi_pattern_match(self, laws_index):
-        assert _resolve_base_law_slug(
-            "Grozījumi Ceļu satiksmes likumā (1234/Lp14)", laws_index
-        ) == "celu-satiksmes-likums"
-
-    def test_unknown_law_returns_none(self, laws_index):
-        assert _resolve_base_law_slug("Jauns nezināms likums", laws_index) is None
-
-    def test_case_insensitive(self, laws_index):
-        assert _resolve_base_law_slug(
-            "GROZĪJUMI VALSTS AIZSARDZĪBAS FINANSĒŠANAS LIKUMĀ", laws_index
-        ) == "valsts-aizsardzibas-finansesanas-likums"
+    @pytest.mark.parametrize("title,want", [
+        ("Grozījumi Izglītības likumā", "izglitibas-likums"),
+        ("Grozījums Izglītības likumā (Saeimas kārtības ruļļa 39.p. kārtībā)", "izglitibas-likums"),
+        ("Grozījumi likumā “Par piesārņojumu”", "par-piesarnojumu"),
+        ("Grozījumi Militārā poligona “Sēlija” izveides likumā", "selija"),
+        ("Grozījumi Latvijas Republikas Satversmē", "satversme"),
+        ("Imigrācijas likums", "imigracijas-likums"),
+        ("Grozījumi Vispārējās izglītības likumā", None),
+        ("Dabas stihiju izraisītu meža postījumu seku likvidēšanas likums", None),
+        ("Par Latgales apgabaltiesas tiesneses Ludmilas Mežales atbrīvošanu no tiesneša amata", None),
+        ("Grozījumi Satversmes tiesas likumā", None),
+    ])
+    def test_bill_belongs_only_to_the_law_it_amends(self, title, want):
+        assert _resolve_base_law_slug(title, self.LAWS) == want
 
 
 @pytest.fixture
@@ -607,6 +609,17 @@ class TestAppendBillStage:
         append_bill_stage(bills_db, bid, "atsaukts", "Atsaukts:E.Tavars atsauc parakstu",
                           "2026-05-25", stage_kind="decision")
         assert self._current(bills_db, bid) == ("atsaukts", "atsaukts")
+
+    @pytest.mark.parametrize("stage,result,status", [
+        ("3.lasījums", "Iekļauts 1189/Lp14", "iekļauts"),
+        ("1.lasījums", "Nav izskatāms", "nav izskatāms"),
+    ])
+    def test_bill_closed_without_its_own_vote(self, bills_db, stage, result, status):
+        """Kļūme (28.12.2026.): 1257/Lp14 lapā bija «palicis 14. Saeimā», kaut tas iekļauts
+        pieņemtā likumā, un 14 neizskatāmie likumprojekti bija «procesā»."""
+        bid = upsert_bill(bills_db, "1257/Lp14", "Test", "Lp14")
+        append_bill_stage(bills_db, bid, stage, result, "2026-06-18", stage_kind="decision")
+        assert self._current(bills_db, bid) == (stage, status)
 
     def test_atomic_writes_vote_bill_id(self, bills_db):
         """CLAUDE.md invariant #12: append_bill_stage is the SOLE writer to

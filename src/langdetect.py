@@ -1,7 +1,7 @@
 """fastText language identification (lid.176) — the leaf `src.ingest` used to carry.
 
 Carved out of ``src/ingest.py`` on 2026-09-05 (plan
-docs/plans/2026-09-05-strukturas-tirisanas-plans.md § 5.4). Pure move: no
+docs/plans/archive/2026-09-05-strukturas-tirisanas-plans.md § 5.4). Pure move: no
 behaviour, no comment and no name changed. ``src.ingest`` re-exports every
 name below under its original spelling, because ``src/quality.py``,
 ``scripts/ingest_vestnesis.py`` and ``tests/test_quality.py`` all reach these

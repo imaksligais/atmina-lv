@@ -1,10 +1,10 @@
 ---
 topic: Ekonomika un uzņēmējdarbība
-positions: 217
+positions: 229
 votes: 29533
-politicians: 56
+politicians: 57
 contradictions: 0
-last_activity: '2026-12-26 00:00:00'
+last_activity: '2026-12-31 00:00:00'
 top_politicians:
 - '[[persons/karlis-purgailis|Kārlis Purgailis]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'

@@ -62,6 +62,10 @@ def _render_site(tmp_path):
     db = get_db(db_path)
     db.execute("INSERT INTO parties (id,name,short_name,coalition_status) "
                "VALUES (1,'Jaunā Vienotība','JV','coalition')")
+    # Programmas cilne: bez tās lapā ir tikai divas cilnes, un «End» neko nepierāda.
+    db.execute("INSERT INTO tracked_politicians (id,name,party) VALUES (1,'Anna Kalna','Jaunā Vienotība')")
+    db.execute("INSERT INTO claims (opponent_id,party_id,topic,stance,claim_type,source_url,stated_at) "
+               "VALUES (1,1,'Izglītība','Solījums.','program_promise','https://example.lv/p','2026-07-02')")
     db.commit()
     env.filters["party_page_slug"] = _party_page_slug
     env.filters["lv_plural"] = lambda n, *a: ""

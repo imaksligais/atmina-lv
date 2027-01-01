@@ -2,11 +2,23 @@
 
 _Atjaunots: 2026-12-21_
 
+## Kur kas glabājas
+
+| Kas | Kur |
+|---|---|
+| Noteikumi un lēmumi | `CLAUDE.md`; lēmumu žurnāls `wiki/CHANGELOG.md` (iepriekšējie mēneši: `CHANGELOG-arhivs-<mēnesis>.md`) |
+| Kas tagad atvērts | jaunākais `docs/HANDOFF-*.md` → `BACKLOG.md` → `backlog/<tēma>.md`; noraidītais: `backlog/ne-darit.md` |
+| Plāni | `docs/plans/` (tikai atvērtie), izpildītie `docs/plans/archive/` |
+| Pierādījumi un mērījumi | `docs/audits/<datums>-<tēma>/`; pretrunu pāri: `docs/audits/pretrunu-pari.md` |
+| DB labojumi | šī mēneša SQL pāris `data/`, vecāki `data/rollback/<mēnesis>/`; vienreizējs skripts `scripts/oneoff-db/`, satura skripts `scripts/oneoff-content/` |
+| Pagaidu faili | `.scratch/` (pēc 14 dienām uz `D:/atmina-archive/`); nekas vienīgais eksemplārs tur nedrīkst palikt |
+| Attēli, video, DB | `output/images/`, `videos/`, `data/atmina.db`: nav gitā, kopija reizi nedēļā `D:/atmina-backups/` |
+
 ## Rutīnas
 
 | Rutīna                                | Biežums      | Apraksts                                                                     |
 | ------------------------------------- | ------------ | ---------------------------------------------------------------------------- |
-| [Dienas rutīna](../../.claude/commands/dienas-rutina.md) (`/dienas-rutina`) | Katru dienu  | 11 soļi (+ 2b veci pāri, 2d pozīciju pārbaude): ingest → analīze → pretrunas → brief → featured image → publikācija → deploy |
+| [Dienas rutīna](../../.claude/commands/dienas-rutina.md) (`/dienas-rutina`) | Katru dienu  | 11 soļi ar apakšsoļiem 2b–2e: ingest → analīze → pretrunas → brief → featured image → publikācija → deploy |
 | [Nedēļas rutīna](weekly-routine.md)   | Reizi nedēļā | `/deep-check` pretrunu medības, nedēļas pārskats, Saeimas sesijas, auditi |
 
 ## Prasmes (`.claude/commands/` + `.claude/workflows/`)
@@ -97,7 +109,7 @@ Dienas rinda (`plan_extraction.py --days 2`) redz tikai `scraped_at` logu; pāri
 
 ## Saeimas aktivitāte (nedēļas cikls, kopš 2026-10-06)
 
-Trīs oficiāli avoti papildus balsojumiem; profila Saeimas cilnē bloki «Amati Saeimā», «Uzstāšanās debatēs», «Jautājumi un pieprasījumi». Plāns, lēmumi un zināmie robi: `docs/plans/2026-10-06-saeimas-aktivitate.md`.
+Trīs oficiāli avoti papildus balsojumiem; profila Saeimas cilnē bloki «Amati Saeimā», «Uzstāšanās debatēs», «Jautājumi un pieprasījumi». Plāns, lēmumi un zināmie robi: `docs/plans/archive/2026-10-06-saeimas-aktivitate.md`.
 
 | Avots | Tabula | Ko dod |
 |---|---|---|
@@ -112,7 +124,7 @@ Trīs oficiāli avoti papildus balsojumiem; profila Saeimas cilnē bloki «Amati
 - **Exit 1** = STOP (<90 deputātu sarakstā, 0 jautājumu, 0 `-deb` failu) vai avota kļūme — lasi `failure:` rindas. `unmatched:` (parlamentārie sekretāri, bijušie ministri) NAV kļūda; vārdus saskaņo tikai precīzi (T1), `name_forms` automātiski NEpapildina.
 - **Nedēļas skrējiens** izlaiž zināmas sēdes, kas vecākas par 30 dienām (`files_skipped_known`); pilns skrējiens ~24 MB.
 - **Nekad** nemaina `tracked_politicians.role` (T6) — amatu tabula ir patiesības avots, `role` labo operators ar rollback. Debašu `opinion` NAV nostāja.
-- **Sasaukuma maiņa:** seko `SAEIMA_CONVOCATION` — sk. `docs/plans/2026-09-27-15-saeima-sasaukums.md` § Pārslēgšanas diena, 7. solis.
+- **Sasaukuma maiņa:** seko `SAEIMA_CONVOCATION` — sk. `docs/plans/archive/2026-09-27-15-saeima-sasaukums.md` § Pārslēgšanas diena, 7. solis.
 
 ## VID amatpersonu deklarācijas (manuāla, mēneša cikls)
 

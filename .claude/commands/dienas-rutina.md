@@ -30,13 +30,13 @@ Pirms pārskata glabāšanas izlasi [`quality-bars.md`](../../wiki/operations/qu
 - *Pasts* (`redakcija@atmina.lv`). Sesijas sākumā atgādina hook; skaties, kad operators palūdz. Atbildes — tikai ar operatora «jā».
 - *TypeSafe matcher veto* ir izslēgts (operators 2026-10-12); `typesafe_veto_report.py` nav jālaiž. Saišu priekšlikumi (5. solis) paliek.
 
-**Darbs fonā, bez operatora klāt.** Pirms aģentu palaišanas pārbaudi Opus modeli ar xhigh iestatījumu, advisor pieejamību un, ja operators aģentu skaitu ir ierobežojis, šo skaitu. Ja kāds posms ar tiem nav izpildāms, atgriez tā nosaukumu un paveikto. Apstājies pirms operatora jautājuma, `approve_publish.py` un publicēšanas. Nodod: datumu, ielādes pārklājumu, korektūras atradumus pa kārtām, testu rezultātu, attēlu, pretrunas ar `confirmed=0`, neatrisinātās `NEEDS_REVIEW` ar iemesliem un statusu. Par publicēšanu, attēlu un pretrunām lemj operators.
+**Darbs fonā, bez operatora klāt.** Pirms aģentu palaišanas pārbaudi Opus modeli ar `medium` iestatījumu, advisor pieejamību un, ja operators aģentu skaitu ir ierobežojis, šo skaitu. Ja kāds posms ar tiem nav izpildāms, atgriez tā nosaukumu un paveikto. Apstājies pirms operatora jautājuma, `approve_publish.py` un publicēšanas. Nodod: datumu, ielādes pārklājumu, korektūras atradumus pa kārtām, testu rezultātu, attēlu, pretrunas ar `confirmed=0`, neatrisinātās `NEEDS_REVIEW` ar iemesliem un statusu. Par publicēšanu, attēlu un pretrunām lemj operators.
 
 **Ja sesija pārtrūkst ekstrakcijas vidū:** (1) palaid `plan_extraction.py --days 2` no jauna — vecie kārtu numuri vairs neder; (2) pārtraukto aģentu `failures` neviens nav lasījis: saskaiti dienas pozīcijas pa `opponent_id` un aģentiem bez atskaites salīdzini ar viņu glabāšanas skriptiem sesijas scratchpad mapē; (3) pirms `check.sh` nekas nav jātīra.
 
 ## Aģenti
 
-- **Modelis.** Nosauktajiem projekta aģentiem Opus nosaka frontmatter. `Workflow` / `agent()` un `general-purpose` izsaukumos `model: 'opus'` raksti pats — tie citādi manto sesijas modeli (CLAUDE.md § Standing Decisions).
+- **Modelis.** Nosauktajiem projekta aģentiem Opus un `effort: medium` nosaka frontmatter. `Workflow` / `agent()` un `general-purpose` izsaukumos `model: 'opus'` un `effort: 'medium'` raksti pats — tie citādi manto sesijas iestatījumus (CLAUDE.md § Standing Decisions).
 - **Advisor.** Ja advisor rīka sesijā nav, tā vietā — atsevišķs Opus palīgs, kam iedod tekstus un avota teikumus, bet ne savu spriedumu; atskaitē to nosauc. Tas ir aģents, tāpēc reizē ar `check.sh` neiet.
 - Priekšplāna aģents bloķē orķestratoru, tāpēc reizē ar aģentiem var iet tikai tas, kas ir TAJĀ PAŠĀ rīku blokā.
 
@@ -107,7 +107,7 @@ Tikai, ja statusā 2e nav ○ (~1 sēde nedēļā, 5–12 dienas pēc sēdes). S
 - Tieši pirms jautājuma operatoram palaid `print_routine(<diena>)`. Ja 2d trūkst pozīciju ID, dod tikai tos atsevišķā grupā un pārbaudi vēlreiz; nederīgu atskaiti izlabo. Bez pabeigta 2d apstiprinājumu neprasa. Atskaitē: «vērtētas N no M».
 
 ### 3. Pretrunu pārbaude
-Pozīcija pret pozīciju — katrai jaunajai `search_similar_claims` ar `claim_type_filter=['position']` (dara ekstrakcijas aģenti); vārdi pret balsojumu — `@contradiction-hunter`. Dziļākām medībām `/deep-check`.
+Pozīcija pret pozīciju — katrai jaunajai `search_similar_claims` ar `claim_type_filter=['position']` (dara ekstrakcijas aģenti); vārdi pret balsojumu — `@contradiction-hunter`. Dziļākām medībām `/deep-check`. Slēgtie pāri un tie, kas gaida faktu: `docs/audits/pretrunu-pari.md` — dienas politiķu rindas iedod medniekam; izšķirtu vai jaunu neskaidru pāri ieraksti tur, ne handoffā.
 
 1. **Sagatave** (palaid tu, ne mednieks):
    ```bash
@@ -169,7 +169,7 @@ Katram tekstam pirms glabāšanas pārbaudi gramatiku un stilu, diakritikai jāb
 **Testi — `bash "scripts/check.sh"`, viens pats, fonā** (~9–10 min; testus pats dala divās daļās un saskaita — skaitlis `--tests-passed` ir rindā «==> testi: … izturēti N»):
 - reizē neiet neviens aģents, arī korektors un advisor aizstājējs: pietrūkst atmiņas, un DB sargs jaunu rindu nolasa kā testa noplūdi;
 - drīkst mainīt esošu rindu (jau pārbaudīts `apply_brief_fixes.py`, `wiki_sync()`), nedrīkst pievienot jaunu (piezīme, spriedze, pretruna, pēda, attēls);
-- rezultātu lasi no pēdējās rindas («all checks passed» vai «CHECK FAILED»).
+- rezultātu lasi no pēdējās rindas («all checks passed» vai «CHECK FAILED»); «IZLAISTS» ar kodu 3 nozīmē, ka nav datubāzes, un publicēšanai ar to nepietiek.
 
 Zaļš `check.sh` neaizstāj korektoru, un otrādi. Kad abi izturēti, nolasi `steps.quality.sha256` no `routine_status.py --json` (katrs labojums to maina, tāpēc tikai tagad) un reģistrē:
 ```bash
@@ -208,4 +208,4 @@ Atļauja der vienam publicējumam un šim saturam. Ja pēc tās kaut ko labo, va
    .venv/Scripts/python.exe scripts/check_brief_images.py --live
    ```
    `verify_host` jābūt N/N, attēliem 4/4, statusā 11. solis ✓ (`missing` / `stale` = pārskats vēl nav dzīvajā: pārbaudi apstiprinājuma rindu un vai renders bija pēc tās, tad renderē un deployē vēlreiz). Ziņo skaitu, ne tikai «kārtībā».
-6. Handoff `docs/HANDOFF-<diena>-rutina.md` (īss) un commit.
+6. Handoff `docs/HANDOFF-<diena>-rutina.md` (īss: tikai tas, kas atvērts vai gaida datumu; pāri — `docs/audits/pretrunu-pari.md`) un commit.

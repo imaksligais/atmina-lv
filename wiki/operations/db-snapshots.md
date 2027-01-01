@@ -94,7 +94,8 @@ galamērķi repo kokā un attālo mapi ar `public_html`.
 
 Izejas kods 0 = kopija gatava un pārbaudīta; 1 = kļūda, nekas nav atzīmēts kā
 izdevies; 3 = atteikts, jo pēdējā kopija ir jaunāka par 7 dienām (`--force`
-ierobežojumu apiet). Rutīnas statusā (`print_routine`) rinda «Ārējā DB kopija»
+ierobežojumu apiet); 4 = DB kopija gatava, bet daļu attēlu, video vai avotu kopiju
+nokopēt neizdevās: novērs izdrukāto cēloni un palaid ar `--force`. Rutīnas statusā (`print_routine`) rinda «Ārējā DB kopija»
 brīdina, ja kopijas nav vai tā ir vecāka par 8 dienām.
 
 **Ko skripts dara katrā skrējienā.**
@@ -113,6 +114,11 @@ brīdina, ja kopijas nav vai tā ir vecāka par 8 dienām.
    šo nosaukuma paraugu.
 6. Ieraksta `logs.action='db_backup'` (izmēri, skaiti, sha256, galamērķa veids —
    bez ceļa vai frāzes). Pagaidu faili tiek dzēsti vienmēr.
+7. Lokālajā galamērķī `faili/` papildina `output/images`, `videos` un `docs/audits`
+   (kopš 2027-01-01): pārskatu attēli, rullīši un avotu kopijas nav ne gitā, ne DB.
+   Kopē jauno un mainīto bez šifrēšanas, neko nedzēš; `node_modules` izlaiž. Mainīta
+   faila iepriekšējā kopija paliek `faili/_ieprieksejie/<skrējiens>/`, un tukšs
+   oriģināls kopiju neaizstāj. Skaiti un kļūdas: `logs.action='media_backup'`.
 
 **Paroles frāze.** Fails `BACKUP_PASSPHRASE_FILE` atrodas ārpus repo. Frāzi
 **obligāti glabā arī paroļu pārvaldniekā** — ja tā ir tikai šajā datorā, kopija

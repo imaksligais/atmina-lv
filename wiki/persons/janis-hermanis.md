@@ -3,11 +3,11 @@ name: Jānis Hermanis
 party: MMN
 role: LDDK finanšu un nodokļu eksperts
 relationship_type: tracked
-positions: 122
+positions: 126
 votes: 0
 contradictions: 0
-mentioned_in: 1357
-last_active: 2026-12-21
+mentioned_in: 1388
+last_active: 2026-12-31
 top_topics:
 - Budžets un finanses
 - Sociālā politika
@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (37%), [[topics/sociala-politika|Sociālā politika]] (17%), [[topics/veselibas-aprupe|Veselības aprūpe]] (14%)
-- **30d:** 6 claims, 1.0× bāzes līnija
+- **Top tēmas:** [[topics/budzets-un-finanses|Budžets un finanses]] (36%), [[topics/sociala-politika|Sociālā politika]] (17%), [[topics/veselibas-aprupe|Veselības aprūpe]] (13%)
+- **30d:** 9 claims, 2.0× bāzes līnija
 <!-- /SYNC-AUTO -->

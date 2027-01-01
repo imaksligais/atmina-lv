@@ -17,7 +17,7 @@ Disciplīna:
   * vārti pirms rakstīšanas: id tiešām NULL; teksts nesākas ar motif;
     nesatur cita balsojuma iznākuma frāzi; diakritiku validācija.
 
-Paired rollback: data/rollback_saeima_summaries_0723_0820_2026-09-02.sql
+Paired rollback: data/rollback/2026-09/rollback_saeima_summaries_0723_0820_2026-09-02.sql
 Apply date: 2026-09-02
 """
 
@@ -37,7 +37,7 @@ from src.quality import validate_lv_diacritics  # noqa: E402
 
 DB = REPO / "data" / "atmina.db"
 DRAFT_GLOB = str(REPO / "data" / "saeima_summaries_drafts_2026-09-02" / "summaries_*.json")
-ROLLBACK = REPO / "data" / "rollback_saeima_summaries_0723_0820_2026-09-02.sql"
+ROLLBACK = REPO / "data" / "rollback" / "2026-09" / "rollback_saeima_summaries_0723_0820_2026-09-02.sql"
 
 PREFIX = {
     "Par": "Atbalsta",

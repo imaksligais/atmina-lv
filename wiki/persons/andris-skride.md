@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 37
 votes: 258
 contradictions: 0
-mentioned_in: 456
+mentioned_in: 482
 last_active: 2026-12-16
 top_topics:
 - Veselības aprūpe
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/veselibas-aprupe|Veselības aprūpe]] (49%), [[topics/izglitiba|Izglītība]] (14%), [[topics/sociala-politika|Sociālā politika]] (14%)
-- **30d:** 15 claims, 1.4× bāzes līnija
+- **30d:** 9 claims, 0.8× bāzes līnija
 - **Spriedzes:** [[persons/ivars-kalvins|Ivars Kalviņš]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

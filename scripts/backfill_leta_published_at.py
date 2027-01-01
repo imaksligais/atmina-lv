@@ -17,9 +17,9 @@ verifies filled == intended and exits 1 on any mismatch.
 
 Usage:
     .venv/Scripts/python.exe scripts/backfill_leta_published_at.py \
-        --write-rollback data/rollback_leta_published_at_2026-10-14.sql
+        --write-rollback data/rollback/2026-10/rollback_leta_published_at_2026-10-14.sql
     .venv/Scripts/python.exe scripts/backfill_leta_published_at.py --db COPY.db \
-        --apply --rollback data/rollback_leta_published_at_2026-10-14.sql
+        --apply --rollback data/rollback/2026-10/rollback_leta_published_at_2026-10-14.sql
 """
 from __future__ import annotations
 

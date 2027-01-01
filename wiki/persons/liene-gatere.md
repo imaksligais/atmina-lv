@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 17
 votes: 1882
 contradictions: 0
-mentioned_in: 114
+mentioned_in: 115
 last_active: 2026-10-29
 top_topics:
 - Valsts pārvalde

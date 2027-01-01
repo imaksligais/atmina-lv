@@ -1,6 +1,6 @@
 """Vote matrix pipeline for the balsojumi page (carve-out of ``src.render.votes``).
 
-Phase 5.5 of docs/plans/2026-09-05-strukturas-tirisanas-plans.md — a pure
+Phase 5.5 of docs/plans/archive/2026-09-05-strukturas-tirisanas-plans.md — a pure
 move of the matrix data pipeline (former ``votes.py`` L253-690) plus the
 vote-char / faction-order / procedural-motif leaves it depends on. No
 behaviour change; ``src.render.votes`` re-imports every name below so the

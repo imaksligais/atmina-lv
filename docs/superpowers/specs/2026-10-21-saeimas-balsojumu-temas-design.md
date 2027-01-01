@@ -1,6 +1,6 @@
 # Saeimas balsojumu tēmas — dizains
 
-**Datums:** 2026-10-21 · **Plāns:** `docs/superpowers/plans/2026-10-21-saeimas-balsojumu-temas.md`
+**Datums:** 2026-10-21 · **Plāns:** `docs/superpowers/plans/archive/2026-10-21-saeimas-balsojumu-temas.md`
 **Izpētes avoti:** Claude sesija 2026-10-21 + GPT-6-Astra neatkarīga recenzija + advisor. Katram skaitlim zemāk ir vaicājums, kas to deva (dzīvā DB, tikai lasīšana, 2026-10-21).
 
 ## Problēma (ar pierādījumiem)

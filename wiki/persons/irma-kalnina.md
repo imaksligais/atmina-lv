@@ -3,11 +3,11 @@ name: Irma Kalniņa
 party: Jaunā Vienotība
 role: Saeimas deputāte (14. Saeima)
 relationship_type: tracked
-positions: 10
+positions: 12
 votes: 7972
 contradictions: 0
-mentioned_in: 224
-last_active: 2026-12-03
+mentioned_in: 241
+last_active: 2026-12-30
 top_topics:
 - Ārpolitika
 - Aizsardzība un drošība
@@ -17,5 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 1 claims
+- **30d:** 3 claims
 <!-- /SYNC-AUTO -->

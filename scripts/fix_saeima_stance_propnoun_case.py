@@ -40,7 +40,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from src.saeima.votes import stance_summary_case  # noqa: E402
 
-DEFAULT_ROLLBACK = "data/rollback_saeima_stance_propnoun_case_2026-10-08.sql"
+DEFAULT_ROLLBACK = "data/rollback/2026-10/rollback_saeima_stance_propnoun_case_2026-10-08.sql"
 PREFIXES = ("Atbalsta", "Iebilst pret", "Atturējās balsojumā par", "Nebalsoja par")
 SENTINEL = "Kopsavilkums nav pieejams"
 

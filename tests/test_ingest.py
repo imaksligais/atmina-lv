@@ -214,7 +214,6 @@ def tmp_db(tmp_path, monkeypatch):
     # Caches that would otherwise hold real-DB forms — both ingest (legacy
     # attr re-binding tolerated) and matcher (real cache home) cleared.
     matcher_mod._politician_forms_cache = None
-    matcher_mod._SURNAME_DISAMBIGUATION = {}
     matcher_mod._shared_surname_set = set()
 
     conn = orig_get_db(db_path)
@@ -223,7 +222,6 @@ def tmp_db(tmp_path, monkeypatch):
     finally:
         conn.close()
         matcher_mod._politician_forms_cache = None
-        matcher_mod._SURNAME_DISAMBIGUATION = {}
         matcher_mod._shared_surname_set = set()
 
 

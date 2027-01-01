@@ -1,6 +1,7 @@
 """Phase 1B-i — _fetch_bills, _fetch_bill_detail, _generate_bill_pages."""
 
 import os
+import re
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -88,8 +89,8 @@ def test_fetch_bill_detail_full_lp14(db_with_bills):
     assert detail["document_nr"] == "1315/Lp14"
     assert detail["slug"] == "1315-lp14"
     assert len(detail["stages"]) == 4
-    assert detail["stages"][0]["stage_name"] == "iesniegts"
-    assert detail["stages"][-1]["stage_name"] == "3.lasījums"
+    assert detail["stages"][0]["stage_name"] == "Nodošana komisijām"
+    assert detail["stages"][-1]["stage_name"] == "3. lasījums"
     assert detail["stages"][-1]["stage_result"] == "pieņemts"
     assert detail["submitters_individual"] == []  # fixture'ā nav junction
     assert detail["amendment_authors"] == []
@@ -170,8 +171,8 @@ def test_likumprojekts_template_renders_lp14(db_with_bills):
     assert "1315/Lp14" in html
     assert "Grozījumi Aizsardzības likumā" in html
     assert "14. Saeima · Likumprojekts" in html  # pagehead-kicker conditional
-    assert "1.lasījums" in html
-    assert "3.lasījums" in html
+    assert "1. lasījums" in html
+    assert "3. lasījums" in html
     assert "Ministru kabinets" in html
     assert 'class="bill-detail-timeline"' in html
 
@@ -198,8 +199,8 @@ def test_likumprojekts_template_renders_lm14(db_with_bills):
     html = template.render(bill=bill)
 
     assert "14. Saeima · Lēmuma projekts" in html
-    assert "tiesneša_amats" in html
-    assert "1.lasījums" not in html  # Lm14 doesn't use lasījumi
+    assert "lēmums par tiesneša amatu" in html and "tiesneša_amats" not in html
+    assert "1. lasījums" not in html  # Lm14 doesn't use lasījumi
 
 
 def test_likumprojekts_template_renders_p14(db_with_bills):
@@ -218,13 +219,13 @@ def test_likumprojekts_template_renders_p14(db_with_bills):
     assert "14. Saeima · Pieprasījums" in html
     # autoescape kā īstajā lapā: & atribūtā ir &amp;
     assert "saeimalivs_lmp.nsf/webSasaiste?OpenView&amp;restricttocategory=127/P14" in html
-    assert "iesniegts" in html
-    assert "paziņojuma_balsojums" in html
-    assert "1.lasījums" not in html
+    assert "Nodošana komisijām" in html
+    assert "balsojums par pieprasījumu" in html
+    assert "1. lasījums" not in html
 
 
 def test_likumprojekts_template_empty_submitters_state(db_with_bills):
-    """Bill bez iesniedzējiem renders 'Iesniedzējs nav reģistrēts' empty state."""
+    """Iesniedzējs trūkst mūsu datos (209 no 529, 2026-12-28), ne Saeimā — tā arī jāsaka."""
     from src.render.bills import _fetch_bill_detail, _fetch_bills
 
     db = get_db(db_with_bills)
@@ -242,11 +243,11 @@ def test_likumprojekts_template_empty_submitters_state(db_with_bills):
     template = env.get_template("likumprojekts.html.j2")
     html = template.render(bill=bill)
 
-    assert "Iesniedzējs nav reģistrēts" in html
+    assert "Mūsu datos iesniedzēja nav" in html
 
 
 def test_likumprojekts_template_empty_stages_state(db_with_bills):
-    """Bill bez stadijām renders 'Stadiju nav reģistrētas' empty state."""
+    """Bill bez stadijām renders 'Stadijas nav reģistrētas' empty state."""
     from src.render.bills import _fetch_bill_detail
     from src.saeima import upsert_bill
 
@@ -265,7 +266,7 @@ def test_likumprojekts_template_empty_stages_state(db_with_bills):
     template = env.get_template("likumprojekts.html.j2")
     html = template.render(bill=bill)
 
-    assert "Stadiju nav reģistrētas" in html
+    assert "Stadijas nav reģistrētas" in html
 
 
 def test_fetch_votes_includes_bill_slug_when_linked(db_with_bills, tmp_path):
@@ -442,6 +443,57 @@ def test_likumprojekts_template_renders_lp15_kicker(tmp_path):
     assert "14. Saeima" not in html
 
 
+def test_unfinished_bill_of_the_previous_saeima_is_not_in_progress(db_with_bills):
+    """Kļūme (28.12.2026.): 1558/Lp14 lapā bija «Statuss: procesā» divus mēnešus pēc
+    14. Saeimas beigām. Kārtības ruļļa 39. pants: jaunā Saeima turpina tikai ar lēmumu."""
+    from src.render.bills import _fetch_bill_detail, _fetch_bills
+
+    old = upsert_bill(db_with_bills, "1558/Lp14", "Grozījums Latvijas Republikas Satversmē", "Lp14")
+    append_bill_stage(db_with_bills, old, "iesniegts", "Nod. kom.", "2026-10-01")
+    new = upsert_bill(db_with_bills, "51/Lp15", "Grozījumi Latvijas Republikas Satversmē", "Lp15")
+    append_bill_stage(db_with_bills, new, "iesniegts", "Nod. kom.", "2026-12-10")
+    # Šo 15. Saeima turpina: vecā lapa ved uz jauno numuru un otrādi. 72/Lp15 priekšteča DB nav.
+    for nr, bt in (("1455/Lp14", "Lp14"), ("47/Lp15", "Lp15"), ("72/Lp15", "Lp15"), ("1063/Lp14", "Lp14")):
+        bid = upsert_bill(db_with_bills, nr, "Grozījumi Filmu likumā", bt)
+        append_bill_stage(db_with_bills, bid, "1.lasījums", "Pieņemts", "2026-09-17")
+    # Jauns numurs vēl nav turpinājums: 1063/Lp14 → 104/Lp15 «Nav izskatāms».
+    for nr, bt, stage, result in (("104/Lp15", "Lp15", "1.lasījums", "Nav izskatāms"),
+                                  ("1257/Lp14", "Lp14", "3.lasījums", "Iekļauts 1189/Lp14")):
+        append_bill_stage(db_with_bills, upsert_bill(db_with_bills, nr, "Grozījumi Konkurences likumā", bt),
+                          stage, result, "2026-12-21", stage_kind="decision")
+    db = get_db(db_with_bills)
+    db.executemany("UPDATE saeima_bills SET continues_nr=? WHERE document_nr=?", [
+        ("1455/Lp14", "47/Lp15"), ("170/Lp14", "72/Lp15"), ("1063/Lp14", "104/Lp15")])
+    pages = {r["document_nr"]: _fetch_bill_detail(db, r["id"])
+             for r in db.execute("SELECT id, document_nr FROM saeima_bills").fetchall()}
+    cards = {b["document_nr"]: (b["bucket"], b["card_status"]) for b in _fetch_bills(db)}
+    db.close()
+    env = _make_env()
+    env.filters["lv_date"] = lambda s: s
+    html = {nr: env.get_template("likumprojekts.html.j2").render(bill=b) for nr, b in pages.items()}
+
+    assert "procesā" not in html["1558/Lp14"]
+    assert "palicis 14. Saeimā" in html["1558/Lp14"]
+    assert "15. Saeima šo likumprojektu nav turpinājusi" in html["1558/Lp14"]
+    assert "39. pants" in html["1558/Lp14"]
+    assert "procesā" in html["51/Lp15"]
+    assert "39. pants" not in html["51/Lp15"]
+    assert "jauns numurs 47/Lp15" in html["1455/Lp14"]
+    assert 'href="47-lp15.html"' in html["1455/Lp14"]
+    assert "nav turpinājusi" not in html["1455/Lp14"]
+    assert 'href="1455-lp14.html"' in html["47/Lp15"]
+    assert "restricttocategory=170/Lp14" in html["72/Lp15"]
+    for nr in ("1063/Lp14", "104/Lp15"):
+        assert "15. Saeima šo likumprojektu nav turpinājusi" in html[nr] and "procesā" not in html[nr]
+    assert "restricttocategory=1189/Lp14" in html["1257/Lp14"]
+    assert "nav turpinājusi" not in html["1257/Lp14"]
+    # Joslā katrs projekts vienreiz: turpinātais ar jauno numuru, neturpinātais ar veco.
+    assert cards["1455/Lp14"] == ("", "jauns numurs 47/Lp15")
+    assert cards["47/Lp15"][0] == "pec1"
+    assert cards["1063/Lp14"] == ("palika", "palika 14. Saeimā · 1. lasījums")
+    assert cards["104/Lp15"][0] == "" and cards["1257/Lp14"][0] == ""
+
+
 def test_backfill_sentinel_summary_not_shown_on_bill_page(db_with_bills, tmp_path):
     """2026-10-09: 20 likumprojektu lapas rādīja iekšējo marķieri «Kopsavilkums
     nav pieejams — historic backfill 2026-05-26» kā kopsavilkumu."""
@@ -481,7 +533,8 @@ def test_procedural_votes_not_labelled_as_reading(db_with_bills):
     """2026-11-03: 1521/Lp14 lapa rādīja «1.lasījums Pieņemts» un tad divreiz
     «1.lasījums Noraidīts» — pirmais bija iekļaušana darba kārtībā, otrais
     steidzamība. Posms DB paliek lasījums (statusa noteikums 10-09); lapā
-    nosaukums nāk no balsojuma motīva. Īstais lasījums paliek «1.lasījums»."""
+    nosaukums nāk no balsojuma motīva. Iekšējos kodus («Lm14 cits» 1455/Lp14 lapā,
+    2026-12-28) lasītājs neredz."""
     from src.render.bills import _fetch_bill_detail
 
     motifs = [
@@ -490,6 +543,15 @@ def test_procedural_votes_not_labelled_as_reading(db_with_bills):
         "Par likumprojekta atzīšanu par steidzamu. Grozījumi Imigrācijas likumā "
         "(1521/Lp14), 1.lasījums",
         "Grozījumi Imigrācijas likumā (1521/Lp14), 1.lasījums",
+        # 1558/Lp14 un 1455/Lp14 lapās (2026-12-28): «iesniegts · Pieņemts» un «Lm14 cits».
+        "Par likumprojekta Grozījumi Imigrācijas likumā (1521/Lp14), nodošana komisijām "
+        "iekļaušanu Saeimas sēdes darba kārtībā",
+        "Par steidzamības atcelšanu likumprojektam “Grozījumi Imigrācijas likumā” (Nr.1521/Lp14)",
+        # 1011/Lp14, 1186/Lp14 un 15/Lp15 (2026-12-28): lapā tie visi bija «2. lasījums».
+        "Par likumprojekta Grozījumi Imigrācijas likumā (1521/Lp14), 2.lasījums izslēgšanu no "
+        "Saeimas sēdes darba kārtības",
+        "Par priekšlikumu termiņu 01.05.2026. Grozījumi Imigrācijas likumā (1521/Lp14), 2.lasījums",
+        "Par nodošanu papildus komisijām . Grozījumi Imigrācijas likumā (1521/Lp14), 2.lasījums",
     ]
     bid = upsert_bill(db_with_bills, "1521/Lp14", "Grozījumi Imigrācijas likumā", "Lp14")
     db = sqlite3.connect(db_with_bills)
@@ -500,8 +562,17 @@ def test_procedural_votes_not_labelled_as_reading(db_with_bills):
         vids.append(cur.lastrowid)
     db.commit()
     db.close()
+    *vids, agenda, urgency_off, excluded, deadline, committee = vids
     for vid in vids:
         append_bill_stage(db_with_bills, bid, "1.lasījums", "Pieņemts", "2026-10-29", vote_id=vid)
+    append_bill_stage(db_with_bills, bid, "iesniegts", "Pieņemts", "2026-10-30", vote_id=agenda)
+    append_bill_stage(db_with_bills, bid, "iesniegts", "Nod. kom.", "2026-10-30", stage_kind="decision")
+    append_bill_stage(db_with_bills, bid, "Lm14 cits", "Pieņemts", "2026-10-31", vote_id=urgency_off)
+    append_bill_stage(db_with_bills, bid, "nezināms", "Pieņemts", "2026-11-01")
+    for day, vid in enumerate((excluded, deadline, committee), start=2):
+        append_bill_stage(db_with_bills, bid, "2.lasījums", "Pieņemts", f"2026-11-0{day}", vote_id=vid)
+    # 39. p. kārtībā nodots likumprojekts ir pieņemts 1. lasījumā (20/Lp15).
+    append_bill_stage(db_with_bills, bid, "1.lasījums", "Nod. kom.", "2026-12-03")
 
     db = get_db(db_with_bills)
     bill = _fetch_bill_detail(db, bid)
@@ -510,7 +581,12 @@ def test_procedural_votes_not_labelled_as_reading(db_with_bills):
     env.filters["lv_date"] = lambda s: s
     html = env.get_template("likumprojekts.html.j2").render(bill=bill)
     labels = [seg.split("</span>")[0] for seg in html.split('class="timeline-stage">')[1:]]
-    assert labels == ["Iekļaušana darba kārtībā", "Atzīšana par steidzamu", "1.lasījums"]
+    assert labels == ["Iekļaušana darba kārtībā", "Atzīšana par steidzamu", "1. lasījums",
+                      "Iekļaušana darba kārtībā", "Nodošana komisijām",
+                      "Steidzamības atcelšana", "balsojums", "Izslēgšana no darba kārtības",
+                      "Priekšlikumu termiņš", "Nodošana komisijām", "1. lasījums"]
+    assert "Nod. kom." not in html
+    assert (bill["stages"][-1]["stage_result"], bill["stages"][4]["stage_result"]) == ("Pieņemts", "Nodots")
 
 
 def test_same_day_stages_ordered_by_vote_time(db_with_bills):
@@ -531,8 +607,64 @@ def test_same_day_stages_ordered_by_vote_time(db_with_bills):
     db.close()
     for (_, stage), vid in zip(votes, ids, strict=True):
         append_bill_stage(db_with_bills, bid, stage, "Pieņemts", "2026-06-18", vote_id=vid)
+    # Bez balsojuma nodots un tajā pašā dienā skatīts (67 projekti, 2026-12-28): nodošana pirmā.
+    other = upsert_bill(db_with_bills, "1433/Lp14", "Grozījumi Meža likumā", "Lp14")
+    append_bill_stage(db_with_bills, other, "1.lasījums", "Pieņemts", "2026-06-18", vote_id=ids[1])
+    append_bill_stage(db_with_bills, other, "iesniegts", "Nod. kom.", "2026-06-18", stage_kind="decision")
+    append_bill_stage(db_with_bills, other, "2.lasījums", "Nav izskatīts", "2026-06-18", stage_kind="decision")
+    # Lēmums bez balsojuma stāv aiz sava posma balsojumiem par gaitu, arī ja ielādēts pirms tiem,
+    # un pirms nākamā lasījuma (111/Lp15).
+    urgent = upsert_bill(db_with_bills, "111/Lp15", "Grozījums Autoceļu lietošanas nodevas likumā", "Lp15")
+    db = sqlite3.connect(db_with_bills)
+    late = {motif: db.execute("INSERT INTO saeima_votes (motif, vote_date, vote_time, result, document_nr) "
+                              "VALUES (?, '2026-12-17', ?, 'Pieņemts', '111/Lp15')", (motif, t)).lastrowid
+            for motif, t in (("Par likumprojekta X iekļaušanu Saeimas sēdes darba kārtībā", "10:05:00"),
+                             ("Par likumprojekta atzīšanu par steidzamu. X", "12:21:41"), ("Par priekšlikumu Nr.1. X", "23:57:45"))}
+    db.commit()
+    db.close()
+    for stage in ("iesniegts", "1.lasījums"):
+        append_bill_stage(db_with_bills, urgent, stage, "Pieņemts", "2026-12-17", stage_kind="decision")
+    for stage, vid in zip(("iesniegts", "1.lasījums", "2.lasījums priekšlikums"), late.values(), strict=True):
+        append_bill_stage(db_with_bills, urgent, stage, "Pieņemts", "2026-12-17", vote_id=vid)
 
     db = get_db(db_with_bills)
-    bill = _fetch_bill_detail(db, bid)
+    orders = [[s["stage_name"] for s in _fetch_bill_detail(db, b)["stages"]] for b in (bid, other, urgent)]
     db.close()
-    assert [s["stage_name"] for s in bill["stages"]] == ["iesniegts", "1.lasījums", "2.lasījums"]
+    assert orders[:2] == [["Nodošana komisijām", "1. lasījums", "2. lasījums"]] * 2
+    assert orders[2] == ["Iekļaušana darba kārtībā", "Nodošana komisijām", "Atzīšana par steidzamu", "1. lasījums",
+                         "2. lasījuma priekšlikums"]
+
+
+def test_bill_page_names_committee_referent_and_deadlines(db_with_bills, tmp_path):
+    """Lasītājs lapā redz, kurā komisijā projekts ir un līdz kuram datumam gaida priekšlikumus. «Vēl nav noteikta»
+    drīkst teikt tikai par nolasītu lapu un projektu, kas vēl gaida nodošanu."""
+    from src.render.bills import _generate_bill_pages
+    for nr in ("1/Lp15", "2/Lp15", "3/Lp15"):
+        upsert_bill(db_with_bills, nr, "Grozījumi", "Lp15")
+    db = get_db(db_with_bills)
+    ids = {r["document_nr"]: r["id"] for r in db.execute("SELECT id, document_nr FROM saeima_bills")}
+    db.executemany("INSERT INTO tracked_politicians (id, name, party, relationship_type) VALUES (?, ?, 'JV', ?)",
+                   [(1, "Anna Liepa", "tracked"), (2, "Vita Kalna", "inactive")])
+    db.execute("UPDATE saeima_bills SET referent='Anna Liepa', referent_id=1, submitted_on='2026-12-02' WHERE document_nr='1/Lp15'")
+    db.execute("UPDATE saeima_bills SET referent='Vita Kalna', referent_id=2, page_read_at='2026-12-29' WHERE document_nr='2/Lp15'")
+    committees = [("atbildīgā", "Juridiskā komisija"), *(("līdzatbildīgā", f"{x} komisija") for x in "ABCD")]
+    db.executemany("INSERT INTO saeima_bill_committees (bill_id, role, name) VALUES (?, ?, ?)", [(ids["1/Lp15"], *c) for c in committees])
+    db.executemany("INSERT INTO saeima_bill_deadlines (bill_id, stage_name, due) VALUES (?, ?, ?)", [
+        (ids["1/Lp15"], "2.lasījums", "2026-12-17 14:02"), (ids["1/Lp15"], "otrreizēja caurlūkošana", "2027-02-20")])
+    db.commit()
+    _generate_bill_pages(db, _make_env(), tmp_path)
+    db.close()
+
+    def facts(slug):
+        html = (tmp_path / "likumprojekti" / f"{slug}.html").read_text(encoding="utf-8")
+        part = html.partition('<dl class="lkv1-facts">')[2].partition("</dl>")[0]
+        return part, [" ".join(re.sub(r"<[^>]+>", " ", row).split()) for row in part.split("<div>")[1:]]
+
+    html, rows = facts("1-lp15")
+    assert rows == ["Atbildīgā komisija Juridiskā komisija", "Līdzatbildīgās komisijas 4 komisijas A komisija B komisija C komisija D komisija",
+                    "Referents Anna Liepa", "Priekšlikumi 2. lasījumam līdz 17.12.2026 plkst. 14:02",
+                    "Priekšlikumi otrreizējai caurlūkošanai līdz 20.02.2027", "Iesniegts Saeimā 02.12.2026"]
+    assert 'href="../politiki/anna-liepa.html"' in html
+    html, rows = facts("2-lp15")
+    assert rows == ["Atbildīgā komisija Vēl nav noteikta", "Referents Vita Kalna"] and "<a " not in html  # nav profila lapas
+    assert facts("3-lp15")[1] == []  # lapa nav nolasīta: neko neapgalvo

@@ -1,6 +1,6 @@
 """Asset + chrome plumbing for the public-site build (carve-out of ``_orchestrator``).
 
-Phase 5.7 of docs/plans/2026-09-05-strukturas-tirisanas-plans.md — a pure
+Phase 5.7 of docs/plans/archive/2026-09-05-strukturas-tirisanas-plans.md — a pure
 move of the asset/chrome cluster out of ``src.render._orchestrator``
 (former L106-425). No behaviour change; ``_orchestrator`` re-imports every
 name below, so ``from src.render._orchestrator import _copy_brief_images``

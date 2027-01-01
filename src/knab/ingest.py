@@ -8,16 +8,13 @@ VĒSTURE: KNAB 2026-07-23 pārbūvēja info.knab.gov.lv par JS SPA.  Vecās
 servera renderētās HTML tabulas ir pazudušas (lapas tagad ir ~730 baitu
 čaulas), un dati nāk no JSON API zem ``/api``.  Dzīvais ielādes dzinējs
 (``fetch_all_donations`` / ``fetch_all_declarations``) runā ar to API.
-HTML parsēšanas palīgi ``parse.py`` ir LEGACY un vairs netiek sasniegti.
 """
 
 import re
 import time
 from collections import Counter
-from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
-from bs4 import BeautifulSoup
 
 from src.db import get_db, log_action, now_lv
 from src.knab.parse import (
@@ -28,37 +25,7 @@ from src.knab.parse import (
     TRACKED_PARTIES,
     _declaration_detail_from_rows,
     _parse_date_lv,
-    parse_declaration_detail,
 )
-
-# ---------------------------------------------------------------------------
-# Paginated fetch engine
-# ---------------------------------------------------------------------------
-
-
-def _build_url(base: str, page: int = 0, per_page: int = 500, **filters) -> str:
-    """Build paginated KNAB URL with query params."""
-    params = {"page": page, "recordsPerPage": per_page}
-    params.update(filters)
-    return f"{base}?{urlencode(params)}"
-
-
-def _fetch_page(url: str, client: httpx.Client) -> str:
-    """Fetch one page with 3-retry logic and exponential backoff."""
-    for attempt in range(3):
-        try:
-            resp = client.get(url, timeout=30)
-            resp.raise_for_status()
-            return resp.text
-        except (httpx.HTTPError, httpx.TimeoutException) as exc:
-            if attempt == 2:
-                raise
-            wait = 2 ** (attempt + 1)
-            print(f"[KNAB] Error ({exc}), retrying in {wait}s...")
-            time.sleep(wait)
-    # Unreachable, but keeps type checker happy
-    raise RuntimeError("_fetch_page: exhausted retries")
-
 
 # ---------------------------------------------------------------------------
 # JSON API client (2026-07 SPA rebuild)
@@ -66,9 +33,7 @@ def _fetch_page(url: str, client: httpx.Client) -> str:
 
 
 def _fetch_json(url: str, client: httpx.Client) -> dict:
-    """GET *url* and return parsed JSON, with the same 3-retry/backoff shape
-    as ``_fetch_page``.
-    """
+    """GET *url* and return parsed JSON; 3 attempts with exponential backoff."""
     for attempt in range(3):
         try:
             resp = client.get(url, timeout=30)
@@ -81,36 +46,6 @@ def _fetch_json(url: str, client: httpx.Client) -> dict:
             print(f"[KNAB] API error ({exc}), retrying in {wait}s...")
             time.sleep(wait)
     raise RuntimeError("_fetch_json: exhausted retries")
-
-
-def _get_total_pages(html: str, per_page: int = 500) -> int:  # noqa: ARG001 - per_page accepted for API consistency; callers pass it, pagination extracted from HTML directly
-    """Extract total page count from pagination.
-
-    KNAB pagination uses 0-indexed page params in the last <li><a> before
-    the "next" arrow.  The displayed text is 1-indexed (e.g. "1467" means
-    page=1466).  We find the highest page number in the pagination links
-    and add 1 to get the total page count.
-    """
-    soup = BeautifulSoup(html, "lxml")
-    pagination = soup.find("ul", class_="pagination")
-    if pagination is None:
-        return 1
-
-    max_page = 0
-    for link in pagination.find_all("a"):
-        href = link.get("href", "")
-        qs = parse_qs(urlparse(href).query)
-        if "page" in qs:
-            try:
-                p = int(qs["page"][0])
-                # Exclude "next" arrow links — they point to page+1, not the last page
-                # We only want the numbered page links
-                if p > max_page:
-                    max_page = p
-            except ValueError:
-                continue
-
-    return max_page + 1  # 0-indexed → count
 
 
 def _upsert_donor(db, name: str, pid_masked: str) -> int:
@@ -527,109 +462,6 @@ def fetch_all_declarations(
         f"({total_filtered}/{total_seen} filtered)"
     )
     return total_new
-
-
-# ---------------------------------------------------------------------------
-# Declaration detail fetch engine
-# ---------------------------------------------------------------------------
-
-
-def fetch_declaration_details(
-    db_path: str | None = None,
-    delay: float = RATE_LIMIT_SECONDS,
-    max_count: int = 0,
-) -> int:
-    """Fetch detail pages for declarations missing financial data.
-
-    LEGACY: superseded by the JSON-API ``fetch_all_declarations``, which now
-    writes income_*/expenses_*/raw_data inline on INSERT.  This function still
-    targets the old server-rendered HTML detail pages via ``parse_declaration_detail``
-    and ``_fetch_page``; against the current SPA those URLs return empty shells.
-    Kept for reference / historical backfill of any legacy NULL rows only.
-
-    Queries all rows with NULL income_total and a non-empty detail_url,
-    fetches each detail page, parses financials, and UPDATEs the row.
-
-    If *max_count* > 0, stop after that many (useful for testing).
-    Returns count of successfully updated declarations.
-    """
-
-    db = get_db(db_path)
-    rows = db.execute(
-        "SELECT id, detail_url FROM knab_declarations "
-        "WHERE income_total IS NULL AND detail_url != ''"
-    ).fetchall()
-
-    if not rows:
-        print("[KNAB] No declarations need detail fetching.")
-        db.close()
-        return 0
-
-    total = len(rows)
-    if max_count > 0:
-        rows = rows[:max_count]
-        total = len(rows)
-
-    print(f"[KNAB] Fetching details for {total} declarations...")
-
-    headers = {"User-Agent": "atmina.lv political transparency research"}
-    updated = 0
-
-    with httpx.Client(headers=headers, follow_redirects=True) as client:
-        for i, row in enumerate(rows):
-            decl_id = row[0]
-            url = row[1]
-
-            try:
-                html = _fetch_page(url, client)
-                data = parse_declaration_detail(html)
-
-                db.execute(
-                    """UPDATE knab_declarations SET
-                       income_total = ?,
-                       income_donations = ?,
-                       income_membership = ?,
-                       income_state_budget = ?,
-                       expenses_total = ?,
-                       expenses_advertising = ?,
-                       expenses_salaries = ?,
-                       raw_data = ?
-                    WHERE id = ?""",
-                    (
-                        data.get("income_total"),
-                        data.get("income_donations"),
-                        data.get("income_membership"),
-                        data.get("income_state_budget"),
-                        data.get("expenses_total"),
-                        data.get("expenses_advertising"),
-                        data.get("expenses_salaries"),
-                        data.get("raw_data", "{}"),
-                        decl_id,
-                    ),
-                )
-                db.commit()
-                updated += 1
-
-            except Exception as exc:
-                print(f"[KNAB] Error fetching detail id={decl_id}: {exc}")
-
-            if (i + 1) % 20 == 0:
-                print(f"[KNAB] Detail progress: {i + 1}/{total}, {updated} updated")
-
-            if delay > 0 and i < len(rows) - 1:
-                time.sleep(delay)
-
-    db.close()
-
-    log_action(
-        action="knab_fetch_declaration_details",
-        status="success",
-        details={"total_queued": total, "updated": updated},
-        db_path=db_path,
-    )
-
-    print(f"[KNAB] Done: {updated}/{total} declaration details fetched")
-    return updated
 
 
 # ---------------------------------------------------------------------------

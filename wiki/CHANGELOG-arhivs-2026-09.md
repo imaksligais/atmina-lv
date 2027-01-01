@@ -12,7 +12,7 @@
 
 - `contradictions.withdrawn_at` / `withdrawn_note`; `src.db.withdraw_contradiction()` (tikai `confirmed=1` → `-1`, piezīme iziet LV vārtus). Publiskās virsmas jau filtrē `COALESCE(confirmed,1)=1`; `pretrunas/<id>.html` paliek kā noindex labojuma lapa (`templates/pretruna-atsaukta.html.j2`), nav sitemapā. `check_output` sitemap skaitā noindex izslēgts. Testi `tests/test_withdraw_contradiction.py` + gate paplašinājums (11 mutācijas, visas krīt).
 - Pirmais lietojums: #27 (Siliņa) — agrākā puse #6991 bija Saeimas balsojums, kurā viņa nerunā; #6991 dzēsts. `scripts/fix_withdraw_contradiction_27_2026-09-30.py` + `data/rollback_withdraw_contradiction_27_2026-09-30.sql`. 10.05. pārskata saite rezolvējas (`check_output` tīrs, +1 noindex).
-- Plāns: `docs/plans/2026-09-30-pretrunas-atsaukums.md`. `scripts/jev_contradiction_eval.py` zelta kopa izslēdz `-1`.
+- Plāns: `docs/plans/archive/2026-09-30-pretrunas-atsaukums.md`. `scripts/jev_contradiction_eval.py` zelta kopa izslēdz `-1`.
 
 ## 2026-09-30 — claim-extractor v4: kodols 96 rindas + `support` vārti kodā (operatora lēmums)
 
@@ -62,7 +62,7 @@
 
 - Sasaukuma numurs dzīvo vienā vietā — `src/saeima/convocation.py` (`SAEIMA_CONVOCATION = 14`). `bill_type` vārdnīca = `Lp|Lm|P` + divciparu sasaukums (`Lp15` ir derīgs), manifesta rindas nes `convocation`, katra sēde iet uz sava sasaukuma `LIVS{N}` bāzi.
 - `stage_name='Lm14 cits'` ir etiķete VISIEM sasaukumiem — bez migrācijas.
-- Pārslēgšana uz 15 ir operatora solis: `docs/plans/2026-09-27-15-saeima-sasaukums.md` § Pārslēgšanas diena (trigeris — `LIVS15` kalendārs atbild 200; šodien 401). Pārbaudīts tikai ar konstantes pārslēgšanu testos, ne ar īstu `LIVS15` lapu.
+- Pārslēgšana uz 15 ir operatora solis: `docs/plans/archive/2026-09-27-15-saeima-sasaukums.md` § Pārslēgšanas diena (trigeris — `LIVS15` kalendārs atbild 200; šodien 401). Pārbaudīts tikai ar konstantes pārslēgšanu testos, ne ar īstu `LIVS15` lapu.
 
 ## 2026-09-26 (5) — @quality-reviewer § F: ievākšanas žurnāla pārbaude var nokrist
 
@@ -99,7 +99,7 @@
 - **Klase:** datuma filtrs, kas neredz to, ko sargā. Pēc pusnakts ierakstītās rindas nonāca nākamajā kalendāra dienā (2026-09-25, live DB tikai lasot: `strftime('%H', kolonna) < 5` pret kopskaitu, spriedzēm `'localtime'`; sk. `docs/audits/2026-09-25-backlog-triaza/triage_agenti-pipeline.md`): 3/35 pretrunas, 46/349 konteksta piezīmes, 41/366 spriedzes, 207/2 820 pozīcijas 60 d logā. Tās 3 pretrunas (#24, #33, #39) nepazuda — tās tika ziņotas dienu vēlāk, nākamās dienas pārskatā. Labots: `src/briefs.py` (dienas/nedēļas skaiti, tēmu rangs, `## Pretrunas`), kājene `src/render/blog.py`, `src/routine.py` 3.–5. solis, `current_routine_day()`; `@quality-reviewer`/`@brief-writer` prompti; statiskais vārts `tests/test_prompt_routine_day.py` (30 prompti, arī `+N hours`).
 - **Saeima:** `bill_votes_missing_summary()` pēc `vote_date`, sasaukumu-neatkarīgi (`/Lp15`); manifests raksta `continued_on` (arī ķēdes `A / B / C`), audits `--dates` turpinājumus atlasa — 09-03 sēde vairs nav neredzama (ielāde gaida operatoru); `/saeima-ingest` vārti (a) iet caur to pašu funkciju ar saucēju. Backlog indeksa tests salīdzina pilnu virsrakstu.
 - **Sekas un pāreja:** pretruna, kas atrasta pēc pārskata D saglabāšanas, tagad pieder dienai D un nonāk tikai nedēļas pārskatā (rutīnā pretrunu solis ir pirms pārskata). Kājene grupē pa rutīnas dienu tikai no `FOOTER_ROUTINE_DAY_FROM` = 2026-09-25 (pirmais pārskats ar rutīnas dienas skaitiem); agrākās publicētās kājenes nemainās (live DB tikai lasot: 171 pārskata datums, 0 atšķirību pret veco formulu).
-- **Pierādījums:** katrs labojums mutācijas-pārbaudīts (vecā forma → tests krīt); `check.sh` zaļš. Plāns `docs/plans/2026-09-25-varti-kas-nevar-nokrist.md`. Atvērts: 15. Saeimas `Lp14` iekodējums (`backlog/saeima.md`).
+- **Pierādījums:** katrs labojums mutācijas-pārbaudīts (vecā forma → tests krīt); `check.sh` zaļš. Plāns `docs/plans/archive/2026-09-25-varti-kas-nevar-nokrist.md`. Atvērts: 15. Saeimas `Lp14` iekodējums (`backlog/saeima.md`).
 
 ## 2026-09-25 (5) — T4: «~8 politiķi sesijā» robeža izņemta pēc pārmērījuma
 
@@ -119,7 +119,7 @@
 
 ## 2026-09-25 (2) — Profila bio: tikai fakti ar avotu (CVK 2026 + VID amati), bez brīva teksta
 
-- **Lēmums:** profila galvenē dz. gads, izglītība, darbavietas no CVK SV2026 kandidāta ziņām + VID `vad_positions` amatu vēsture (sakļauta). Brīvs bio teksts atmests — noveco līdz ar valdības maiņu. Deklarācijas galvenes amats NErāda (ministriem tur «Valsts kanceleja», ne darbavieta). Plāns `docs/plans/2026-09-25-personu-bio.md`.
+- **Lēmums:** profila galvenē dz. gads, izglītība, darbavietas no CVK SV2026 kandidāta ziņām + VID `vad_positions` amatu vēsture (sakļauta). Brīvs bio teksts atmests — noveco līdz ar valdības maiņu. Deklarācijas galvenes amats NErāda (ministriem tur «Valsts kanceleja», ne darbavieta). Plāns `docs/plans/archive/2026-09-25-personu-bio.md`.
 - **Dati:** `scripts/fetch_cvk_candidates.py` → `data/bio/cvk_sv2026.yaml` (132 vārda trāpījumi no 199 aktīvajiem; 107 `ok`, 25 `review`: 1 vārdabrālis, 8 partiju, 16 darbavietu nesakritības — renderē tikai `ok`; operators pārslēdz). Neapstrādātās lapas `data/cvk_snapshots/` gitignored (dzīvesvieta, īpašumi). Testi `tests/test_bio.py` (vārdabrālis Valainis 83870≠79670, privātuma atslēgas, review filtrs mutācijas-testēts).
 
 ## 2026-09-25 (1) — Kulberga dienasgrāmatu `stated_at` = datums iekavās, ne publicēšanas diena

@@ -36,6 +36,12 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "BACKLOG.md"
 TOPIC_DIR = ROOT / "backlog"
 
+
+def _topic_files() -> list[Path]:
+    """Tēmu faili; `ne-darit.md` ir noraidītais, bez statusa tagiem un indeksa rindām."""
+    return [p for p in TOPIC_DIR.glob("*.md") if p.stem != "ne-darit"]
+
+
 # "**[`backlog/matcher.md`](backlog/matcher.md)** — 14 ieraksti:"
 _INDEX_LINE = re.compile(
     r"\*\*\[`backlog/(?P<name>[a-z0-9-]+)\.md`\]\(backlog/(?P=name)\.md\)\*\*\s*—\s*"
@@ -93,7 +99,7 @@ def _topic_titles(path: Path) -> list[str]:
 
 def test_index_lists_every_topic_file():
     """Saucējs, ne tikai atradums: katram failam jābūt indeksā un otrādi."""
-    on_disk = {p.stem for p in TOPIC_DIR.glob("*.md")}
+    on_disk = {p.stem for p in _topic_files()}
     in_index = set(_index_counts())
     assert on_disk, "backlog/ ir tukšs — salūzis tests, ne tīrs rezultāts"
     assert on_disk == in_index, (
@@ -103,7 +109,7 @@ def test_index_lists_every_topic_file():
     )
 
 
-@pytest.mark.parametrize("name", sorted(p.stem for p in TOPIC_DIR.glob("*.md")))
+@pytest.mark.parametrize("name", sorted(p.stem for p in _topic_files()))
 def test_index_count_matches_topic_file(name: str):
     counts = _index_counts()
     assert name in counts, f"`backlog/{name}.md` nav pieteikts BACKLOG.md indeksā"
@@ -114,7 +120,7 @@ def test_index_count_matches_topic_file(name: str):
     )
 
 
-@pytest.mark.parametrize("name", sorted(p.stem for p in TOPIC_DIR.glob("*.md")))
+@pytest.mark.parametrize("name", sorted(p.stem for p in _topic_files()))
 def test_index_titles_match_topic_headings_verbatim(name: str):
     """Indeksa rinda = tēmas faila `### ` virsraksts VERBATIM — tags UN teksts.
 

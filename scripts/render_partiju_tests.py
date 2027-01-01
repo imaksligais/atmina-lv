@@ -246,6 +246,8 @@ def build(questions: list | None = None, coding: dict | None = None,
     for k in ("pilna_programma", "izteikums"):
         if lvl.get(k):
             src_txt += f', „{AVOTS_LABEL[k]}” {lvl[k]}'
+    n_izt = lvl.get("izteikums", 0)
+    n_izt_txt = {5: "piecas"}.get(n_izt, str(n_izt))
     n_pass = sum(r["ok"] for r in question_gate(questions, coding, saraksti))
     gate_rows = question_gate(questions, coding, saraksti)
     n_par_total = sum(r["par"] for r in gate_rows)
@@ -255,9 +257,9 @@ def build(questions: list | None = None, coding: dict | None = None,
         f'<tr><td><a href="#{r["id"]}">{i}</a></td><td>{r["par"]}</td><td>{r["pret"]}</td>'
         f'<td>{r["readable"]}/{n_s}</td><td>{"iztur" if r["ok"] else "—"}</td></tr>'
         for i, r in enumerate(gate_rows, 1))
-    gate_html = (f'<table class="pt-sum"><thead><tr><th>Jautājums</th><th>Piekrīt</th><th>Iebilst</th>'
+    gate_html = (f'<div class="tbl-wrap"><table class="pt-sum"><thead><tr><th>Jautājums</th><th>Piekrīt</th><th>Iebilst</th>'
                  f'<th>Nolasāmas</th><th>Vārts ≥{QUIZ_MIN_READABLE} / min ≥{QUIZ_MIN_MINORITY}</th></tr></thead>'
-                 f'<tbody>{gate_trs}</tbody></table>')
+                 f'<tbody>{gate_trs}</tbody></table></div>')
     u3_note = _u3_note(n_s)
     u3_html = f" {E(u3_note)}" if u3_note else ""
     d1_note = _d1_note()
@@ -283,7 +285,7 @@ def build(questions: list | None = None, coding: dict | None = None,
   <meta name="description" content="{n_q} apgalvojumi, {n_s} saraksti: ko katra partija savā oficiālajā CVK programmā sola, kam iebilst un par ko klusē. Katra atbilde ar citātu un saiti uz avotu.">
   <link rel="canonical" href="https://atmina.lv/analizes/partiju-tests.html">
   <meta property="og:title" content="Partiju tests — {n_q} apgalvojumi, {n_s} programmas, katra atbilde ar citātu">
-  <meta property="og:description" content="Ko partijas savās 2026. gada vēlēšanu programmās sola, kam iebilst un par ko klusē. Nevis partiju pašnovērtējums, bet programmu teksts ar avotiem.">
+  <meta property="og:description" content="Ko partijas savās 2026. gada vēlēšanu programmās sola, kam iebilst un par ko klusē. Citāti no programmām un dažos gadījumos no līderu izteikumiem, ar avotiem.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="lv_LV">
   <meta property="og:site_name" content="atmina.lv">
@@ -413,7 +415,7 @@ footer {{ margin-top: 2rem; font-size: .78rem; color: var(--text-dim); line-heig
   <header>
     <div class="kicker">Partiju tests · 15. Saeimas vēlēšanas 2026</div>
     <h1>Ko partijas sola, kam iebilst un par ko klusē</h1>
-    <p class="lede">{n_q} apgalvojumi un visu {n_s} sarakstu oficiālās programmas. Katra atbilde ir <strong>citāts no programmas teksta</strong>, nevis partijas pašnovērtējums. Ja programma par jautājumu neizsakās, tā arī rakstām — klusēšana ir informācija.</p>
+    <p class="lede">{n_q} apgalvojumi un visu {n_s} sarakstu oficiālās programmas. Atbildes ir <strong>citāti no programmām</strong>, bet {n_izt_txt} ir no saraksta līdera izteikumiem un tā arī atzīmētas. Partijas pašas testu neaizpildīja. Ja atbildi neatradām, rakstām «neizsakās»; tas nenozīmē, ka partijai nav viedokļa.</p>
     <p class="pt-meta">Stāvoklis uz 22.09.2026</p>
   </header>
 
@@ -436,11 +438,11 @@ footer {{ margin-top: 2rem; font-size: .78rem; color: var(--text-dim); line-heig
 
   <section class="pt-method">
     <h2>Metodoloģija</h2>
-    <p>Katram sarakstam skatām trīs avotu līmeņus šādā secībā: vispirms CVK iesniegtā priekšvēlēšanu programma (dati.cvk.lv — likums to ierobežo līdz 4000 rakstzīmēm, aptuveni vienai lappusei), pēc tam pilnā programma saraksta mājaslapā, pēc tam saraksta līdera 2026. gada publiskie izteikumi. Pilnu programmu atradām {n_pp} no {n_s} sarakstiem{exc_str}.{read_txt} CVK programmas ir apkopotas {n_pp_claims} pozīcijās {n_pp_topics} tēmās (sk. <a href="../sintezes/partiju-programmas-2026-solijumu-karte.html">solījumu karti</a>); šis tests iet soli tālāk un pie {n_q} konkrētiem apgalvojumiem nolasa, ko katra programma saka.</p>
+    <p>Katram sarakstam skatām trīs avotu līmeņus šādā secībā: vispirms CVK iesniegtā priekšvēlēšanu programma (dati.cvk.lv — likums to ierobežo līdz 4000 rakstzīmēm, aptuveni vienai lappusei), pēc tam pilnā programma saraksta mājaslapā, pēc tam saraksta līdera 2026. gada publiskie izteikumi. Pilnu programmu atradām {n_pp} no {n_s} sarakstiem{exc_str}.{read_txt} CVK programmas ir apkopotas {n_pp_claims} pozīcijās {n_pp_topics} {'tēmā' if n_pp_topics % 10 == 1 and n_pp_topics % 100 != 11 else 'tēmās'} (sk. <a href="../sintezes/partiju-programmas-2026-solijumu-karte.html">solījumu karti</a>); šis tests iet soli tālāk un pie {n_q} konkrētiem apgalvojumiem nolasa, ko katra programma saka.</p>
     <p><strong>„Neizsakās” nozīmē „neviens no trim avotiem apgalvojumu neadresē”, nevis „partijai nav viedokļa”.</strong> Piezīme pie katras šādas šūnas saka, kur meklējām un ko katrs avots raksta tā vietā. Programmas ir īsas un saraksti izvēlas dažādi: vieni raksta konkrētu solījumu sarakstu, citi — vispārīgus principus. Tāpēc atbilžu skaits starp partijām tik ļoti atšķiras, un tas pats par sevi ir informācija par programmu, ne par partiju. Trešo avotu — līdera izteikumu — lietojam tikai tur, kur abi dokumenti klusē, un tikai ar precīzu citātu, datumu un saiti; izteikums nekad nepārraksta programmu.</p>
     <p>Kodējums ir trīs vērtībās: <em>piekrīt</em>, <em>iebilst</em>, <em>neizsakās</em>. „Piekrīt” vai „iebilst” rakstām tikai tad, ja programmas teikums attiecas uz apgalvojumu bez interpretācijas, un katrai šādai šūnai pievienots citāts vārds vārdā ar norādi, no kura dokumenta tas nāk ({src_txt}). Vispārīgi formulējumi („gudra politika”, „taisnīga sadale”) tiek kodēti kā „neizsakās”. Piecu ballu skalu neizmantojam apzināti: no programmas prozas var nolasīt virzienu, ne pakāpi.</p>
     <p>Apgalvojumi ir atmina.lv veidoti, izvēloties tos, par kuriem programmas izsakās un kuros tās savstarpēji atšķiras. Tāpēc kopa ir {n_q}, ne vairāk — daudzās tēmās programmas vienkārši nesaka neko konkrētu. Apgalvojumu formulējumi ir atmina.lv, tie nav pārņemti no citiem vēlētāju testiem; LSM un Providus „Partiju šķirotava” ir cita pieeja, kur atbildes sniedz pašas partijas.</p>
-    <p>Katru šūnu kodēja un pārbaudīja atsevišķi, un automātisks pārbaudītājs apstiprina, ka katrs citāts atrodams programmas tekstā un katra saite ved uz attiecīgo dokumentu.{u3_html}{d1_html}{d1b_html} Ja pamanāt kļūdu, rakstiet — labojumi tiek publicēti ar norādi.</p>
+    <p>Katru šūnu kodēja un pārbaudīja atsevišķi, un automātisks pārbaudītājs apstiprina, ka katrs citāts atrodams norādītajā avotā un katra saite ved uz attiecīgo dokumentu.{u3_html}{d1_html}{d1b_html} Ja pamanāt kļūdu, rakstiet — labojumi tiek publicēti ar norādi.</p>
     <p>Interaktīvs tests — savu atbilžu salīdzinājums ar programmām — pagaidām nav plānots. To pievienotu tikai tad, ja vismaz {QUIZ_MIN_QUESTIONS} apgalvojumi izturētu godīguma pārbaudi: vismaz {QUIZ_MIN_READABLE} no {n_s} sarakstiem izsakās un mazākumā ir vismaz {QUIZ_MIN_MINORITY}. Šodien to iztur {n_pass} no {n_q}.</p>
     <p>Godīguma vārts visai kopai: kopā {n_par_total} piekrīt : {n_pret_total} iebilst. Programmas sola, neiebilst — {n_min01} no {n_q} jautājumiem mazākums ir 0 vai 1, jo noliegumu programmā neviens neraksta; tāpēc testā tie neietilpst.</p>
     {gate_html}

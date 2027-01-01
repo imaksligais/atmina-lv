@@ -1,6 +1,6 @@
 """Saeimas aktivitātes ielāde: deputātu amati, debates, jautājumi.
 
-Plāns: docs/plans/2026-10-06-saeimas-aktivitate.md. Katram avotam viena rinda
+Plāns: docs/plans/archive/2026-10-06-saeimas-aktivitate.md. Katram avotam viena rinda
 `parsed=… stored=… skipped_existing=… empty_sessions=… failures=…`, tad
 nesaskaņotie vārdi. Exit 1, ja stored + skipped_existing ≠ parsed, ja ir
 failures, kas nav `unmatched_name`, vai ja deputātu sarakstā < 90 (STOP: 0 =

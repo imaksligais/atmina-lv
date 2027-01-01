@@ -1,12 +1,12 @@
 # BACKLOG tēmas fails
 
-_Sadalīts no `BACKLOG.md` 2026-08-19 — saturs nemainīts. Statusa tagi, uzturēšanas kontrakts un ienākšanas noteikumi: [`../BACKLOG.md`](../BACKLOG.md) preambula. „§ Ne-darīt" un „§ Atliktais pēc 2026-09-06 verdiktiem" (agrāk „§ Operatora verdikti") paliek galvenajā failā._
+_Statusa tagi un uzturēšana: [`BACKLOG.md`](../BACKLOG.md). Noraidītais šajā tēmā: [`ne-darit.md`](ne-darit.md#vietne-un-izskats)._
 
 ## Publiskā vietne — renderēšana un veiktspēja
 
 ### [OPERATOR] Nākamie «Atradumi» — Toca deklarācijas un tiesas lieta par policijas izpostītu dārzu (sadaļa kopš 2026-10-17)
 
-Sadaļa ieviesta 2026-10-17 (`kind: atradums`, `src/render/analyses.py`, `tests/test_atradumi.py`; pirmais — `visvanati-pilsoniba-2026`, CHANGELOG 2026-10-17 (1)). *Trigeris:* X izplatās īsi izmeklējumi, kuriem vietnē nav lapas: tiesas lieta par policijas izpostītu dārzu (09-09). Toca deklarācijām lapa jau ir — `analizes/vad-izmeklesana-2026` (09-19, papildināta 10-20, nav `kind: atradums`); **atsevišķu atradumu neveido** (operators 2026-11-03). Dārza tiesas lietai — tikai, ja to nes oficiāli avoti (tiesu nolēmumi, reģistri). *Rīcība:* nākamās lapas pēc plāna `docs/superpowers/plans/2026-10-16-atradumi-sadala.md` (Task 6); privātpersonām tikai oficiāli reģistri un tikai tas, kas tieši skar publisku lēmumu. Katrai lapai — atsevišķa operatora atļauja. *Īpašnieks:* operators.
+Sadaļa ieviesta 2026-10-17 (`kind: atradums`, `src/render/analyses.py`, `tests/test_atradumi.py`; pirmais — `visvanati-pilsoniba-2026`, CHANGELOG 2026-10-17 (1)). *Trigeris:* X izplatās īsi izmeklējumi, kuriem vietnē nav lapas: tiesas lieta par policijas izpostītu dārzu (09-09). Toca deklarācijām lapa jau ir — `analizes/vad-izmeklesana-2026` (09-19, papildināta 10-20, nav `kind: atradums`); **atsevišķu atradumu neveido** (operators 2026-11-03). Dārza tiesas lietai — tikai, ja to nes oficiāli avoti (tiesu nolēmumi, reģistri). *Rīcība:* nākamās lapas pēc plāna `docs/superpowers/plans/archive/2026-10-16-atradumi-sadala.md` (Task 6); privātpersonām tikai oficiāli reģistri un tikai tas, kas tieši skar publisku lēmumu. Katrai lapai — atsevišķa operatora atļauja. *Īpašnieks:* operators.
 
 ### [DEFERRED] Wiki pārskati grafā izolēti — pārskatiem nav strukturēta dalībnieku saraksta (2026-10-18)
 
@@ -25,7 +25,7 @@ Sadaļa ieviesta 2026-10-17 (`kind: atradums`, `src/render/analyses.py`, `tests/
 - **Rīcība (operators 2026-10-08: «vēlāk darīsim ar savu unikālo fontu»):** savs burtveidolu pāris (LV diakritika!), krāsa, logotips. Paralēli — redzamāka «Kā mēs strādājam» un labojumu žurnāls. Tumšās tēmas toņi: `--bg` viens avots (`chrome-v1.js`, `theme-init.js` literālis piesprausts testā). *Īpašnieks:* operators.
 
 ### [OPEN] UI audits 2026-10-27 — atlikums (S1 nedēļas diagramma, kastes→līnijas, S2)
-Audits ar 6 pārbaudītājiem, ~240 ekrānuzņēmumi: [`docs/audits/2026-10-27-ui-audits/README.md`](../docs/audits/2026-10-27-ui-audits/README.md). Izlabots 28.10. (S1 + skaitļi LV + emoji + galvene/kājene; sk. § Statuss). Nedēļas diagramma → HTML komponente 28.10. (`_weekly_movers_for_render`, `tests/test_render_weekly.py`). *Atlikums:* ēnotas kartītes → hairline (2026-12-08 palikušas 3: `.prv2-card` gaišajā tēmā, kartītes `:hover` ēna un `.party-card:hover` `assets/style.css`; pārējās ēnas ir pārklājumiem); pilulas uz neinteraktīva teksta; Tailwind krāsu tokeni; vāka bilde pār visu ekrānu; S2 saraksts (profils, pozīciju filtri telefonā, analīžu 5 dizaina ģimenes). Pretrunām divas vārdnīcas (`templates/_macros.html.j2` `prv2-sevbadge`: `category_label or severity_lv`) — operatora lēmums; ieteikums: viena, smagums. *Īpašnieks:* operators (prioritāte).
+Audits ar 6 pārbaudītājiem, ~240 ekrānuzņēmumi: [`docs/audits/2026-10-27-ui-audits/README.md`](../docs/audits/2026-10-27-ui-audits/README.md). Izlabots 28.10. (S1 + skaitļi LV + emoji + galvene/kājene; sk. § Statuss). Nedēļas diagramma → HTML komponente 28.10. (`_weekly_movers_for_render`, `tests/test_render_weekly.py`). *Atlikums:* ēnotas kartītes → hairline (2026-12-08 palikušas 3: `.prv2-card` gaišajā tēmā, kartītes `:hover` ēna un `.party-card:hover` `assets/style.css`; pārējās ēnas ir pārklājumiem); pilulas uz neinteraktīva teksta; Tailwind krāsu tokeni; S2 saraksts (profils, pozīciju filtri telefonā, analīžu 5 dizaina ģimenes). *Īpašnieks:* operators (prioritāte).
 
 ### [OPEN] UI review — atlikums pēc 1.–3. fāzes (2026-07-04 dizaina audits)
 Pabeigtais darbs — trīs fāzes, sākumlapas pārveide un visi commit heši — pārcelts uz [CHANGELOG arhīvu § 2026-07-04 UI dizaina audits](../wiki/CHANGELOG-arhivs.md) 2026-08-03. Šeit paliek TIKAI atlikums.
@@ -46,19 +46,30 @@ Trīs ieraksti, apvienoti 2026-08-05, skar vienu virsmu — **pārbaudi, kas jau
 - **Timeline cilne:** mēnešu grupu virsraksti (tipa filtrs jau ir — `templates/politician.html.j2` `pp-tl-filter`). (Ārējās recenzijas «laika ass profilā», verdikts 45 — ATLIKTA.)
 - **Dalīšanās kartiņas** (verdikts 45 — ATLIKTS; plāns `docs/superpowers/plans/archive/2026-04-21-shareable-pretrunu-kartinas.md`).
 - **Saites v2 — atlikušie posmi** (ieteikums `docs/plans/2026-11-22-saites-v2-ieteikums.md`; 1. un 2. posms live 22.11.). **2b:** kopā iesniegtie likumprojekti (`saeima_bill_politicians`, 51 starppartiju) kā vēl viens vietu veids. **3. posms:** ģimene — 7 vārda sakritības pāri, publicē tikai operatora pārbaudītos (T1/T13). `ORG_ALLOWLIST` (34) operators var pārskatīt jebkurā brīdī; jauna organizācija pēc VID ielādes parādās renderā kā brīdinājums «nav pārbaudītas», līdz to ieliek vienā no sarakstiem. *Īpašnieks:* operators (kad sākt).
-- **[OPEN] Izteikumu atlikums (Astra, 2026-12-24).** (a) labots 2026-12-25: id 367, 547, 820, 841 → «politikas nostāju konflikts» (`data/rollback_tensions_nostaju_konflikts_2026-12-25.sql`). (b) `spriedzes.html` un partiju lapas rāda ieraksta dienu, ne publicēšanas dienu (245 no 910, 83 no 324 atšķiras; `src/render/tensions.py`, `parties.py`). (c) Pozīciju filtrs «Bez partijas» (`src/render/positions.py`) joprojām sajauc nezināmu partiju (NULL) ar bezpartejisku.
+- **[OPEN] Izteikumu atlikums (Astra, 2026-12-24).** Pozīciju filtrs «Bez partijas» (`src/render/positions.py`) lasāms kā «bezpartejisks», lai gan tur partija nav zināma (NULL). Atrisina jaunā Pozīciju lapa (§ Vecais izskats).
 - **Mediju un iestāžu profiliem** trūkst skaidrojuma, kāpēc tos izsekojam (saite uz medija lapu jau ir). Profils bez satura (TV24) rāda cilnes «0».
 
 ### [OPEN] Vecais izskats: lapas, kas vēl nav pārbūvētas (pārskats 2026-12-25, 40 lapas, tikai augšdaļa)
 
-- **Pirmās:** `spriedzes.html` (911 kastītes; tie paši izteikumi jau ir `saites.html`), `likumprojekti.html` un `likumi.html` (kastītes, daudz uzlīmju).
-- **Pēc tam:** X (sīki burti, malas), Pozīcijas, partijas lapa, tēmas lapa, mediji, Ziņu kastītes, nedēļas pārskata galvene. Rindas paraugs: `personas.html` (`.pnv1-row`).
-- **Sīkumi:** 404, Prezidija kartītes. (Salipušie saraksti četrās sintēzēs laboti 2026-12-25.)
+- **Publicētas 2026-12-29:** `likumi.html`, `likumi/<slug>.html` un `likumprojekti.html`. Viena likumprojekta lapa ir atsevišķs darbs.
+- **Pozīcijas: skice gatava 30.12., gaida operatora izvēli** (`.scratch/skices/out/salidzini-pozicijas.html`; `build.py pozicijas`, pārbaude `parbaudi-pozicijas.py`). Visas 15 534 pozīcijas pa dienām, citāts un avots atvērtā rindā, sešas izvēlnes ar skaitiem, izvēle paliek adresē. Pārbaudē 122 punkti pret DB un Chrome, 0 kļūdu; Astra: «var rādīt».
+  - *Operatoram jāizlemj:* skicē nav tēmu krāsu, labas ticamības daļas procentos un rindu «Visas tēmas» / «Visas partijas»; avots ir vienu klikšķi tālāk.
+  - *Būvējot:* kopīgais `msv1.js` raksta «21 tēmas»; pārbaudi pārlūka «Atpakaļ» no profila. Tagadējās lapas galvenē «Pēdējā nedēļā» izlaiž pirmo dienu (216, filtrā 286): `positions.py::_fetch_pozicijas_metrics` datumu salīdzina ar pulksteņa laiku; jaunajā lapā ir viens skaitlis.
+- **Partijas: skice gatava 30.12., gaida operatora izvēli** (`…/out/salidzini-partijas.html`; `build.py partijas`, pārbaude `parbaudi-partijas.py`). Pusloks, koalīcija un opozīcija, viena tabula visām 19 partijām, 5 % līnija pēc procentiem, grupa «Nestartēja ar savu sarakstu», procentu bāze nosaukta. Pārbaudē 87 punkti, 0 kļūdu; skaitļi sakrīt ar CVK failu un DB.
+  - *Operatoram jāizlemj:* vairs nevar atlasīt tikai viena statusa partijas; nav krāsaino joslu un solījumu kartes attēla.
+- **Abām:** nav pārbaudīts īstā telefonā un ar ekrānlasītāju. Būvē pa vienai, deploy ar atsevišķu «jā».
+- **Pēc tam:** X (sīki burti, malas), tēmas lapa, mediji, Ziņu kastītes. Rindas paraugs: `personas.html` (`.pnv1-row`).
+- **Sīkumi:** 404, Prezidija kartītes; partijas cilnē «Finanses» ar 200 % tekstu telefonā summai nogriežas mala; nedēļas pārskatā 23.–29.11. pie 900 px starp divām «Ko gaidīt» rindām ir par liela atstarpe (abi redzēti līdz 28.12., nav pārbaudīti no jauna). (Salipušie saraksti četrās sintēzēs laboti 2026-12-25.)
+- **Skices 2026-12-28, 8 lapas ar īstiem datiem** (`.scratch/skices-pirms-3012/out/salidzini.html`; būvē `../skices/build.py`; vietnes kodā ir tikai abas likumu lapas): likumprojekta lapa un X gaida operatora izvēli. **Astra 6.3 iesaka** abas vispirms pārstrādāt. Pirms būves izlabo:
+  - *Dati:* 56/Lp14 lokā trūkst balsojuma pēc otrreizējas caurlūkošanas (60 par, 26 pret). Projektu saraksta labojumi izdarīti 2026-12-29.
+  - *X:* autors un pieminētais atsevišķi, blakus piezīme par nepilniem datiem; telefonā laiks pārklāj «Atbild @…».
+  - *Telefons:* lokam lasījuma nosaukums, leģenda un par/pret/atturas virsraksti; garš iesniedzēju saraksts = skaits, pārējie izvēršami.
+  - *Saglabā:* «nav ieraksta» arī viena balsojuma tabulā.
 - *Īpašnieks:* operators (secība).
 
 ### [OPEN] Mērītāja atradumi ārpus 24.12. labojuma (`my-look` `parbaude.py`, 2026-12-24)
 
-- **200 % teksts, 390 px, lapa platāka par ekrānu** (bija arī pirms labojuma): `analizes` +155, profils +110, `partijas` un `atbalsts` +72, `blog` +68, `saeima` +67, pārskats +55, `temas` +46 px; 1280 px: `statistika` +257, `temas` +62, profils +29.
+- **200 % teksts, 390 px, lapa platāka par ekrānu** (bija arī pirms labojuma): `analizes` +155 (sintēžu un tematisko cilnes un raksti izlaboti 27.12.), profils +110, `partijas` un `atbalsts` +72, `blog` +68, `saeima` +67, pārskats +55, `temas` +46 px; 1280 px: `statistika` +257, `temas` +62, profils +29.
 - **Kontrasts:** balsojumu rindā zem peles gaišajā tēmā skaitlis 4,4:1. (`.chip-n` izlabots 25.12.: bija no 3,97, tagad vismaz 4,78:1; tests `test_chip_counts_are_readable`.)
 - **Citi:** `balsojumi.html` datorā satura lēciens CLS 0,19; telefonā mazas saites «Visi likumprojekti» (19 px) un vārds pie balss pārskatā (21 px), seja 40 px.
 - *Trigeris:* operatora vārds vai nākamais UI darbs attiecīgajā lapā. *Īpašnieks:* operators.
@@ -75,5 +86,5 @@ Pirmā kārta izpildīta 2026-09-06 (`2b48c541`; `docs/arhivs/handoffs/HANDOFF-2
 
 ### [OPEN] good-css 5. kārtas atlikums — operatora jautājumi (2026-10-21)
 
-Kārta: `docs/plans/archive/2026-10-21-good-css-5-karta.md`, kopsavilkums `docs/audits/2026-10-21-good-css-5/kopsavilkums.md`. Daļa (a) izdarīta 2026-11-23 (mazie mērķi telefonā, tūkstošu atstarpes, likuma lapas atstarpe, `.badge-red` tumšajā; `tests/test_phone_tap_targets.py`). `<title>` datumi jau LV formā (2026-12-08: 276 no 276 pārskatiem), statistikas skaitļi — `lv-LV` (`assets/stv1.js`). Paliek: operatora jautājumi (kopsavilkums § D): lasīšanas platums garajiem rakstiem; multi-select → `popover`, mobilais filtrs → `<details>`, X filtrs telefonā; nedēļas pārskata galvene kā dienas; fontu skala; redzamie ISO datumi 122 lapās (lielākoties `tracked_politicians.role` teksts «(no 2026-11-24)» un publicētu pārskatu proza) — ieteikums: render filtrs tikai `role` laukam, publicētos pārskatus nepārrakstīt. D2 (ziņu/X lapošana) NEceļ — § Ne-darīt. *Trigeris:* operatora atbilde. *Īpašnieks:* operators.
+Kārta: `docs/plans/archive/2026-10-21-good-css-5-karta.md`, kopsavilkums `docs/audits/2026-10-21-good-css-5/kopsavilkums.md`. Daļa (a) izdarīta 2026-11-23 (mazie mērķi telefonā, tūkstošu atstarpes, likuma lapas atstarpe, `.badge-red` tumšajā; `tests/test_phone_tap_targets.py`). `<title>` datumi jau LV formā (2026-12-08: 276 no 276 pārskatiem), statistikas skaitļi — `lv-LV` (`assets/stv1.js`). Paliek: operatora jautājumi (kopsavilkums § D): multi-select → `popover`, mobilais filtrs → `<details>`, X filtrs telefonā; fontu skala; redzamie ISO datumi 122 lapās (lielākoties `tracked_politicians.role` teksts «(no 2026-11-24)» un publicētu pārskatu proza) — ieteikums: render filtrs tikai `role` laukam, publicētos pārskatus nepārrakstīt. D2 (ziņu/X lapošana) NEceļ — § Ne-darīt. *Trigeris:* operatora atbilde. *Īpašnieks:* operators.
 

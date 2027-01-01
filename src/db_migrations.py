@@ -1,7 +1,7 @@
 """Hand-rolled migration ladder for the atmina SQLite DB.
 
 Carved out of ``src.db.init_db`` on 2026-09-05 (plan
-docs/plans/2026-09-05-strukturas-tirisanas-plans.md § 5.3). Pure move: the
+docs/plans/archive/2026-09-05-strukturas-tirisanas-plans.md § 5.3). Pure move: the
 statements, their ORDER, and every comment below are unchanged — the comments
 are the design record for why each column/index/trigger exists, and several of
 them are the only place a measurement lives.
@@ -230,7 +230,7 @@ def apply_migrations(db: sqlite3.Connection) -> None:
 
     # 2026-08-06 — contradictions.party_id spoguļo claims.party_id ŠAURAJAI
     # partiju pretrunu klasei (programmas solījums pret frakcijas balsojuma
-    # vairākumu; plāns docs/plans/2026-08-06-partiju-pretrunu-saura-versija.md).
+    # vairākumu; plāns docs/plans/archive/2026-08-06-partiju-pretrunu-saura-versija.md).
     # Aizpildīts TIKAI šai klasei; visām pārējām rindām NULL. Retorikas-pret-
     # balsojumiem plašā versija ir apzināti noraidīta — nelieto šo kolonnu tai.
     _contra_cols = {row[1] for row in db.execute("PRAGMA table_info(contradictions)").fetchall()}
@@ -238,7 +238,7 @@ def apply_migrations(db: sqlite3.Connection) -> None:
         db.execute("ALTER TABLE contradictions ADD COLUMN party_id INTEGER REFERENCES parties(id)")
 
     # 2026-09-30 — atsaukta PUBLICĒTA pretruna (plāns
-    # docs/plans/2026-09-30-pretrunas-atsaukums.md). `confirmed = -1` ir
+    # docs/plans/archive/2026-09-30-pretrunas-atsaukums.md). `confirmed = -1` ir
     # atsaukta pretruna: visas publiskās virsmas filtrē COALESCE(confirmed,1)=1,
     # tāpēc tā pazūd no sarakstiem, bet `pretrunas/<id>.html` paliek kā noindex
     # labojuma lapa (publicēti pārskati uz to saista). Raksta TIKAI
@@ -335,7 +335,7 @@ def apply_migrations(db: sqlite3.Connection) -> None:
     # politiķis), ne per-dokuments. `documents.reviewed_at` ir dokumenta
     # līmeņa: ja doks ar subject A un citētu mentioned B tiek apstrādāts A
     # slotā vispirms, doks pamet rindu un B citāti pazūd — junction inversijas
-    # klase (docs/plans/2026-08-04-junction-inversion-queue-fix.md,
+    # klase (docs/plans/archive/2026-08-04-junction-inversion-queue-fix.md,
     # scripts/audit_junction_role_inversion.py). save_analysis() to zīmogo
     # analizētā politiķa junction rindām (gan claims, gan empty iznākumā);
     # mentioned josla filtrē pēc tā, subject joslas reviewed_at semantika

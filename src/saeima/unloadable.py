@@ -141,7 +141,7 @@ UNLOADABLE_VOTES: dict[tuple[str, str], dict] = {
     # tukšām čaulas rindām `saeima_votes` (id 5831/5832/5833, 0/0/0/0, nulle
     # individuālo balsu, 0 claims). Operatora verdikts 2026-08-17 — čaulas
     # dzēst, notikumu pierakstīt te, lai viena notikuma forma ir viena.
-    # Migrācija: data/{fix,rollback}_secret_ballot_shells_2026-08-18.sql.
+    # Migrācija: data/rollback/2026-08/{fix,rollback}_secret_ballot_shells_2026-08-18.sql.
     # Verificēts pret dzīvo titania 2026-08-18: visiem trim gan
     # `voteFullListByNames`, gan `voteShortListByNames` ir `[""]` — tāpēc
     # `sealed_no_data`, nevis `sealed_with_tally`.

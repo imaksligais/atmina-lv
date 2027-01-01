@@ -669,6 +669,7 @@ def test_checks_12_and_15_are_one_measurement(tmp_path):
     mērījumus. Dokuments, kur `mentioned` runā un `subject` ne → viena inversija."""
     path = _mkdb(tmp_path, params=[
         ("ALTER TABLE social_accounts ADD COLUMN feed_type TEXT", ()),
+        ("ALTER TABLE claims ADD COLUMN speaker_id INTEGER", ()),
         ("INSERT INTO tracked_politicians (id, name, name_forms, relationship_type) VALUES "
          "(1, 'Jānis Bērziņš', '[]', 'tracked'), (2, 'Anna Kalniņa', '[]', 'tracked')", ()),
         ("INSERT INTO documents (id, content, platform, source_url, scraped_at) VALUES "

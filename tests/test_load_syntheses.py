@@ -6,6 +6,8 @@ re-introduction of the pre-F3e fresh-worktree drift bug.
 """
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 from src.render.syntheses import (
     _enhance_synthesis_html,
     _load_syntheses,
@@ -69,6 +71,53 @@ def test_load_syntheses_default_path_is_cwd_relative(monkeypatch, tmp_path):
     assert len(syntheses) == 1
     assert syntheses[0]["slug"] == "test"
     assert syntheses[0]["image_filename"] == "test.png"
+
+
+def test_synthesis_in_rows_keeps_widget_anchor_and_corrections(monkeypatch, tmp_path):
+    """Rindās pārbūvēta sintēze: vidžets un vecā sadaļas saite paliek rindā,
+    labojums redzams lapā. Kļūme: pārbūvē kaut kas klusi pazūd."""
+    monkeypatch.chdir(tmp_path)
+    widgets = _widgets_root(tmp_path / "wiki", monkeypatch)
+    (widgets / "raksts").mkdir(parents=True)
+    (widgets / "raksts" / "karte.html").write_text('<div class="syn-w">Karte</div>', encoding="utf-8")
+    (tmp_path / "wiki" / "synthesis" / "raksts.md").write_text("""\
+---
+title: Raksts
+---
+# Raksts
+
+**Avoti:** reģistrs | **Dati uz:** 2026. gada 1. maijs
+
+## Vienkāršiem vārdiem
+
+Kopsavilkums.
+
+## Kas notika
+
+<!-- FAKTS: 5 | notikumi -->
+
+Atbilde.
+
+<span id="veca-sadala"></span>
+
+[vidžets:karte]
+
+## Ko mēs neapgalvojam
+
+- Atruna.
+
+## Labojumi un papildinājumi
+
+- 2026-12-27 | labots | Izlabots gads.
+""", encoding="utf-8")
+
+    page = _load_syntheses(tmp_path)[0]
+    soup = BeautifulSoup(page["content_html"], "html.parser")
+    row = soup.select_one("details.fp-row")
+    assert page["finding"] and page["toc"] == []
+    assert row.select_one(".syn-w").get_text() == "Karte"
+    assert row.select_one("#veca-sadala")
+    assert "Izlabots gads." in soup.get_text() and "Atruna." in soup.get_text()
 
 
 # ── _enhance_synthesis_html: post-sanitize enrichment ───────────────────

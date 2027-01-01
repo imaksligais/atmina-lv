@@ -19,7 +19,7 @@ import pytest
 
 from src.db import get_db, init_db
 from src.render._common.slugs import _party_short_name
-from src.render.tensions import render_tensions
+from src.render.tensions import _fetch_tensions, render_tensions
 from src.render.x import render_x
 from src.saeima.schema import init_saeima_tables
 from tests.test_profile_topic_deeplink import _env
@@ -66,9 +66,11 @@ def _seed_x(db_path):
     return db
 
 
-def _tensions():
+def _tensions(db):
     def t(src, tgt, src_party, ttype):
-        return {"source_name": src, "target_name": tgt, "source_party": src_party,
+        row = db.execute("INSERT INTO political_tensions (source_pid, target_pid, topic, description)"
+                         " VALUES (1, 2, 'Ekonomika', 'Apraksts')")
+        return {"id": row.lastrowid, "source_name": src, "target_name": tgt, "source_party": src_party,
                 "target_party": "", "tension_type": ttype, "type_lv": ttype.title(),
                 "source_slug": "a", "target_slug": "b", "topic": "Ekonomika",
                 "description": "Apraksts", "date": "2026-10-10"}
@@ -117,7 +119,7 @@ def test_multiselect_open_select_close_clear(tmp_path):
     env.globals["_party_short_name"] = _party_short_name
     db = _seed_x(str(tmp_path / "t.db"))
     render_x(env, db, out)
-    render_tensions(env, db, out, _tensions())
+    render_tensions(env, db, out, _tensions(db))
     shutil.copytree("assets", out / "assets", dirs_exist_ok=True)
 
     handler = functools.partial(_QuietHandler, directory=str(out))
@@ -140,7 +142,7 @@ def test_multiselect_open_select_close_clear(tmp_path):
                 option=(".multi-select-trigger", ".multi-select-option",
                         "Pēteris Kalns", ".multi-select-clear"),
                 label=".multi-select-trigger > span:first-child",
-                item="#tensions-grid .card", all_label="Visas personas",
+                item=".spv-row", all_label="Visas personas",
                 selection_on="#person-trigger")
 
             page.goto(f"{base}/x.html")
@@ -168,10 +170,11 @@ def test_bill_topic_select_updates_label(tmp_path):
     out.mkdir()
     bills = [dict(id=i, document_nr=f"{i}/Lp14", slug=f"{i}-lp14", bill_type="Lp14",
                   title=f"Likums {i}", summary=None, topic=t, current_stage="iesniegts",
-                  stage_label="iesniegts", current_status="procesā", bucket="iesniegts", law=None,
+                  stage_label="iesniegts", current_status="procesā", bucket="iesniegts", state="iesniegts",
+                  law=None, last_day="2026-05-01", continues_nr=None, continued_as=None, old_saeima=None, last_motif=None,
                   institutional_submitter=None, submitter_count=0, first_seen_at="2026-05-01")
              for i, t in enumerate(["Ekonomika", "Izglītība", "Veselība"], 1)]
-    render_bills_index(_env(), bills, 0, out)
+    render_bills_index(_env(), bills, out)
     shutil.copytree("assets", out / "assets", dirs_exist_ok=True)
 
     handler = functools.partial(_QuietHandler, directory=str(out))
@@ -195,7 +198,7 @@ def test_bill_topic_select_updates_label(tmp_path):
             page.click(f'{root} .multi-select-option[data-value="Izglītība"]')
             assert page.text_content(label).strip() == "Izglītība"
             assert "has-selection" in page.get_attribute("#bill-topic-trigger", "class")
-            assert page.inner_text("#bills-count") == "Rāda 1 no 3"
+            assert page.inner_text("#bills-count") .startswith("Sarakstā 1 no 3 ")
 
             page.mouse.click(5, 5)
             assert "open" not in page.get_attribute(root, "class"), "klikšķis ārpusē neaizvēra"
@@ -203,7 +206,7 @@ def test_bill_topic_select_updates_label(tmp_path):
             page.click("#bill-topic-trigger")
             page.click(f"{root} .multi-select-clear")
             assert page.text_content(label).strip() == "Visas tēmas"
-            assert page.inner_text("#bills-count") == "Rāda 3 no 3"
+            assert page.inner_text("#bills-count") .startswith("Sarakstā 3 no 3 ")
             assert errors == [], errors
             browser.close()
     finally:
@@ -212,19 +215,18 @@ def test_bill_topic_select_updates_label(tmp_path):
 
 def test_spriedzes_names_fourth_tension_type(tmp_path):
     """``politikas nostāju konflikts`` (9 rindas DB) bija bez etiķetes filtrā un
-    bez žetona krāsas kartītē — lasītājs redzēja izejas vērtību."""
+    rindā — lasītājs redzēja izejas vērtību."""
     out = tmp_path / "site"
     out.mkdir()
     env = _env()
     env.globals["_party_short_name"] = _party_short_name
     db = _seed_x(str(tmp_path / "t.db"))
-    rows = _tensions()
-    rows[0] = dict(rows[0], tension_type="politikas nostāju konflikts",
-                   type_lv="Politikas nostāju konflikts")
-    render_tensions(env, db, out, rows)
+    _tensions(db)
+    db.execute("UPDATE political_tensions SET tension_type = 'politikas nostāju konflikts'")
+    render_tensions(env, db, out, _fetch_tensions(db))
     html = (out / "spriedzes.html").read_text(encoding="utf-8")
-    assert "Nostāju konflikts" in html
-    assert 'badge badge-blue' in html or 'badge-blue' in html
+    assert '<span>Nostāju konflikts</span>' in html                     # izvēlnē
+    assert '<span class="spv-type">Nostāju konflikts</span>' in html    # rindā
     assert ">politikas nostāju konflikts<" not in html
 
 
@@ -241,7 +243,7 @@ def test_fourth_tension_type_named_on_saites_and_profile(tmp_path):
     out.mkdir()
     env = _env()
     db = _seed_x(str(tmp_path / "t.db"))
-    rows = _tensions()
+    rows = _tensions(db)
     rows[0] = dict(rows[0], tension_type="politikas nostāju konflikts")
     render_links(env, db, out, rows)
     html = (out / "saites.html").read_text(encoding="utf-8")

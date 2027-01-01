@@ -142,7 +142,7 @@ def extract_signers(body: str) -> list[str]:
     return out
 
 
-# ── Stenogramma pa runātājiem (docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md) ──
+# ── Stenogramma pa runātājiem (docs/plans/archive/2026-11-30-stenogrammas-pa-runatajiem.md) ──
 #
 # Runas ROBEŽA ir plašāka par runātāja IDENTITĀTI: runu sāk arī rinda bez
 # etiķetes «J. Skrastiņš. Paldies.» (3 628 rindas 40 stenogrammās), ar vairākiem

@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 9
 votes: 189
 contradictions: 0
-mentioned_in: 134
+mentioned_in: 138
 last_active: 2026-12-17
 top_topics:
 - Sports

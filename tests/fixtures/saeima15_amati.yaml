@@ -55,7 +55,7 @@ mandates:
   # data/cvk_sv2026_ievēlētie.yaml paliek KĀ IEVĒLĒTS (to lasa arī personas.html); sēdošos
   # Saeimas lapa saliek no abiem. Avots: saeima.lv deputātu saraksts (9 «Bijušais deputāts»,
   # 9 jauni; kopija docs/audits/2026-11-25-saeima-komisijas/, SHA256SUMS); saraksts — CVK
-  # kandidāti (data/seed_saeima_aizstajeji_2026-11-20.sql). Pārus (kurš kura vietā) neglabā.
+  # kandidāti (data/rollback/2026-11/seed_saeima_aizstajeji_2026-11-20.sql). Pārus (kurš kura vietā) neglabā.
   source_url: https://www.saeima.lv/lv/sasaukumi/15-saeima/deputati/
   since: 2026-11-20
   checked: 2026-11-25

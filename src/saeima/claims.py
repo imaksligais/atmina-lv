@@ -328,6 +328,24 @@ def is_urgency_declaration(motif: str | None) -> bool:
     return bool(motif and URGENCY_DECLARATION_RE.search(motif))
 
 
+REFERRAL = "Nodošana komisijām"
+# Balsojumi par gaitu, ko klasifikators glabā kā lasījuma vai nodošanas posmu (statusa
+# noteikums 2026-10-09: atteikta iekļaušana = noraidīts). Nosaukums no motīva.
+_PROCEDURE_NAMES = (
+    (URGENCY_DECLARATION_RE, "Atzīšana par steidzamu"),
+    (re.compile(r"iekļaušan\w*\s+[^.]*?darba kārtīb", re.IGNORECASE), "Iekļaušana darba kārtībā"),
+    (re.compile(r"izslēgšan\w*\s+no\s+[^.]*?darba kārtīb", re.IGNORECASE), "Izslēgšana no darba kārtības"),
+    (re.compile(r"^Par steidzamības atcelšanu"), "Steidzamības atcelšana"),
+    (re.compile(r"^Par priekšlikumu\s+(iesniegšanas\s+)?termiņ"), "Priekšlikumu termiņš"),
+    (re.compile(r"^Par nodošanu\s[^.]*?komisij"), REFERRAL),
+)
+
+
+def procedure_name(motif: str | None) -> str | None:
+    """Kā saucas balsojums par gaitu; None = balsojums par pašu likumprojektu."""
+    return next((name for pattern, name in _PROCEDURE_NAMES if pattern.search(motif or "")), None)
+
+
 # «Par nodošanu <X> komisijai.» — the committee name is not the bill's subject
 # (verdikti 2026-10-14 § C3; backlog/saeima.md § `_motif_to_topic()`).
 _REFERRAL_CLAUSE_RE = re.compile(r"nodošan\w*[^.]*?komisij\w*\.?")

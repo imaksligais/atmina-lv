@@ -10,6 +10,7 @@ neraksta neko, atsaukšana tiešām dzēš, un atkārtots apstiprinājums nav du
 from __future__ import annotations
 
 import gc
+import hashlib
 import importlib.util
 import os
 import sqlite3
@@ -136,6 +137,39 @@ def test_approve_refuses_brief_whose_tables_disagree(db_file, capsys):
     assert _keys(db_file) == ["2026-10-06"]
 
 
+def test_text_fix_in_approved_brief_with_old_table_gap(db_file, tmp_path, capsys):
+    """82 vecos pārskatos tabulas nesakrīt kopš uzrakstīšanas (2026-12-30, 7. maijs), un fakta
+    kļūdu tajos nevarēja izlabot. `previous` ļauj to tikai tad, ja iedotais teksts TIEŠĀM bija
+    apstiprināts un labojums nemaina nevienu no abiem skaitļiem."""
+    day = "2026-05-07"
+    _store_daily_brief(db_file, day, bloc_count=3)
+    con = sqlite3.connect(db_file)
+    old = con.execute("SELECT content FROM context_notes").fetchone()[0]
+    before = tmp_path / "pirms.md"
+    before.write_bytes(old.encode("utf-8"))
+
+    def attempt(new, previous=before):
+        con.execute("UPDATE context_notes SET content = ?", (new,))
+        con.commit()
+        return approve_publish.approve(day, db_path=db_file, previous=previous)
+
+    fixed = old.replace("| x |", "| z |")
+    assert attempt(fixed) == 1 and _keys(db_file) == []  # nekad nav bijis apstiprināts
+    con.execute("INSERT INTO publish_approvals VALUES (?, 'x', ?)",
+                (day, hashlib.sha256(old.encode("utf-8")).hexdigest()))
+    assert attempt(fixed, previous=None) == 1
+    assert attempt(old.replace("| Opozīcija | 1 |", "| Opozīcija | 5 |")) == 1  # skaitlis mainīts
+    other = tmp_path / "cits.md"
+    other.write_text(fixed, encoding="utf-8")
+    assert attempt(fixed, previous=other) == 1  # nav tas teksts, ko apstiprināja
+    capsys.readouterr()
+    assert attempt(fixed) == 0
+    assert "BRĪDINĀJUMS" in capsys.readouterr().err
+    stored = con.execute("SELECT content_sha256 FROM publish_approvals").fetchone()[0]
+    assert stored.partition("+")[0] == publish_content_hash(con, day)
+    con.close()
+
+
 def test_list_prints_denominator(db_file, capsys):
     _store_daily_brief(db_file, "2026-08-18", bloc_count=2)
     approve_publish.approve("2026-08-18", db_path=db_file)
@@ -201,7 +235,7 @@ def test_approve_stores_content_hash(db_file):
     ).fetchone()
     expected = publish_content_hash(con, "2026-11-02")
     con.close()
-    assert row[0] and len(row[0]) == 64 and row[0] == expected
+    assert row[0] == f"{expected}+nav"  # attēla vēl nav; vēlāk pielikts attēls prasa jaunu atļauju
 
 
 def test_approve_refuses_key_without_content(db_file, tmp_path, capsys):

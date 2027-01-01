@@ -1,5 +1,9 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Izturēta testa mapi dzēš uzreiz. Noklusējums «all» glabā visas no trim pēdējiem
+# skrējieniem (1–3 GB katrs), arī darba kopijās, kur testus vairs nelaiž. Pārējais:
+# tests/conftest.py § 0.
+tmp_path_retention_policy = "failed"
 markers = [
     "integration: integration tests that may hit real APIs / external services",
     "slow: long-running tests (>5s) — exclude with `-m 'not slow'` in fast loops",

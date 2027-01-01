@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 42
 votes: 8368
 contradictions: 0
-mentioned_in: 239
+mentioned_in: 241
 last_active: 2026-12-18
 top_topics:
 - Valsts pārvalde
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/valsts-parvalde|Valsts pārvalde]] (17%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (12%), [[topics/degviela-un-energetika|Degviela un enerģētika]] (7%)
-- **30d:** 7 claims, 0.9× bāzes līnija
+- **30d:** 5 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/rihards-kozlovskis|Rihards Kozlovskis]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

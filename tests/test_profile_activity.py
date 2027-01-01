@@ -1,6 +1,6 @@
 """Profila vienotā aktivitāte, mēnešu grafiks un «Vēl nav datu» — end-to-end.
 
-Plāns docs/plans/2026-10-07-profilu-dizains.md, B uzd. Nosauktās kļūmes:
+Plāns docs/plans/archive/2026-10-07-profilu-dizains.md, B uzd. Nosauktās kļūmes:
 - Laika līnija rāda katru balsojumu kā savu rindu ar «Par» — procedurāls
   balsojums izskatās pēc pozīcijas (T14), un simtiem rindu aizēd pozīcijas.
   Balsojumi jāsakļauj VIENĀ rindā par sēdes dienu, un cilnes skaitlis jāskaita

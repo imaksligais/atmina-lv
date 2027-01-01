@@ -67,6 +67,7 @@ def main() -> int:
         print(f"  ... vēl {flagged - 60} (izvade apgriezta pie 60)")
     pct = f"{flagged / n:.1%}" if n else "n/a"
     print(f"\nchecked={n} flagged={flagged} ({pct})")
+    print(f"izlaisti pāri, kam pozīcija no tā paša URL jau ir: {result['already_claimed']}")
     # Sadalījums pa platformām, jo raža nav viendabīga: tvītu joslā satīras
     # konti dominē viltus pozitīvos (src/quoted_speaker.py docstring, mērīts
     # 2026-08-27). Kopskaitlis bez sadalījuma slēpj, cik daudz no atradumiem

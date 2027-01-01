@@ -91,7 +91,7 @@ committees:
   # amats VERBATIM (vadība pirmā, tad kā lapā). Frakciju komisiju lapās NEŅEM (dažiem jaunajiem
   # tur vēl tukša) — saraksts nāk no sastāva.
   status: elected
-  checked: 2026-11-25
+  checked: 2026-12-29
   items:
     - name: Ārlietu komisija
       url: https://www.saeima.lv/lv/sasaukumi/15-saeima/komisijas/15-arlietu-komisija/
@@ -135,6 +135,7 @@ committees:
         - {name: Mairita Lūse, title: Deputāte}
         - {name: Jūlija Stepaņenko, title: Deputāte}
         - {name: Vjačeslavs Stepaņenko, title: Deputāts}
+        - {name: Juris Viļums, title: Deputāts}  # no 17.12.2026.; līdz tam Aizsardzības komisijā
         - {name: Eduards Zivtiņš, title: Deputāts}
     - name: Cilvēktiesību un sabiedrisko lietu komisija
       url: https://www.saeima.lv/lv/sasaukumi/15-saeima/komisijas/15-cilvektiesibu-un-sabiedrisko-lietu-komisija/
@@ -175,7 +176,6 @@ committees:
         - {name: Ainars Latkovskis, title: Deputāts}
         - {name: Ilmārs Luksts, title: Deputāts}
         - {name: Andris Sprūds, title: Deputāts}
-        - {name: Juris Viļums, title: Deputāts}
         - {name: Edmunds Zivtiņš, title: Deputāts}
     - name: Valsts pārvaldes un pašvaldības komisija
       url: https://www.saeima.lv/lv/sasaukumi/15-saeima/komisijas/15-valsts-parvaldes-un-pasvaldibas-komisija/

@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 56
 votes: 7448
 contradictions: 0
-mentioned_in: 608
+mentioned_in: 609
 last_active: 2026-11-01
 top_topics:
 - Ukraina un Krievija

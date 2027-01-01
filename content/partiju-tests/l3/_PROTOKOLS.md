@@ -1,6 +1,6 @@
 # 3. līmeņa meklējums — protokols izpildītājam (viens saraksts uz aģentu)
 
-Konteksts: Partiju tests (`docs/plans/2026-09-17-partiju-tests-handoff.md`, `docs/plans/2026-09-14-partiju-tests-v1-godigums.md` § 3.1). Tavs uzdevums: vienam sarakstam katrai `klusē` šūnai (fails `_brief_<SN>.txt` blakus) atrast saraksta LĪDERA 2026. gada publisku izteikumu, kas apgalvojumu adresē bez interpretācijas.
+Konteksts: Partiju tests (`docs/plans/2026-09-17-partiju-tests-handoff.md`, `docs/plans/archive/2026-09-14-partiju-tests-v1-godigums.md` § 3.1). Tavs uzdevums: vienam sarakstam katrai `klusē` šūnai (fails `_brief_<SN>.txt` blakus) atrast saraksta LĪDERA 2026. gada publisku izteikumu, kas apgalvojumu adresē bez interpretācijas.
 
 ## Noteikumi (obligāti)
 1. Vide: Windows, bash; `.venv/Scripts/python.exe` (repo sakne); ceļi pēdiņās. DB TIKAI lasīšanai: `sqlite3.connect('file:data/atmina.db?mode=ro', uri=True)`. Neko nerakstīt DB, `kodejums.json`, git. Neko neingestēt.

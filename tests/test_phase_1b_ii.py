@@ -102,7 +102,7 @@ def test_upsert_bill_resolves_base_law_slug_for_new_bill(tmp_path, wiki_with_law
     init_saeima_tables(db_path)
     init_saeima_bills(db_path)
 
-    bid = upsert_bill(db_path, "9999/Lp14", "Grozījumi Imigrācijas likumā par sezonāliem darbiniekiem", "Lp14",
+    bid = upsert_bill(db_path, "9999/Lp14", "Grozījumi Imigrācijas likumā (Saeimas kārtības ruļļa 39.p. kārtībā)", "Lp14",
                       wiki_dir=wiki_with_laws)
 
     db = get_db(db_path)
@@ -148,8 +148,20 @@ def test_render_law_bills_block_with_bills(tmp_path, db_with_bills_for_backfill,
 
     # Otrs likumprojekts tam pašam likumam — «Datums» vārtiem saucējs > 1.
     upsert_bill(db_with_bills_for_backfill, "1402/Lp14", "Grozījums Imigrācijas likumā", "Lp14")
+    upsert_bill(db_with_bills_for_backfill, "13/Lp15", "Grozījumi Imigrācijas likumā", "Lp15")
     # Backfill so bills get base_law_slug populated
     backfill_base_law_slug(db_with_bills_for_backfill, wiki_dir=wiki_with_laws)
+    db = get_db(db_with_bills_for_backfill)
+    for nr, day in (("1315/Lp14", "2026-05-07"), ("1402/Lp14", "2026-06-11"), ("13/Lp15", "2026-12-10")):
+        db.execute("INSERT INTO saeima_bill_stages (bill_id, stage_name, stage_result, stage_date) "
+                   "SELECT id, '1.lasījums', 'Pieņemts', ? FROM saeima_bills WHERE document_nr=?", (day, nr))
+        db.execute("UPDATE saeima_bills SET current_stage='1.lasījums' WHERE document_nr=?", (nr,))
+    db.execute("UPDATE saeima_bills SET continues_nr='1402/Lp14' WHERE document_nr='13/Lp15'")
+    # Tikko iesniegtam projektam posma vēl nav: tas ir jaunākais, tātad pirmais.
+    db.execute("INSERT INTO saeima_bills (document_nr, bill_type, title, current_status, base_law_slug) "
+               "VALUES ('99/Lp15', 'Lp15', 'Grozījumi Imigrācijas likumā', 'procesā', 'imigracijas-likums')")
+    db.commit()
+    db.close()
 
     md_path = wiki_with_laws / "laws" / "imigracijas-likums.md"
     # Pre-condition: file already exists from fixture, has H1 and content but no BILLS-SYNC marker
@@ -164,21 +176,23 @@ def test_render_law_bills_block_with_bills(tmp_path, db_with_bills_for_backfill,
     content = md_path.read_text(encoding="utf-8")
     assert "<!-- BILLS-SYNC-AUTO -->" in content
     assert "<!-- /BILLS-SYNC-AUTO -->" in content
-    assert "Aktuālie likumprojekti šajā likumā" in content
+    assert "## Likumprojekti\n" in content
     assert "1315/Lp14" in content
     assert "Grozījumi Imigrācijas likumā" in content
     assert "| Nr. | Nosaukums | Stadija | Datums |" in content  # ne angliski «Bill nr»
     # «Datums» kolonna latviski (D1 «visur»): 94 ISO šūnas līdz 2026-10-21.
-    dates = [ln.rstrip(" |").rsplit("|", 1)[1].strip()
+    dates = [ln.split("|")[-2].strip()
              for ln in content.splitlines() if ln.startswith("| [")]
     iso = [d for d in dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
     print(f"\n«Datums» šūnas: {len(dates)}, ISO: {len(iso)}")
-    assert dates and not iso, dates
-    assert all(re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", d) for d in dates), dates
+    assert dates == ["", "10.12.2026", "11.06.2026", "07.05.2026"]  # diena Saeimā, ne ielādes diena
+    assert "| 1. lasījums · procesā |" in content
+    assert content.count("| palika 14. Saeimā · 1. lasījums |") == 1
+    assert content.count("| jauns numurs 13/Lp15 |") == 1
 
 
 def test_render_law_bills_block_empty_state(tmp_path, db_with_bills_for_backfill, wiki_with_laws):
-    """Likumam BEZ saistītu bills → marker bloks ar 'nav aktīvu' tekstu."""
+    """Likumam bez likumprojektiem → marķiera bloks ar teikumu, ne tukša tabula."""
     from src.wiki import _render_law_bills_block
 
     # Don't run backfill — bills have no base_law_slug, so query returns 0 rows for any slug
@@ -190,7 +204,7 @@ def test_render_law_bills_block_empty_state(tmp_path, db_with_bills_for_backfill
 
     assert changed is True
     content = md_path.read_text(encoding="utf-8")
-    assert "nav aktīvu likumprojektu Saeimā" in content
+    assert "Saeima šī likuma grozījumus nav skatījusi" in content
     assert "<!-- BILLS-SYNC-AUTO -->" in content
 
 
@@ -243,17 +257,23 @@ def test_render_law_bills_block_appends_when_marker_missing(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_fetch_law_pages_shape(tmp_path):
-    """_fetch_law_pages atgriež struktūru ar slug, title, body_html, likumi_lv_url, bills."""
+    """Likuma lapa daļās: ievads, rindas ar pantu saitēm; neviens vārds un neviena saite nepazūd."""
     from src.render.laws import _fetch_law_pages
 
     laws_dir = tmp_path / "wiki" / "laws"
     laws_dir.mkdir(parents=True)
     (laws_dir / "test-likums.md").write_text(
-        "# Test likums\n\n"
-        "**Pieņemts:** 2020-01-01\n"
+        '# Likums "Par testu"\n\n'
+        "**Pieņemts:** 01.02.2020. (spēkā no 01.03.2020.)\n"
         "**Likumi.lv:** https://likumi.lv/ta/id/12345-test-likums\n\n"
-        "## Mērķis\n\nTestēšanas mērķim.\n\n"
-        "| Nr. | Nosaukums |\n|---|---|\n| 1/Lp14 | X |\n",
+        "## Par ko ir šis likums\nTestēšanas <b> mērķim ([2. pants](https://likumi.lv/x#p2)). <!-- p2: citāts -->\n\n"
+        "## Galvenās normas\n"
+        "- **Atļauja.** Vajag (rakstisku) atļauju ([1.](https://likumi.lv/x#p1), [3.¹](https://likumi.lv/x#p3_1) un "
+        "pārejas noteikumu [7.](https://likumi.lv/x#pn7) un [8. punkts](https://likumi.lv/x#pn8)). <!-- p1: atļauja — c -->\n"
+        "- **Pielikums.** Cits (sk. [5. pants](https://likumi.lv/x#p5)) ([pielikuma 11.² punkts](https://likumi.lv/x#p11_2)).\n"
+        "Rinda bez zīmes.\n\n"
+        "## Kas mainīsies\n- **No jūlija.** Ar [5/Lp15](/likumprojekti/5-lp15.html).\n\n"
+        "<!-- BILLS-SYNC-AUTO -->\n## Likumprojekti\n| Nr. |\n",
         encoding="utf-8"
     )
 
@@ -271,17 +291,38 @@ def test_fetch_law_pages_shape(tmp_path):
     assert len(pages) == 1
     p = pages[0]
     assert p["slug"] == "test-likums"
-    assert p["title"] == "Test likums"
+    assert p["title"] == "Likums «Par testu»"
+    assert p["adopted"] == "01.02.2020."
     assert p["likumi_lv_url"] == "https://likumi.lv/ta/id/12345-test-likums"
-    assert "Testēšanas mērķim" in p["body_html"]
-    # Telefonā tabula kļūst par kartītēm — šūnām vajag kolonnas nosaukumu.
-    assert '<td data-label="Nr.">1/Lp14</td>' in p["body_html"]
-    assert p["bills_count"] == 0
-    # H1 should NOT be in body_html (it's in pagehead via title)
-    assert "<h1>Test likums</h1>" not in p["body_html"]
-    # Metadata lines should NOT be in body_html
-    assert "Likumi.lv:" not in p["body_html"]
-    assert "Pieņemts:" not in p["body_html"]
+    # Ievads paliek ar saiti teikumā; svešs HTML ir teksts; pierādījumu komentāri neparādās.
+    assert [str(x) for x in p["lead"]] == [
+        'Testēšanas &lt;b&gt; mērķim (<a href="https://likumi.lv/x#p2" target="_blank" rel="noopener">2. pants</a>).']
+    (sec,) = p["sections"]
+    assert sec["title"] == "Ko likums nosaka"
+    rows = [(x["name"], str(x["text"]).strip(), [(q["number"], q["text"], q["href"][-4:]) for q in x["refs"]]) for x in sec["rows"]]
+    assert rows == [
+        # 1. pants ir terminu skaidrojums, tāpēc lielais cipars ir 3.¹; «(rakstisku)» paliek tekstā.
+        ("Atļauja", "Vajag (rakstisku) atļauju.", [
+            ("3.¹", "3.¹ pants", "p3_1"), ("", "1. pants", "x#p1"),
+            ("", "pārejas noteikumu 7. punkts", "#pn7"), ("", "8. punkts", "#pn8")]),
+        # Iekavas ar vārdu «sk.» neizņem, citādi vārds pazustu; pielikuma punkts nav pants.
+        ("Pielikums", 'Cits (sk. <a href="https://likumi.lv/x#p5" target="_blank" rel="noopener">5. pants</a>).',
+         [("", "pielikuma 11.² punkts", "11_2")]),
+        ("", "Rinda bez zīmes.", []),
+    ]
+    assert [(x["name"], str(x["text"])) for x in p["changes"]] == [
+        ("No jūlija", 'Ar <a href="../likumprojekti/5-lp15.html">5/Lp15</a>.')]
+    assert p["bills"] == []
+
+
+def test_first_article_is_last_only_when_it_defines_terms():
+    """Kļūme (29.12.2026.): Satversmes «Valsts iekārta» rādīja lielu «2.», 1. pantu zem tā."""
+    from src.render.laws import _parse_law
+
+    row = "## Valsts pamati\n- **X.** Y ([1.](https://likumi.lv/x#p1) un [2. pants](https://likumi.lv/x#p2)). <!-- p1: {} --> <!-- p2: a — b -->\n"
+    first = [_parse_law(row.format(q))["sections"][0]["rows"][0]["refs"][0]["number"]
+             for q in ("Latvija ir neatkarīga demokrātiska republika", "bonitāte — mežaudzes ražīgums")]
+    assert first == ["1.", "2."]
 
 
 def test_likums_template_renders(tmp_path, db_with_bills_for_backfill):
@@ -313,7 +354,7 @@ def test_likums_template_renders(tmp_path, db_with_bills_for_backfill):
     assert "likumi.lv" in html
     assert 'href="https://likumi.lv/ta/id/68522"' in html
     assert "Likuma apraksts" in html
-    assert 'class="pagehead-section' in html  # + `detail-head` kopš d92e2dff6
+    assert "Grozījumi Imigrācijas likumā" in html  # likumprojekta rinda
 
 
 def test_generate_law_pages_emits_files(tmp_path, db_with_bills_for_backfill):
@@ -379,7 +420,7 @@ def test_likumprojekts_template_renders_base_law_section(db_with_bills_for_backf
     template = env.get_template("likumprojekts.html.j2")
     html = template.render(bill=bill)
 
-    assert "Saistītais bāzes likums" in html
+    assert "Saistītais likums" in html
     assert 'href="../likumi/imigracijas-likums.html"' in html
 
 
@@ -397,7 +438,7 @@ def test_likumprojekts_template_no_base_law_when_null(db_with_bills_for_backfill
     template = env.get_template("likumprojekts.html.j2")
     html = template.render(bill=bill)
 
-    assert "Saistītais bāzes likums" not in html
+    assert "Saistītais likums" not in html
 
 
 # ---------------------------------------------------------------------------
@@ -457,6 +498,9 @@ def test_politician_profile_likumprojekti_section_when_data_present(tmp_path, db
     pid = db.execute("SELECT id FROM tracked_politicians WHERE name=?", ("Maija Armaņeva",)).fetchone()["id"]
     bid = db.execute("SELECT id FROM saeima_bills WHERE document_nr='1315/Lp14'").fetchone()["id"]
     db.execute("INSERT INTO saeima_bill_politicians (bill_id, politician_id, role) VALUES (?, ?, 'submitter')", (bid, pid))
+    db.execute("UPDATE saeima_bills SET current_status='procesā', current_stage='1.lasījums' WHERE id=?", (bid,))
+    db.execute("INSERT INTO saeima_bills (document_nr, bill_type, title, current_status, continues_nr) "
+               "VALUES ('13/Lp15', 'Lp15', 'Grozījumi Imigrācijas likumā', 'procesā', '1315/Lp14')")
     db.commit()
 
     # Force profile_kind='deputy' so the new Saeimā tab (which now hosts
@@ -469,6 +513,7 @@ def test_politician_profile_likumprojekti_section_when_data_present(tmp_path, db
     db.close()
     assert len(detail["bills_involved"]) == 1
     assert detail["bills_involved"][0]["document_nr"] == "1315/Lp14"
+    assert detail["bills_involved"][0]["card_status"] == "jauns numurs 13/Lp15"
 
     env = _make_env()
     env.filters["lv_date"] = lambda s: s

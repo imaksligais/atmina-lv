@@ -6,6 +6,9 @@
 //   2. Fontu media-swap: Google Fonts stils tiek ielādēts ar media="print"
 //      (lai neblokētu renderēšanu); kad tas ielādēts, pārslēdzam uz media="all".
 (function () {
+  // Cilņu lapas bez JavaScript rāda visus paneļus (style.css `.js .anal-panel`).
+  document.documentElement.classList.add('js');
+
   // --- 1. Tēmas FOUC aizsargs ---
   try {
     var dark = localStorage.getItem('atmina:theme') === 'dark';

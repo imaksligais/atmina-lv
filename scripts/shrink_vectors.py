@@ -12,7 +12,7 @@ Neaiztiek nevienu citu tabulu (arī `document_chunks` un `logs`).
 
 `--live` prasa šodienas pārbaudītu ārējo kopiju (`scripts/backup_db.py --force`) un
 ekskluzīvu slēdzi: ja DB ir atvērta citā procesā, skripts apstājas un neko nemaina.
-Atjaunošana: `data/rollback_shrink_vectors_2026-12-10.sql`.
+Atjaunošana: `data/rollback/2026-12/rollback_shrink_vectors_2026-12-10.sql`.
 """
 
 from __future__ import annotations

@@ -1,52 +1,46 @@
 {% extends "base.html.j2" %}
 {% set active_page = "likumi" %}
-{% block title %}Pamatlikumi{% endblock %}
-{% block description %}{{ metrics.total }} Latvijas pamatlikumi un to nesenie grozījumu likumprojekti.{% endblock %}
-{% from "_likumi_tabs.html.j2" import likumi_tabs %}
+{% block title %}Likumi{% endblock %}
+{% block description %}{{ laws|length }} Latvijas {{ laws|length|lv_plural("likums", "likumi") }}: kas tajos noteikts un ko tajos maina Saeima.{% endblock %}
+{% from "_likumi_tabs.html.j2" import likumi_tabs, bill_square, bill_squares %}
 {% from "_macros.html.j2" import multi_select, ms_option %}
 {% block content %}
 <section class="lkv1">
-{{ likumi_tabs("likumi", metrics.total, bills_count) }}
-<div class="page-header">
-  <h1>Pamatlikumi</h1>
-  <p class="lkv1-intro">Latvijas pamatlikumi, kurus Saeima groza ar likumprojektiem. Katram likumam ir sava lapa ar tā grozījumu likumprojektiem.</p>
-</div>
+{{ likumi_tabs("likumi") }}
+<p class="lkv1-intro">Kas likumos noteikts un ko tajos maina Saeima. Viens kvadrāts ir viens likumprojekts, galvenokārt no tiem, ko Saeima skatījusi kopš {{ bills_since }}.</p>
 
 <div class="filter-bar likumi-filters">
   <label for="law-search" class="sr-only">Meklēt likuma nosaukumā</label>
-  <div class="field"><input type="search" id="law-search" placeholder="Meklēt likuma nosaukumā…"
-         class="bill-search-input field-input" autocomplete="off"></div>
+  <label class="field field--compact"><input type="search" id="law-search" placeholder="Meklēt likumu…"
+         class="bill-search-input field-input" autocomplete="off"></label>
   {% call multi_select("law-topic-select", "Visas tēmas", "Meklēt tēmas", compact=true) %}
       {% for t in law_topics %}
       {{ ms_option(t) }}
       {% endfor %}
   {%- endcall %}
-  <div class="likumi-has-bills chip-row" role="group" aria-label="Likumprojekti">
-    <button type="button" class="chip link-filter-btn active" aria-pressed="true" data-has="">Visi <b class="chip-n">{{ metrics.total }}</b></button>
-    <button type="button" class="chip link-filter-btn" aria-pressed="false" data-has="yes">Ar likumprojektiem <b class="chip-n">{{ metrics.with_bills }}</b></button>
-    <button type="button" class="chip link-filter-btn" aria-pressed="false" data-has="no">Bez likumprojektiem <b class="chip-n">{{ metrics.total - metrics.with_bills }}</b></button>
-  </div>
+  <p id="laws-count" class="lkv1-count" role="status" aria-live="polite">Rāda {{ laws|length }} no {{ laws|length }}</p>
 </div>
 
-<p id="laws-count" class="lkv1-count" role="status" aria-live="polite">Rāda {{ metrics.total }} no {{ metrics.total }}</p>
-
-<div class="bill-card-grid" id="laws-grid">
-  {% for law in laws %}
-  <a class="bill-card" href="likumi/{{ law.slug }}.html"
-     data-topic="{{ law.topic }}" data-title="{{ law.title|lower }}" data-has="{{ 'yes' if law.bill_count > 0 else 'no' }}">
-    {% if law.topic %}<div class="bill-card-header"><span class="badge badge-muted">{{ law.topic }}</span></div>{% endif %}
-    <div class="bill-card-body"><h3>{{ law.title }}</h3></div>
-    <div class="bill-card-footer">
-      {% if law.bill_count > 0 %}
-        <span class="badge badge-yellow">{{ law.bill_count }} {{ law.bill_count|lv_plural("likumprojekts", "likumprojekti") }}</span>
-        {% if law.last_activity %}<span>pēdējās izmaiņas {{ law.last_activity[:10]|lv_date }}</span>{% endif %}
-      {% else %}
-        <span>nav aktīvu likumprojektu</span>
-      {% endif %}
-    </div>
-  </a>
+{% if legend %}
+<ul class="lkv1-legend" aria-label="Kur likumprojekti ir tagad">
+  {% for key, name, n in legend %}<li>{{ bill_square(key) }}{{ name }} <b>{{ n }}</b></li>
   {% endfor %}
-</div>
+</ul>
+{% endif %}
+
+<div class="lkv1-line lkv1-head" aria-hidden="true"><span class="lkv1-name">Likums</span><span class="lkv1-topic">Tēma</span><span class="lkv1-bills">Likumprojekti</span><span class="lkv1-last">Pēdējoreiz Saeimā</span></div>
+<ul class="lkv1-list" id="laws-grid">
+  {% for law in laws %}
+  <li data-topic="{{ law.topic }}" data-title="{{ law.title|lower }}">
+    <a class="lkv1-line lkv1-row" href="likumi/{{ law.slug }}.html">
+      <span class="lkv1-name">{{ law.title }}</span>
+      <span class="lkv1-topic">{{ law.topic }}</span>
+      <span class="lkv1-bills">{% if law.bill_count %}<b>{{ law.bill_count }}</b><span class="sr-only"> {{ law.bill_count|lv_plural("likumprojekts", "likumprojekti") }}</span>{{ bill_squares(law.squares) }}{% else %}likumprojektu nav{% endif %}</span>
+      <span class="lkv1-last">{% if law.last_activity %}<span class="sr-only">pēdējoreiz Saeimā </span>{{ law.last_activity|lv_date }}{% endif %}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
 <p id="laws-empty" class="lkv1-empty" hidden>Nav likumu, kas atbilst filtriem.</p>
 </section>
 {% endblock %}

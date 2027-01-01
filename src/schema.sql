@@ -279,7 +279,7 @@ CREATE INDEX IF NOT EXISTS idx_social_drafts_status ON social_drafts(status);
 CREATE INDEX IF NOT EXISTS idx_social_drafts_pillar ON social_drafts(pillar);
 
 -- oppo_briefs un mention_classifications (politracker mantojums) izmestas 2026-07-29 —
--- sk. data/migrate_drop_politracker_tables_2026-07-29.sql un CHANGELOG.
+-- sk. data/rollback/2026-07/migrate_drop_politracker_tables_2026-07-29.sql un CHANGELOG.
 
 -- Laika zona: created_at = LV (raksta now_lv() — src/tools.py, konteksta piezīmju
 -- INSERT). note_type='context' rindām dienas robeža nav pusnakts, bet 05:00 LV —
@@ -300,7 +300,7 @@ CREATE TABLE IF NOT EXISTS context_notes (
 -- kolonnu konvencijas stāvētu pie deklarācijas; db.py bloks paliek kā
 -- bezdarbības sargs vecākām DB, kurām tabulas vēl nav.
 --
--- image_path konvencija (normalizēta 2026-08-21, data/fix_brief_image_paths_2026-08-21.sql):
+-- image_path konvencija (normalizēta 2026-08-21, data/rollback/2026-08/fix_brief_image_paths_2026-08-21.sql):
 --   SITE-relatīvs ceļs pret deploy sakni (= output/atmina/), t.i. tieši tas,
 --   kas kļūst par URL: "images/briefs/<fails>.png", "images/synthesis/<fails>.png".
 --   Vēsturiskās izņēma klases, apzināti NAV migrētas:

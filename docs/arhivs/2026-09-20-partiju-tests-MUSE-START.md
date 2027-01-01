@@ -8,7 +8,7 @@ Tu pabeidz projektu „Partiju tests” atmina repo (`E:\atmina`). Operators 202
 2. `wiki/operations/portability.md` — ja neesi Claude Code: kā lasīt skills/agent-promptus kā procedūras; LV valodas vārts (pirmais skrējiens = dry-run).
 3. `docs/plans/2026-09-17-partiju-tests-handoff.md` — kur stāvam, § 5 nepārjautājamie lēmumi, § 6 noteikumi izpildītājam.
 4. `docs/plans/2026-09-20-partiju-tests-briefi.md` — **tavs darba uzdevums**: B1 → B2 → B3. B1 priekšnosacījums („jā” trim URL) ir izpildīts.
-5. `docs/plans/2026-09-14-partiju-tests-v1-godigums.md` — pamatojums, šūnu shēma, vārti (§ 3.3–3.5, § 4). Lasi pilnībā pirms kodēšanas soļa B1.3.
+5. `docs/plans/archive/2026-09-14-partiju-tests-v1-godigums.md` — pamatojums, šūnu shēma, vārti (§ 3.3–3.5, § 4). Lasi pilnībā pirms kodēšanas soļa B1.3.
 6. Pirms B2: `wiki/operations/quality-bars.md` (render + deploy rinda) un `.claude/agents/quality-reviewer.md`.
 7. Pirms B3: `wiki/operations/deploy.md` un CLAUDE.md T15.
 

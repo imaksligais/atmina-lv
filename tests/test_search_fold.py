@@ -11,6 +11,7 @@ salīdzinājuma puses. Likumos personu nav — tur to pašu uzvedību pārbauda
 Brauc īstas lapas pārlūkā (Playwright, Chromium) caur lokālu HTTP serveri.
 """
 import functools
+import json
 import shutil
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -168,14 +169,34 @@ def test_search_without_diacritics_finds_names(tmp_path, monkeypatch):
 
             def likumi():  # nosaukuma meklētājs; personu nav — «velesanu» → «vēlēšanu»
                 page.goto(f"{base}/likumi.html")
-                total = len(page.evaluate(VISIBLE, "#laws-grid .bill-card"))
+                total = len(page.evaluate(VISIBLE, "#laws-grid .lkv1-row"))
                 page.fill("#law-search", "velesanu")
-                shown = page.evaluate(VISIBLE, "#laws-grid .bill-card")
+                shown = page.evaluate(VISIBLE, "#laws-grid .lkv1-row")
                 assert 0 < len(shown) < total, (len(shown), total)
                 assert all("vēlēšanu" in s.lower() for s in shown), shown
 
+            def ieteikumi():  # viena neizdevusies ielāde neizslēdz ieteikumus līdz pārlādei
+                calls = []
+                row = ["Evika Siliņa", "evika-silina", "JV", "#123456", 3, 0, 0, 0]
+                index = json.dumps({"p": [row], "t": [], "g": [], "c": []})
+
+                def serve(route):
+                    calls.append(1)
+                    route.fulfill(status=503) if len(calls) == 1 else route.fulfill(
+                        status=200, content_type="application/json", body=index)
+
+                page.set_viewport_size({"width": 1280, "height": 900})  # šaurā skatā lauks ir izvēlnē
+                page.route("**/data/sg-index.json", serve)
+                page.goto(f"{base}/personas.html")
+                field = ".nav-search input[name=q]"
+                with page.expect_response("**/data/sg-index.json"):
+                    page.focus(field)
+                page.fill(field, "silina")
+                page.wait_for_selector(".sgv1-drop .sgv1-opt-name", timeout=3000)
+                assert "Evika Siliņa" in page.inner_text(".sgv1-drop")
+
             failures = []
-            for case in (personas, profili, x, likumi):
+            for case in (personas, profili, x, likumi, ieteikumi):
                 try:
                     case()
                 except AssertionError as exc:

@@ -29,4 +29,6 @@ bash scripts/deploy.sh
 
 Deploy augšupielādē VISU `output/atmina/` koku ([deploy.md](deploy.md)); šaurais renders strādā, jo pārējās lapas paliek kokā no iepriekšējiem renderiem. Pēc deploy Cloudflare jaunos failus var rādīt kā 404 vēl ~1–2 min — pārbaudi vēlreiz, nevis deployo atkārtoti.
 
-**Piemēri:** 2026-05-30 — 17 auto-fetch + 2 manuāli → 0 trūkst no 176. 2026-10-05 — 15. Saeimas kohorta: 59 manuāli + 1 X (Latvijas Banka) → 0 trūkst no 252.
+**Piemēri:** 2026-05-30 — 17 auto-fetch + 2 manuāli → 0 trūkst no 176. 2026-10-05 — 15. Saeimas kohorta: 59 manuāli + 1 X (Latvijas Banka) → 0 trūkst no 252. 2026-12-28 — 13 trūkstošie + Žuravļevs (X avatārs bija lozungs) → 0 trūkst no 269.
+
+**Oficiālie avoti, pirms X avatāra:** deputāti `saeima.lv/lv/deputati/` (500×500, vārds faila nosaukumā); ministri `mk.gov.lv/lv/ministru-kabineta-sastavs` (oriģināls ir bez `styles/…/public/` ceļa daļas); akadēmija `lza.lv/par-mums/prezidents`. Žuravļevs: `austsaule.lv/valde/` Wayback kopija 2026-05-09; Rivža: LBTU raksts 2024-12-09. Bildi ņem tikai tad, ja vārds ir pie tās pašas bildes.

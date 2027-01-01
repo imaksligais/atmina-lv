@@ -92,7 +92,7 @@ def init_saeima_tables(db_path: str | None = None) -> None:
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
-        -- Saeimas aktivitāte (2026-10-06, docs/plans/2026-10-06-saeimas-aktivitate.md).
+        -- Saeimas aktivitāte (2026-10-06, docs/plans/archive/2026-10-06-saeimas-aktivitate.md).
         -- Raksta TIKAI src/saeima/activity.py. politician_id NULL = deputāts nav
         -- precīzi saskaņots (rinda tik un tā glabājas; vārds iet `failures`).
 
@@ -305,12 +305,32 @@ def init_saeima_bills(db_path: str | None = None) -> None:
             summary TEXT,
             topic TEXT,
             base_law_slug TEXT,
+            continues_nr TEXT,  -- iepriekšējās Saeimas numurs, ko šis projekts turpina (titania)
             institutional_submitter TEXT,
             current_stage TEXT,
             current_status TEXT,
             first_seen_at TIMESTAMP,
             last_updated_at TIMESTAMP,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            submitted_on TEXT,    -- iesniegšanas diena (titania); tāpat visi lauki zemāk
+            referent TEXT,        -- «Vārds Uzvārds»
+            referent_id INTEGER,  -- tracked_politicians.id; NULL = referenta nav vai vārds nav sasaistīts
+            page_read_at TEXT     -- LV laiks, kad titania lapa nolasīta; NULL = nav, tāpēc tukšs lauks neko nenozīmē
+        );
+
+        -- Kas lapā stāv TAGAD (komisiju maina ar lēmumu, termiņu pagarina); vēsturi neglabā.
+        -- Raksta tikai src/saeima/bill_sync.py::write_facts().
+        CREATE TABLE IF NOT EXISTS saeima_bill_committees (
+            bill_id INTEGER NOT NULL REFERENCES saeima_bills(id),
+            name TEXT NOT NULL,
+            role TEXT NOT NULL CHECK (role IN ('atbildīgā', 'līdzatbildīgā')),
+            PRIMARY KEY (bill_id, role, name)
+        );
+        CREATE TABLE IF NOT EXISTS saeima_bill_deadlines (
+            bill_id INTEGER NOT NULL REFERENCES saeima_bills(id),
+            stage_name TEXT NOT NULL,  -- lasījums, kuram gaida priekšlikumus
+            due TEXT NOT NULL,         -- LV: YYYY-MM-DD vai YYYY-MM-DD HH:MM
+            PRIMARY KEY (bill_id, stage_name)
         );
 
         -- Laika zona: created_at = UTC (shēmas noklusējums) — append_bill_stage() to
@@ -350,5 +370,14 @@ def init_saeima_bills(db_path: str | None = None) -> None:
         CREATE INDEX IF NOT EXISTS idx_bill_politicians_politician_id ON saeima_bill_politicians(politician_id);
         CREATE INDEX IF NOT EXISTS idx_saeima_votes_bill_id ON saeima_votes(bill_id);
     """)
+    # Migrācija 2026-12-28 — esošām DB (CREATE TABLE IF NOT EXISTS tabulu neskar).
+    cols = [row[1] for row in db.execute("PRAGMA table_info(saeima_bills)").fetchall()]
+    if "continues_nr" not in cols:
+        db.execute("ALTER TABLE saeima_bills ADD COLUMN continues_nr TEXT")
+    # Migrācija 2026-12-29; atgriež data/rollback/2026-12/rollback_komisijas_shema_2026-12-29.sql.
+    for name, kind in (("submitted_on", "TEXT"), ("referent", "TEXT"), ("referent_id", "INTEGER"), ("page_read_at", "TEXT")):
+        if name not in cols:
+            db.execute(f"ALTER TABLE saeima_bills ADD COLUMN {name} {kind}")
+
     db.commit()
     db.close()

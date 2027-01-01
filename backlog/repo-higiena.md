@@ -1,6 +1,6 @@
 # BACKLOG tēmas fails
 
-_Sadalīts no `BACKLOG.md` 2026-08-19 — saturs nemainīts. Statusa tagi, uzturēšanas kontrakts un ienākšanas noteikumi: [`../BACKLOG.md`](../BACKLOG.md) preambula. „§ Ne-darīt" un „§ Atliktais pēc 2026-09-06 verdiktiem" (agrāk „§ Operatora verdikti") paliek galvenajā failā._
+_Statusa tagi un uzturēšana: [`BACKLOG.md`](../BACKLOG.md). Noraidītais šajā tēmā: [`ne-darit.md`](ne-darit.md#repo-testi-un-aģenti)._
 
 ## Repo higiēna / kods
 
@@ -23,22 +23,15 @@ Iekāršanos novērsa testu `socketpair` aizvietotājs (`tests/_socketpair_shim.
 
 ### [FIX] Koda sīkumi, kas nav steidzami (2026-10-11 … 2026-12-08)
 
-- `src/briefs.py` nedēļas loga kortežs būvēts divreiz, divi pretrunu skaita palīgi dala SQL.
-- Vārtu aklās zonas: promptu vārts neķer `strftime('%Y-%m-%d', col) = ?` un `substr(col,1,10) = ?`; `tests/test_timestamp_timezone_gate.py` neredz `:vārds` parametrus, daļu `BETWEEN`, `sql +=` un komatu JOIN; audita 3. vārti dec. → jan. iziet ar 2 un maldinošu padomu; garumzīmju vārti noraidīja pareizu īsu teikumu bez garumzīmēm (#11270); `search_index.py` ~160 `parties` vaicājumam nav aizsarga.
+- Garumzīmju vārti noraidīja pareizu īsu teikumu bez garumzīmēm (#11270). (Pārējās vārtu aklās zonas un `briefs.py` dublikāti slēgti 2027-01-01; paliek tikai SQL, kas salikts ar `" AND ".join(...)`.)
 - `check.sh` 10-19 divreiz atstāja `.git/index.lock` — ja atkārtojas, meklēt, kurš tests sauc `git`.
 
 *Trigeris:* nākamā koda sesija šajos failos. Pierādījumi: [`docs/audits/2026-10-11-arhitekturas-parskats.md`](../docs/audits/2026-10-11-arhitekturas-parskats.md) § 9. *Īpašnieks:* koda darbs.
 
-### [OPEN] Svaigā klonā `check.sh` krīt bez `data/atmina.db` (2026-10-11)
-
-Dokumentācija to godīgi pasaka (README, CONTRIBUTING, dev-setup), un līdzautora vārti ir `ruff` + `pytest`. *Rīcība:* ja DB nav, `check.sh` rendera un `check_output` soļus izlaiž ar skaļu paziņojumu (~6 rindas). *Trigeris:* pirmais ārējais līdzautors. *Īpašnieks:* koda darbs.
-
 ### [OPEN] 2026-11-07 koda pārskata atlikums — drošība, atkarības, mirušais kods (2026-11-07)
 
 Pilns saraksts ar `file:line`: [`docs/audits/2026-11-07-koda-parskats/README.md`](../docs/audits/2026-11-07-koda-parskats/README.md). Atlikušais:
-- **KNAB partiju finanses:** dati atjaunoti 25.12.2026. ([audits](../docs/audits/2026-12-25-finanses.md)). Atlicis: partiju lapās summa parādās tikai tām partijām, kuru nosaukums KNAB sakrīt burtiski (`src/render/parties.py`, ZZS un LZP). *Īpašnieks:* operators.
-- **Mirušais kods:** (11 nelasītie `KNOWN_KEYS` vārdi izņemti 2026-12-25) matcher uzvārdu rezerves ceļš, KNAB HTML ceļš, `og-image.png`, lieki DB indeksi.
-- **`requirements.lock`** neapraksta venv (102 no 217 neatbilda), neviens to nelasa — ģenerēt kā soli vai dzēst.
+- **Mirušais kods:** `og-image.png`, lieki DB indeksi.
 - `src/social_agent` paliek: to importē trīs `scripts/oneoff-content/` skripti un `tests/test_contradiction_labels.py`.
 
 *Trigeris:* nākamā koda sesija.

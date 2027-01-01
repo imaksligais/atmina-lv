@@ -5,7 +5,8 @@
     .venv/Scripts/python.exe scripts/ingest_saeima_session.py store --dir .scratch/saeima-2026-12-17 --apply
 
 `fetch` saglabā visu, ko titania par datuma sēdēm rāda: kalendāru, katru `nr={uuid}`
-darba kārtību, dzīvo `actual=1` lapu, `getTechDKP` un visas balsojumu lapas. Dzīvās
+darba kārtību, dzīvo `actual=1` lapu, `getTechDKP`, visas balsojumu lapas un dokumentu lapas
+(darba kārtībā esošie, nepabeigtie un pēdējo 60 dienu likumi: prezidents tos var atdot). Dzīvās
 lapas nākamajā dienā ir tukšas, tāpēc to palaiž sēdes dienā, arī vairākas reizes:
 katrs skrējiens pievieno `runs/<laiks>.json`, neko vecu nepārraksta.
 
@@ -13,6 +14,8 @@ katrs skrējiens pievieno `runs/<laiks>.json`, neko vecu nepārraksta.
 aģents. Bez `--apply` tas pārbauda, izdrukā saucējus un uzraksta `plan.txt`. Jebkurš
 STOP = DB netiek rakstīts nekas. Atkārtots skrējiens papildina tikai to, kā trūkst
 (balsojums, pozīcijas, posms); DB jau esošu vērtību tas nemaina, tikai nosauc atšķirību.
+Lēmumus bez balsojuma («Nod. kom.», atdots likums) un trūkstošu iesniedzēju, komisiju, referentu un
+priekšlikumu termiņus ņem no dokumenta lapas; šos trīs pārraksta ar jaunāko nolasīto.
 Kad visi mapes balsojumi ir DB, arī skrējiens bez `--apply` izdrukā gala vārtus.
 
 `summaries.json`: {"2026-12-17 10:05:00": {…}, …}, viens ieraksts balsojumam. Lauki:
@@ -25,6 +28,8 @@ Kad visi mapes balsojumi ir DB, arī skrējiens bez `--apply` izdrukā gala vār
   reason             obligāts pie document_nr, stage un result; atļauj arī to, ko
                      izvadē atzīmē «der ar `reason`»
   note               brīvs teksts, netiek glabāts
+Likumprojektam, par ko sēdē nebija balsojuma par saturu: {"64/Lp15": {"summary": "…"}}. Tas ir apraksts
+likumprojekta lapā; pārējiem to ņem no balsojuma kopsavilkuma.
 
 Izejas kods: 0 tīrs; 1 `store` STOP vai kas palicis nepabeigts; 2 ievākšana nepilnīga.
 """
@@ -56,12 +61,18 @@ from scripts.p3_backfill_year_urllib import (  # noqa: E402
 from src.preflight import ensure_embeddings_live  # noqa: E402
 from src.saeima import (  # noqa: E402
     _canonicalize_stage_name, _reading_from_motif, append_bill_stage, extract_agenda_result_labels,
-    generate_claims_from_votes, init_saeima_tables, match_deputies_to_politicians,
+    generate_claims_from_votes, init_saeima_bills, init_saeima_tables, match_deputies_to_politicians,
     match_submitters_to_politicians, store_vote, unmatched_deputies, upsert_bill,
 )
-from src.saeima.bills import _DOCUMENT_NR_RE, KNOWN_INSTITUTIONAL_SUBMITTERS, canonical_submitter  # noqa: E402
+from src.saeima.bill_sync import (  # noqa: E402
+    CONTENT_STAGES, describe_bill, fetch_bill_page, file_time, missing_decisions, missing_submitter, new_facts,
+    write_facts, write_missing,
+)
+from src.saeima.bills import (  # noqa: E402
+    _DOCUMENT_NR_RE, KNOWN_INSTITUTIONAL_SUBMITTERS, bill_summary_problem, canonical_submitter,
+)
 from src.saeima.convocation import (  # noqa: E402
-    BILL_SUFFIX, base_url, bill_document_url, bill_type_from_nr,
+    BILL_SUFFIX, SAEIMA_CONVOCATION, base_url, bill_document_url, bill_type_from_nr,
 )
 from src.saeima.petitions import (  # noqa: E402
     DECISION_FORWARD, DECISION_REJECT, DECISION_SHELVE, is_petition_decision_vote,
@@ -122,7 +133,19 @@ def sitting_uuids(calendar_html: str, day: str) -> tuple[int, list[str]]:
     return len(rows), list(dict.fromkeys(out))
 
 
-def fetch(dates: list[str], folder: Path) -> int:
+def bills_to_recheck(db_path: str, day: str) -> list[str]:
+    """Šīs Saeimas nepabeigtie dokumenti un 60 dienu likumi un pieprasījumi: par tiem lemj arī bez darba
+    kārtības rindas (komisija, termiņš, ministra atbilde)."""
+    with _open(db_path) as db:
+        return [r[0] for r in db.execute(
+            """SELECT document_nr FROM saeima_bills b WHERE
+                 (current_status = 'procesā' AND bill_type IN (?, ?, ?)) OR (current_status = 'pieņemts' AND
+                   bill_type NOT LIKE 'Lm%' AND
+                   (SELECT MAX(stage_date) FROM saeima_bill_stages WHERE bill_id = b.id) >= date(?, '-60 day'))""",
+            (*(f"{kind}{SAEIMA_CONVOCATION}" for kind in ("Lp", "Lm", "P")), day))]
+
+
+def fetch(dates: list[str], folder: Path, db_path: str) -> int:
     base = base_url()
     calendar = _get(f"{base}/DK?ReadForm&calendar=1")
     uuids: list[str] = []
@@ -145,7 +168,7 @@ def fetch(dates: list[str], folder: Path) -> int:
         return name
 
     run = {"dates": dates, "base": base, "calendar": save(calendar), "agendas": [], "votes": {},
-           "errors": [], "done": False}
+           "bills": {}, "bills_unread": {}, "errors": [], "done": False}
     run_file = folder / "runs" / f"{datetime.now():%Y-%m-%dT%H%M%S.%f}.json"
 
     def checkpoint() -> None:
@@ -228,6 +251,15 @@ def fetch(dates: list[str], folder: Path) -> int:
     for day in dates:
         if not by_day[day]:
             failed(f"{day}: 0 nolasāmu balsojumu — STOP, ne tukša sēde (T8, T12)")
+    on_agenda = {nr for a in run["agendas"] for nr in _NR_RE.findall((folder / "pages" / a["file"]).read_text(encoding="utf-8"))}
+    numbers = sorted(on_agenda | set(bills_to_recheck(db_path, max(dates))))
+    for nr in numbers:  # kļūda te sēdes glabāšanu neaptur; `store` to nosauc
+        try:
+            run["bills"][nr] = save(fetch_bill_page(nr, _get))
+        except (FetchError, LookupError) as e:
+            run["bills_unread"][nr] = str(e)
+            print(f"  KĻŪDA dokumenta lapa: {e}")
+    print(f"dokumentu lapas {len(run['bills'])} no {len(numbers)} (darba kārtībā {len(on_agenda)})")
     run["done"] = True
     checkpoint()
 
@@ -381,9 +413,10 @@ def read_folder(folder: Path, known_urls: dict[str, tuple[str, str]], stops: lis
     return dict(sorted(votes.items())), bills
 
 
-def read_summaries(path: Path, votes: dict, stops: list[str]) -> dict[tuple[str, str], dict]:
+def read_summaries(path: Path, votes: dict, stops: list[str]) -> tuple[dict[tuple[str, str], dict], dict[str, str]]:
+    """→ (balsojumu ieraksti, {likumprojekta numurs: apraksts})."""
     if not path.exists():
-        return {}
+        return {}, {}
 
     def pairs(items):
         keys = [k for k, _ in items]
@@ -391,8 +424,13 @@ def read_summaries(path: Path, votes: dict, stops: list[str]) -> dict[tuple[str,
             stops.append(f"{path.name}: atslēga {k!r} ir divreiz")
         return dict(items)
 
-    out = {}
+    out, texts = {}, {}
     for key, e in json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs).items():
+        if re.fullmatch(r"\d+/Lp\d+", key):
+            texts[key] = text = (e.get("summary") or "").strip()
+            problem = bill_summary_problem(text)
+            stops += [f"{key}: {x}" for x in ([problem] if problem else summary_readability_problems(text))]
+            continue
         moment = tuple(key.split(" "))
         if moment not in votes:
             stops.append(f"{path.name}: {key!r} neatbilst nevienam balsojumam mapē")
@@ -405,7 +443,7 @@ def read_summaries(path: Path, votes: dict, stops: list[str]) -> dict[tuple[str,
         if OVERRIDE_KEYS & set(e) and not (e.get("reason") or "").strip():
             stops.append(f"{key}: {sorted(OVERRIDE_KEYS & set(e))} bez `reason`")
         out[moment] = e
-    return out
+    return out, texts
 
 
 # ---------------------------------------------------------------------------
@@ -745,6 +783,68 @@ def apply_plan(db_path: str, plan: list[dict], bills: list[dict]) -> list[str]:
     return bad
 
 
+def sync_bills(folder: Path, db_path: str, agenda: dict, plan: list[dict], texts: dict[str, str],
+               apply: bool) -> list[str]:
+    """No dokumentu lapām: lēmumi bez balsojuma, komisija, referents un termiņi; likumprojektiem arī
+    iesniedzēji, apraksts un tēma; → nepabeigtais."""
+    pages: dict[str, str] = {}
+    unread = set(agenda)
+    for run in sorted((folder / "runs").glob("*.json")):  # der jaunākā nolasītā lapa
+        run = json.loads(run.read_text(encoding="utf-8"))
+        pages |= run.get("bills", {})
+        # Agrāka lapa nav pietiekama: sēdes laikā lēmuma tajā var vēl nebūt.
+        unread = (unread | set(run.get("bills_unread", {}))) - set(run.get("bills", {}))
+    bad = [f"{nr}: dokumenta lapa nav nolasīta, lēmumi bez balsojuma nav pārbaudīti; palaid `fetch` vēlreiz"
+           for nr in sorted(unread)]
+    index, days, found, added = _build_name_index(db_path), {p["key"][0] for p in plan}, 0, []
+    with_facts = Counter()
+    for nr, name in sorted(pages.items()):
+        page = (folder / "pages" / name).read_text(encoding="utf-8")
+        planned = [(p["stage"], p["key"][0], p["label"] or p["vote"].result, p["vote"].motif) for p in plan if p["nr"] == nr]
+        with _open(db_path) as db:
+            stored = db.execute("SELECT 1 FROM saeima_bills WHERE document_nr = ?", (nr,)).fetchone()
+            if not stored and (apply or nr not in agenda):
+                bad.append(f"{nr}: minēts darba kārtības tekstā, bet nav ne tās rindās, ne DB")
+                continue
+            decisions, problems, total = missing_decisions(db, nr, page, *(() if apply else (planned, days)))
+            institution, people, unclear = missing_submitter(db, nr, page, index) if "/Lp" in nr else (None, [], [])
+            facts, changes, unread_facts = new_facts(db, nr, page, index, file_time(folder / "pages" / name))
+            if not stored:
+                institution, people = None, []  # jaunam projektam to ieliks darba kārtības rinda
+        found += total
+        bad += [f"{nr}: {x}" for x in problems + unclear + unread_facts]
+        with_facts.update({"komisija": bool(facts["committees"]), "referents": bool(facts["referent"]),
+                           "termiņš": bool(facts["deadlines"]), "mainīti": bool(changes)})
+        if changes and stored:  # komisijas vai termiņa maiņu nosauc, citādi to neviens nepamana
+            print(f"  {nr} {'; '.join(changes)}")
+        if apply:
+            write_facts(db_path, nr, facts, index)
+        if decisions or institution or people:
+            added.append(f"  {nr}: {', '.join(f'{d} {s} «{r}»' for s, r, d in decisions) or 'lēmumu netrūkst'}"
+                         + (f" | iesniedzējs {institution or ', '.join(people)}" if institution or people else ""))
+            if apply:
+                write_missing(db_path, nr, decisions, institution, people, fresh_days=days)
+                with _open(db_path) as db:
+                    if missing_decisions(db, nr, page)[0]:
+                        bad.append(f"{nr}: lēmums bez balsojuma nav saglabājies")
+    voted = {p["nr"] for p in plan if p["stage"] in CONTENT_STAGES}
+    for nr in [nr for nr in agenda if "/Lp" in nr]:
+        if apply:
+            described = describe_bill(db_path, nr, texts.get(nr))
+        else:
+            with _open(db_path) as db:
+                described = nr in voted or nr in texts or db.execute(
+                    "SELECT 1 FROM saeima_bills WHERE document_nr = ? AND summary != ''", (nr,)).fetchone()
+        if not described:
+            bad.append(f'{nr}: nav apraksta; ieraksti summaries.json: "{nr}": {{"summary": "…"}}')
+    print(f"laukos: {', '.join(f'{k} {v}' for k, v in with_facts.items())} no {len(pages)} lapām")
+    print(f"dokumentu lapas {len(pages)}, lēmumi tajās {found}; bez balsojuma vai iesniedzēja DB trūka: "
+          f"{len(added)}{' (pielikti)' if apply and added else ''}")
+    for line in added:
+        print(line)
+    return bad
+
+
 def final_gates(db_path: str, plan: list[dict]) -> list[str]:
     """Pārlasa DB pēc glabāšanas: katram datumam saucējs un robi."""
     bad = []
@@ -782,6 +882,7 @@ def store(folder: Path, summaries: Path, db_path: str, apply: bool) -> int:
     if apply:
         ensure_embeddings_live()  # balsojums komitējas pirms pozīcijām
         init_saeima_tables(db_path)
+        init_saeima_bills(db_path)
     stops: list[str] = []
     notes: list[str] = []
     leftovers: list[str] = []
@@ -789,7 +890,7 @@ def store(folder: Path, summaries: Path, db_path: str, apply: bool) -> int:
         known = {r["url"]: (r["vote_date"], r["vote_time"])
                  for r in db.execute("SELECT url, vote_date, vote_time FROM saeima_votes")}
         votes, agenda = read_folder(folder, known, stops, notes, leftovers)
-        entries = read_summaries(summaries, votes, stops)
+        entries, texts = read_summaries(summaries, votes, stops)
         titles = set(agenda) | {r["document_nr"] for r in db.execute("SELECT document_nr FROM saeima_bills")}
         stored = _stored_rows(db, sorted({k[0] for k in votes}))
         plan = plan_votes(db, db_path, votes, entries, titles, stored, stops, notes, leftovers)
@@ -806,9 +907,13 @@ def store(folder: Path, summaries: Path, db_path: str, apply: bool) -> int:
         print("STOP: DB nav rakstīts nekas.")
         return 1
     if not apply and not all(p["old"] for p in plan):
+        leftovers += sync_bills(folder, db_path, agenda, plan, texts, apply=False)
+        for line in leftovers:
+            print(f"NEPABEIGTS {line}")
         print("Pārbaude tīra, DB nav rakstīts nekas. Glabā ar --apply.")
         return 1 if leftovers else 0
-    bad = (apply_plan(db_path, plan, bills) if apply else []) + final_gates(db_path, plan) + leftovers
+    bad = apply_plan(db_path, plan, bills) if apply else []
+    bad += sync_bills(folder, db_path, agenda, plan, texts, apply) + final_gates(db_path, plan) + leftovers
     for line in bad:
         print(f"NEPABEIGTS {line}")
     return 1 if bad else 0
@@ -820,6 +925,7 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("fetch", help="saglabā mapē visu, ko titania par sēdi rāda")
     f.add_argument("--date", action="append", required=True, help="sēdes datums YYYY-MM-DD; var atkārtot")
     f.add_argument("--dir", type=Path, required=True)
+    f.add_argument("--db", default=src.db.DB_PATH, help="no tās ņem nepabeigtos projektus un jaunos likumus")
     s = sub.add_parser("store", help="pārbauda mapi un ar --apply glabā DB")
     s.add_argument("--dir", type=Path, required=True)
     s.add_argument("--summaries", type=Path, help="noklusējums: <dir>/summaries.json")
@@ -827,7 +933,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--apply", action="store_true", help="rakstīt DB")
     a = ap.parse_args(argv)
     if a.command == "fetch":
-        return fetch(a.date, a.dir)
+        return fetch(a.date, a.dir, a.db)
     return store(a.dir, a.summaries or a.dir / "summaries.json", a.db, a.apply)
 
 

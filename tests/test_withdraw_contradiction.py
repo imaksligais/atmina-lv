@@ -1,6 +1,6 @@
 """Atsaukta PUBLICĒTA pretruna (`confirmed = -1`) — rakstīšanas vārti un lapa.
 
-Plāns docs/plans/2026-09-30-pretrunas-atsaukums.md. Kļūmes, ko šie testi ķer:
+Plāns docs/plans/archive/2026-09-30-pretrunas-atsaukums.md. Kļūmes, ko šie testi ķer:
 
 1. **Salauzta saite publicētā pārskatā.** Pārskati ir append-only un saista uz
    `/pretrunas/<id>.html`. Ja atsaukta pretruna vienkārši pazūd no rendera (kā

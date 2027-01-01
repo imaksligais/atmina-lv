@@ -205,6 +205,36 @@ def _top_donors(rows: list[sqlite3.Row], profiles: dict[int, str]) -> list[dict]
     return top
 
 
+def party_donations(db: sqlite3.Connection) -> dict[str, dict[str, Any]]:
+    """``parties.name`` → KNAB maksājumu kopsavilkums partijas lapai.
+
+    Tie paši nosaukumi un tas pats aprēķins kā finanses.html. Apvienības summā
+    dalībpartiju maksājumu nav: tām KNAB ir savas rindas (``members``).
+    """
+    payments: dict[str, list] = defaultdict(list)
+    members: dict[str, tuple[str, ...]] = {}
+    for r in db.execute(
+            "SELECT party, amount_eur, donor_name, donor_pid_masked, date, scraped_at FROM knab_donations"):
+        party = _party(r["party"])
+        if party.db_name:
+            payments[party.db_name].append(r)
+            members[party.db_name] = party.members
+    out = {}
+    for name, rows in payments.items():
+        ledger = _ledger(rows)
+        out[name] = {
+            "total": ledger["total"],
+            "since": ledger["since"],
+            "year": ELECTION_YEAR,
+            "year_net": ledger["year_net"],
+            # Kam reģistrēta tikai atmaksa, tas šai partijai nav maksājis.
+            "payers": len({_donor_key(r) for r in rows if r["amount_eur"] > 0}),
+            "members": members[name],
+            "data_date": max(r["scraped_at"] for r in rows),
+        }
+    return out
+
+
 def finanses_context(db: sqlite3.Connection) -> dict[str, Any]:
     rows = db.execute(
         "SELECT k.party, k.amount_eur, k.donor_name, k.donor_pid_masked, k.date, "

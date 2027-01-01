@@ -135,19 +135,61 @@ def publish_content_hash(db, key: str, content_dir: Path | None = None) -> str |
         # zemāk esošā aizvietošana nebūtu pārbaudāma.
         text = path.read_bytes().decode("utf-8")
     else:
-        text = None
-        # Indeksi, ne nosaukumi — `db` var būt bez row_factory.
-        for r in db.execute(
-            "SELECT topic, content, created_at, note_type FROM context_notes"
-            " WHERE note_type IN ('daily_brief','weekly_brief') ORDER BY created_at DESC"
-        ):
-            d = brief_subject_date(r[0], r[1], r[2])
-            if d and brief_publish_key(r[3], d) == key:
-                text = r[1] or ""
-                break  # DESC — pirmā atbilstošā rinda ir jaunākā
-        if text is None:
+        note = _brief_note(db, key)
+        if note is None:
             return None
+        text = note[1] or ""
     return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+
+
+def _brief_note(db, key: str) -> tuple[int, str | None] | None:
+    """(id, content) jaunākajam pārskatam ar šo lapas slugu."""
+    # Indeksi, ne nosaukumi — `db` var būt bez row_factory.
+    for r in db.execute(
+        "SELECT topic, content, created_at, note_type, id FROM context_notes"
+        " WHERE note_type IN ('daily_brief','weekly_brief') ORDER BY created_at DESC"
+    ):
+        d = brief_subject_date(r[0], r[1], r[2])
+        if d and brief_publish_key(r[3], d) == key:
+            return r[4], r[1]  # DESC — pirmā atbilstošā rinda ir jaunākā
+    return None
+
+
+# Pārskatu attēlu avota faili (`brief_images.image_path` ir relatīvs pret šo mapi).
+BRIEF_IMAGE_ROOT = Path(__file__).resolve().parent.parent / "output"
+
+
+def publish_approval_hash(db, key: str, content_dir: Path | None = None) -> str | None:
+    """Tas, ko glabā `publish_approvals.content_sha256`: «teksts» vai «teksts+attēls».
+
+    Pārskatam klāt nāk tā attēla FAILA hešs, kuru rādīs renders (jaunākais
+    approved=1), tāpēc pēc atļaujas nomainīts vai pārrakstīts attēls aptur deploy
+    (2026-12-28). «+nav» = apstiprināšanas brīdī attēla faila nebija; tāda atļauja neder. Analīzei attēls
+    DB nav, tur paliek tikai teksta hešs.
+    """
+    import hashlib
+
+    text_hash = publish_content_hash(db, key, content_dir=content_dir)
+    if text_hash is None or key.startswith("analizes/"):
+        return text_hash
+    from src.graphics.storage import get_approved_image
+
+    image = get_approved_image(db, _brief_note(db, key)[0])
+    path = BRIEF_IMAGE_ROOT / image if image else None
+    image_hash = hashlib.sha256(path.read_bytes()).hexdigest() if path and path.is_file() else "nav"
+    return f"{text_hash}+{image_hash}"
+
+
+def approval_change(stored: str, current: str | None) -> str | None:
+    """Kas mainījies kopš atļaujas: 'saturs', 'attēls' vai None.
+
+    Atļaujām pirms 2026-12-28 attēla heša nav — tām salīdzina tikai tekstu.
+    """
+    text, _, image = stored.partition("+")
+    now_text, _, now_image = (current or "").partition("+")
+    if text != now_text:
+        return "saturs"
+    return "attēls" if image and (image == "nav" or image != now_image) else None
 
 
 # Eksplicītā publicēšanas atļauja (`publish_approvals`, T15) ieviesta 2026-08-18
@@ -304,6 +346,21 @@ def current_routine_day(now: datetime | None = None) -> str:
     return day.isoformat()
 
 
+def _routine_week_window(week_start: str, week_end: str) -> tuple[str, str]:
+    """Rutīnas dienu *week_start*..*week_end* (ieskaitot) logs: no pirmās dienas
+    05:00 līdz dienas pēc pēdējās 05:00, abas robežas LV laikā."""
+    return routine_day_window(week_start)[0], routine_day_window(week_end)[1]
+
+
+def _contradiction_count(db, window: tuple[str, str]) -> int:
+    """Apstiprinātās (vai mantotās, bez ``confirmed`` vērtības) pretrunas logā."""
+    return db.execute(
+        "SELECT COUNT(*) FROM contradictions WHERE detected_at >= ? AND detected_at < ? "
+        "AND COALESCE(confirmed, 1) = 1",
+        window,
+    ).fetchone()[0]
+
+
 def routine_day_contradiction_count(db, day: str) -> int:
     """Apstiprināto (vai mantoto, bez ``confirmed`` vērtības) pretrunu skaits
     rutīnas dienā *day*; ``confirmed=0`` kandidāti netiek skaitīti.
@@ -313,11 +370,7 @@ def routine_day_contradiction_count(db, day: str) -> int:
     iepriekšējās dienas darbam — kalendāra dienas filtrs to klusi pārnesa uz
     nākamo dienu (2026-09-25 mērījumā 3 no 35 pretrunām).
     """
-    return db.execute(
-        "SELECT COUNT(*) FROM contradictions WHERE detected_at >= ? AND detected_at < ? "
-        "AND COALESCE(confirmed, 1) = 1",
-        routine_day_window(day),
-    ).fetchone()[0]
+    return _contradiction_count(db, routine_day_window(day))
 
 
 def brief_day_politician_ids(db) -> dict[str, set[int]]:
@@ -354,11 +407,7 @@ def routine_week_contradiction_count(db, week_start: str, week_end: str) -> int:
     """Tas pats kā routine_day_contradiction_count(), bet rutīnas dienām
     *week_start*..*week_end* ieskaitot: logs no pirmās dienas 05:00 līdz dienas
     pēc pēdējās 05:00, tātad arī pēdējās dienas pēcpusnakts pretrunas."""
-    return db.execute(
-        "SELECT COUNT(*) FROM contradictions WHERE detected_at >= ? AND detected_at < ? "
-        "AND COALESCE(confirmed, 1) = 1",
-        (routine_day_window(week_start)[0], routine_day_window(week_end)[1]),
-    ).fetchone()[0]
+    return _contradiction_count(db, _routine_week_window(week_start, week_end))
 
 
 def _source_link(url: str | None, source_domain: str | None = None) -> str:
@@ -1264,7 +1313,7 @@ def _ids(csv: str | None) -> list[int]:
 
 
 def _cands_contradiction(db, week_start, week_end):
-    lo, hi = routine_day_window(week_start)[0], routine_day_window(week_end)[1]
+    lo, hi = _routine_week_window(week_start, week_end)
     out = []
     for r in db.execute(
         "SELECT c.id, c.topic, c.severity, c.headline, c.summary, c.claim_old_id, "
@@ -1314,7 +1363,7 @@ def _cands_topic_surge(db, week_start, week_end):
 def _cands_tension_pair(db, week_start, week_end):
     from src.render._common.filters import _lv_plural
     # political_tensions.created_at ir UTC, robežas — LV laikā (T17).
-    lo, hi = routine_day_window(week_start)[0], routine_day_window(week_end)[1]
+    lo, hi = _routine_week_window(week_start, week_end)
     out = []
     for r in db.execute(
         "SELECT t.source_pid, t.target_pid, s.name AS src, g.name AS tgt, COUNT(*) AS n, "

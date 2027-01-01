@@ -26,7 +26,7 @@ pip install -r requirements.txt
 .venv/Scripts/python.exe -m pytest tests -q -m "not integration and not slow"   # tas pats, ko palaiž CI
 ```
 
-Uzturētāja lokālie vārti pirms deploy ir `bash scripts/check.sh` (ruff + pytest bez `slow` + lapu ģenerēšanas pārbaude); tam vajag aizpildītu `data/atmina.db`, tāpēc svaigā klonā tas nestrādās.
+Uzturētāja lokālie vārti pirms deploy ir `bash scripts/check.sh` (ruff + pytest bez `slow` + lapu ģenerēšanas pārbaude); lapu ģenerēšanai vajag aizpildītu `data/atmina.db`, tāpēc svaigā klonā šo soli un `check_output` skripts izlaiž un pēdējā rindā to pasaka (izejas kods 3, ja `ruff` un testi izturēti).
 
 ## Twitter/X autentifikācija
 

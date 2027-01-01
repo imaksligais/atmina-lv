@@ -221,40 +221,7 @@ def parse_vote_snapshot(snapshot_text: str) -> VoteResult:
     #   row "1. Maija Armaņeva LPV Par 7. Edmunds Cepurītis PRO Pret"
     # Each row contains TWO deputies (left and right columns)
 
-    # Extract section markers to know current vote type
-    # PAR section, PRET section, ATTURAS section, NEBALSO section
-    sections = {
-        'PAR': 'Par',
-        'PRET': 'Pret',
-        'ATTURAS': 'Atturas',
-        'NEBALSO': 'Nebalsoja',
-    }
-
-    # Strategy: parse cell-by-cell from the YAML-like snapshot
-    # Look for patterns like: cell "Maija Armaņeva" ... cell "LPV" ... cell "Par"
-    # The table has 9 columns per row: [nr, name, faction, vote, spacer, nr, name, faction, vote]
-
-    row_pattern = re.compile(
-        r'row\s+"(.+?)"\s+\[ref=',
-        re.DOTALL
-    )
-
-    nebalso_count = 0
-
-    for row_match in row_pattern.finditer(snapshot_text):
-        row_text = row_match.group(1)
-
-        # Check for section headers
-        for section_key, _vote_value in sections.items():
-            if f'{section_key}:' in row_text:
-                # Extract count if present (e.g., "NEBALSO: 1")
-                count_match = re.search(rf'{section_key}:\s*(\d+)', row_text)
-                if count_match and section_key == 'NEBALSO':
-                    nebalso_count = int(count_match.group(1))
-                    vote.total_nebalso = nebalso_count
-                break
-
-    # More reliable: extract from cell elements directly
+    # Extract from cell elements directly
     # Pattern: cell "Name" followed by cell "Faction" followed by cell "Vote"
     cell_pattern = re.compile(r'cell\s+"([^"]+)"\s+\[ref=\w+\]')
     cells = cell_pattern.findall(snapshot_text)
@@ -327,6 +294,10 @@ def parse_vote_snapshot(snapshot_text: str) -> VoteResult:
             )
             vote.individual_votes.append(iv)
 
+    # Skaita deputātu rindas, ne virsrakstu «NEBALSO: n»: dzīvais Playwright
+    # rindu rāda bez nosaukuma, un kopsumma klusi palika 0 (59 balsojumi
+    # 2026-09-10…12-03). Tāpat skaita arī `_parse_vote_page()`.
+    vote.total_nebalso = sum(iv.vote == "Nebalsoja" for iv in vote.individual_votes)
     return vote
 
 

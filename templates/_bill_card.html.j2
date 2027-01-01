@@ -1,11 +1,11 @@
-{# Bill card macro — used in /likumprojekti.html grid; later (1B-ii) on politician profile. #}
+{# Bill card macro — politiķa profila likumprojekti (likumprojekti.html kopš 2026-12-29 ir rindās). #}
 
 {% macro bill_card(bill, prefix='') %}
 <a class="bill-card"
    href="{{ prefix }}likumprojekti/{{ bill.slug }}.html"
    data-topic="{{ bill.topic or '' }}"
    data-bill-type="{{ bill.bill_type }}"
-   data-status="{{ bill.current_status }}"
+   data-status="{{ '' if bill.old_saeima else bill.current_status }}"
    data-bucket="{{ bill.bucket or '' }}"
    data-law="{{ bill.law or '' }}"
    data-search="{{ (bill.title ~ ' ' ~ bill.document_nr)|lower }}">
@@ -18,7 +18,7 @@
     {% if bill.summary %}<p class="bill-card-summary">{{ bill.summary }}</p>{% endif %}
   </div>
   <div class="bill-card-footer">
-    <span class="badge {% if bill.current_status == 'pieņemts' %}badge-green{% elif bill.current_status == 'noraidīts' %}badge-red{% elif bill.current_status == 'atsaukts' %}badge-withdrawn{% else %}badge-yellow{% endif %}">
+    <span class="badge {% if bill.current_status == 'pieņemts' %}badge-green{% elif bill.current_status == 'noraidīts' %}badge-red{% elif bill.current_status == 'atsaukts' %}badge-withdrawn{% elif bill.old_saeima or bill.current_status in ('iekļauts', 'nav izskatāms') %}badge-muted{% else %}badge-yellow{% endif %}">
       {% if bill.card_status is defined %}{{ bill.card_status }}{% else %}
       {% set stage = bill.stage_label if bill.stage_label is defined else bill.current_stage %}
       {% if stage %}{{ stage }}{% if bill.current_status %} · {% endif %}{% endif %}{{ bill.current_status or '' }}

@@ -2,6 +2,7 @@
 name: devils-advocate
 description: Adversarial verification agent — skeptical, rigorous. Attacks claims and contradictions to find weaknesses before publication.
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): visi LV-tekstu ražojošie

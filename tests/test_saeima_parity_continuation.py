@@ -91,3 +91,54 @@ def test_main_audits_the_owning_agenda_for_a_continuation_date(tmp_path, monkeyp
     # Rinda bez `convocation` atslēgas = 14. sasaukums (LIVS14).
     assert seen == [f"{base_url(14)}/DK?ReadForm&nr={'8' * 36}"]
     assert "(turpinājums: 2026-09-03)" in capsys.readouterr().out
+
+
+def _main_over_new_year(tmp_path, monkeypatch, argv, sessions, generated_at="2027-01-15"):
+    audit = _load("audit_parity_new_year", "audit_saeima_agenda_parity.py")
+    manifest = tmp_path / "sessions.json"
+    manifest.write_text(json.dumps({"generated_at": generated_at, "sessions": sessions}),
+                        encoding="utf-8")
+    seen: list[str] = []
+    monkeypatch.setattr(audit, "MANIFEST_PATH", manifest)
+    monkeypatch.setattr(audit, "_fetch", lambda url, *_a, **_kw: seen.append(url) or "<html></html>")
+    monkeypatch.setattr(audit, "_db_index", lambda: (set(), set()))
+    monkeypatch.setattr(sys, "argv", ["audit", "--delay", "0", *argv])
+    return audit.main(), seen
+
+
+DECEMBER_CONTINUED = {"year": 2026, "month": 12, "day": 17, "session_type": "regular",
+                      "uuid": "d" * 36, "continued_on": ["2027-01-08"]}
+JANUARY = {"year": 2027, "month": 1, "day": 14, "session_type": "regular", "uuid": "a" * 36}
+
+
+def test_december_sitting_continued_in_january_is_audited_under_the_new_year(
+        tmp_path, monkeypatch, capsys):
+    """Gadu mija: `--year 2027 --dates 2027-01-08` atver decembra sēdes darba kārtību.
+    Agrāk gada filtrs skatījās tikai bāzes gadu, un 3. vārti lika pārģenerēt
+    manifestu, kurā diena jau bija."""
+    rc, seen = _main_over_new_year(
+        tmp_path, monkeypatch, ["--year", "2027", "--dates", "2027-01-08"],
+        [DECEMBER_CONTINUED, JANUARY])
+    assert rc == 0, capsys.readouterr().err
+    assert [u.rsplit("=", 1)[1] for u in seen] == ["d" * 36]
+
+
+def test_wrong_year_advice_names_the_right_year_not_a_regeneration(
+        tmp_path, monkeypatch, capsys):
+    """Diena manifestā IR, tikai `--year` ir cits: padoms ir pareizā komanda."""
+    rc, seen = _main_over_new_year(
+        tmp_path, monkeypatch, ["--year", "2026", "--dates", "2027-01-14", "--tech"],
+        [DECEMBER_CONTINUED, JANUARY])
+    err = capsys.readouterr().err
+    assert (rc, seen) == (2, [])
+    assert "audit_saeima_agenda_parity.py --year 2027 --dates 2027-01-14 --tech" in err
+    assert "_p3_extract_sessions" not in err
+
+
+def test_regeneration_advice_covers_the_requested_year(tmp_path, monkeypatch, capsys):
+    """`--max-year 2026` izmestu no manifesta tieši prasīto janvāra sēdi."""
+    rc, _ = _main_over_new_year(
+        tmp_path, monkeypatch, ["--year", "2026", "--dates", "2027-01-08"],
+        [dict(DECEMBER_CONTINUED, continued_on=[])], generated_at="2026-12-18")
+    assert rc == 2
+    assert "--max-year 2027" in capsys.readouterr().err

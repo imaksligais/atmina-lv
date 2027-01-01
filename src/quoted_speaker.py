@@ -186,7 +186,11 @@ def find_inversions(
 ) -> dict[str, Any]:
     """Scan recent documents for the inversion.
 
-    Returns ``{"checked": N, "inversions": [...]}``. The denominator is part of
+    Returns ``{"checked": N, "already_claimed": M, "inversions": [...]}``. A
+    speaker whose own ``position`` from the same ``source_url`` is already
+    stored is not lost: such (document, speaker) pairs are left out of
+    ``inversions`` and counted in ``already_claimed``, by the same rule as
+    ``recovery_survey``. The denominator is part of
     the return value on purpose: a caller cannot report findings without also
     reporting how many documents were examined (CLAUDE.md — a gate that cannot
     fire is not evidence, and three checks in this repo have already shipped a
@@ -246,6 +250,7 @@ def find_inversions(
     ]
 
     handles = _first_party_handles(db)
+    already_claimed = 0
     inversions: list[dict[str, Any]] = []
     for doc in candidates:
         links = db.execute(
@@ -278,6 +283,17 @@ def find_inversions(
                 speaking_mentioned.append(row["id"])
 
         if speaking_mentioned and not speaking_subjects:
+            claimed = {r[0] for r in db.execute(
+                f"""SELECT opponent_id FROM claims
+                    WHERE source_url = ? AND claim_type = 'position'
+                      AND COALESCE(speaker_id, opponent_id) = opponent_id
+                      AND opponent_id IN ({",".join("?" for _ in speaking_mentioned)})""",
+                (doc["source_url"], *speaking_mentioned),
+            )}
+            already_claimed += len(claimed.intersection(speaking_mentioned))
+            speaking_mentioned = [p for p in speaking_mentioned if p not in claimed]
+            if not speaking_mentioned:
+                continue
             names = {r["id"]: r["name"] for r in links}
             inversions.append({
                 "document_id": doc["id"],
@@ -292,7 +308,8 @@ def find_inversions(
                 "speaker_names": [names.get(p, "") for p in sorted(speaking_mentioned)],
             })
 
-    return {"checked": len(candidates), "inversions": inversions}
+    return {"checked": len(candidates), "already_claimed": already_claimed,
+            "inversions": inversions}
 
 
 # Atgūšanas aģenta zīme «pāris izlasīts, apzināti nekas nav glabāts» (dublikāts,
@@ -357,8 +374,8 @@ def pending_quoted_mentioned(
     būtu cits, lielāks lēmums.
 
     Pāris, kam paša politiķa ``position`` no tā paša `source_url` jau ir
-    (``COALESCE(speaker_id, opponent_id) = opponent_id``), te neatgriežas,
-    kaut junction rinda ir NULL — pirms-08-04
+    (``COALESCE(speaker_id, opponent_id) = opponent_id``), te neatgriežas
+    (to izlaiž jau ``find_inversions``), kaut junction rinda ir NULL — pirms-08-04
     zīmogs vai vēlāk pielikta `mentioned` saite stampētam subjektam (doc 96603,
     2026-10-18). ``recovery_survey`` tos skaita ``already_claimed``.
     Tāpat neatgriežas pāris ar :func:`mark_recovery_evaluated` zīmi, kas jaunāka
@@ -380,13 +397,8 @@ def pending_quoted_mentioned(
                 """SELECT 1 FROM document_politicians
                    WHERE document_id = ? AND politician_id = ?
                      AND role = 'mentioned' AND extracted_at IS NULL
-                     AND NOT EXISTS (
-                         SELECT 1 FROM claims c
-                         WHERE c.opponent_id = ? AND c.source_url = ?
-                           AND c.claim_type = 'position'
-                           AND COALESCE(c.speaker_id, c.opponent_id) = c.opponent_id)
                    LIMIT 1""",
-                (inv["document_id"], spk, spk, inv["source_url"]),
+                (inv["document_id"], spk),
             ).fetchone()
             if row:
                 pairs.append({

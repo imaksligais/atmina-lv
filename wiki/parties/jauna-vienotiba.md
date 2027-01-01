@@ -1,7 +1,7 @@
 ---
 party: Jaunā Vienotība
 members: 35
-claims: 2126
+claims: 2145
 program_promises: 20
 contradictions: 10
 votes_par: 104079

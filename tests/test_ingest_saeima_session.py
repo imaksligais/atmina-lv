@@ -5,7 +5,8 @@ Kļūmes, ko ķer: balsojums, ko redz tikai viena darba kārtības forma vai tik
 nesasaistītu deputātu; nākamajā dienā tukša titania padara sēdi neielādējamu;
 pārbalsojot tā pati saite rāda jauno balsojumu, un pirmais mēģinājums pazūd vai
 dabū otrā iznākumu; pārtraukta glabāšana atstāj balsojumu bez pozīcijām vai posma;
-otrs skrējiens dubulto rindas.
+otrs skrējiens dubulto rindas. Lēmums bez balsojuma (projekts nodots komisijai, prezidents
+atdevis likumu) DB nenonāk, un atdotais paliek «kļuvis par likumu» (1030/Lp14, 2026-10).
 
 Lapas ir sintētiskas, bet ar īstajām formām (34 argumentu `drawDKP_*`,
 `addVotesLink`, `voteFullListByNames` ar U+FFFD atdalītāju).
@@ -21,8 +22,9 @@ import pytest
 
 import scripts.ingest_saeima_session as ingest
 from src.db import get_db, init_db
-from src.saeima import init_saeima_bills, init_saeima_tables
-from src.saeima.convocation import base_url
+from src.saeima import append_bill_stage, init_saeima_bills, init_saeima_tables, upsert_bill
+from src.saeima.convocation import base_url, bill_document_url
+from src.saeima.topics import record_decision
 
 BASE = base_url()
 DAY = "2026-12-17"
@@ -70,6 +72,51 @@ VOTE_PAGES = {
 }
 
 
+def _request_pages(n: int, nr: str) -> dict[str, str]:
+    """Pieprasījuma lapas: grupa «Saeimas sēde I» nodod komisijai, «II» lemj, «III» ir tikai plānota. Burti ir entītijas."""
+    url = bill_document_url(nr)
+    row = lambda kind, *cells: f'<tr class="{kind}">' + "".join(f"<td{c}</td>" for c in cells) + "</tr>"  # noqa: E731
+    return {
+        url: f'dvRow_LPView("statuss","Nosaukums","{nr}","{_hex(900 + n)}","");',
+        f"{url.split('/webSasaiste')[0]}/0/{_hex(900 + n)}?OpenDocument": '<table id="mainInfoTable">'
+            + row("headRowCTtop", ">", *(f" colspan=3>Saeimas&nbsp;s&#275;de&nbsp;{x}" for x in ("I", "II", "III")))
+            + row("headRowCT", ">Iesniegts", *([">Datums", ">Dok.&nbsp;nr.", ">Rezult&#257;ts"] * 3))
+            + row("infoRowCT", ">10.12.2026", f">{TODAY}", ">54", ">Nodots Piepras&#299;jumu komisijai",
+                  f">{TODAY}", ">54A", ">Noraid&#299;ts", ">07.01.2027", ">", ">&nbsp;")
+            + "</table><font color=#900000>Atbild&#299;g&#257; komisija: </font>Piepras&#299;jumu komisija</div>",
+    }
+
+
+def _bill_pages(n: int, nr: str, submitter: str, *stages: tuple[str, str, str], tail: str = "", due: str = "") -> dict[str, str]:
+    """Likumprojekta divas lapas; `stages` = (aile, datums, iznākums), `due` = pēdējās ailes termiņš."""
+    url = bill_document_url(nr)
+    deadline = f'<tr class="infoRowCT"><td>Termiņš</td>{"<td></td>" * (len(stages) - 1)}<td>{due}</td></tr>'
+    cells = lambda label, i: f"<td>{label}</td>" + "".join(f"<td>{s[i]}</td>" for s in stages)  # noqa: E731
+    return {
+        url: f'dvRow_LPView("statuss","Nosaukums","{nr}","{_hex(900 + n)}","");',
+        f"{url.split('/webSasaiste')[0]}/0/{_hex(900 + n)}?OpenDocument":
+            f'<table id="mainInfoTable"><tr class="headRowCT">{cells("", 0)}</tr><tr class="infoRowCT">{cells("Datums", 1)}'
+            f'</tr><tr class="infoRowCT">{cells("Rezultāts", 2)}</tr>{deadline}</table>{tail}'
+            f"<font color=#900000>Iesniedzēji: </font>{submitter}</div>",
+    }
+
+
+TODAY = "17.12.2026"
+BILL_PAGES = (
+    _bill_pages(1, "1/Lp15", "Liepa Anna, Ozols Jānis", ("Iesniegts", "10.12.2026", ""), ("Nodošana komis.", TODAY, "Nod. kom."))
+    | _bill_pages(2, "2/Lp15", "Ministru kabinets", ("Iesniegts", "10.12.2026", ""), ("2. lasījums", TODAY, "Likums"),
+                  ("Izsludināts", "", ""))
+    # Balsojuma nav: nodots komisijai bez balsošanas.
+    | _bill_pages(3, "3/Lp15", "Valsts prezidents", ("Iesniegts", "10.12.2026", ""), ("Nodošana komis.", TODAY, "Nod. kom."),
+                  ("2. lasījums", "", ""), due="<span>Priekšlikumi līdz</span><br>&nbsp;20.02.2027", tail=(
+                      "<div><img src='x'>&nbsp;Atbildīgā komisija: <div style='x'>Budžeta un finanšu (nodokļu) komisija</div></div>"
+                      "<div><font>Referents: </font>Kalna Vita&nbsp;&nbsp;"))
+    | _request_pages(5, "1/P15")
+    # Darba kārtībā nav: prezidents likumu atdevis; nodošanu komisijai titania te sauc par «Pieņemts».
+    | _bill_pages(9, "9/Lp15", "Kalna Vita", ("Iesniegts", "03.12.2026", ""), ("3. lasījums", "10.12.2026", "Likums"), ("Izsludināts", "", ""),
+                  ("Prezidijs", TODAY, "Pieņemts"), ("Saeimas sēde", "", ""))
+)
+
 FIRST_ATTEMPT = _vote_page(AMENDMENT, T_AM1, ["Par", "Par", "Pret"])  # pēc tam pārbalsots
 
 
@@ -100,7 +147,7 @@ def _titania() -> dict[str, str]:
     for n, page in VOTE_PAGES.items():
         pages[f"{BASE}/Voting?ReadForm&parentID={_guid(n)}"] = page
         pages[f"{BASE}/0/{_hex(100 + n)}?OpenDocument"] = page
-    return pages
+    return pages | BILL_PAGES
 
 
 def _archived() -> dict[str, str]:
@@ -123,6 +170,7 @@ SUMMARIES = {
     f"{DAY} {T_READ}": {"summary": "Autovadītājiem par ātruma pārsniegšanu ciematos būs lielāks naudas sods."},
     f"{DAY} {T_REQ}": {"summary": "Deputātu pieprasījums satiksmes ministram skaidrot ceļu remonta kavēšanos."
                        " Saeima to noraidīja (1:2)."},
+    "3/Lp15": {"summary": "Valdībai katru mēnesi būtu jāpublicē, kā izlietots valsts budžets."},  # balsojuma nebija
 }
 
 
@@ -139,6 +187,11 @@ def db_path(tmp_path, monkeypatch):
     db.executemany("INSERT INTO tracked_politicians (id, name, party) VALUES (?, ?, 'JV')",
                    list(enumerate(DEPUTIES, 1)))
     db.commit()
+    db.close()
+    law = upsert_bill(path, "9/Lp15", "Grozījumi Ostu likumā", "Lp15")
+    append_bill_stage(path, law, "3.lasījums", "Likums", "2026-12-10")
+    db = get_db(path)
+    record_decision(db, "1/Lp15", "Mežsaimniecība", method="human", model=None, confidence=1, input_hash="")
     db.close()
     return path
 
@@ -158,6 +211,13 @@ def _state(path) -> dict:
             "bills": q("SELECT document_nr, institutional_submitter, current_stage, current_status,"
                        " (SELECT COUNT(*) FROM saeima_bill_politicians p WHERE p.bill_id = b.id)"
                        " FROM saeima_bills b ORDER BY document_nr"),
+            "texts": q("SELECT document_nr, summary, topic FROM saeima_bills WHERE bill_type = 'Lp15' ORDER BY 1"),
+            "decisions": q("SELECT b.document_nr, s.stage_name, s.stage_result, s.stage_date FROM saeima_bill_stages s"
+                           " JOIN saeima_bills b ON b.id = s.bill_id WHERE s.stage_kind = 'decision' ORDER BY 1"),
+            "facts": q("SELECT b.document_nr, b.submitted_on, b.referent, b.referent_id, c.name, d.stage_name, d.due"
+                       " FROM saeima_bills b LEFT JOIN saeima_bill_committees c ON c.bill_id = b.id"
+                       " LEFT JOIN saeima_bill_deadlines d ON d.bill_id = b.id"
+                       " WHERE b.page_read_at IS NOT NULL ORDER BY 1"),
         }
     finally:
         db.close()
@@ -222,10 +282,14 @@ def test_sitting_is_captured_once_and_stored_completely_or_not_at_all(db_path, t
     db.commit()
     db.close()
 
-    # Bez --apply: tikai pārbaude.
+    # Bez --apply: tikai pārbaude. Projektam bez balsojuma aprakstu raksta aģents.
+    write({k: v for k, v in SUMMARIES.items() if k != "3/Lp15"})
+    assert "NEPABEIGTS 3/Lp15: nav apraksta" in store()[1]
+    write(SUMMARIES)
     code, out = store()
-    assert "STOP: 0" in out, out
+    assert "STOP: 0" in out and "nav apraksta" not in out, out
     assert "balsojumi: 5" in out
+    assert f"3/Lp15: {DAY} iesniegts «Nod. kom.»" in out and "1/Lp15:" not in out  # pēdējam ir balsojums
     assert _state(db_path) == empty
 
     # Pārbalsotā pirmais mēģinājums vēl nav glabājams: tā saite jau rāda jauno balsojumu.
@@ -247,8 +311,28 @@ def test_sitting_is_captured_once_and_stored_completely_or_not_at_all(db_path, t
         ("1/Lp15", None, "iesniegts", "procesā", 2),
         ("1/P15", None, "paziņojuma_balsojums", "noraidīts", 1),
         ("2/Lp15", "Ministru kabinets", "2.lasījums", "pieņemts", 0),
-        ("3/Lp15", "Valsts prezidents", None, "procesā", 0),
+        ("3/Lp15", "Valsts prezidents", "iesniegts", "procesā", 0),
+        ("9/Lp15", None, "otrreizēja caurlūkošana", "procesā", 1),
     ]
+    # Projekta apraksts ir satura balsojuma teksts bez «Šis balsojums izšķīra …»; tēma — tikai izlemta.
+    assert done["texts"] == [
+        ("1/Lp15", "Mežu īpašnieki varētu cirst kokus bez papildu atļaujas.", "Mežsaimniecība"),
+        ("2/Lp15", "Autovadītājiem par ātruma pārsniegšanu ciematos būs lielāks naudas sods.", None),
+        ("3/Lp15", SUMMARIES["3/Lp15"]["summary"], None),
+        ("9/Lp15", None, None),  # nav šīs sēdes darba kārtībā
+    ]
+    # Komisija, referents un termiņš no lapas; aile bez satura paliek tukša.
+    assert done["facts"] == [
+        ("1/Lp15", "2026-12-10", None, None, None, None, None),
+        ("1/P15", "2026-12-10", None, None, "Pieprasījumu komisija", None, None),
+        ("2/Lp15", "2026-12-10", None, None, None, None, None),
+        ("3/Lp15", "2026-12-10", "Vita Kalna", 3, "Budžeta un finanšu (nodokļu) komisija", "2.lasījums", "2027-02-20"),
+        ("9/Lp15", "2026-12-03", None, None, None, None, None),
+    ]
+    # Pieprasījums: nodots komisijai bez balsojuma, tajā pašā dienā noraidīts ar balsojumu; plānotā III sēde nav lēmums.
+    assert done["decisions"] == [("1/P15", "iesniegts", "Nod. kom.", DAY),
+                                 ("3/Lp15", "iesniegts", "Nod. kom.", DAY),
+                                 ("9/Lp15", "otrreizēja caurlūkošana", "Nod. kom.", DAY)]
 
     store("--apply")
     assert _state(db_path) == done
@@ -339,3 +423,26 @@ def test_vote_no_run_could_read_is_reported_and_other_dates_do_not_hide_it(db_pa
     summaries.write_text(json.dumps({f"{DAY} {T_REF}": {"summary": "x", "petition_decision": "noraidīts"}}),
                          encoding="utf-8")
     assert "`petition_decision` drīkst būt tikai" in store()[1]
+
+
+def test_bill_page_that_did_not_open_is_named(db_path, tmp_path, monkeypatch, capsys):
+    """Atdotā likuma (9/Lp15, nav darba kārtībā) lapa neatvērās: bez ziņas likums paliktu «pieņemts», un neviens to
+    nezinātu. Tāpat 3/Lp15, kam ir tikai agrāka lapa bez lēmuma. 77/Lp15 ir tikai darba kārtības tekstā, un
+    2/Lp15 lapā ir iznākums, ko nepazīstam."""
+    folder = tmp_path / "sede"
+    titania = _titania() | _bill_pages(77, "77/Lp15", "Ministru kabinets", ("Nodošana komis.", TODAY, "Nod. kom."))
+    titania |= _bill_pages(2, "2/Lp15", "Ministru kabinets", ("Nodošana komis.", TODAY, "Atlikts"))
+    titania[f"{BASE}/DK?ReadForm&nr={UUID}"] += "<!-- 77/Lp15 -->"
+    early = _bill_pages(3, "3/Lp15", "Valsts prezidents", ("Nodošana komis.", "", ""))
+    monkeypatch.setattr(ingest, "_fetch", lambda url: (titania | early)[url])
+    assert ingest.main(["fetch", "--date", DAY, "--dir", str(folder)]) == 0
+    for url in [*early, *_bill_pages(9, "9/Lp15", "Kalna Vita")]:
+        del titania[url]
+    early.clear()
+    assert ingest.main(["fetch", "--date", DAY, "--dir", str(folder)]) == 0
+    (folder / "summaries.json").write_text(json.dumps(SUMMARIES, ensure_ascii=False), encoding="utf-8")
+    capsys.readouterr()
+    for extra in ([], ["--apply"]):
+        assert ingest.main(["store", "--dir", str(folder), "--db", db_path, *extra]) == 1
+        named = {line.split(":")[0] for line in capsys.readouterr().out.splitlines() if line.startswith("NEPABEIGTS") and "/Lp15" in line}
+        assert named == {f"NEPABEIGTS {nr}/Lp15" for nr in (2, 3, 9, 77)}

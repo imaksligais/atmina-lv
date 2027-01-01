@@ -1,6 +1,6 @@
 """Saeimas stenogrammas pa runātājiem — plānotājs (TIKAI LASA).
 
-Plāns: docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md. Rinda ir (pid, doc)
+Plāns: docs/plans/archive/2026-11-30-stenogrammas-pa-runatajiem.md. Rinda ir (pid, doc)
 PĀRI ar `document_politicians.extracted_at IS NULL`, ne doka `reviewed_at`:
 pirmais saglabātais runātājs zīmogo visu doku.
 

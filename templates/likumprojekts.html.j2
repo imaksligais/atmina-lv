@@ -18,7 +18,7 @@
       {% if bill.topic %}
       {{ metric("Tēma", bill.topic) }}
       {% endif %}
-      {{ metric("Statuss", bill.current_status) }}
+      {{ metric("Statuss", "jauns numurs " ~ bill.continued_as if bill.continued_as else "palicis " ~ bill.old_saeima ~ ". Saeimā" if bill.old_saeima else bill.current_status) }}
   {%- endcall %}
 </section>
 
@@ -28,7 +28,28 @@
 </section>
 {% endif %}
 
-<section class="bill-detail-timeline-section">
+{% if bill.submitted_on or bill.committees or bill.awaits_committee or bill.referent or bill.deadlines %}
+<section class="lkv1 bill-facts" aria-label="Komisija un termiņi">
+  <dl class="lkv1-facts">
+    {% if bill.committees or bill.awaits_committee %}
+    <div><dt>Atbildīgā komisija</dt><dd>{% for name in bill.committees %}<span>{{ name }}</span>{% else %}Vēl nav noteikta{% endfor %}</dd></div>
+    {% endif %}
+    {% if bill.co_committees %}
+    <div><dt>{{ "Līdzatbildīgā komisija" if bill.co_committees|length == 1 else "Līdzatbildīgās komisijas" }}</dt><dd>{% if bill.co_committees|length > 3 %}<details><summary>{{ bill.co_committees|length }} {{ bill.co_committees|length|lv_plural("komisija", "komisijas") }}</summary>{% endif %}{% for name in bill.co_committees %}<span>{{ name }}</span>{% endfor %}{% if bill.co_committees|length > 3 %}</details>{% endif %}</dd></div>
+    {% endif %}
+    {% if bill.referent %}
+    <div><dt>Referents</dt><dd>{% if bill.referent_slug %}<a href="../politiki/{{ bill.referent_slug }}.html">{{ bill.referent }}</a>{% else %}{{ bill.referent }}{% endif %}</dd></div>
+    {% endif %}
+    {% for d in bill.deadlines %}
+    <div><dt>Priekšlikumi {{ d.stage }}</dt><dd>līdz {{ d.day|lv_date }}{% if d.time %} plkst. {{ d.time }}{% endif %}</dd></div>
+    {% endfor %}
+    {% if bill.submitted_on %}
+    <div><dt>Iesniegts Saeimā</dt><dd>{{ bill.submitted_on|lv_date }}</dd></div>
+    {% endif %}
+  </dl>
+</section>
+
+{% endif %}<section class="bill-detail-timeline-section">
   <h2>Stadijas</h2>
   {% if bill.stages %}
   <ol class="bill-detail-timeline">
@@ -36,7 +57,7 @@
     <li class="bill-detail-timeline-item">
       <span class="timeline-date">{{ s.stage_date | lv_date }}</span>
       <span class="timeline-meta">
-      <span class="timeline-stage">{{ s.stage_name }}</span>{% if s.stage_kind == 'decision' %} <span class="timeline-kind">Lēmums (bez balsojuma)</span>{% endif %}
+      <span class="timeline-stage">{{ s.stage_name }}</span>{% if s.stage_kind == 'decision' and not s.is_answer %} <span class="timeline-kind">Lēmums (bez balsojuma)</span>{% endif %}
       {% if s.stage_result %}
       {%- set r = s.stage_result | lower %}
       <span class="badge {% if r in ('pieņemts', 'likums', 'paziņojums') %}badge-green{% elif r == 'noraidīts' %}badge-red{% else %}badge-muted{% endif %}">{{ s.stage_result }}</span>
@@ -52,7 +73,19 @@
     {% endfor %}
   </ol>
   {% else %}
-  <p class="empty-state">Stadiju nav reģistrētas.</p>
+  <p class="empty-state">Stadijas nav reģistrētas.</p>
+  {% endif %}
+  {% macro nr_link(nr, url) %}<a href="{{ url }}"{% if url.startswith("http") %} target="_blank" rel="noopener">{{ nr }} ↗{% else %}>{{ nr }}{% endif %}</a>{% endmacro %}
+  {% if bill.merged_into %}
+  <p class="muted bill-detail-note">Šis likumprojekts iekļauts citā likumprojektā: {{ nr_link(bill.merged_into, bill.merged_into_url) }}.</p>
+  {% endif %}
+  {% if bill.continued_as %}
+  <p class="muted bill-detail-note">{{ bill.current_saeima }}. Saeimā šim likumprojektam ir jauns numurs: {{ nr_link(bill.continued_as, bill.continued_as_url) }}.</p>
+  {% elif bill.not_continued %}
+  <p class="muted bill-detail-note">{{ bill.current_saeima }}. Saeima šo likumprojektu nav turpinājusi. Par to tā lemj tikai savā pirmajā sesijā un tikai tad, ja likumprojekts jau izskatīts vienā vai divos lasījumos (<a href="https://likumi.lv/ta/id/57517-saeimas-kartibas-rullis#p39" target="_blank" rel="noopener">Saeimas kārtības ruļļa 39. pants ↗</a>).</p>
+  {% endif %}
+  {% if bill.continues_nr %}
+  <p class="muted bill-detail-note">Iepriekšējā Saeimā šim likumprojektam bija numurs {{ nr_link(bill.continues_nr, bill.continues_url) }}.</p>
   {% endif %}
 </section>
 
@@ -68,14 +101,14 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty-state">Iesniedzējs nav reģistrēts.</p>
+  <p class="empty-state">Mūsu datos iesniedzēja nav; tas norādīts oriģinālajā dokumentā.</p>
   {% endif %}
 </section>
 
 {% if bill.base_law_slug %}
 <section class="bill-detail-base-law">
-  <h2>Saistītais bāzes likums</h2>
-  <p>Šis likumprojekts groza: <a href="../likumi/{{ bill.base_law_slug }}.html">{{ bill.base_law_title or bill.base_law_slug }}</a></p>
+  <h2>Saistītais likums</h2>
+  <p><a href="../likumi/{{ bill.base_law_slug }}.html">{{ bill.base_law_title or bill.base_law_slug }}</a></p>
 </section>
 {% endif %}
 

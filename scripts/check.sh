@@ -7,6 +7,10 @@
 #      tolerated, NEW failures fail)
 #   3. generate_public_site() smoke — confirms templates + DB read path
 #      stay wired after any module split
+#   4. check_output.py — validates the tree step 3 wrote
+#
+# Without data/atmina.db (a fresh clone: the database is not distributed) steps
+# 3 and 4 are skipped: the last line says so and the exit code is 3, never 0.
 #
 # Usage: bash scripts/check.sh
 # Windows: activate the venv first: .venv/Scripts/activate
@@ -22,10 +26,10 @@ set -e
 # kas paļaujas uz cilvēka atmiņu; šis trap to pārvērš izvadā.
 #
 # Pēc šī: `| tail` loga pēdējā rinda ir vai nu "==> all checks passed", vai
-# "==> CHECK FAILED (exit N)". Nav jāsaskaņo ar izejas kodu, ko caurule apēd.
+# "==> CHECK FAILED (exit N)" (bez datubāzes — "==> ruff un testi izturēti; IZLAISTS …", kods 3). Nav jāsaskaņo ar izejas kodu, ko caurule apēd.
 _check_exit_banner() {
     local rc=$?
-    if [ "$rc" -ne 0 ]; then
+    if [ "$rc" -ne 0 ] && [ -z "${SKIPPED_NO_DB:-}" ]; then
         echo ""
         echo "==> CHECK FAILED (exit $rc) — skaties augstāk, kurš solis krita."
         echo "    NB: ja sauci šo caur konveijeru, \$? rāda konveijera pēdējo komandu, ne šo kodu."
@@ -59,6 +63,10 @@ while [ -n "$dir" ]; do
 done
 [ -z "$PY" ] && PY="python"
 
+# Skatās PIRMS testiem, lai lēmumu nemaina fails, ko kāds solis izveido pa ceļam.
+HAVE_DB=1
+[ -f data/atmina.db ] || HAVE_DB=0
+
 echo "==> ruff check"
 "$PY" -m ruff check src scripts tests
 
@@ -76,6 +84,16 @@ echo "==> pamestie pytest procesi"
 bash "$(dirname "$0")/kill_stale_pytest.sh" "$PY"
 
 "$PY" scripts/run_tests.py
+
+if [ "$HAVE_DB" -eq 0 ]; then
+    echo ""
+    echo "!!! NAV data/atmina.db — lapu ģenerēšana un check_output NETIEK PALAISTI."
+    echo "!!! Svaigā klonā tas ir gaidīts. Pirms publicēšanas ar šo iznākumu NEPIETIEK."
+    echo ""
+    echo "==> ruff un testi izturēti; IZLAISTS: lapu ģenerēšana un check_output (nav data/atmina.db)"
+    SKIPPED_NO_DB=1
+    exit 3  # ne 0: «&& deploy» un fona darba paziņojums rindu virs šīs neredz
+fi
 
 # Narrow render smoke — confirms templates + DB read path + REAL output/ write
 # stay wired. Defaults to the dashboard+blog domains (the most refactor-fragile

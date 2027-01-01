@@ -26,7 +26,7 @@ periods nesakrīt ar `parties.coalition_status`.
 Lietošana:
     .venv/Scripts/python.exe scripts/seed_coalition_periods.py              # --dry-run (noklusējums), tikai lasa
     .venv/Scripts/python.exe scripts/seed_coalition_periods.py --apply      # pēc rollback commit
-Rollback: data/rollback_coalition_periods_2026-10-16.sql.
+Rollback: data/rollback/2026-10/rollback_coalition_periods_2026-10-16.sql.
 """
 
 from __future__ import annotations

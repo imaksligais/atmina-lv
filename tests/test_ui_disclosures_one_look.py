@@ -22,11 +22,11 @@ REPO = Path(__file__).resolve().parent.parent
 PAGES = (
     "politiki/agnese-krasta.html", "blog/2026-10-22.html", "likumprojekti.html",
     "about.html", "analizes/kanans-visvanats-nopelni-2023.html", "analizes/vad-2026.html",
-    "statistika/IBE010.html",
+    "statistika/IBE010.html", "sintezes/pisa-2025-skaitli-publiskaja-telpa.html",
 )
 EXPECTED = {
     "profile-bio-more", "pp-chart-table", "pp-quote", "vad-year-more", "vad-section",
-    "brief-row", "lpv1-laws", "classless", "post-more",
+    "brief-row", "lpv1-month", "classless", "post-more",
     "claim-card", "post-toc-box", "stat-data-table-wrap", "fp-row", "fu-kind",
 }
 
@@ -75,7 +75,7 @@ def disclosure_site(tmp_path_factory):
         mp.setattr(orch, "_download_annotation_plugin", lambda *a, **k: None)
         mp.setattr(og_render, "render_og_images", lambda jobs, root: 0)
         orch.generate_public_site(db_path=db_path, output_dir=str(base / "site"),
-                                  only={"politiki", "blog", "bills", "static", "analizes", "statistika"})
+                                  only={"politiki", "blog", "bills", "static", "analizes", "sintezes", "statistika"})
     out = base / "site" / "atmina"
     shutil.copytree(REPO / "assets", out / "assets", dirs_exist_ok=True)
     if css := os.environ.get("DISCLOSURE_TEST_CSS"):

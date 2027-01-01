@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 47
 votes: 7731
 contradictions: 0
-mentioned_in: 348
+mentioned_in: 349
 last_active: 2026-12-24
 top_topics:
 - Sociālā politika

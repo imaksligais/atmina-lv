@@ -1,40 +1,34 @@
 # Latvijas Bankas likums
 
-**Pieņemts:** 29.09.2022 (stājās spēkā 01.01.2023)
+**Pieņemts:** 23.09.2021. (spēkā no 01.01.2023.)
+**Redakcija:** spēkā no 09.06.2026. līdz 31.12.2027.; nolasīta 28.12.2026.
 **Likumi.lv:** https://likumi.lv/ta/id/326575-latvijas-bankas-likums
-**Saistītie balsojumi:** 61
 
-## Mērķis
-Likuma mērķis ir nodrošināt tiesisku, efektīvu, nepārtrauktu un neatkarīgu Latvijas Bankas darbību. Latvijas Bankas galvenais darbības mērķis ir saglabāt cenu stabilitāti, atbalstīt ES vispārējo ekonomikas politiku un veicināt Latvijas finanšu sistēmas stabilitāti kopumā. Likums apvienoja bijušās FKTK funkcijas ar Latvijas Banku.
+## Par ko ir šis likums
+Latvijas Banka ir Latvijas centrālā banka. Likuma mērķis ir nodrošināt tiesisku, efektīvu, nepārtrauktu un neatkarīgu tās darbību ([1.](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p1) un [2. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p2)). <!-- p1: Šā likuma mērķis ir nodrošināt tiesisku, efektīvu, nepārtrauktu un neatkarīgu Latvijas Bankas darbību --> <!-- p2: Latvijas Banka ir Latvijas centrālā banka -->
 
 ## Galvenās normas
-- **Neatkarība** (3. pants) — Latvijas Banka nav institucionālā vai funkcionālā padotībā nevienai valsts vai pašvaldību institūcijai
-- **Pamatkapitāls** — 100 miljoni EUR
-- **Padome** — 7 locekļi (ieskaitot prezidentu); pilnvaru termiņš 5 gadi, max 2 termiņi pēc kārtas
-- **Monetārā politika** — ECBS ietvaros, makroekonomiskā analīze un prognozes
-- **Finanšu tirgus uzraudzība** — plašas pārbaudes tiesības, tostarp bez iepriekšēja brīdinājuma
-- **Makrouzraudzības politika** — sistēmisko risku identificēšana un novēršana
-- **Sodu sistēma** — naudas apstrādātājiem sods no 1 000 līdz 10 000 EUR; par informācijas nesniegšanu līdz 700 EUR
-- **Fiziskā drošība** (79.–82. pants) — tiesības izmantot šaujamieročus, bezpilota lidaparātu piespiedu nosēdināšana
+- **Galvenais mērķis.** Latvijas Bankas darbības galvenais mērķis ir saglabāt cenu stabilitāti. Nekaitējot tam, tā veicina arī Latvijas finanšu sistēmas stabilitāti ([4. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p4)). <!-- p4: Latvijas Bankas darbības galvenais mērķis ir saglabāt cenu stabilitāti. (2) Nekaitējot galvenajam mērķim, Latvijas Banka […] veicina Latvijas finanšu sistēmas stabilitāti kopumā -->
+- **Neatkarība.** Latvijas Banka lēmumus pieņem un īsteno neatkarīgi. Tā nav institucionāli un funkcionāli padota valsts un pašvaldību institūcijām ([3. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p3)). <!-- p3: Tā ir neatkarīga savu lēmumu pieņemšanā un to īstenošanā, kā arī nav institucionālā un funkcionālā padotībā valsts un pašvaldību institūcijām -->
+- **Padomes ievēlēšana.** Banku pārvalda padome, kurā ir 7 locekļi, tostarp prezidents un 2 viņa vietnieki. Prezidentu ievēlē Saeima pēc vismaz 10 deputātu ierosinājuma, bet pārējos padomes locekļus Saeima ievēlē pēc prezidenta ierosinājuma ([11.](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p11) un [12. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p12)). <!-- p11: Latvijas Banku pārvalda Latvijas Bankas padome. (2) Latvijas Bankas padome sastāv no septiņiem Latvijas Bankas padomes locekļiem (tostarp Latvijas Bankas prezidenta un diviem viņa vietniekiem) --> <!-- p12: Latvijas Bankas prezidentu pēc vismaz 10 Saeimas deputātu ierosinājuma ievēlē amatā Saeima. (2) Pārējos Latvijas Bankas padomes locekļus pēc Latvijas Bankas prezidenta ierosinājuma ievēlē amatā Saeima -->
+- **Pilnvaru termiņš.** Padomes locekli ievēlē uz 5 gadiem. Padomes loceklis amatā var būt ne vairāk kā 2 termiņus, bet prezidents ne vairāk kā 2 termiņus pēc kārtas. Šie termiņu ierobežojumi ir grozīti, un grozījumus piemēro tiem, kurus Saeima ievēlē pēc 2026. gada 11. janvāra ([13. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p13) un [pārejas noteikumu 10. punkts](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#pn10)). <!-- p13: Latvijas Bankas padomes locekļa pilnvaru termiņš ir pieci gadi […] Viena un tā pati persona var būt par Latvijas Bankas padomes locekli ne vairāk kā divus termiņus, izņemot Latvijas Bankas prezidentu. Viena un tā pati persona var būt par Latvijas Bankas prezidentu ne vairāk kā divus termiņus pēc kārtas --> <!-- pn10: Grozījumus šā likuma 13. panta trešajā daļā attiecībā uz noteikto maksimālo pilnvaru termiņu piemēro tiem Latvijas Bankas padomes locekļiem, kurus Saeima ievēlē amatā pēc 2026. gada 11. janvāra -->
+- **Atbrīvošana no amata.** Priekšlaikus Saeima padomes locekli var atbrīvot tikai tad, ja viņš pats atkāpjas, vairs neatbilst amata nosacījumiem vai ir izdarījis smagu pārkāpumu ([14. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p14)). <!-- p14: Saeima var atbrīvot Latvijas Bankas padomes locekli no amata pirms šā likuma 13. panta pirmajā daļā noteiktā termiņa tikai tad, ja: 1) ir saņemts viņa personisks iesniegums par atkāpšanos no amata; 2) viņš vairs neatbilst amata veikšanai nepieciešamajiem nosacījumiem Statūtu 14.2. panta izpratnē; 3) viņš ir izdarījis smagu pārkāpumu Statūtu 14.2. panta izpratnē -->
+- **Amatalgas.** Padomes locekļu mēneša amatalgu nosaka, iepriekšējā gada vidējo bruto mēneša darba samaksu finanšu un apdrošināšanas jomā reizinot ar koeficientu. Prezidentam tas ir 5,44, prezidenta vietniekam 4,91, padomes loceklim 4,05 ([19. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p19)). <!-- p19: Latvijas Bankas padomes locekļu mēneša amatalgu nosaka, Centrālās statistikas pārvaldes oficiālajā statistikas paziņojumā publicētajam finanšu un apdrošināšanas jomā strādājošo iepriekšējā kalendāra gada mēneša vidējās bruto darba samaksas apmēram piemērojot šādus koeficientus: 1) Latvijas Bankas prezidenta amatalgai — 5,44; 2) Latvijas Bankas prezidenta vietnieka amatalgai — 4,91; 3) Latvijas Bankas padomes locekļa amatalgai — 4,05 -->
+- **Peļņa valsts budžetam.** No gada peļņas, kas paliek pēc iepriekšējo gadu zaudējumu segšanas, 50 procentus ieskaita valsts pamatbudžetā. Budžetā ieskaita arī peļņas daļu, ko aprēķina pēc uzņēmumu ienākuma nodokļa likmes. Bankas padome 50 procentu daļu var samazināt, ja finanšu risku dēļ jāpalielina rezerves kapitāls ([23. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p23)). <!-- p23: ieskaita valsts pamatbudžetā: 1) pārskata gadā gūtās peļņas daļu, kas aprēķināta, reizinot pārskata gadā gūto peļņu, kas atlikusi pēc iepriekšējos gados uzkrāto zaudējumu (ja tādi ir bijuši) segšanas, ar Uzņēmumu ienākuma nodokļa likumā noteikto uzņēmumu ienākuma nodokļa likmi […] 50 procentu apmērā no pārskata gadā gūtās peļņas, kas atlikusi pēc iepriekšējos gados uzkrāto zaudējumu (ja tādi ir bijuši) segšanas. (2) Latvijas Bankas padomei, apstiprinot gada pārskatu, ir tiesības pieņemt lēmumu par šā panta pirmās daļas 2. punktā noteiktā procentu apmēra samazināšanu, ja tas nepieciešams Latvijas Bankas rezerves kapitāla palielināšanai saistībā ar finanšu riskiem -->
+- **Finanšu tirgus uzraudzība.** Latvijas Banka regulē un uzrauga finanšu tirgu un tā dalībniekus, izņemot uzdevumus, ko kredītiestāžu uzraudzībā veic Eiropas Centrālā banka. Tā arī izsniedz, aptur un anulē licences darbībai finanšu tirgū ([48.](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p48) un [49. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p49)). <!-- p48: Latvijas Banka regulē un uzrauga finanšu tirgus un tā dalībnieku darbību (izņemot gadījumu, kad […] kas attiecas uz kredītiestāžu prudenciālo uzraudzību (turpmāk — regula Nr. 1024/2013) šos uzdevumus veic Eiropas Centrālā banka) --> <!-- p49: reģistrē un izsniedz speciālo atļauju (licenci) darbībai finanšu tirgū, aptur un atjauno izsniegtās speciālās atļaujas (licences) darbību, kā arī anulē izsniegto speciālo atļauju (licenci) -->
+- **Noguldījumu garantijas.** Latvijas Banka uzkrāj un pārvalda Noguldījumu garantiju fonda un Apdrošināto aizsardzības fonda naudu un nodrošina atlīdzību izmaksu no tiem. Tā nodrošina arī kompensāciju izmaksu ieguldītājiem ([53. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p53)). <!-- p53: Latvijas Banka nodrošina: 1) Noguldījumu garantiju fonda un Apdrošināto aizsardzības fonda līdzekļu uzkrāšanu un pārvaldīšanu, kā arī atlīdzību izmaksu no šiem fondiem saskaņā ar Noguldījumu garantiju likumu un Apdrošināšanas un pārapdrošināšanas likumu; 2) kompensāciju izmaksu ieguldītājiem -->
+- **Bojāta nauda.** Apgrozībai nederīgas eiro banknotes un monētas, kas iesniegtas Latvijas Bankā, tā aizstāj ar derīgām. Bojātu naudu, kuras izskats, kā atzinusi Latvijas Banka, mainīts tīši, tā neaizstāj, izņemot Eiropas Savienības tiesību aktos noteiktus gadījumus ([39. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p39)). <!-- p39: Latvijas Banka izņem no apgrozības Latvijas Bankā iesniegtas apgrozībai nederīgas euro banknotes un monētas un aizstāj tās ar derīgām euro banknotēm un monētām. Latvijas Banka neaizstāj tādas Latvijas Bankā iesniegtas nederīgas euro banknotes vai monētas, kurām ir bojājuma pazīmes un kuru izskats, kā atzinusi Latvijas Banka, ir mainīts tīši […] izņemot Eiropas Savienības, tostarp Eiropas Centrālās bankas, tiesību aktos noteiktos gadījumus -->
+- **Saeimas pārraudzība.** Latvijas Bankas darbību pārrauga Saeima. Banka tai iesniedz gada pārskatu 3 darbdienu laikā pēc apstiprināšanas un vismaz 2 reizes gadā informē atbildīgo komisiju par savu darbību. Prezidents atbild uz deputātu jautājumiem ([83. pants](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#p83)). <!-- p83: Latvijas Bankas darbības pārraudzību veic Saeima: 1) Latvijas Banka iesniedz Saeimai Latvijas Bankas gada pārskatu triju darbdienu laikā pēc tā apstiprināšanas; 2) Latvijas Banka ne retāk kā divas reizes gadā sniedz Saeimas atbildīgajai komisijai informāciju par Latvijas Bankas darbību; 3) Latvijas Bankas prezidents sniedz atbildes uz Saeimas deputātu jautājumiem -->
 
-## Politiski jutīgās sadaļas
-- **Neatkarības garantijas** — debates par centrālās bankas atskaitīšanos Saeimai vs operacionālo neatkarību
-- **FKTK apvienošana** (2023) — bijušās Finanšu un kapitāla tirgus komisijas funkciju pārņemšana radīja politiskas diskusijas par uzraudzības efektivitāti
-- **Amatalgojums** — koeficientu sistēma (prezidentam 5,44; vietniekam 4,91) — periodiski rada publiskas debates par atalgojuma apmēru
-- **Informācijas ierobežošana** (76.–78. pants) — ierobežotas pieejamības informācijas izpaušanas nosacījumi
-- **Uzraudzības pilnvaras** — plašas pārbaudes tiesības bez iepriekšēja brīdinājuma rada jautājumus par samērīgumu
-
-## Pašreizējie grozījumi Saeimā
-- Likums ir salīdzinoši jauns (2023), grozījumi saistīti ar ES regulējuma transponēšanu
-- Diskusijas par makrouzraudzības instrumentu paplašināšanu
+## Kas mainīsies
+- **No 2028. gada 1. janvāra.** Latvijas Bankas padomē būs 6 locekļi, nevis 7 ([1164/Lp14](/likumprojekti/1164-lp14.html) un [pārejas noteikumu 11. punkts](https://likumi.lv/ta/id/326575-latvijas-bankas-likums#pn11)). <!-- 1164/Lp14: Aizstāt 11. panta otrajā daļā vārdu “septiņiem” ar vārdu “sešiem” --> <!-- pn11: Grozījums šā likuma 11. panta otrajā daļā par Latvijas Bankas padomes locekļu skaita izmaiņām stājas spēkā 2028. gada 1. janvārī -->
 
 <!-- BILLS-SYNC-AUTO -->
-## Aktuālie likumprojekti šajā likumā
+## Likumprojekti
+Kopš 2026. gada marta beigām Saeimā skatītie; no agrākajiem šeit ir tikai daži.
 
-| Bill nr | Nosaukums | Stadija | Datums |
+| Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
-| [1116/Lm14](/likumprojekti/1116-lm14.html) | Par Andra Strazda ievēlēšanu par Latvijas Bankas prezidenta vietnieku | Lm14 cits (procesā) | 2026-09-17 |
-| [1115/Lm14](/likumprojekti/1115-lm14.html) | Par Māra Kāļa atbrīvošanu no Latvijas Bankas prezidenta vietnieka amata | Lm14 cits (procesā) | 2026-09-17 |
-| [1300/Lp14](/likumprojekti/1300-lp14.html) | Grozījumi Latvijas Bankas likumā | iesniegts (noraidīts) | 2026-05-27 |
-| [1164/Lp14](/likumprojekti/1164-lp14.html) | Grozījumi Latvijas Bankas likumā | 3.lasījums (pieņemts) | 2026-05-27 |
+| [1164/Lp14](/likumprojekti/1164-lp14.html) | Grozījumi Latvijas Bankas likumā | kļuvis par likumu | 14.05.2026 |
+| [1300/Lp14](/likumprojekti/1300-lp14.html) | Grozījumi Latvijas Bankas likumā | iesniegts · noraidīts | 16.04.2026 |
 <!-- /BILLS-SYNC-AUTO -->

@@ -2,6 +2,7 @@
 name: weekly-brief-writer
 description: "Neutral WEEKLY brief generator — one lead story with at most one supporting object, 2–4 shorter stories in expandable rows, dated look-ahead; stories chosen from the code-built candidate list, source-linked. Enriches generate_weekly_brief() skeleton; never restructures it."
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): visi LV-tekstu ražojošie

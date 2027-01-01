@@ -133,6 +133,8 @@ def _strip_legacy_biedri_section(path: Path) -> None:
 
 _BILLS_SYNC_START = "<!-- BILLS-SYNC-AUTO -->"
 _BILLS_SYNC_END = "<!-- /BILLS-SYNC-AUTO -->"
+# No šī laika katram balsotam likumprojektam ir rinda; 1 109 agrākiem nav (`backlog/saeima.md`).
+_BILLS_SINCE = "2026. gada marta beigām"  # no 26.03. ir visas sēdes; agrāki projekti DB nonāca pa vienam
 
 
 def _render_law_bills_block(slug: str, db: sqlite3.Connection, md_path: Path) -> bool:
@@ -141,39 +143,40 @@ def _render_law_bills_block(slug: str, db: sqlite3.Connection, md_path: Path) ->
     Returns True ja saturs faktiski mainījies (False = idempotents, fails nav skarts).
     """
     from src.render._common.dates import lv_date
-    from src.render.bills import _stage_label  # tā pati etiķete kā likumprojekta lapā
+    from src.render.bills import card_status  # tas pats teksts kā likumprojekta kartītē
+    from src.saeima.bills import CONTINUED_AS_SQL
 
-    rows = db.execute("""
-        SELECT document_nr, title, current_stage, current_status, last_updated_at
-        FROM saeima_bills
-        WHERE base_law_slug = ?
-        ORDER BY last_updated_at DESC, id DESC
+    rows = db.execute(f"""
+        SELECT b.document_nr, b.title, b.bill_type, b.current_stage, b.current_status, {CONTINUED_AS_SQL},
+               (SELECT MAX(stage_date) FROM saeima_bill_stages WHERE bill_id = b.id) AS last_day
+        FROM saeima_bills b
+        WHERE b.base_law_slug = ?
+        ORDER BY last_day IS NOT NULL, last_day DESC, b.id DESC
     """, (slug,)).fetchall()
 
     if rows:
         lines = [
             _BILLS_SYNC_START,
-            "## Aktuālie likumprojekti šajā likumā",
+            "## Likumprojekti",
+            f"Kopš {_BILLS_SINCE} Saeimā skatītie; no agrākajiem šeit ir tikai daži.",
             "",
             "| Nr. | Nosaukums | Stadija | Datums |",
             "|---|---|---|---|",
         ]
         for r in rows:
             doc_slug = r["document_nr"].lower().replace("/", "-")
-            stage = _stage_label(r["current_stage"]) or ""
-            status = r["current_status"] or ""
-            stage_with_status = f"{stage} ({status})" if stage and status else (stage or status)
-            date = lv_date((r["last_updated_at"] or "")[:10])
+            status = card_status(r["bill_type"], r["current_stage"], r["current_status"], r["continued_as"])
+            date = lv_date(r["last_day"])
             lines.append(
-                f"| [{r['document_nr']}](/likumprojekti/{doc_slug}.html) | {r['title']} | {stage_with_status} | {date} |"
+                f"| [{r['document_nr']}](/likumprojekti/{doc_slug}.html) | {r['title']} | {status} | {date} |"
             )
         lines.append(_BILLS_SYNC_END)
     else:
         lines = [
             _BILLS_SYNC_START,
-            "## Aktuālie likumprojekti šajā likumā",
+            "## Likumprojekti",
             "",
-            "_Šajā likumā šobrīd nav aktīvu likumprojektu Saeimā._",
+            f"Kopš {_BILLS_SINCE} Saeima šī likuma grozījumus nav skatījusi.",
             _BILLS_SYNC_END,
         ]
     new_block = "\n".join(lines)

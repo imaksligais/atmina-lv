@@ -26,6 +26,7 @@ rinda pēc precīzā vārda ``politician_id``. Rindas nav → «nav ieraksta», 
 from __future__ import annotations
 
 import datetime as _dt
+import logging
 import math
 import sqlite3
 from pathlib import Path
@@ -45,10 +46,13 @@ from src.render._common import (
 )
 from src.render._common.constants import PROJECT_ROOT
 from src.coalition import get_coalition_map
+from src.render.bills import _fetch_bills, committee_work
 from src.render._common.cvk import read_elected, read_election_results
 from src.saeima.convocation import SAEIMA_CONVOCATION, base_url
 from src.render.valdiba import VALDIBA_PUBLISHED, fetch_cabinet
 from src.scope import not_attendance_sql
+
+logger = logging.getLogger(__name__)
 
 # Testi (test_render_chars, test_render_saeima) visus trīs pārsien uz fixture kopijām.
 ELECTED_PATH = PROJECT_ROOT / "data" / "cvk_sv2026_ievēlētie.yaml"
@@ -470,6 +474,7 @@ def _build_context(
     elected_path: Path,
     results_path: Path,
     amati_path: Path | None = None,
+    bills: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     elected, results = _load_composition(elected_path, results_path)
     offices = _load_offices(amati_path or AMATI_PATH, elected)
@@ -604,7 +609,11 @@ def _build_context(
         }
         for c in offices["committees"]["items"]
     ]
+    work = committee_work(db, _fetch_bills(db) if bills is None else bills, [c["name"] for c in committees])
+    if work["unknown"]:
+        logger.warning("saeima: komisijas, kuru nav amatu YAML, to dokumenti lapā nav: %s", dict(work["unknown"]))
     for c in committees:
+        c["work"] = work["by_name"][c["name"]]
         c["chair"] = next(m for m in c["members"] if m["role"] == "chair")
 
     gov_ctx = None
@@ -651,6 +660,7 @@ def _build_context(
         "factions_source_url": offices["factions"].get("source_url") or "",
         "offices_checked": _short_date(offices.get("checked")),
         "committees": committees,
+        "committee_work": work,
         "committees_source_url": offices["committees"].get("source_url") or "",
         "committees_checked": _short_date(offices["committees"].get("checked")),
         "mandates_n": len((offices.get("mandates") or {}).get("substitutes") or []),
@@ -667,10 +677,11 @@ def render_saeima(
     elected_path: Path | None = None,
     results_path: Path | None = None,
     amati_path: Path | None = None,
+    bills: list[dict[str, Any]] | None = None,
 ) -> dict[str, int]:
     """saeima.html. Atgriež skaitītājus; nepilns sastāvs vai nesaskanīgi amati → ValueError."""
     ctx = _build_context(
-        db, elected_path or ELECTED_PATH, results_path or RESULTS_PATH, amati_path or AMATI_PATH
+        db, elected_path or ELECTED_PATH, results_path or RESULTS_PATH, amati_path or AMATI_PATH, bills
     )
     _render_page(env, "saeima.html.j2", atmina_dir / "saeima.html", ctx)
     summary = {
@@ -680,6 +691,8 @@ def render_saeima(
         "prezidijs": len(ctx["presidium"]),
         "frakciju_priekšsēdētāji": ctx["faction_chairs_n"],
         "vietnieki": ctx["faction_deputies_n"],
+        "komisiju_dokumenti": sum(len(c["work"]["own"]) for c in ctx["committees"]),
+        "nezināmu_komisiju_dokumenti": ctx["committee_work"]["unknown"].total(),
     }
     if ctx["gov"]:
         g = ctx["gov"]

@@ -127,11 +127,11 @@
 ## 2026-11-22 (3) — Saites v2, 2. posms: «Kopīgās vietas» (komisijas, delegācijas, organizācijas; deploy b92128c6)
 - Jaunas lapas `vietas/<slug>.html` (79: 39 komisijas, 6 delegācijas, 34 organizācijas; `src/render/vietas.py::build_places` uz prod DB). Vieta tikai tad, ja ≥2 izsekoti politiķi bijuši vienlaikus: komisijā ≥30 d (14. Saeima, titania), organizācijā kopīgs deklarācijas gads (VID). Teksts «abi deklarējuši», nekad «strādāja kopā».
 - Organizācijas tikai no slēgta `ORG_ALLOWLIST` (34); partijas, apvienības un politiskas biedrības `ORG_EXCLUDED` (51, 4 pēc Codex gpt-6.2-astra pārbaudes); jauna organizācija pēc VID ielādes netiek publicēta (renders brīdina ar skaitu). Neaizvērts 14. Saeimas amats beidzas 03.11.2026, kā profila Saeimā cilnē.
-- Saites lapā sadaļa «Kopīgās vietas», profila «Saites» cilnē «Kur ceļi krustojas» (127 profili), pāra kartītē kopīgā vieta. Kopīgie likumprojekti, uzņēmumi, ģimene — vēlāk. Plāns: `docs/plans/2026-11-22-saites-v2-posms2-plans.md`.
+- Saites lapā sadaļa «Kopīgās vietas», profila «Saites» cilnē «Kur ceļi krustojas» (127 profili), pāra kartītē kopīgā vieta. Kopīgie likumprojekti, uzņēmumi, ģimene — vēlāk. Plāns: `docs/plans/archive/2026-11-22-saites-v2-posms2-plans.md`.
 - `tests/test_render_vietas.py`: 5 mutācijas (30 d slieksnis, allowlist, sasaukuma beigas, amata maiņas artefakts, profila padeve) — katra krīt. `vietas/` dzēš vecās lapas tikai, ja renderā ir gan `saites`, gan `politiki`.
 
 ## 2026-11-22 (2) — Saites v2, 1. posms: jaunākās saiknes, partiju tabula, tīkla izcelšana ar pieskārienu (deploy e778f021)
-- `saites.html` augšā 5 jaunākās saiknes (vienam cilvēkam ≤2 rindas; prod 21.11. Kulbergs bija 4 no 12 jaunākajiem pāriem), partiju kastu vietā tabula ar visiem 4 veidiem (summa = «Saiknes»), rinda atver pārus (`ssv1.js`). Plāns: `docs/plans/2026-11-22-saites-v2-posms1-plans.md`.
+- `saites.html` augšā 5 jaunākās saiknes (vienam cilvēkam ≤2 rindas; prod 21.11. Kulbergs bija 4 no 12 jaunākajiem pāriem), partiju kastu vietā tabula ar visiem 4 veidiem (summa = «Saiknes»), rinda atver pārus (`ssv1.js`). Plāns: `docs/plans/archive/2026-11-22-saites-v2-posms1-plans.md`.
 - Tīklā izcelšana uz klikšķa/pieskāriena (hover tikai ar peli), partiju leģenda, panelis atveras uz «Saites», resize pārbūvē tikai platuma maiņā.
 - Balsojumu sakritība: nav pastāvīgu līniju (sliekšņi deva 0); izvēlētajam mezglam 3+3 partneri no `_vote_alignment_for` (tie paši skaitļi kā profilā). Globālais top/bottom N noraidīts: augšā tikai koalīcijas 99 %, apakšā viens fakts (operators 22.11.).
 - `VOTE_ALIGN_MIN_SHARED` 10 → 100 kopīgu balsojumu (ceturtdaļai pāru ≤18) — maina arī profila sarakstu. Mutācija: `test_saites_default_view` krīt bez ≤2 vāciņa un ar paneli uz «Pozīcijas».
@@ -420,7 +420,7 @@
 - Pretrunu robežgadījumi (`@devils-advocate`): Ņenaševa → #65 `minor_shift`, `confirmed=0`; Kūtris (FP2), Rancāne (FP6), Daugavietis (FP3) noraidīti, pēda `robezgadijumi-2026-11-03`. Vaļējs: `quality-bars.md` («nav koalīcijas disciplīna») nesakrīt ar smaguma rubriku («whole coalition abstained» → `minor_shift`).
 - `party`: `Bezpartejisks` = pārbaudīts fakts, NULL = nav pārbaudīts (`wiki/operations/seeding.md`). 753070, 753101 paturētas; T1 saites doc 149332/149309 noņemtas (`data/rollback_junction_t1_2026-11-03.sql`).
 
-## 2026-11-03 (5) — Pāreja uz 15. Saeimu (plāns `docs/plans/2026-09-27-15-saeima-sasaukums.md`)
+## 2026-11-03 (5) — Pāreja uz 15. Saeimu (plāns `docs/plans/archive/2026-09-27-15-saeima-sasaukums.md`)
 - `SAEIMA_CONVOCATION = 15` (`01ea0218`), `CURRENT_TERM_START = 2026-11-03` (`a417d2cb`). `get_profile_kind_map`: deputy 165→91, politician 22→89, former 6→13; no 100 deputātiem, kas 03.11. reģistrēti: 91 deputy, 8 minister, 1 regional (Bartaševičs).
 - 03.11. trīs sēdes: 5 atklāti balsojumi (`saeima_votes` 8641–8645), 194 balsojumu claims, 100/100 deputāti; piecas aizklātās vēlēšanas `src/saeima/unloadable.py` (`babe71e0`, 24 ieraksti). Paritāte: darba kārtībā 8, trūkst 0, neielādējami 5.
 - `role`: `data/{fix,rollback}_roles_{prezidijs_frakcijas,14saeima_outgoing,15saeima_deputies}_2026-11-03.sql` (20+59+62 rindas). Operatora lēmums vakarā: SV-AJ `coalition_status` → `opposition` (`data/rollback_coalition_status_svaj_2026-11-03.sql`); ZZS un «Stabilitātei!» — pēc jaunās valdības.

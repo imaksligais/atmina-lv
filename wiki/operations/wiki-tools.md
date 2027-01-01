@@ -65,7 +65,7 @@ Saglabā analīzi + apgalvojumus + automātiski atzīmē reviewed dokumentus. Vi
 ### store_claim(opponent_id, document_id, topic, stance, quote=None, confidence=0.5, reasoning="", salience=0.5, source_url=None, stated_at=None, claim_type="position", speaker_id=None, party_id=None, embedding_bytes=None, db=None) → str
 **Avots:** `src/tools.py`
 Saglabā vienu apgalvojumu. `topic` automātiski normalizēts caur topic_map.
-- **`claim_type`** — `'position'` (noklusējums, mediju/X retorika) vai `'saeima_vote'` (Saeimas balsojumu ieraksti). Phase C filtri izmanto šo kolonnu, lai nodalītu "pozīcijas" no "balsojumiem" visās galvenēs un lapās.
+- **`claim_type`** — četras vērtības, sk. CLAUDE.md Data Contract #4–#5; noklusējums `'position'`.
 - **`db`** — neobligāts externally-managed SQLite connection. Kad nodots, caller pārvalda transakcijas lifecycle (`save_analysis` to izmanto, lai visu partiju saglabātu vienā atomiskā transakcijā). Parasti nav jāizsauc tieši.
 - **`speaker_id`**, **`party_id`** — sk. CLAUDE.md Data Contract #5 un #4a. **`embedding_bytes`** — gatavs vektors; bez tā claim vektoru aprēķina automātiski, izņemot `saeima_vote`.
 - Idempotents uz `(opponent_id, source_url, topic)` — atkārtota izsaukšana atgriež esošo claim_id bez jauna ieraksta.
@@ -74,7 +74,7 @@ from src.tools import store_claim
 store_claim(opponent_id=42, document_id=100, topic="Budžets", stance="Atbalsta nodokļu samazināšanu", confidence=0.7, salience=0.6, source_url="https://...")
 ```
 
-### store_contradiction(opponent_id, old_claim_id, new_claim_id, topic, summary, severity, salience, reviewed=False, headline=None, party_id=None) → str
+### store_contradiction(opponent_id, old_claim_id, new_claim_id, topic, summary, severity, salience, reviewed=False, headline=None, party_id=None, extra_sources=None) → str
 **Avots:** `src/tools.py`
 Reģistrē pretrunu ar `confirmed=0` (publicē tikai operators). `severity`: "direct_contradiction", "reversal", "minor_shift". Kļūdu atgriež kā JSON (`status != "success"`), nevis met izņēmumu.
 - **`reviewed=True`** — tikai `@devils-advocate` izdzīvojušajam; citādi `print_routine` 4. solis rindu skaita kā nepārskatītu.

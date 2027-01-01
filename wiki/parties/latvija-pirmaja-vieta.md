@@ -1,7 +1,7 @@
 ---
 party: Latvija Pirmajā Vietā
 members: 23
-claims: 1009
+claims: 1023
 program_promises: 23
 contradictions: 3
 votes_par: 47679
@@ -17,8 +17,8 @@ top_topics:
 - Koalīcija un partijas
 - Sociālā politika
 - airBaltic
-- Imigrācija
 - Valsts pārvalde
+- Imigrācija
 ---
 
 <!-- SYNC-AUTO -->

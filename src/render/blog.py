@@ -52,7 +52,6 @@ from src.briefs import (
 from src.image_variants import make_panels, variant_filename
 from src.render._common import (
     BASE_URL,
-    _clean_context_note,
     _label_table_cells,
     _render_page,
     _wrap_tables,
@@ -353,14 +352,9 @@ def _fetch_context_notes(db: sqlite3.Connection) -> list[dict[str, Any]]:
         SELECT * FROM context_notes
         WHERE note_type = 'context'
           AND TRIM(content) NOT LIKE '{%'
-        ORDER BY created_at DESC LIMIT 20
+        ORDER BY created_at DESC, id DESC LIMIT 20
     """).fetchall()
-    notes = []
-    for r in rows:
-        note = dict(r)
-        note["content_html"] = _clean_context_note(note.get("content"))
-        notes.append(note)
-    return notes
+    return [dict(r) for r in rows]
 
 
 # Footer count fields, defaulted to 0 for a brief whose subject date has no

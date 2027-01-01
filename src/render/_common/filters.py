@@ -241,6 +241,9 @@ def _clean_context_note(content: str | None) -> str:
     # before punctuation (e.g. "pārbaudi (#208)." -> "pārbaudi.").
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"\s+([.,;:])", r"\1", text)
+    # Markdown sarakstu atpazīst tikai aiz tukšas rindas; rutīnas piezīmēs tās
+    # mēdz trūkt, un punkti saplūst vienā rindkopā («… atbildes: - A - B»).
+    text = re.sub(r"(?m)^(?![-*][ \t])(\S.*)\n(?=[-*][ \t]+\S)", r"\1\n\n", text)
     md = markdown.Markdown(extensions=["tables", "fenced_code"])
     return _sanitize_html(md.convert(escape_year_list_markers(text.strip())))
 

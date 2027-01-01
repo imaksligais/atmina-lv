@@ -67,7 +67,7 @@ Also fetch existing_claim_count per resolved politician:
   SELECT COUNT(*) FROM claims WHERE opponent_id=? AND claim_type IN ('position','saeima_vote').
 Return JSON {resolved:[{input,id,name,party,existing_claim_count,note}]} for the StructuredOutput tool.
 Set id=null for any input you cannot resolve (with a note explaining why).`,
-  { label: 'resolve', phase: 'Resolve', schema: RESOLVE_SCHEMA, agentType: 'general-purpose', model: 'opus' }
+  { label: 'resolve', phase: 'Resolve', schema: RESOLVE_SCHEMA, agentType: 'general-purpose', model: 'opus', effort: 'medium' }
 )
 
 const resolved = (resolveOut?.resolved || []).filter((r) => r.id != null)

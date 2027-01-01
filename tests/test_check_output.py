@@ -187,6 +187,10 @@ def publish_setup(tree, monkeypatch, tmp_path):
     monkeypatch.setattr(check_output, "DB_PATH", Path(db_file))
     # Analīžu avots (content/analizes/<slug>.md) — nekad īstais repo content/.
     monkeypatch.setattr(check_output, "CONTENT_DIR", tmp_path / "content")
+    # `_approve_image` ieraksta images/briefs/x.png — failam jābūt, citādi atļauja neder.
+    monkeypatch.setattr("src.briefs.BRIEF_IMAGE_ROOT", tmp_path)
+    (tmp_path / "images" / "briefs").mkdir(parents=True)
+    (tmp_path / "images" / "briefs" / "x.png").write_bytes(b"attels")
     yield db_file
     try:
         os.unlink(db_file)
@@ -465,6 +469,32 @@ def test_analysis_edited_after_approval_blocks(tree, publish_setup, capsys):
     assert any("analizes/a.html" in p and "saturs mainījies" in p
                and "approve_publish.py analizes/a" in p for p in problems), problems
     assert "1 saturs mainījies" in capsys.readouterr().out
+
+
+def test_image_swapped_after_approval_blocks(tree, publish_setup, tmp_path):
+    """Līdz 2026-12-28 vārti redzēja tikai teksta maiņu: pēc operatora «jā» nomainīts
+    vai pārrakstīts pārskata attēls aizgāja uz vietni bez jaunas atļaujas."""
+    picture = tmp_path / "images" / "briefs" / "x.png"
+    _page(tree)
+    _approve_image(publish_setup)
+    approve = _load_approve_publish().approve
+    assert approve("2026-08-09", db_path=publish_setup) == 0
+    assert check_output.check_publish_gate([]) == []
+
+    picture.write_bytes(b"cits")                       # tas pats ceļš, cits attēls
+    problems = check_output.check_publish_gate([])
+    assert any("attēls mainījies" in p for p in problems), problems
+
+    assert approve("2026-08-09", db_path=publish_setup) == 0
+    db = sqlite3.connect(publish_setup)                # jaunāks apstiprināts attēls
+    db.execute("INSERT INTO brief_images (note_id, image_path, prompt, model, width, height,"
+               " generated_at, approved) VALUES (1, 'images/briefs/y.png', 'p', 'm', 1, 1, 'x', 1)")
+    db.commit()
+    db.close()
+    assert any("attēls mainījies" in p for p in check_output.check_publish_gate([]))
+    # y.png faila diskā nav: atkārtota atļauja to nedrīkst «apstiprināt».
+    assert approve("2026-08-09", db_path=publish_setup) == 0
+    assert any("attēls mainījies" in p for p in check_output.check_publish_gate([]))
 
 
 def test_null_hash_blocks(tree, publish_setup):

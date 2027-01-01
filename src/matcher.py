@@ -19,8 +19,7 @@ Internal helpers (re-exported only for tests / eval harness):
 Module state (all module-level globals are caches; clear via
 _clear_politician_cache for test hygiene):
 
-    _politician_forms_cache, _politician_aux_cache, _shared_surname_set,
-    _SURNAME_DISAMBIGUATION
+    _politician_forms_cache, _politician_aux_cache, _shared_surname_set
 
 Matching model since 2026-07-27 (B2+D2+H package,
 docs/plans/2026-07-27-matcher-koliziju-plans.md; measured by
@@ -145,15 +144,13 @@ _shared_surname_set: set[str] = set()
 
 
 def _clear_politician_cache() -> None:
-    """Testing hook — resets the cached name forms and disambiguation
-    rules so tests can mutate tracked_politicians and see their changes
-    reflected in match_politicians(). Do not call from production code."""
-    global _politician_forms_cache, _politician_aux_cache, \
-        _shared_surname_set, _SURNAME_DISAMBIGUATION
+    """Testing hook — resets the cached name forms so tests can mutate
+    tracked_politicians and see their changes reflected in
+    match_politicians(). Do not call from production code."""
+    global _politician_forms_cache, _politician_aux_cache, _shared_surname_set
     _politician_forms_cache = None
     _politician_aux_cache = None
     _shared_surname_set = set()
-    _SURNAME_DISAMBIGUATION = {}
 
 
 # Single-word surname forms that are also common Latvian words or place names.
@@ -613,8 +610,8 @@ def _load_politician_forms(db_path: str | None = None) -> list[tuple[int, list[s
     # auto-inflect their bare surnames to the same set. The result was that
     # a salary line "Jeļenai Kļaviņai" matched BOTH politicians instead of
     # one — same root cause as the Judins/Hermanis collisions.
-    # _disambiguate_shared_surname now sees the full inflection family and
-    # can pick the right person from first-name context in text.
+    # The first-name proximity filter in match_politicians() then picks the
+    # right person from the text.
     for shared in list(shared_set):
         for inflection in _latvian_surname_inflections(shared):
             shared_set.add(inflection)
@@ -640,7 +637,7 @@ def _load_politician_forms(db_path: str | None = None) -> list[tuple[int, list[s
         #
         # Kārlis Seržants (id=192) is NOT covered by this guard any more: he has
         # been relationship_type='tracked' since
-        # data/fix_serzants_tracked_2026-07-28.sql (operator decision — journalist
+        # data/rollback/2026-07/fix_serzants_tracked_2026-07-28.sql (operator decision — journalist
         # and politician), with explicit name_forms (Seržants / Seržanta /
         # Seržantam + ASCII), and the generator adds Seržantu. His surname is the
         # common noun "seržants", so the common-noun risk remains: matching is
@@ -718,68 +715,6 @@ def _load_politician_forms(db_path: str | None = None) -> list[tuple[int, list[s
         _politician_forms_cache = result
         _politician_aux_cache = aux
     return result
-
-
-# Disambiguation: frozenset(candidate pids) → {clues: [(text, pid)], default: pid}
-_SURNAME_DISAMBIGUATION: dict[frozenset, dict] = {}
-
-# Disambiguation priority: lower = preferred when two politicians share
-# a surname and no context clue resolves it. 'tracked' is the unified
-# value for active politicians (post 2026-04-11 relationship_type split
-# retirement); the old opponent/coalition_partner/potential_ally values
-# are kept for any legacy rows that may survive in forked dev DBs.
-_ROLE_PRIORITY = {"tracked": 1, "opponent": 1, "coalition_partner": 1,
-                  "potential_ally": 1, "neutral": 4, "influencer": 5,
-                  "journalist": 6}
-
-
-def _init_surname_disambiguation():
-    """Build disambiguation rules from DB data. Called once."""
-    global _SURNAME_DISAMBIGUATION
-    if _SURNAME_DISAMBIGUATION:
-        return
-    db = get_db()
-    rows = db.execute("SELECT id, name, party, role, relationship_type FROM tracked_politicians").fetchall()
-    db.close()
-    pid_map = {r["id"]: dict(r) for r in rows}
-    surname_groups: dict[str, list[int]] = {}
-    for r in rows:
-        surname_groups.setdefault(r["name"].split()[-1], []).append(r["id"])
-    for pids in surname_groups.values():
-        if len(pids) < 2:
-            continue
-        clues = []
-        for pid in pids:
-            p = pid_map[pid]
-            clues.append((p["name"].split()[0], pid))
-            if p["party"]:
-                clues.append((p["party"], pid))
-            if p["role"]:
-                clues.extend((w, pid) for w in p["role"].split() if len(w) > 3)
-        default = sorted(pids, key=lambda p: _ROLE_PRIORITY.get(pid_map[p].get("relationship_type", ""), 9))[0]
-        _SURNAME_DISAMBIGUATION[frozenset(pids)] = {"clues": clues, "default": default}
-
-
-def _disambiguate_shared_surname(text: str, candidates: list[tuple[int, int, bool]]) -> int | None:
-    """Try to resolve ambiguous shared-surname match using context clues.
-
-    Checks for first names, party names, role keywords in the text.
-    Falls back to the more publicly prominent candidate (by relationship_type).
-    """
-    _init_surname_disambiguation()
-
-    cand_pids = frozenset(c[0] for c in candidates)
-    rule = _SURNAME_DISAMBIGUATION.get(cand_pids)
-    if not rule:
-        return None
-
-    # Check context clues in order
-    for clue_text, pid in rule["clues"]:
-        if clue_text in text:
-            return pid
-
-    # No context clue found — use default (most prominent)
-    return rule["default"]
 
 
 def _match_politician_from_url(url: str) -> int | None:

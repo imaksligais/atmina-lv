@@ -17,6 +17,7 @@ import functools
 import json
 import shutil
 import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -298,7 +299,11 @@ def _case_f(browser, base):
     # (f) Ielādes secība (Astra #1): recent aizkavējas, pilnais pienāk pirmais.
     held = []
     page, counter = _open(browser, base, hold_recent=held)
-    page.wait_for_function("() => document.getElementById('vote-search') !== null")
+    # Gaida pašu pieprasījumu: meklēšanas lauks ir jau HTML, un lēnā datorā
+    # pieprasījums pienāk vēlāk (CI 2026-12-30; lokāli krita ar 50 ms aizkavi).
+    deadline = time.monotonic() + WAIT / 1000
+    while not held and time.monotonic() < deadline:
+        page.wait_for_timeout(20)
     assert len(held) == 1, "(f) recent pieprasījums nav aizturēts"
     page.fill("#vote-search", "likumā")
     _wait_info(page, f"Atbilst {N_ALL} no {N_ALL} balsojumiem.", "(f) meklēšana")

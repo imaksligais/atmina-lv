@@ -1,7 +1,7 @@
 """Per-site URL / keyword ingest rules — pure data + pure predicates.
 
 Carved out of ``src/ingest.py`` on 2026-09-05 (plan
-docs/plans/2026-09-05-strukturas-tirisanas-plans.md § 5.4, audit § 1.5). Pure
+docs/plans/archive/2026-09-05-strukturas-tirisanas-plans.md § 5.4, audit § 1.5). Pure
 move: no behaviour, no comment and no name changed. This is really
 ``sources.yaml``-adjacent configuration that happened to live in code; keeping
 it in one leaf makes a per-site rule change a one-file diff instead of a hunt

@@ -4,7 +4,7 @@ Līdz 2026-09-30 15 no 20 pārbaudēm dzīvoja tikai kā SQL/Python teksts
 `.claude/commands/audit-integrity.md`, un aģents tās katru reizi pārrakstīja no
 jauna: vaicājums varēja atšķirties starp skrējieniem, un vārtiem nebija testu,
 kas pierāda, ka tie var nokrist (CLAUDE.md «A gate that cannot fail is not
-evidence»). Plāns: `docs/plans/2026-09-30-audit-integrity-skripts.md`.
+evidence»). Plāns: `docs/plans/archive/2026-09-30-audit-integrity-skripts.md`.
 Bāzes līnijas un incidentu vēsture: `.claude/references/audit-integrity/bazes-linijas.md`.
 
 PĀRNESE, NE UZLABOJUMS. Katras pārbaudes semantika ir prompta vaicājums (vai,
@@ -634,7 +634,8 @@ def _inversion_result(num: str, name: str, ctx: Ctx) -> CheckResult:
              "runā (mentioned)": ", ".join(i["speaker_names"]),
              "subject": ", ".join(i["subject_names"])} for i in inv]
     return CheckResult(num, name, res["checked"], len(inv), "kandidāti; lasīt likmi, ne skaitu",
-                       gate=False, rows=rows, extra={"pa platformām": dict(by_pl)})
+                       gate=False, rows=rows, extra={"pa platformām": dict(by_pl),
+                              "izlaisti pāri (pozīcija jau ir)": res["already_claimed"]})
 
 
 def check_12(ctx: Ctx) -> CheckResult:

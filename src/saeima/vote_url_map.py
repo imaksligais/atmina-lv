@@ -1,7 +1,7 @@
 """Vecās `Voting?ReadForm&parentID=` balsojumu saites → pastāvīgās `/0/<UNID>?OpenDocument`.
 
 Titania `parentID=` lapa vēlāk ir tukša. DB saites nomainītas 2026-11-04
-(`data/rollback_vote_permanent_urls_2026-11-04.sql`), bet publicēto pārskatu
+(`data/rollback/2026-11/rollback_vote_permanent_urls_2026-11-04.sql`), bet publicēto pārskatu
 tekstu nemainām: tas ir apstiprināts ar hešu (T15). Tāpēc renderā saiti nomaina
 pēc kartējuma. Nezināma saite paliek, kā ir.
 """

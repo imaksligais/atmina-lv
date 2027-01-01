@@ -1,72 +1,101 @@
-(function() {
-  let selectedTypes = new Set();
-  let selectedParties = new Set();
-  let selectedPersons = new Set();
-  const cards = document.querySelectorAll('#tensions-grid .card');
+// spv1.js — spriedzes.html: partiju tabulas šūna un trīs izvēlnes filtrē vienu
+// sarakstu pa mēnešiem; izvēli glabā adrese (?type=, ?party=, ?person=, ?cell=).
+(() => {
+  const $ = id => document.getElementById(id);
+  const months = [...document.querySelectorAll('.lpv1-month')].map(el => ({
+    el, open: el.open, n: el.querySelector('.lpv1-month-n'),
+    days: [...el.querySelectorAll('.spv-day')].map(day => ({ el: day, rows: [...day.querySelectorAll('.spv-row')] })),
+  }));
+  const cells = [...document.querySelectorAll('.spv-matrix button')];
+  const total = document.querySelectorAll('.spv-row').length;
+  const fmt = window.atminaFmtN;
+  const picked = { type: new Set(), party: new Set(), person: new Set() };
+  let cell = null, filtered = false;
 
-  // «Rāda N no M …» + tukšais stāvoklis — kopīgais window.atminaShowCount
-  // (assets/sgv1.js; abi `defer`, sgv1 pirmais).
-  const showCount = (shown, countId, emptyId, noun) =>
-    window.atminaShowCount(countId, emptyId, shown, cards.length, noun);
+  const has = (set, ...values) => !set.size || values.some(v => set.has(v));
+  // Partija un persona atbilst runātājam VAI otrai pusei (2026-10-18).
+  const match = d => has(picked.type, d.type) && has(picked.party, d.sourceParty, d.targetParty)
+    && has(picked.person, d.sourcePerson, d.targetPerson) && (!cell || d.cell === cell.dataset.cell);
 
-  function applyFilters() {
+  function apply() {
+    const active = !!(cell || picked.type.size || picked.party.size || picked.person.size);
+    // Filtrs atver mēnešus ar atrasto; bez filtra atgriežas lasītāja atvērtie.
+    if (active && !filtered) months.forEach(m => { m.open = m.el.open; });
     let shown = 0;
-    cards.forEach(card => {
-      const matchType = selectedTypes.size === 0 || selectedTypes.has(card.dataset.type);
-      // Partija atbilst autoram VAI adresātam (2026-10-18).
-      const matchParty = selectedParties.size === 0
-        || selectedParties.has(card.dataset.sourceParty)
-        || selectedParties.has(card.dataset.targetParty);
-      let matchPerson = selectedPersons.size === 0;
-      if (!matchPerson) {
-        matchPerson = selectedPersons.has(card.dataset.sourcePerson) || selectedPersons.has(card.dataset.targetPerson);
-      }
-      const match = matchType && matchParty && matchPerson;
-      card.style.display = match ? '' : 'none';
-      if (match) shown++;
+    months.forEach(m => {
+      let inMonth = 0;
+      m.days.forEach(day => {
+        let inDay = 0;
+        day.rows.forEach(row => { const ok = match(row.dataset); row.hidden = !ok; inDay += ok; });
+        day.el.hidden = !inDay;
+        inMonth += inDay;
+      });
+      m.el.hidden = !inMonth;
+      m.n.textContent = fmt(inMonth);
+      if (active) m.el.open = inMonth > 0;
+      else if (filtered) m.el.open = m.open;
+      shown += inMonth;
     });
-    showCount(shown, 'tensions-count', 'tensions-empty', 'spriedzēm');
-    syncUrl();
+    filtered = active;
+    cells.forEach(b => b.setAttribute('aria-pressed', b === cell));
+    $('spv-cell').hidden = !cell;
+    $('spv-cell').textContent = cell ? cell.dataset.cell.replace('>', ' → ') : '';
+    $('spv-clear').hidden = !active;
+    $('tensions-empty').hidden = shown > 0;
+    $('tensions-count').textContent = active ? `${fmt(shown)} no ${fmt(total)}`
+      : `${fmt(total)} ${window.atminaLvPlural(total, 'ieraksts', 'ieraksti')}`;
   }
 
-  // URL parametri: tie paši nosaukumi un komatu formāts kā sav1.js::syncUrl.
-  function syncUrl() {
+  function change() {
+    apply();
     const params = new URLSearchParams();
-    if (selectedTypes.size > 0) params.set('type', [...selectedTypes].join(','));
-    if (selectedParties.size > 0) params.set('party', [...selectedParties].join(','));
-    if (selectedPersons.size > 0) params.set('person', [...selectedPersons].join(','));
-    const qs = params.toString();
-    history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    for (const [key, set] of Object.entries(picked)) if (set.size) params.set(key, [...set].join(','));
+    if (cell) params.set('cell', cell.dataset.cell);
+    history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
   }
 
   // Trigerī rāda opcijas etiķeti («Nostāju konflikts»), ne DB vērtību.
-  const typeLabel = v => {
-    const o = [...document.querySelectorAll('#type-select .multi-select-option')]
-      .find(el => el.dataset.value === v);
-    return o ? o.textContent.trim() : v;
+  const typeLabel = v => document.querySelector(`#type-select [data-value="${CSS.escape(v)}"]`).textContent.trim();
+  const menus = {
+    type: atminaMultiSelect({ root: 'type-select', selected: picked.type, display: typeLabel,
+      allLabel: 'Visi veidi', pluralLabel: 'veidi izvēlēti', onChange: change }),
+    party: atminaMultiSelect({ root: 'party-select', selected: picked.party,
+      allLabel: 'Visas partijas', pluralLabel: 'partijas izvēlētas', onChange: change }),
+    person: atminaMultiSelect({ root: 'person-select', selected: picked.person,
+      allLabel: 'Visas personas', pluralLabel: 'personas izvēlētas', onChange: change }),
   };
-  const typeMs = atminaMultiSelect({ root: 'type-select', selected: selectedTypes, display: typeLabel,
-    allLabel: 'Visi tipi', pluralLabel: 'tipi izvēlēti', onChange: applyFilters });
-  const partyMs = atminaMultiSelect({ root: 'party-select', selected: selectedParties,
-    allLabel: 'Visas partijas', pluralLabel: 'partijas izvēlētas', onChange: applyFilters });
-  const personMs = atminaMultiSelect({ root: 'person-select', selected: selectedPersons,
-    allLabel: 'Visas personas', pluralLabel: 'personas izvēlētas', onChange: applyFilters });
-
-  // Nolasa filtrus no adreses. Paturam tikai vērtības, kurām lapā ir opcija:
-  // nezināma vērtība (veca saite) tiek ignorēta, nevis dod 0 kartīšu.
-  function applyFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    let any = false;
-    [['type', typeMs], ['party', partyMs], ['person', personMs]].forEach(([name, ms]) => {
-      const val = params.get(name);
-      if (!val || !ms) return;
-      const wanted = new Set(val.split(',').map(v => v.trim()).filter(Boolean));
-      const known = [...ms.options].map(o => o.dataset.value).filter(v => wanted.has(v));
-      if (known.length) { ms.setSelection(known); any = true; }
+  // Notīra arī meklēto tekstu izvēlnēs, citādi pārējās vērtības paliek paslēptas.
+  function clearMenus() {
+    Object.values(menus).forEach(m => m.setSelection([]));
+    document.querySelectorAll('#spv-filters .multi-select-search').forEach(input => {
+      input.value = '';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    if (any) applyFilters();
-    else showCount(cards.length, 'tensions-count', 'tensions-empty', 'spriedzēm');
   }
 
-  applyFromUrl();
+  // Šūnas skaitlis ir visi tās ieraksti, tāpēc klikšķis notīra izvēlnes: saraksts sakrīt ar skaitli.
+  cells.forEach(b => b.addEventListener('click', () => {
+    cell = cell === b ? null : b;
+    if (cell) clearMenus();
+    change();
+    if (!cell) return;
+    $('spv-clear').focus({ preventScroll: true });  // tālāk ar Tab iet pa atrasto sarakstu
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('spv-filters').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }));
+  $('spv-clear').addEventListener('click', () => {
+    cell = null;
+    clearMenus();
+    change();
+    $('type-trigger').focus();
+  });
+
+  // No adreses ņem tikai to, kas lapā ir: veca vai nepareiza vērtība nedod tukšu sarakstu.
+  const params = new URLSearchParams(location.search);
+  for (const [key, menu] of Object.entries(menus)) {
+    const wanted = new Set((params.get(key) || '').split(',').map(v => v.trim()));
+    menu.setSelection([...menu.options].map(o => o.dataset.value).filter(v => wanted.has(v)));
+  }
+  cell = cells.find(b => b.dataset.cell === params.get('cell')) || null;
+  apply();
 })();

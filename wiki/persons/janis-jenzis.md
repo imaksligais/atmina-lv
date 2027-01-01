@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (27%), [[topics/budzets-un-finanses|Budžets un finanses]] (13%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (13%)
-- **30d:** 10 claims
+- **30d:** 5 claims, 1.2× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 atbalsts), [[persons/kaspars-briskens|Kaspars Briškens]] (1 spriedze)
 <!-- /SYNC-AUTO -->

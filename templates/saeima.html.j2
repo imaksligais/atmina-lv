@@ -2,6 +2,7 @@
 {% set active_page = "saeima" %}
 {% set assets_prefix = "" %}
 {% from "_macros.html.j2" import pagehead, metric %}
+{% from "_likumi_tabs.html.j2" import bill_square %}
 
 {% block title %}15. Saeima{% endblock %}
 {% block description %}Visi 100 ievēlētie 15. Saeimas deputāti vienā puslokā: saraksts, balsojumi {{ vote_convocation }}. Saeimā, pozīcijas un pretrunas.{% endblock %}
@@ -204,14 +205,46 @@
         <h2 class="section-head-title" id="slv-kom-title">Komisijas</h2>
       </div>
     </div>
-    <div class="slv-kom-head" aria-hidden="true"><span>Komisija</span><span>Priekšsēdētājs</span><span>Locekļi</span></div>
+    {% if committee_work.legend %}<p class="slv-kom-intro">Atbildīgā komisija izskata likumprojektu un sagatavo to balsojumam Saeimas sēdē. Viens kvadrāts ir viens likumprojekts, par kuru komisija tagad ir atbildīgā: {% for key, text in committee_work.legend %}<span class="slv-kom-key">{{ bill_square(key) }} {{ text|replace(". ", ".\u00a0") }}</span>{{ ", " if not loop.last else "." }}{% endfor %} Referents ir deputāts, kurš par projektu ziņo komisijas vārdā.</p>{% endif %}
+    <div class="slv-kom-head" aria-hidden="true"><span>Komisija</span><span>Priekšsēdētājs</span><span>Likumprojekti</span></div>
     {% for c in committees %}
     <details class="slv-kom-item" id="{{ c.anchor }}">
       <summary class="slv-kom-sum">
         <span class="slv-kom-name">{{ c.name }}</span>
         <span class="slv-kom-chair" style="--seat-list:{{ c.chair.list.color }}"><span class="slv-swatch" aria-hidden="true"></span>{{ c.chair.name }} <span class="slv-kom-list">{{ c.chair.list.short }}</span></span>
-        <span class="slv-kom-n">{{ c.n }}</span>
+        <span class="slv-kom-work">
+          {%- if c.work.lp_n %}<span class="slv-kom-n"><span class="sr-only">Likumprojekti: </span>{{ c.work.lp_n }}</span><span class="lkv1-sqs" aria-hidden="true">{% for g in c.work.squares %}{% for _ in g.rows %}{{ bill_square(g.square) }}{% endfor %}{% endfor %}</span>{% endif %}
+          {%- if c.work.requests_n %}<span class="slv-kom-other">{{ c.work.requests_n }} {{ c.work.requests_n|lv_plural("pieprasījums", "pieprasījumi") }}</span>{% endif %}
+          {%- if c.work.lm_n %}<span class="slv-kom-other">{{ c.work.lm_n }} {{ c.work.lm_n|lv_plural("lēmuma projekts", "lēmumu projekti") }}</span>{% endif %}
+          {%- if not c.work.own %}<span class="slv-kom-other is-quiet">{% if c.work.co %}Līdzatbildīga par {{ c.work.co_text }}{% else %}Nav likumprojektu{% endif %}</span>{% endif -%}
+        </span>
       </summary>
+      {% for g in c.work.groups %}
+      <h3 class="slv-bills-head{% if g.facts %} has-facts{% endif %}"><span>{% if g.legend %}{{ bill_square(g.square) }} {% endif %}{{ g.label }} <span class="slv-bills-n">{{ g.rows|length }}</span></span>{% if g.facts %}<span class="slv-bills-col" aria-hidden="true">Referents</span><span class="slv-bills-col" aria-hidden="true">Priekšlikumi līdz</span>{% endif %}</h3>
+      <ul class="slv-bills" role="list">
+        {% for b in g.rows %}
+        <li><a class="slv-bill{% if g.facts %} has-facts{% endif %}" href="likumprojekti/{{ b.slug }}.html">
+          <span class="slv-bill-title">{{ b.title }} <small>{{ b.document_nr }}</small></span>
+          {%- if g.facts %}
+          <span class="slv-bill-fact"><span class="slv-bill-label">Referents </span>{% if b.referent %}{{ b.referent }}{% else %}<span class="is-quiet">nav norādīts</span>{% endif %}</span>
+          <span class="slv-bill-fact">{% if b.due %}<span class="slv-bill-due" data-due="{{ b.due }}"><span class="slv-bill-label">Priekšlikumi līdz </span>{{ b.due[:10]|lv_date }}{% if b.due|length > 10 %} plkst. {{ b.due[11:] }}{% endif %}</span><span class="is-quiet" hidden>Termiņš beidzies</span>{% elif b.due_passed %}<span class="is-quiet">Termiņš beidzies</span>{% else %}<span class="slv-bill-label">Priekšlikumi līdz </span><span class="is-quiet">nav norādīts</span>{% endif %}</span>
+          {%- endif %}
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+      {% if c.work.co %}
+      <h3 class="slv-bills-head has-lead"><span>Līdzatbildīga <span class="slv-bills-n">{{ c.work.co|length }}</span></span><span class="slv-bills-col" aria-hidden="true">Atbildīgā komisija</span></h3>
+      <ul class="slv-bills" role="list">
+        {% for b in c.work.co %}
+        <li><a class="slv-bill has-lead" href="likumprojekti/{{ b.slug }}.html">
+          <span class="slv-bill-title">{{ b.title }} <small>{{ b.document_nr }}</small></span>
+          <span class="slv-bill-fact"><span class="slv-bill-label">Atbildīgā: </span>{{ b.committee or "nav norādīta" }}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <h3 class="slv-bills-head"><span>Sastāvs <span class="slv-bills-n">{{ c.n }}</span></span></h3>
       <ul class="slv-kom-members" role="list">
         {% for m in c.members %}
         <li><a class="slv-kom-row" href="#dep-{{ m.slug }}" style="--seat-list:{{ m.list.color }}">
@@ -224,6 +257,7 @@
       {% if c.url %}<p class="slv-kom-src"><a href="{{ c.url|safe_url }}" target="_blank" rel="noopener">Komisijas lapa saeima.lv ↗</a></p>{% endif %}
     </details>
     {% endfor %}
+    {% if committee_work.read_on %}<p class="slv-prez-note">Likumprojekti un termiņi pēc Saeimas dokumentu lapām, nolasīti {{ committee_work.read_on|lv_date }}.{% if committee_work.without_committee %} Vēl {{ committee_work.without_committee }} {{ committee_work.without_committee|lv_plural("likumprojektam", "likumprojektiem") }} atbildīgā komisija tur nav norādīta.{% endif %}</p>{% endif %}
     <p class="slv-prez-note">Sastāvs pēc saeima.lv{% if committees_checked %}, pārbaudīts {{ committees_checked }}{% endif %} · <a href="{{ committees_source_url|safe_url }}" target="_blank" rel="noopener">komisijas ↗</a></p>
     {% if mandates_n %}<p class="slv-prez-note">{{ mandates_n }} {{ mandates_n|lv_plural("deputāts", "deputāti") }} sēž ministru vietā: kamēr deputāts ir ministrs, viņa mandātu pilda nākamais kandidāts no tā paša saraksta.</p>{% endif %}
   </section>

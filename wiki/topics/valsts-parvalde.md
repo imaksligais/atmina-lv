@@ -1,14 +1,14 @@
 ---
 topic: Valsts pārvalde
-positions: 1034
+positions: 1048
 votes: 29927
-politicians: 152
+politicians: 153
 contradictions: 6
-last_activity: '2026-12-25 00:00:00'
+last_activity: '2026-12-31 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/andrejs-judins|Andrejs Judins]]'
 - '[[persons/guntars-vitols|Guntars Vītols]]'
 - '[[persons/edgars-tavars|Edgars Tavars]]'
-- '[[persons/alvis-hermanis|Alvis Hermanis]]'
+- '[[persons/edgars-rinkevics|Edgars Rinkēvičs]]'
 ---

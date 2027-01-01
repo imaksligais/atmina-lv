@@ -56,6 +56,16 @@
     </div>
   </div>
 
+  {%- if year_link %}
+  {#- Gada lapa: tikai pēc publicēšanas un līdz gads.LINK_LAST_DAY. #}
+  <a class="hero-year" href="{{ year_link.year }}.html">
+    {%- if year_link.seats %}
+    <svg viewBox="-211 -211 422 222" aria-hidden="true">{% for d in year_link.seats %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="10.5"{% if d.color %} style="fill: {{ d.color }}"{% endif %}/>{% endfor %}</svg>
+    {%- endif %}
+    <span class="hero-year-text"><span class="hero-year-title">{{ year_link.year }}. gads Latvijas politikā</span><span class="hero-year-desc">Trīs valdības, vēlēšanas un jauna Saeima.</span></span>
+  </a>
+  {%- endif %}
+
   {#- Josla „Jaunākais" (spec 2026-09-20-landing-jaunakais-design.md): jaunākais
      pārskats + jaunākā analīze/sintēze — pirmais mainīgais elements lapā.
      Datums kartītē ir patiesība (no rīta te stāv vakardienas pārskats). #}

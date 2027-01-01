@@ -27,7 +27,7 @@ Tas pats paterns bez koda izmaiņas: LBAS, LTRK, LPS, LBA u.c.
 
 **Izņēmumi (apzināti first_party):** politiskie komentētāji/stratēģi ar `relationship_type='neutral'` — Liepnieks (#61), Rajevskis (#63) — viņu konsekvences vēsture ir daļa no caurspīdības stāsta; un žurnālisti-kandidāti kā Seržants (#192, `tracked`). Jauns šāds izņēmums = operatora lēmums, ne noklusējums.
 
-**Piemērots retroaktīvi 2026-08-21:** Lapsa, Madžiņš, Ozols, Kasems, Kļaviņš, Tetarenko-Supe pārcelti uz relay (rollback: `data/rollback_journalist_feed_type_2026-08-21.sql`); Iļjinska jau bija relay no seedēšanas. Vēsturiskie claimi paliek neaiztikti.
+**Piemērots retroaktīvi 2026-08-21:** Lapsa, Madžiņš, Ozols, Kasems, Kļaviņš, Tetarenko-Supe pārcelti uz relay (rollback: `data/rollback/2026-08/rollback_journalist_feed_type_2026-08-21.sql`); Iļjinska jau bija relay no seedēšanas. Vēsturiskie claimi paliek neaiztikti.
 
 ## Partijas piederība — kopējo sarakstu lamatas
 
@@ -42,7 +42,7 @@ Ziņās bieži parādās apvienots saraksts (piem. "LPV/Kopā Latvijai") — tā
 
 Arigo Toro (pid 234) ir bijušais Aldis Gobzems — oficiāla vārda maiņa, ne divas personas. `name_forms` tāpēc pamatoti nes ABAS paradigmas (`Aldis Gobzems`, `Gobzems`, `Gobzema`, `Gobzemu`, `Gobzemam` + `Arigo Toro`, `Toro`), un tās NAV izņemamas: 2022–2025 dokumenti viņu sauc tikai vecajā vārdā. Divas sekas, ko zināt pirms līdzīga seedēšanas gadījuma:
 
-1. **Vecais uzvārds partijas nosaukumā («Gobzema saraksts») linko personu bez neviena pieminējuma.** 2026-09-05 mērījums: 45 no 97 slota dokiem saturēja TIKAI saraksta nosaukumu (reitingu tabulas). Risinājums — `negative_patterns` += `"Gobzema sarakst"`; cena — veto ir visa teksta līmenī (`src/matcher.py`), tāpēc arī doks, kur Toro pats runā UN ir nosaukts saraksts, atkrīt (6 no 97). Rollback `data/rollback_toro_negative_pattern_2026-09-05.sql`.
+1. **Vecais uzvārds partijas nosaukumā («Gobzema saraksts») linko personu bez neviena pieminējuma.** 2026-09-05 mērījums: 45 no 97 slota dokiem saturēja TIKAI saraksta nosaukumu (reitingu tabulas). Risinājums — `negative_patterns` += `"Gobzema sarakst"`; cena — veto ir visa teksta līmenī (`src/matcher.py`), tāpēc arī doks, kur Toro pats runā UN ir nosaukts saraksts, atkrīt (6 no 97). Rollback `data/rollback/2026-09/rollback_toro_negative_pattern_2026-09-05.sql`.
 2. **Priekšvārda veto strādā pret veco pilno vārdu:** `match_politician("Aldis Gobzems paziņoja")` → `None`, jo `Aldis` ≠ pirmais vārds `Arigo`. Vēsturiskā korpusa recall zudums, nav labots. Ja seedē vēl kādu pārdēvētu personu, pārbaudi šo ar `match_politician` PIRMS ražas mērīšanas.
 
 ## Vārdabrāļi, kurus NESĒJ — Daģis (id=81) ↔ Jelgavas mērs
@@ -58,7 +58,7 @@ Tie ir divi cilvēki: id=81 ir JV deputāts ar 6 473 `faction='JV'` balsojumiem 
 ## `negative_patterns` — doka līmeņa veto; vispirms dry-run (2026-11-22)
 
 - Paterns noraida politiķi VISAM dokam, ja apakšvirkne ir jebkur tekstā — arī dokā, kurā īstais politiķis ir minēts blakus vārdabrālim. Tāpēc paternu ņem no pierādīta vārdabrāļa teksta (vārds + uzvārds vai iniciālis + uzvārds), ne vispārīgu («Lietuvas Valsts kontrol» vetotu LV stenogrammu 141308, «Seim» — 3 LV dokus).
-- Pirms rakstīšanas — dry-run pār visiem politiķa saistītajiem dokiem: cik vārdabrāļu atmet, cik īstu saišu zaudē (`scripts/dry_run_negative_patterns.py --pid N --neg "a|b" [--grep X]`; 2026-11-22 skaitļi — `scripts/fix_negative_patterns_lapins_vk_2026-11-22.py` galvenē). Īstu saišu zudums > 0 → paternu neliek.
+- Pirms rakstīšanas — dry-run pār visiem politiķa saistītajiem dokiem: cik vārdabrāļu atmet, cik īstu saišu zaudē (`scripts/dry_run_negative_patterns.py --pid N --neg "a|b" [--grep X]`; 2026-11-22 skaitļi — `scripts/oneoff-db/fix_negative_patterns_lapins_vk_2026-11-22.py` galvenē). Īstu saišu zudums > 0 → paternu neliek.
 - Pilnā vārda locījumi `name_forms` (piem., «Ģirtam Lapiņam») NEder kā aizvietotājs kailajam uzvārdam: forma bez nominatīva vārda («Ģirts») iekrīt svešā vārda veto (`src/matcher.py` B2), ja priekšā ir cits vārds — dry-run zaudēja 16 saites, t. sk. īstas.
 
 ## Amatu terminoloģija `role` laukā

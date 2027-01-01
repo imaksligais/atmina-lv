@@ -1,4 +1,4 @@
-"""Saeimas stenogrammas pa runātājiem (plāns docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md).
+"""Saeimas stenogrammas pa runātājiem (plāns docs/plans/archive/2026-11-30-stenogrammas-pa-runatajiem.md).
 
 Divi ieejas punkti, divi testi:
 * `scripts/plan_transcripts.py` (`--show`/`--report --json`) — runu robežas un

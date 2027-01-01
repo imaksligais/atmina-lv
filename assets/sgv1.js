@@ -111,8 +111,8 @@
 
     let index = null;        // {p, t, g, c} + precomputed folded haystacks
     let indexPromise = null;
-    let failed = false;
 
+    // Neizdevusies ielāde neko neaizslēdz: nākamais fokuss vai burts mēģina vēlreiz.
     function loadIndex() {
       if (indexPromise) return indexPromise;
       indexPromise = fetch(formEl.dataset.sgIndex, { cache: "default" })
@@ -126,10 +126,10 @@
             gf: d.g.map(row => sgFold(row[G_NAME] + " " + row[G_SHORT])),
             cf: c.map(row => sgFold(row[C_LABEL] + " " + row[C_POL] + " " + row[C_TOPIC])),
           };
-          update();
+          if (document.activeElement === inputEl) update();
         })
         .catch(e => {
-          failed = true;
+          indexPromise = null;
           console.error("sgv1: index fetch failed —", e);
         });
       return indexPromise;
@@ -213,7 +213,6 @@
     }
 
     function update() {
-      if (failed) return;
       const raw = inputEl.value.trim();
       if (!raw) { close(); return; }
       if (!index) { loadIndex(); return; }

@@ -82,6 +82,7 @@ def _party_page(tmp_path, *, program=True, tensions=True, knab=False, name="jv")
         "party": {"id": 1, "name": "Jaunā Vienotība", "short_name": name.upper(),
                   "color": "#2a6", "coalition_status": "coalition"},
         "members": members,
+        "member_groups": [{"label": "Politiķi", "members": members}],
         "claims": [{"slug": "anna-kalna", "politician_name": "Anna Kalna",
                     "topic": "Ekonomika", "stated_at": "2026-10-01", "stance": "Pozīcija.",
                     "source_url": "https://example.lv/a"}],
@@ -89,14 +90,15 @@ def _party_page(tmp_path, *, program=True, tensions=True, knab=False, name="jv")
         "program_by_topic": ([{"topic": "Ekonomika", "promises": [
             {"stance": "Solījums.", "source_url": "https://example.lv/p"}]}] if program else []),
         "program_count": 1 if program else 0,
-        "votes": [{"date": f"2026-10-0{i}", "summary": LONG_SUMMARY,
-                   "par": 12, "pret": 0, "atturas": 1} for i in range(1, 4)],
-        "tensions": ([{"badge": "badge-red", "type_label": "Kritika", "lv_date": "2026-10-01",
+        "votes": [{"id": i, "date": f"2026-10-0{i}", "title": LONG_SUMMARY, "decision": "1. lasījums · Pieņemts",
+                   "cells": [12, 0, 1, 0], "top": 12} for i in range(1, 4)],
+        "votes_total": 3, "tensions_total": 1 if tensions else 0, "program_source": None,
+        "tensions": ([{"badge": "badge-red", "type_label": "Kritika", "day": "2026-10-01",
                        "source_name": "Anna Kalna", "target_name": "Bruno Liepa",
                        "topic": "Ekonomika", "description": "Apraksts.",
                        "source_url": "https://example.lv/t", "target_url": None}]
                      if tensions else []),
-        "knab_summary": ({"total_donations": 123456, "donor_count": 7, "alert_count": 0}
+        "knab_summary": ({"total": 123456, "payers": 7, "since": "2014", "year": 2026, "year_net": 5, "members": (), "data_date": "2026-12-25"}
                          if knab else None),
     }
     page = out / "partijas" / f"{name}.html"

@@ -44,12 +44,15 @@ from src.render._common import (
     current_term_vote_counts,
     derive_profile_kind,
     faction_alignment_data,
+    tension_days,
     vote_alignment_data,
 )
 from src.render._common import _photo_data_uri, og_render, tweet_context_links
 from src.saeima.convocation import SAEIMA_CONVOCATION
 from src.scope import NOT_ATTENDANCE_SQL
 from src.render.bills import _stage_label, card_status
+from src.saeima.bills import CONTINUED_AS_SQL
+from src.saeima.convocation import unfinished_in_saeima
 from src.render.bio import load_bios, load_ep_declaration_urls, load_mandate_notes
 from src.render.vad import (
     VadDeclarationView,
@@ -281,7 +284,7 @@ VOTE_DISPLAY_CAP = 100
 # Saeimas balsojumu vietām, lai skaitļi sakrīt ar sarakstu.
 _NOT_ATTENDANCE_SQL = NOT_ATTENDANCE_SQL
 
-# Saeimas aktivitātes bloki Saeimā cilnē (docs/plans/2026-10-06-saeimas-aktivitate.md):
+# Saeimas aktivitātes bloki Saeimā cilnē (docs/plans/archive/2026-10-06-saeimas-aktivitate.md):
 # pēdējo uzstāšanos / jautājumu saraksta garums.
 SAEIMA_ACTIVITY_CAP = 10
 
@@ -682,11 +685,9 @@ def _fetch_politician_detail(
     # uz ko saites.html ved). ``day`` = kad tas TEIKTS: avota publicēšanas diena;
     # bez tās — ieraksta LV diena (created_at ir UTC, T17). 247 no 915 rindām
     # ierakstītas vēlāk, nekā teiktas (prod 2026-12-24).
+    said = tension_days(db)
     tension_rows = db.execute("""
-        SELECT pt.*, COALESCE(
-                   (SELECT NULLIF(MIN(SUBSTR(d.published_at, 1, 10)), '') FROM documents d
-                    WHERE d.source_url = pt.source_url),
-                   DATE(pt.created_at, 'localtime')) AS day,
+        SELECT pt.*,
                s.name AS source_name, s.party AS source_party, s.relationship_type AS source_rel,
                t.name AS target_name, t.party AS target_party, t.relationship_type AS target_rel
         FROM political_tensions pt
@@ -695,9 +696,9 @@ def _fetch_politician_detail(
         WHERE (pt.source_pid = ? OR pt.target_pid = ?)
           AND s.relationship_type NOT IN ('inactive', 'commentator')
           AND t.relationship_type NOT IN ('inactive', 'commentator')
-        ORDER BY day DESC, pt.id DESC
     """, (pid, pid)).fetchall()
-    tensions = [dict(r) for r in tension_rows]
+    tensions = sorted((dict(r, day=said[r["id"]]) for r in tension_rows),
+                      key=lambda t: (t["day"], t["id"]), reverse=True)
 
     # Recent news mentioning this politician (subject first, then mentioned).
     # GROUP BY d.id: junction PK ir (document_id, politician_id, role), tāpēc
@@ -831,10 +832,10 @@ def _fetch_politician_detail(
     # Guard against test DBs that haven't run init_saeima_bills().
     bills_involved = []
     try:
-        for r in db.execute("""
+        for r in db.execute(f"""
             SELECT DISTINCT b.id, b.document_nr, b.bill_type, b.title, b.summary, b.topic,
                    b.current_stage, b.current_status, b.last_updated_at, b.first_seen_at,
-                   b.institutional_submitter,
+                   b.institutional_submitter, {CONTINUED_AS_SQL},
                    (SELECT COUNT(*) FROM saeima_bill_politicians WHERE bill_id=b.id AND role='submitter') AS submitter_count,
                    (SELECT COUNT(*) FROM saeima_bill_stages WHERE bill_id=b.id) AS stage_count,
                    (SELECT COUNT(*) FROM saeima_votes WHERE bill_id=b.id) AS vote_count
@@ -847,10 +848,14 @@ def _fetch_politician_detail(
                 **dict(r),
                 "slug": _bill_slug(r["document_nr"]),
                 "stage_label": _stage_label(r["current_stage"]),
-                "card_status": card_status(r["bill_type"], r["current_stage"], r["current_status"]),
+                "card_status": card_status(r["bill_type"], r["current_stage"], r["current_status"], r["continued_as"]),
+                "old_saeima": unfinished_in_saeima(r["bill_type"], r["current_status"]),
             })
-    except sqlite3.OperationalError:
-        # saeima_bills tables not present (legacy test DB) — silently return empty
+    except sqlite3.OperationalError as e:
+        # saeima_bills tables not present (legacy test DB) — silently return empty.
+        # Trūkstoša kolonna ir kļūda: citādi likumprojekti no profila pazustu klusi.
+        if "no such table" not in str(e):
+            raise
         bills_involved = []
 
     saeima_activity = _fetch_saeima_activity(db, pid)

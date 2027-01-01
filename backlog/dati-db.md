@@ -1,6 +1,6 @@
 # BACKLOG tēmas fails
 
-_Sadalīts no `BACKLOG.md` 2026-08-19 — saturs nemainīts. Statusa tagi, uzturēšanas kontrakts un ienākšanas noteikumi: [`../BACKLOG.md`](../BACKLOG.md) preambula. „§ Ne-darīt" un „§ Atliktais pēc 2026-09-06 verdiktiem" (agrāk „§ Operatora verdikti") paliek galvenajā failā._
+_Statusa tagi un uzturēšana: [`BACKLOG.md`](../BACKLOG.md). Noraidītais šajā tēmā: [`ne-darit.md`](ne-darit.md#datubāze-un-vektori)._
 
 ## Dati / DB
 
@@ -25,11 +25,11 @@ Operators 2026-11-09: pagaidām NĒ. *Trigeris:* lasītāju signāls vai tēma �
 
 ### [OPERATOR] Zalāna (pid 186) 3 radiosakaru deklarācijas (decl 2224–2226) — vajag avotu par viņa darba vēsturi
 
-16 vārdabrāļa deklarācijas dzēstas 2026-10-01 (`data/{purge,rollback}_vad_zalans_2026-10-01.sql`). Atlikušās trīs ir ar citu ģimeni nekā pirmajai grupai, un vai tas ir kandidāts, bez ārēja avota nav pierādāms. *Īpašnieks:* operators.
+16 vārdabrāļa deklarācijas dzēstas 2026-10-01 (`data/rollback/2026-10/{purge,rollback}_vad_zalans_2026-10-01.sql`). Atlikušās trīs ir ar citu ģimeni nekā pirmajai grupai, un vai tas ir kandidāts, bez ārēja avota nav pierādāms. *Īpašnieks:* operators.
 
 ### [OPEN] Implicītie stāvokļu automāti — ~38 dzīves cikli bez noteiktām pārejām, 10 ar reālu risku (2026-11-02)
 
 Pilns saraksts ar `file:line`: [`docs/audits/2026-11-02-implicitie-stavoklu-automati.md`](../docs/audits/2026-11-02-implicitie-stavoklu-automati.md). A1 izpildīts, A2 daļēji (CHANGELOG 2026-11-03).
-- **Atvērts:** hero attēla maiņa pēc apstiprināšanas; rutīnas 11. solis pārbauda tikai dienas pārskata atslēgu, ne nedēļas un `analizes/<slug>`; tad pārējie punkti pēc riska (A3…). Izslēgts avots (3 neveiksmes → `sources.active=0`) ir redzams ielādē, bet ieslēdz ar roku.
+- **Atvērts:** pārējie punkti pēc riska (A3…). Izslēgts avots (3 neveiksmes → `sources.active=0`) ir redzams ielādē, bet ieslēdz ar roku.
 
 *Īpašnieks:* koda darbs.

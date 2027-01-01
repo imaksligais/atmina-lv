@@ -519,6 +519,7 @@ def test_published_board_has_finding_card_and_listing_cover(tmp_path):
     from src.render._common.assets import _render_page
     from src.render._orchestrator import _make_env
     from src.render.analyses import _load_analyses
+    from src.render.dashboard import _list_item
     from src.render.tafeles import render_tafeles
     atmina = tmp_path / "atmina"
     env = _make_env()
@@ -532,10 +533,11 @@ def test_published_board_has_finding_card_and_listing_cover(tmp_path):
     assert (atmina / "assets" / "og" / "atradumi" / "saites-visvanati-2026.png").exists()
     atradumi = [a for a in _load_analyses(articles_dir=ROOT / "content" / "analizes") if a["kind"] == "atradums"]
     _render_page(env, "analizes.html.j2", atmina / "analizes.html", {
-        "analyses": [], "atradumi": atradumi, "syntheses": [], "posts": [], "trends_data": {},
+        "analyses": [], "atradumi": atradumi,
+        "atradumi_groups": [{"name": "", "items": [_list_item(a, "analizes") for a in atradumi]}], "syntheses": [], "posts": [], "trends_data": {},
         "context_notes": [], "metrics": {"daily": 0, "weekly": 0, "tematic": 0, "sintezes": 0}})
     listing = (atmina / "analizes.html").read_text(encoding="utf-8")
-    assert 'href="analizes/saites-visvanati-2026.html" class="analysis-feat has-image"' in listing
+    assert 'href="analizes/saites-visvanati-2026.html" class="al-row">' in listing  # bez «no-img» = ar vāku
 
 
 def test_published_board_shows_wrapper_notes_and_article_count(tmp_path, monkeypatch):

@@ -1,7 +1,7 @@
 ---
 party: JKP
 members: 2
-claims: 130
+claims: 150
 program_promises: 23
 contradictions: 0
 votes_par: 0
@@ -14,8 +14,8 @@ top_topics:
 - Valsts kapitālsabiedrības
 - Valsts pārvalde
 - Korupcija un KNAB
+- Ārpolitika
 - Koalīcija un partijas
-- Pašvaldības
 ---
 
 <!-- SYNC-AUTO -->

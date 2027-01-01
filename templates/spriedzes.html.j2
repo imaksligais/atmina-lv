@@ -1,65 +1,82 @@
 {% extends "base.html.j2" %}
 {% set active_page = "spriedzes" %}
 {% set assets_prefix = "" %}
-{% from "_macros.html.j2" import pagehead, metric, multi_select, ms_option %}
+{% from "_macros.html.j2" import multi_select, ms_option %}
 
 {% block title %}Spriedzes{% endblock %}
-{% block description %}Kurš kuram uzbrūk, kurš kuru atbalsta un kur nostājas saduras: politiķu publiskie izteikumi par citiem politiķiem.{% endblock %}
+{% block description %}Kurš kuram uzbrūk, kurš kuru atbalsta un kur nostājas atšķiras: politiķu publiskie izteikumi par citiem politiķiem.{% endblock %}
+
+{% macro party(name, short) %}{% if name %} <small title="{{ name }}">{{ short }}</small>{% endif %}{% endmacro %}
 
 {% block content %}
-<section class="pagehead-section">
-{% set spv_lead %}
-      <p class="pagehead-lead">Kurš kuram uzbrūk, kurš kuru atbalsta un kur nostājas saduras: politiķu publiskie izteikumi par citiem politiķiem.</p>{% endset %}
-  {% call pagehead("Politisko spriedžu reģistrs", "Spriedzes", lead=spv_lead) %}
-      {{ metric("Kopā", tensions|length) }}
+<section class="lkv1 spv">
+<h1>Spriedzes</h1>
+<p class="lkv1-intro">Kurš kuram uzbrūk, kurš kuru atbalsta un kur nostājas atšķiras. Tabulā saskaitīti ieraksti par uzbrukumiem un domstarpībām, bez atbalsta: rindā ir runātāja partija, kolonnā otra puse. Skaitlis atver šos ierakstus.</p>
+
+<div class="tbl-wrap spv-wrap" role="region" aria-label="Partiju tabula" tabindex="0">
+<table class="spv-matrix">
+  <caption class="sr-only">Uzbrukumu un domstarpību ieraksti: rindā runātāja partija, kolonnā otra puse</caption>
+  <thead><tr><td></td>{% for c in cols %}<th scope="col"><abbr title="{{ c.name }}">{{ c.short }}</abbr></th>{% endfor %}<th scope="col" class="spv-sum">Kopā</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><th scope="row"><span class="spv-full">{{ r.name }}</span><abbr class="spv-short" title="{{ r.name }}">{{ r.short }}</abbr></th>
+    {%- for c in r.cells %}<td>{% if c.n %}<button type="button" class="l{{ c.level }}" data-cell="{{ r.short }}>{{ c.short }}" aria-pressed="false" aria-label="{{ r.name }} → {{ c.name }}: {{ c.n|lv_number }}">{{ c.n|lv_number }}</button>{% else %}<span aria-hidden="true">·</span><span class="sr-only">0</span>{% endif %}</td>{% endfor -%}
+    <td class="spv-sum">{{ r.sum|lv_number }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row"><span class="spv-full">Kopā par šo partiju</span><span class="spv-short">Kopā</span></th>{% for c in cols %}<td class="spv-sum">{{ c.sum|lv_number }}</td>{% endfor %}<td class="spv-sum">{{ counted|lv_number }}</td></tr></tfoot>
+</table>
+</div>
+<p class="lkv1-note">Nav: partija nav norādīta, piemēram, žurnālistiem un iestādēm.{% if small %} Citas: {{ small|join(", ") }}.{% endif %}</p>
+
+<div class="filter-bar likumi-filters lpv1-filters spv-filters" id="spv-filters">
+  {% call multi_select("type-select", "Visi veidi", "Meklēt veidu", compact=true) %}
+      {% for tt in tension_types %}
+      {{ ms_option(tt, type_labels.get(tt, tt)) }}
+      {% endfor %}
   {%- endcall %}
-
-  <div class="filter-bar">
-    {% call multi_select("type-select", "Visi tipi", "Meklēt tipus") %}
-        {% for tt in tension_types %}
-        {{ ms_option(tt, type_labels.get(tt, tt)) }}
-        {% endfor %}
-    {%- endcall %}
-
-    {% call multi_select("party-select", "Visas partijas", "Meklēt partijas") %}
-        {% for party in parties %}
-        {{ ms_option(party) }}
-        {% endfor %}
-    {%- endcall %}
-
-    {% call multi_select("person-select", "Visas personas", "Meklēt personas") %}
-        {% for person in persons %}
-        {{ ms_option(person) }}
-        {% endfor %}
-    {%- endcall %}
+  {% call multi_select("party-select", "Visas partijas", "Meklēt partijas", compact=true) %}
+      {% for p in parties %}
+      {{ ms_option(p) }}
+      {% endfor %}
+  {%- endcall %}
+  {% call multi_select("person-select", "Visas personas", "Meklēt personas", compact=true) %}
+      {% for person in persons %}
+      {{ ms_option(person) }}
+      {% endfor %}
+  {%- endcall %}
+  <div class="lpv1-result">
+    <b id="spv-cell" hidden></b>
+    <button type="button" id="spv-clear" class="lpv1-link" hidden>Rādīt visus</button>
+    <p class="lkv1-count" id="tensions-count" role="status">{{ tensions|length|lv_number }} {{ tensions|length|lv_plural("ieraksts", "ieraksti") }}</p>
   </div>
+</div>
 
-  {# Sākuma teksts bez JS (visi redzami) — tas pats formāts kā sgv1.js atminaShowCount. #}
-  {%- set n_all = "{:,}".format(tensions|length)|replace(",", " ") %}
-  <p class="muted" id="tensions-count" role="status" aria-live="polite">Rāda {{ n_all }} no {{ n_all }} spriedzēm.</p>
-  <div class="grid-2" id="tensions-grid">
-    {% for t in tensions %}
-    <article class="card spv-card" data-type="{{ t.tension_type }}" data-source-party="{{ t.source_party or '' }}" data-target-party="{{ t.target_party or '' }}" data-source-person="{{ t.source_name }}" data-target-person="{{ t.target_name }}">
-      <div class="spv-head">
-        <p class="spv-pair">
-          <span class="spv-person"><a href="politiki/{{ t.source_slug }}.html" class="spv-name">{{ t.source_name }}</a>{% if t.source_party_chip %} <span class="pp-party-chip"{% if t.source_party_chip.color %} style="--party-color: {{ t.source_party_chip.color }}"{% endif %} title="{{ t.source_party_chip.name }}">{{ t.source_party_chip.short }}</span>{% endif %}</span>
-          <span class="spv-person"><span class="spv-arrow" aria-hidden="true">→</span><a href="politiki/{{ t.target_slug }}.html" class="spv-name">{{ t.target_name }}</a>{% if t.target_party_chip %} <span class="pp-party-chip"{% if t.target_party_chip.color %} style="--party-color: {{ t.target_party_chip.color }}"{% endif %} title="{{ t.target_party_chip.name }}">{{ t.target_party_chip.short }}</span>{% endif %}</span>
-        </p>
-        <span class="badge {{ t.badge }}">{{ t.type_label }}</span>
-      </div>
-      <p class="spv-desc">{{ t.description }}</p>
-      <div class="spv-foot">
-        {% if t.topic %}<span class="spv-topic">{{ t.topic }}</span>{% endif %}
-        <span class="spv-meta">
-          {%- if t.source_url %}<a href="{{ t.source_url | safe_url }}" target="_blank" rel="noopener">{{ t.source_domain or 'Avots' }} ↗</a> · {% endif -%}
-          {%- if t.target_url and t.target_url != t.source_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener">Otrs avots ↗</a> · {% endif -%}
-          <time datetime="{{ t.date }}">{{ t.date|lv_date }}</time>
-        </span>
-      </div>
+<div id="tensions-list">
+{% for m in months %}
+<details class="lpv1-month"{% if loop.first %} open{% endif %}>
+  <summary><h2>{{ m.label }}</h2> <span class="lpv1-month-n">{{ m.n|lv_number }}</span></summary>
+  {% for day, items in m.days %}
+  <section class="spv-day">
+    <h3><time datetime="{{ day }}">{{ day|lv_date }}</time></h3>
+    <div>
+    {% for t in items %}
+    <article class="spv-row" data-id="{{ t.id }}" data-type="{{ t.tension_type }}"{% if t.cell %} data-cell="{{ t.cell }}"{% endif %} data-source-party="{{ t.source_party or no_party }}" data-target-party="{{ t.target_party or no_party }}" data-source-person="{{ t.source_name }}" data-target-person="{{ t.target_name }}">
+      <p class="spv-pair"><span><a href="politiki/{{ t.source_slug }}.html">{{ t.source_name }}</a>{{ party(t.source_party, t.source_short) }}</span> <span><span aria-hidden="true">→</span><span class="sr-only">otra puse:</span> <a href="politiki/{{ t.target_slug }}.html">{{ t.target_name }}</a>{{ party(t.target_party, t.target_short) }}</span></p>
+      <p class="spv-text">{{ t.description }}</p>
+      <p class="spv-meta"><span class="spv-type{% if t.tension_type == 'uzbrukums' %} is-bad{% elif t.tension_type == 'atbalsts' %} is-good{% endif %}">{{ t.type_label }}</span>
+        {%- if t.source_url %} <a href="{{ t.source_url|safe_url }}" target="_blank" rel="noopener">{{ t.source_domain or "Avots" }} ↗</a>{% endif %}
+        {%- if t.target_url and t.target_url != t.source_url %} <a href="{{ t.target_url|safe_url }}" target="_blank" rel="noopener">Otrs avots ↗</a>{% endif %}
+        {%- if t.topic %} <span class="spv-topic">{{ t.topic }}</span>{% endif %}</p>
     </article>
     {% endfor %}
-  </div>
-  <p class="empty-state" id="tensions-empty" hidden>Nekas neatbilst izvēlētajiem filtriem.</p>
+    </div>
+  </section>
+  {% endfor %}
+</details>
+{% endfor %}
+</div>
+<p class="lkv1-empty" id="tensions-empty" hidden>Šādu ierakstu nav.</p>
 </section>
 {% endblock %}
 

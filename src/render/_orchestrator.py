@@ -85,7 +85,7 @@ from src.render.dashboard import (
 )
 from src.render.rankings import fetch_rankings
 from src.render.topics import _fetch_topics, render_topics
-from src.render.laws import laws_index_count, render_laws
+from src.render.laws import render_laws
 from src.render.links import render_links
 from src.render.news import render_news
 from src.render.mediji import render_mediji
@@ -99,7 +99,7 @@ from src.render.statistika import render_statistika
 from src.render.finanses import render_finanses
 from src.render.syntheses import _load_syntheses, _map_syntheses_to_politicians, render_syntheses
 from src.render.tensions import _fetch_tensions, render_tensions
-from src.render.gads import GADS_PUBLISHED, render_gads
+from src.render.gads import GADS_PUBLISHED, render_gads, year_link
 from src.render.valdiba import VALDIBA_PUBLISHED, render_valdiba
 from src.render.tafeles import nonbreaking_numbers, render_tafeles
 from src.render.votes import _fetch_votes, render_votes
@@ -553,6 +553,7 @@ def _generate_public_site(
             stats, contradictions, votes, blog_posts,
             syntheses, analyses, trends_data, context_notes,
             days_until, rankings, tensions=tensions,
+            year_link=year_link(db, today_lv()) if GADS_PUBLISHED or include_drafts else None,
         )
 
     # 2. Pretrunas — index, per-detail pages, and OG card PNGs.
@@ -587,7 +588,7 @@ def _generate_public_site(
         render_laws(env, db, atmina_dir)
     if _want("bills"):
         bill_count = render_bills(env, db, atmina_dir)
-        render_bills_index(env, bills, laws_index_count(), atmina_dir)
+        render_bills_index(env, bills, atmina_dir)
         logger.info("Generated %d bill pages + likumprojekti.html", bill_count)
     if _want("balsojumi"):
         render_votes(env, db, atmina_dir, votes)
@@ -614,7 +615,7 @@ def _generate_public_site(
 
     # Saeima — 15. Saeimas pusloks (sastāvs no CVK faila; krīt pie nepilna).
     if _want("saeima"):
-        render_saeima(env, db, atmina_dir)
+        render_saeima(env, db, atmina_dir, bills=bills)
 
     # Ziņas
     if _want("zinas"):

@@ -1,10 +1,10 @@
 ---
 topic: Kultūra
-positions: 175
+positions: 180
 votes: 10300
 politicians: 60
 contradictions: 1
-last_activity: '2026-12-21 00:00:00'
+last_activity: '2026-12-30 00:00:00'
 top_politicians:
 - '[[persons/nauris-puntulis|Nauris Puntulis]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'

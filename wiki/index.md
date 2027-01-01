@@ -1,25 +1,25 @@
 # atmina — Indekss
 
-_Atjaunots: 2026-12-26 20:41:39_
+_Atjaunots: 2027-01-01 02:21:26_
 
 ## Stāvoklis
 
-- **239** politiķi, **15430** pozīcijas + **715348** deputātu balsis Saeimas balsojumos, **45** pretrunas, **178138** dokumenti
+- **239** politiķi, **15744** pozīcijas + **715348** deputātu balsis Saeimas balsojumos, **46** pretrunas, **181531** dokumenti
 - Saucējs: «politiķi» = tikai `relationship_type='tracked'` ieraksti; mediju, žurnālistu un iestāžu sloti nav ieskaitīti
-- **35** tēmas, **33** likumi
-- Pēdējais ingest: 2026-12-26 20:19
+- **35** tēmas, **46** likumi
+- Pēdējais ingest: 2027-01-01 01:39
 - Media pārklājums: mediāns 17 claims/politiķi, 18/239 bez neviena media claim
 - Nepārskatīts backlog: 3 ziņu raksti
-- Pārskatīti bez claims: 5871 (ceremoniāli/dublikāti — re-extraction var atgūt daļu)
-- Pēdējo 7 dienu media claims: Matīss Žuravļevs (32), Andris Kulbergs (25), Reinis Pozņaks (20), Maija Krastiņa (18), Ēriks Stendzenieks (17)
+- Pārskatīti bez claims: 5935 (ceremoniāli/dublikāti — re-extraction var atgūt daļu)
+- Pēdējo 7 dienu media claims: Maija Krastiņa (26), Filips Rajevskis (25), Ansis Pūpols (24), Matīss Žuravļevs (22), Mārtiņš Štāls (20)
 
 ## Struktūra
 
-- [[persons/personas|Politiķi]] — 269 profili, 15379 pozīcijas (tikai aktīvie)
+- [[persons/personas|Politiķi]] — 269 profili, 15693 pozīcijas (tikai aktīvie)
 - [[parties/partijas|Partijas]] — 18 partijas
 - [[topics/temas|Tēmas]] — 35 tēmas
 - [[mediji|Mediji]] — 11 mediju caurskatāmības profili (publiskā vietne `mediji.html`)
-- [[laws/likumi|Likumi]] — 33 likumi
+- [[laws/likumi|Likumi]] — 46 likumi
 - `synthesis/` — 11 starppartiju analīzes
 - [[operations/operacijas|Operācijas]] — rutīnas, rokasgrāmatas, aģentu apraksti
 - [[operations/atmina-ops|atmina ops]] — lokāls operatora dashboard (`.venv/Scripts/python.exe serve.py`)

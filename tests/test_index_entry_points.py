@@ -122,6 +122,24 @@ def test_most_contradictions_card_carries_the_disclaimer():
     assert DISCLAIMER in card, "atruna nav “Visvairāk pretrunu” kartītē"
 
 
+def test_year_link_waits_for_publication_and_expires(render_fixture_db, tmp_path, monkeypatch):
+    """Kļūme: sākumlapa ved uz gada lapu, kuras kokā vēl nav (404), vai saite paliek pēc janvāra vidus."""
+    from freezegun import freeze_time
+
+    import src.render._orchestrator as orch
+
+    for name in ("_download_chart_js", "_download_annotation_plugin", "_download_d3"):
+        monkeypatch.setattr(orch, name, lambda dest, *a, **k: Path(dest).write_text("", encoding="utf-8"))
+    shown = {}
+    for published, day in ((False, "2026-12-31"), (True, "2026-12-31"), (True, "2027-01-15"), (True, "2027-01-16")):
+        monkeypatch.setattr(orch, "GADS_PUBLISHED", published)
+        with freeze_time(f"{day} 09:00:00"):
+            orch.generate_public_site(db_path=render_fixture_db, output_dir=str(tmp_path), only={"dashboard"})
+        html = (tmp_path / "atmina" / "index.html").read_text(encoding="utf-8")
+        shown[published, day] = 'class="hero-year" href="2026.html"' in html
+    assert list(shown.values()) == [False, True, True, False], shown
+
+
 def test_laime_link_shows_only_in_its_date_window(render_fixture_db, tmp_path, monkeypatch):
     """Svētku saite uz laime.html (operators 2026-12-23) ir līdz 6. janvārim
     ieskaitot. Kļūme: tā paliek sākumlapā pēc svētkiem vai pazūd par agru."""

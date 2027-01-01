@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/mezsaimnieciba|Mežsaimniecība]] (29%), [[topics/vide|Vide]] (12%), [[topics/klimats|Klimats]] (7%)
-- **30d:** 6 claims, 0.7× bāzes līnija
+- **30d:** 6 claims, 0.8× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 uzbrukums), [[persons/uldis-augulis|Uldis Augulis]] (1 spriedze), [[persons/rudolfs-bremanis|Rūdolfs Brēmanis]] (1 spriedze)
 <!-- /SYNC-AUTO -->

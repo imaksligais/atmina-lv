@@ -65,7 +65,7 @@ def test_plain_short_name_path_unchanged(tmp_path):
 
 def test_party_without_members_says_so_in_biedri_tab(tmp_path):
     """Biedri ir noklusētā cilne; partijai bez piesaistītiem politiķiem (lra,
-    lzp — 2/19) tā rādīja tukšu režģi bez teksta, kamēr Pozīcijas/Balsojumi
+    lzp — 2/19) tā rādīja tukšu sarakstu bez teksta, kamēr Pozīcijas/Balsojumi
     tajā pašā lapā saka «Nav …» (good-css 5. kārta, vienibas.md 5. p.)."""
     db_path = str(tmp_path / "t.db")
     init_db(db_path)

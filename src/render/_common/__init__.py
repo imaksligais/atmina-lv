@@ -133,6 +133,7 @@ from src.render._common.dates import (  # noqa: F401  re-eksportēts
     lv_after_gap,
     lv_long_gap,
     lv_gap_label,
+    tension_days,
     trailing_days_cutoff,
 )
 from src.render._common.tweet_context import tweet_context_links  # noqa: F401  re-eksportēts

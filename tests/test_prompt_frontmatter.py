@@ -2,7 +2,7 @@
 
 2026-11-01 `weekly-brief-writer.md` aprakstā nonāca `: ` («Nedēļas stāsti»: …),
 YAML to vairs nevarēja nolasīt, un aģents pazuda no sesiju saraksta bez kļūdas
-(tāpat `/audit-integrity` apraksts). Turklāt CLAUDE.md: visiem aģentiem `model: opus`.
+(tāpat `/audit-integrity` apraksts). Turklāt CLAUDE.md: visiem aģentiem `model: opus` un `effort: medium`.
 """
 import re
 from pathlib import Path
@@ -35,3 +35,4 @@ def test_frontmatter_parses_with_description(path):
     if path in AGENTS:
         assert data.get("name") == path.stem, f"{path.name}: name ≠ faila nosaukums"
         assert data.get("model") == "opus", f"{path.name}: model nav opus"
+        assert data.get("effort") == "medium", f"{path.name}: effort nav medium"

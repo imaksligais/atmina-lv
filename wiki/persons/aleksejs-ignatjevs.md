@@ -15,7 +15,3 @@ top_topics:
 - Saeimas darbs
 - airBaltic
 ---
-
-<!-- SYNC-AUTO -->
-- **30d:** 2 claims
-<!-- /SYNC-AUTO -->

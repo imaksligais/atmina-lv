@@ -89,7 +89,7 @@ def test_extract_ids_only_from_embedded_field_updates(tmp_path):
 
 
 def test_extract_ids_from_multiline_in_clause(tmp_path):
-    """Real bulk fix files (e.g. data/fix_drone_topic_boundary_2026-06-10.sql)
+    """Real bulk fix files (e.g. data/rollback/2026-06/fix_drone_topic_boundary_2026-06-10.sql)
     split the IN list across lines with a trailing AND clause — the parser must
     collect every id, not just the first on the opening line."""
     (tmp_path / "fix_b_2026-01-01.sql").write_text(

@@ -4,7 +4,7 @@ Izpilda reizi nedēļā (pārskats — pirmdienas rītā, sk. 2. sadaļu).
 
 `".venv/Scripts/python.exe" "scripts/routine_status.py"` rāda pēdējo reģistrēto izpildi un atgādina par darbiem pēc septiņām dienām. Atgādinājumi neaptur dienas rutīnu. Ja izpilde nav reģistrēta, vispirms pārbaudi pēdējo atskaiti.
 
-Pēc darba reģistrē rezultātu ar `".venv/Scripts/python.exe" "scripts/routine_status.py" --weekly DARBS --checked N --findings M`. Izmanto `deep_check` (pārbaudītie politiķi un kandidāti), `saeima_vote_audit` (pārbaudītie balsojumi un nesakritības) vai `weekly_checks` (izpildītie testi un kļūmes). Pilno integritātes auditu un kopiju nolasa no `integrity_audit` ar `scope=all` un `db_backup` žurnāla ierakstiem.
+Pēc darba reģistrē rezultātu ar `".venv/Scripts/python.exe" "scripts/routine_status.py" --weekly DARBS --checked N --findings M`. Izmanto `deep_check` (pārbaudītie politiķi un kandidāti), `saeima_vote_audit` (pārbaudītie balsojumi un nesakritības) vai `weekly_checks` (izpildītie testi un kļūmes). Pilno integritātes auditu, kopiju un `.scratch` tīrīšanu nolasa no `integrity_audit` ar `scope=all`, `db_backup` un `scratch_cleanup` žurnāla ierakstiem.
 
 ## 1. Pretrunu medības — `/deep-check`
 
@@ -49,7 +49,7 @@ Nedēļas pārskatam papildus dienas pārbaudēm: frakciju sadalījums katram ci
 
 Palaid `/saeima-ingest` (vada `@saeima-tracker` ar pilnīguma vārtiem, T8), lai ielādētu jaunas sesijas no titania.saeima.lv.
 
-Pēc tam Saeimas aktivitāte (amati, debašu runātāji, deputātu jautājumi; ~15 min, palaid fonā): `.venv/Scripts/python.exe -m scripts.ingest_saeima_activity --what all`. Exit 1 = STOP vai avota kļūme — izlasi `failure:` rindas; `unmatched:` (neizsekoti runātāji, piem. parlamentārie sekretāri) nav kļūda. Plāns un robi: `docs/plans/2026-10-06-saeimas-aktivitate.md`.
+Pēc tam Saeimas aktivitāte (amati, debašu runātāji, deputātu jautājumi; ~15 min, palaid fonā): `.venv/Scripts/python.exe -m scripts.ingest_saeima_activity --what all`. Izejas kodi un robi: [operacijas.md § Saeimas aktivitāte](operacijas.md).
 
 ## 4. Sanity audits
 
@@ -62,27 +62,11 @@ Pēc tam Saeimas aktivitāte (amati, debašu runātāji, deputātu jautājumi; ~
 
 Bez kadences NR rinda aug ~4/dienā (07-04 triāža 126→0; 12 dienās atkal 49). Reizi nedēļā:
 
-```sql
--- Filtrē pēc KOLONNAS (kopš 2026-08-03), nevis pēc teksta. `review_status` ir
--- atvasināta no `reasoning` ar trigeriem, tāpēc tā redz visu rindu neatkarīgi
--- no marķiera formas un novietojuma. Enkurotais `LIKE 'NEEDS_REVIEW%'` savulaik
--- atgrieza 20 no 119 rindām un izskatījās pēc īsas rindas.
-SELECT id, opponent_id, topic,
-       substr(reasoning, instr(reasoning, 'NEEDS_REVIEW'), 200) AS marker
-FROM claims WHERE review_status = 'needs_review' ORDER BY id;
-
--- Rindas vecums — jaunais lēmuma pamats (tukša rinda nekad nav bijusi patiesa).
--- Vecumu mēra no MARĶIERA, ne no claim: `COALESCE(review_status_at, created_at)`
--- (kopš 2026-09-07). `created_at` ir cits fakts — kad tapa PATS claim; ar to
--- katra retro-marķēšanas kārta uzreiz ražoja «pārkāpumu» par darbu, kas notika
--- iepriekšējā dienā (2026-08-22: 19 no 19 pārkāpuma rindām). Rindām, kas
--- rakstītas pirms 2026-09-07, zīmoga nav, un tās joprojām skaitās no
--- `created_at` — neviena rinda ar šo maiņu nekļūst jaunāka.
-SELECT CASE WHEN julianday('now') - julianday(COALESCE(review_status_at, created_at)) > 14 THEN '>14d'
-            WHEN julianday('now') - julianday(COALESCE(review_status_at, created_at)) > 7  THEN '8-14d'
-            ELSE '<=7d' END AS vecums, COUNT(*)
-FROM claims WHERE review_status = 'needs_review' GROUP BY 1;
+```bash
+.venv/Scripts/python.exe -X utf8 -c "from src.db import open_review_queue as q; [print(r['id'], r['age_days'], r['name'], r['topic']) for r in q()]"
 ```
+
+`age_days` ir dienas kopš marķiera LV laikā; savu SQL neraksti (`CLAUDE.md` eskalācija 2).
 
 Dienas pozīcijas izvērtē jau dienas rutīnas solis 2c; šeit paliek rindas, kas tur atstātas operatoram, un vecākas.
 
@@ -90,4 +74,19 @@ Katram: apstiprināt topiku VAI pārkartēt. **Topic maiņa:** `topic` ir idempo
 
 ## 6. Ārējā DB kopija
 
-`.venv/Scripts/python.exe scripts/backup_db.py` — šifrēta, pārbaudīta `data/atmina.db` un `data/csp.db` kopija uz cita diska (noklusējums D:). Ilgst ~1,5 min (2026-10-12: 2,9 GB → 0,56 GB). Izejas kods 3 nozīmē, ka kopija jau ir jaunāka par 7 dienām — tā nav kļūda. Apraksts un atjaunošana: [db-snapshots.md § Ārējā kopija](db-snapshots.md#ārējā-kopija-reizi-nedēļā).
+`.venv/Scripts/python.exe scripts/backup_db.py` — šifrēta, pārbaudīta `data/atmina.db` un `data/csp.db` kopija uz cita diska (noklusējums D:). Ilgst ~1,5 min (2026-10-12: 2,9 GB → 0,56 GB). Izejas kods 3 nozīmē, ka kopija jau ir jaunāka par 7 dienām — tā nav kļūda; 4 — DB kopija ir, bet daļa attēlu vai video nav nokopēta (cēlonis izdrukā). Apraksts un atjaunošana: [db-snapshots.md § Ārējā kopija](db-snapshots.md#ārējā-kopija-reizi-nedēļā).
+
+## 7. Darba mapes `.scratch` tīrīšana
+
+Pēc 6. sadaļas kopijas: `.venv/Scripts/python.exe scripts/clean_scratch.py` parāda, ko dzēstu; tas pats ar `--apply` dzēš un ieraksta žurnālā. Atļauja ir pastāvīga (operators 2026-12-31).
+
+Dzēš tikai par 7 dienām vecākus vietnes priekšskatījumus un pilnas `atmina.db` kopijas, pēc kurām jau ir ārējā kopija. Skices, ekrānuzņēmumus, avotu lapas un rutīnas `drafts` neaiztiek. `NEIZDEVĀS` parasti nozīmē, ka failu tur atvērtu kāds process; darbs tad paliek nepabeigts un atgādinājums ⚠ nepazūd.
+
+## 8. Mēneša kārtošana (mēneša pirmajā nedēļā)
+
+Katru soli commito atsevišķi; `.scratch` un arhīvs D: diskā nav gitā.
+
+1. **SQL pāri:** `.venv/Scripts/python.exe scripts/rotate_migrations.py` (plāns), tad ar `--apply`. Iepriekšējo mēnešu faili no `data/` aiziet uz `data/rollback/<mēnesis>/`, ceļi dzīvajos failos izlabojas. Pēc tam `tests/test_rotate_migrations.py`, `tests/test_saeima.py` un `/audit-integrity` 13. un 23. pārbaude: to saucēji nedrīkst sarukt.
+2. **`.scratch`:** `scripts/archive_scratch.py` (plāns), tad ar `--apply`. Vecākus par 14 dienām pārceļ uz `D:/atmina-archive/scratch-<mēnesis>/` un katru failu salīdzina; ko nosauc dzīvs fails, atstāj.
+3. **CHANGELOG:** pagājušā mēneša ierakstus nemainītus pārceļ uz `wiki/CHANGELOG-arhivs-<mēnesis>.md`, pieraksta § Arhīvs un `tests/test_changelog_anchors.py`.
+4. **Dokumenti:** izpildītos plānus uz `docs/plans/archive/`, aizstātos handoffus uz `docs/arhivs/handoffs/`.

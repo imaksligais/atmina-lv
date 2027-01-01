@@ -15,5 +15,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 4 claims, 1.3× bāzes līnija
+- **30d:** 3 claims, 0.9× bāzes līnija
 <!-- /SYNC-AUTO -->

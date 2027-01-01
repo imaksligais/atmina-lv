@@ -192,9 +192,9 @@ def test_personas_card_count(site, pid, name):
 def test_party_page_member_count(site, pid, name):
     page = next((site["html"] / "partijas").glob("*.html"))
     html = page.read_text(encoding="utf-8")
-    m = re.search(re.escape(name) + r".*?<span>(\d+) bals\.</span>", html, re.S)
+    m = re.search(re.escape(name) + r'</a>.*?data-k="balsojumi">(?:<span aria-hidden="true">)?(\d+|–)<', html, re.S)
     assert m
-    assert int(m.group(1)) == _rule_count(site["db"], pid)
+    assert int(m.group(1).replace("–", "0")) == _rule_count(site["db"], pid)
 
 
 def test_saeima_voted_flag(site, monkeypatch):

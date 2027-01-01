@@ -1,6 +1,6 @@
 """Profila bio: CVK kandidātu ziņas + amati pēc VID deklarācijām.
 
-Plāns: docs/plans/2026-09-25-personu-bio.md. Katrs tests nosauc kļūmi, ko ķer:
+Plāns: docs/plans/archive/2026-09-25-personu-bio.md. Katrs tests nosauc kļūmi, ko ķer:
 
 - parseris lasa īsto CVK lapas struktūru (abas Valaiņa lapas — fikstūras ir
   apgrieztas, dzīvesvieta/tautība/ģimene aizstātas ar SENTINEL vērtībām);

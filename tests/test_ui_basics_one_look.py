@@ -258,9 +258,9 @@ def _personas_filters(page):
 
 # (nosaukums, ceļš, gaidāmais selektors, darbība pirms mērīšanas, gaidāmās saimes)
 PAGES = [
-    ("likumi", "likumi.html", ".likumi-has-bills", None, {"chip", "field", "compact"}),
-    ("likumprojekti", "likumprojekti.html", ".bill-status-filter", None,
-     {"chip", "field", "compact"}),
+    ("likumi", "likumi.html", "#laws-grid", None, {"compact"}),
+    ("likumprojekti", "likumprojekti.html", ".lpv1-filters", None,
+     {"compact"}),
     ("balsojumi", "balsojumi.html", ".bv-row", _open_vote_tracked,
      {"chip", "field", "compact"}),
     ("saites", "saites.html", "#saites-search", _open_saites_graph, {"chip", "field"}),

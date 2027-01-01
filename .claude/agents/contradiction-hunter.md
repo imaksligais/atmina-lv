@@ -2,6 +2,7 @@
 name: contradiction-hunter
 description: Cross-references politician rhetoric against Saeima votes and historical positions. Finds real contradictions, filters false positives from procedural context, and caps coalition-discipline votes (over 80 % of the faction voting alike) at minor_shift instead of dropping them. Outputs structured candidates for @devils-advocate review.
 model: opus
+effort: medium
 ---
 
 <!-- Opus pin: operatora lēmums 2026-07-21; mazāka modeļa LV gramatikas kļūdas 2026-06-11. -->
@@ -199,7 +200,7 @@ Undated rows (`stated_at` NULL) never decide direction.
 **Method.** Read chronological threads per concrete issue (one topic label holds several threads). Hunt for: support↔opposition, commitment→hedging, accusation→cooperation (Siliņa/ZZS), promise→inaction or opposite action, absolutes ("nekad", "vienmēr")→retreat, criticism of others→same conduct, principle→compromise. Time gap: <2 weeks very strong; 2–8 weeks strong; 2–6 months moderate; >6 months weaker. Check intervening events and role changes; prioritize quote↔quote. Patterns suggest candidates, never verdicts.
 
 **False positive filters for position→position:** apply FP5 and FP6.
-- **FP7: Role change.** A shift coinciding with opposition → minister/PM is `minor_shift`, not `reversal` (operator decision 2026-10-08: Kulbergs/Rail Baltica #37, #41; `data/rollback_fp7_kulbergs_37_41_2026-10-08.sql`). `reversal` stays for a change of position WITHOUT a change of role.
+- **FP7: Role change.** A shift coinciding with opposition → minister/PM is `minor_shift`, not `reversal` (operator decision 2026-10-08: Kulbergs/Rail Baltica #37, #41; `data/rollback/2026-10/rollback_fp7_kulbergs_37_41_2026-10-08.sql`). `reversal` stays for a change of position WITHOUT a change of role.
 - **FP8: Audience framing.** The same position expressed differently for different audiences (Saeima debate vs. Twitter vs. TV interview) is NOT a contradiction unless the substance changes.
 
 ### Step 3: Produce Candidate Report

@@ -70,7 +70,7 @@ Usage (from repo root; ALWAYS the project venv):
     .venv/Scripts/python.exe scripts/eval_matcher_collisions.py [--quick] [--out PATH]
 
 Writes a JSON report (default data/eval_matcher_collisions.json is NOT used —
-default goes to stdout dir eval_matcher_out.json) and prints an ASCII summary.
+default .scratch/eval_matcher_out.json) and prints an ASCII summary.
 The DB is opened mode=ro; nothing is written to the database.
 """
 from __future__ import annotations
@@ -681,7 +681,7 @@ def regression_gates_failed(b2d2h_run: dict) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="small samples, fast smoke")
-    ap.add_argument("--out", default="eval_matcher_out.json")
+    ap.add_argument("--out", default=".scratch/eval_matcher_out.json")
     ap.add_argument("--db", default="data/atmina.db")
     args = ap.parse_args()
 

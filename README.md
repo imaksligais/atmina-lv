@@ -117,7 +117,7 @@ python -m pytest tests -q -m "not integration and not slow"
 
 Pēdējās divas komandas palaiž arī CI. Tās jāiztur katram *pull request*.
 
-`bash scripts/check.sh` svaigā klonā **nestrādās**, un tas ir gaidīts. Tas ģenerē vietnes lapas no operatora datubāzes `data/atmina.db`, ko repozitorijs neizplata. Šis skripts ir uzturētāja pēdējā pārbaude pirms publicēšanas, nevis prasība līdzstrādniekam.
+`bash scripts/check.sh` svaigā klonā palaiž tikai `ruff` un testus. Lapu ģenerēšanu un tās pārbaudi tas **izlaiž** un pēdējā rindā to pasaka (izejas kods 3), jo tām vajag operatora datubāzi `data/atmina.db`, ko repozitorijs neizplata. Šis skripts ir uzturētāja pēdējā pārbaude pirms publicēšanas, nevis prasība līdzstrādniekam.
 
 Piekļuves atslēgas glabājas operētājsistēmas atslēgu glabātavā (*keyring*), nevis repozitorijā.
 

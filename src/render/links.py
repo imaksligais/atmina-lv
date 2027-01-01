@@ -321,7 +321,7 @@ def _fetch_graph_data(db: sqlite3.Connection) -> dict[str, Any]:
     # visvairāk un 3 vismazāk sakrītošie kolēģi (profila Saites cilne
     # rāda visus, pa partijām); sav1.js tās zīmē tikai izvēlētajam mezglam.
     # Globālais top/bottom N bija koalīcijas 99 % pāri un viens atkārtots
-    # fakts apakšā (prod 2026-11-22, plāns docs/plans/2026-11-22-saites-v2-posms1-plans.md).
+    # fakts apakšā (prod 2026-11-22, plāns docs/plans/archive/2026-11-22-saites-v2-posms1-plans.md).
     align = vote_alignment_data(db)
     vote_align: dict[str, dict[str, list]] = {}
     for n in nodes:

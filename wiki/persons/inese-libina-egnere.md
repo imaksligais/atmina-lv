@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 56
 votes: 1248
 contradictions: 0
-mentioned_in: 711
+mentioned_in: 713
 last_active: 2026-12-25
 top_topics:
 - Koalīcija un partijas
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (20%), [[topics/sabiedriskie-mediji|Sabiedriskie mediji]] (20%), [[topics/tieslietas|Tieslietas]] (20%)
-- **30d:** 15 claims, 1.3× bāzes līnija
+- **30d:** 13 claims, 1.0× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (4 spriedzes), [[persons/evika-silina|Evika Siliņa]] (1 atbalsts), [[persons/edvards-smiltens|Edvards Smiltēns]] (1 spriedze)
 <!-- /SYNC-AUTO -->

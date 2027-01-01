@@ -352,9 +352,11 @@ def _content_hash_problem(rel: str, key: str, stored: str | None,
                  f" .venv/Scripts/python.exe scripts/approve_publish.py {key}")
     if stored is None:
         return f"publish-gate: {rel} — apstiprinājumam nav satura heša{reapprove}"
-    if current != stored:
+    from src.briefs import approval_change
+
+    if changed := approval_change(stored, current):
         missing = ", avots vairs nav atrodams" if current is None else ""
-        return (f"publish-gate: {rel} — saturs mainījies pēc apstiprināšanas"
+        return (f"publish-gate: {rel} — {changed} mainījies pēc apstiprināšanas"
                 f"{missing}{reapprove}")
     return None
 
@@ -397,7 +399,7 @@ def _check_brief_gate(allow: list[str], hits: dict[str, int] | None = None) -> l
     if not DB_PATH.exists():
         return [f"publish-gate: DB {DB_PATH} neeksistē — nevar pārbaudīt = nevar deployēt"]
     try:
-        from src.briefs import brief_publish_key, brief_subject_date, publish_content_hash
+        from src.briefs import brief_publish_key, brief_subject_date, publish_approval_hash
 
         db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
         db.row_factory = sqlite3.Row
@@ -427,7 +429,7 @@ def _check_brief_gate(allow: list[str], hits: dict[str, int] | None = None) -> l
         }
         # Heši tikai lapām, kurām ir apstiprinājums un DB pārskats (audits A1).
         current = {
-            k: publish_content_hash(db, k, content_dir=CONTENT_DIR)
+            k: publish_approval_hash(db, k, content_dir=CONTENT_DIR)
             for k in (p.name[: -len(".html")] for p in pages)
             if k in approvals and k in briefs
         }

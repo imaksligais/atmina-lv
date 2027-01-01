@@ -219,7 +219,7 @@ async def run(limit: int | None, apply: bool) -> int:
     grew_total = 0
     t0 = time.time()
 
-    rollback_path = (Path(__file__).resolve().parent.parent / "data"
+    rollback_path = (Path(__file__).resolve().parent.parent / "data" / "rollback" / "2026-07"
                      / "rollback_retweet_fulltext_backfill_2026-07-25.sql")
     rollback = open_rollback(rollback_path, len(targets)) if apply else None
 

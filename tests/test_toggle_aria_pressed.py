@@ -52,7 +52,7 @@ def test_filter_buttons_expose_pressed_state(tmp_path):
     db = _seed(str(tmp_path / "t.db"))
     render_positions(_env(), db, out)
     (out / "balsojumi.html").write_text(render_balsojumi(), encoding="utf-8")
-    render_bills_index(_env(), [], 0, out)
+    render_bills_index(_env(), [], out)
     x_env = _env()
     x_env.globals["_party_short_name"] = _party_short_name
     render_x(x_env, _seed_x(str(tmp_path / "x.db")), out)
@@ -96,12 +96,7 @@ def test_filter_buttons_expose_pressed_state(tmp_path):
             # Vecā saite uz cilni ved uz likumprojektu lapu.
             page.goto(f"{base}/balsojumi.html?tab=bills")
             page.wait_for_url("**/likumprojekti.html")
-            status_sel = ".bill-status-filter .link-filter-btn"
-            _assert_group_in_sync(page, status_sel, "active")
-            page.click(f'{status_sel}[data-status="procesā"]')
-            assert page.get_attribute(f'{status_sel}[data-status="procesā"]', "aria-pressed") == "true"
-            assert page.get_attribute(f'{status_sel}[data-status=""]', "aria-pressed") == "false"
-            _assert_group_in_sync(page, status_sel, "active")
+            assert page.locator(".lpv1-filters").count() == 1
 
             # X: ierakstu veida pogas filtrē VIENU plūsmu — tās ir filtrs, ne cilnes.
             page.goto(f"{base}/x.html")

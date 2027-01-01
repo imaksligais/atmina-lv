@@ -6,6 +6,7 @@ nepilns marķējums aiziet lapā; saite uz sadaļu atver lapu, bet rinda paliek 
 from __future__ import annotations
 
 import functools
+import re
 import shutil
 import threading
 from http.server import ThreadingHTTPServer
@@ -57,6 +58,8 @@ Kāpēc, nezinām.
 ## Vienkāršiem vārdiem
 
 Kopsavilkums.
+
+Saīsinājumi: MK – Ministru kabinets.
 
 ## Ko mēs neapgalvojam
 
@@ -113,6 +116,9 @@ def test_rows_show_the_answer_and_nothing_disappears(tmp_path, monkeypatch):
     text = page.get_text()
     assert text.index("Kopsavilkums.") < text.index("Neapgalvojam pārkāpumu.") < text.index("416 000")
     assert not page.select_one(".fp-main-cav").find_parent("details")
+    # Saīsinājumi ir aizvērti, lai pirmā rinda telefonā paliktu tuvu augšai.
+    assert "Ministru kabinets" in page.select_one(":scope > details.fp-rest").get_text()
+    assert "Saīsinājumi" not in page.select_one(".fp-plain").get_text()
     caveats = page.select_one(".fp-cav")
     assert [li.get_text() for li in caveats.select("li")] == [
         "Neapgalvojam pārkāpumu.", "Atruna 2.", "Atruna 3.", "Atruna 4.", "Atruna 5."]
@@ -182,3 +188,12 @@ def test_links_open_rows_and_find_reaches_hidden_events(tmp_path, monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_article_paragraphs_and_bullets_do_not_start_with_a_date():
+    """«- 28. maijā …» Markdown nolasa kā numurētu sarakstu, un lapā datums kļūst par «1. maijā»."""
+    files = [*(REPO / "wiki/synthesis").glob("*.md"), *(REPO / "content/analizes").glob("*.md")]
+    assert len(files) > 20
+    bad = [f"{f.name}:{n}" for f in files for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+           if re.match(r"(\s*[-*] )?\d+\. [a-zāčēģīķļņšūž]", line)]
+    assert not bad, f"rinda sākas ar datumu: {bad[:10]}"

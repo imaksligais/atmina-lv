@@ -1395,7 +1395,7 @@ def withdraw_contradiction(
 
     Kāpēc nevis ``confirmed=0``: 0 nozīmē „kandidāts, gaida operatoru", un
     pretrunas lapa tad pazūd — publicētā pārskatā, kas uz to saista, paliek
-    salauzta saite (plāns docs/plans/2026-09-30-pretrunas-atsaukums.md).
+    salauzta saite (plāns docs/plans/archive/2026-09-30-pretrunas-atsaukums.md).
     ``-1`` pazūd no visām publiskajām virsmām (tās filtrē
     ``COALESCE(confirmed, 1) = 1``), bet ``pretrunas/<id>.html`` renderējas kā
     noindex labojuma lapa ar ``note``.

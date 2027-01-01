@@ -1,0 +1,28 @@
+{#- Rakstu saraksts cilnēs «Atradumi», «Sintēzes», «Tematiskās» (operators 2026-12-27).
+    groups = [{name, items: [{url, title, line, date, img_dir, image_filename, image_light_filename}]}];
+    grupa bez nosaukuma ir saraksts bez kreisās slejas. -#}
+{% macro analysis_list(groups, empty) %}
+  {%- for g in groups %}
+  <section class="al-g{% if not g.name %} is-plain{% endif %}">
+    {% if g.name %}<h3>{{ g.name }}</h3>{% endif %}
+    <div>
+      {%- for a in g["items"] %}
+      <a href="{{ a.url }}" class="al-row{% if not a.image_filename %} no-img{% endif %}">
+        {%- if a.image_filename %}
+        {%- if a.image_light_filename %}
+        <img class="al-img theme-img-dark" src="images/{{ a.img_dir }}/{{ a.image_filename|image_variant('thumb') }}" alt="" width="320" height="180" loading="lazy">
+        <img class="al-img theme-img-light" src="images/{{ a.img_dir }}/{{ a.image_light_filename|image_variant('thumb') }}" alt="" width="320" height="180" loading="lazy">
+        {%- else %}
+        <img class="al-img" src="images/{{ a.img_dir }}/{{ a.image_filename|image_variant('thumb') }}" alt="" width="320" height="180" loading="lazy">
+        {%- endif %}
+        {%- endif %}
+        <span class="al-t"><strong>{{ a.title|keep_units }}</strong>{% if a.line %}<span>{{ a.line|keep_units }}</span>{% endif %}</span>
+        {% if a.date %}<time datetime="{{ a.date }}">{{ a.date|lv_date }}</time>{% endif %}
+      </a>
+      {%- endfor %}
+    </div>
+  </section>
+  {%- else %}
+  <p class="al-empty">{{ empty }}</p>
+  {%- endfor %}
+{% endmacro %}

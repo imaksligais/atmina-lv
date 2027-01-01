@@ -3,7 +3,7 @@
 Titania katram sasaukumam tur atsevišķu bāzi (`LIVS13`, `LIVS14`, …), un
 dokumentu numuri nes sasaukuma sufiksu (`1315/Lp14`, `1/Lp15`). Pārslēgšana uz
 nākamo sasaukumu ir `SAEIMA_CONVOCATION` maiņa + pārbaude pēc
-`docs/plans/2026-09-27-15-saeima-sasaukums.md` § Pārslēgšanas diena.
+`docs/plans/archive/2026-09-27-15-saeima-sasaukums.md` § Pārslēgšanas diena.
 Numuru paterni jau tagad ir neatkarīgi no sasaukuma, jo pārejas laikā vienā
 sēdē var parādīties abu sasaukumu numuri.
 
@@ -60,6 +60,18 @@ def bill_kind(bill_type: str | None) -> tuple[str, int] | None:
     if not m:
         return None
     return _KIND_LABELS[m.group(1)], int(m.group(2))
+
+
+def unfinished_in_saeima(bill_type: str | None, status: str | None) -> int | None:
+    """Iepriekšējās Saeimas numurs, ja projekts tajā palika nepabeigts; citādi `None`.
+
+    `current_status='procesā'` DB nozīmē tikai «nav gala lēmuma». Pēc Saeimas maiņas vecais
+    numurs vairs nav «procesā»: ko jaunā Saeima turpina, tam ir jauns numurs (`CONTINUED_AS_SQL`).
+    """
+    kind = bill_kind(bill_type)
+    if kind is None or status != "procesā" or kind[1] >= SAEIMA_CONVOCATION:
+        return None
+    return kind[1]
 
 
 def bill_type_sort_key(bill_type: str) -> tuple[int, int, str]:

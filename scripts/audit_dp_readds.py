@@ -2,14 +2,14 @@
 
 Metode no `docs/audits/2026-10-14-datu-kvalitate/_d2_scope.py`, pārcelta funkcijā,
 lai to var izsaukt `scripts/audit_integrity.py` un testi. Katru
-`data/rollback_*.sql`, kas skar `document_politicians`, izpilda pa vienam
+`rollback_*.sql` zem `data/`, kas skar `document_politicians`, izpilda pa vienam
 priekšrakstam pret atmiņas kopiju no PAŠREIZĒJĀS junction tabulas (bez PK, lai
 atjaunošanas INSERT/UPDATE nekonfliktē); AFTER INSERT / AFTER UPDATE OF role
 trigeri pieraksta katru rindu, ko rollback atliktu atpakaļ = forward labojuma
 noņemtā kopa. Rinda (doc, pid, role) ir ATGRIEZTA, ja produkcijā tā tagad ir ar
 `created_at` (UTC) > rollback faila pirmā commit laiks (UTC) — rollback commito
 PIRMS forward labojuma. Rinda ar momentuzņēmuma `created_at` nekad nav bijusi noņemta.
-Izslēgtas: rindas, kuras vēlāks forward fails (`data/*.sql`, ne rollback_) apzināti
+Izslēgtas: rindas, kuras vēlāks forward fails (`*.sql` zem `data/`, ne rollback_) apzināti
 ievieto atpakaļ.
 
 Atšķirība no oriģināla: SQL kļūdas vairs netiek norītas — katram failam
@@ -26,6 +26,7 @@ import sqlite3
 import subprocess
 from collections import defaultdict
 from datetime import datetime, timezone
+from functools import cache
 from pathlib import Path
 from typing import Callable
 
@@ -40,15 +41,30 @@ _FWD_ROLE = re.compile(
     r"\s+AND\s+politician_id\s*=\s*(\d+)", re.I)
 
 
-def git_commit_utc(path: Path) -> str:
-    """Faila pirmā commit laiks (UTC); necommitētam — mtime. Ceļš absolūts:
-    relatīvs ceļš pret `cwd=path.parent` git klusi neatrod, un viss krīt uz mtime."""
-    path = Path(path).resolve()
-    out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cI", "--", str(path)],
-                         capture_output=True, text=True, cwd=path.parent).stdout.strip().splitlines()
-    if out:
-        return datetime.fromisoformat(out[-1]).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    return datetime.fromtimestamp(os.path.getmtime(path), timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+@cache
+def first_commits(data_dir: Path) -> dict[str, str]:
+    """Faila nosaukums → pirmā commit laiks (UTC). Pēc nosaukuma, jo `rotate_migrations.py`
+    vecos failus pārvieto uz `data/rollback/<mēnesis>/`, un ceļa pirmais commit tad ir pārvietošana.
+    Bez `quotePath=false` git nosaukumu ar garumzīmēm izdrukā pēdiņās un ar kodiem, un to neatrod."""
+    out = subprocess.run(["git", "-c", "core.quotePath=false", "log", "--no-renames", "--diff-filter=A",
+                          "--name-only", "--format=@%cI", "--", "."],
+                         capture_output=True, cwd=data_dir).stdout.decode("utf-8", "replace")
+    first, when = {}, ""
+    for line in out.splitlines():  # no jaunākā uz vecāko, tāpēc paliek vecākais
+        if line.startswith("@"):
+            when = datetime.fromisoformat(line[1:]).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        elif line:
+            first[line.rsplit("/", 1)[-1]] = when
+    return first
+
+
+def file_commit_utc(path: Path, data_dir: Path) -> str:
+    """Faila pirmā commit laiks (UTC); necommitētam — mtime. Skatās arī nosaukumu bez `rollback_`:
+    trīs 22.09. failiem priedēklis pielikts tikai 01.01.2027."""
+    first = first_commits(Path(data_dir).resolve())
+    found = [first[n] for n in (path.name, path.name.removeprefix("rollback_")) if n in first]
+    return min(found) if found else datetime.fromtimestamp(
+        os.path.getmtime(path), timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def _statements(sql: str) -> list[str]:
@@ -111,7 +127,7 @@ def _restored_rows(m: sqlite3.Connection, text: str) -> tuple[list[tuple], int, 
 def scan_readds(db: sqlite3.Connection, data_dir: Path,
                 commit_time: Callable[[Path], str] | None = None) -> dict:
     """Atgriež kandidātus (atgrieztās rindas), izslēgtās, skaitus un kļūdas pa failiem."""
-    commit_time = commit_time or git_commit_utc
+    commit_time = commit_time or (lambda p: file_commit_utc(p, data_dir))
     _t: dict[Path, str] = {}
 
     def T_of(p: Path) -> str:
@@ -121,7 +137,7 @@ def scan_readds(db: sqlite3.Connection, data_dir: Path,
 
     cur = {(d, p, r): c for d, p, r, c in db.execute(
         "SELECT document_id, politician_id, role, created_at FROM document_politicians")}
-    files = [f for f in sorted(Path(data_dir).glob("rollback_*.sql"))
+    files = [f for f in sorted(Path(data_dir).rglob("rollback_*.sql"))
              if "document_politicians" in f.read_text(encoding="utf-8")]
     m = _memory_copy(cur)
     examined: list[tuple] = []
@@ -136,7 +152,7 @@ def scan_readds(db: sqlite3.Connection, data_dir: Path,
 
     fwd: dict[tuple, list[Path]] = defaultdict(list)
     fwd_unparsed = 0
-    for f in Path(data_dir).glob("*.sql"):
+    for f in Path(data_dir).rglob("*.sql"):
         if f.name.startswith("rollback_"):
             continue
         txt = f.read_text(encoding="utf-8")

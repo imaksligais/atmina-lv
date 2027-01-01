@@ -210,12 +210,10 @@ def _load_analyses(*, articles_dir: Path | None = None, include_drafts: bool = F
         md_renderer = markdown.Markdown(extensions=["tables", "fenced_code", "md_in_html"])
         # Ritinātājs (.table-scroll) kā pārskatos/sintēzēs — tabulas rāmis un sānu ritināšana.
         content_html = _wrap_tables(_label_table_cells(md_renderer.convert(escape_year_list_markers(body))))
-        updates: list[dict[str, str]] = []
-        if kind == "atradums":
-            updates = parse_updates(md_file.name, body)
-            if not is_finding_page(content_html):
-                content_html = _wrap_closing_sections(content_html)
-            content_html = render_updates(content_html)
+        updates = parse_updates(md_file.name, body)
+        if kind == "atradums" and not is_finding_page(content_html):
+            content_html = _wrap_closing_sections(content_html)
+        content_html = render_updates(content_html)
 
         image = fm.get("image") or None
         image_filename = image.rsplit("/", 1)[-1] if image else None
@@ -234,6 +232,8 @@ def _load_analyses(*, articles_dir: Path | None = None, include_drafts: bool = F
             "politicians": [str(p) for p in politicians],
             "title": fm.get("title", ""),
             "description": fm.get("description", ""),
+            "group": fm.get("group") or "",
+            "list_line": fm.get("list_line") or "",
             "date": str(fm.get("date", "")),
             # Statiska lapa (verdikts 19): datums, uz kuru dati ir pareizi; dzīvai lapai nav.
             "as_of": str(fm.get("as_of") or ""),

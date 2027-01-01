@@ -44,7 +44,7 @@ Saīsnes neuztver, kad raksti `<input>`/`<textarea>` (lai netraucētu reject rea
 | `GET /api/deploy/confirm` | `🚀 Deploy` poga vai `D` | Atver modal ar pēdējā deploy laiku |
 | `POST /api/deploy` | Modal "Apstiprināt" | `bash scripts/deploy.sh --no-delete` 600 s timeout; toast success/failure/timeout |
 
-**Poga augšupielādē VISU lokālo koku.** Tā palaiž `deploy.sh`, kas kopš 2026-09-16 (Cloudflare) vienmēr sūta pilnu `output/atmina/`; `--no-delete` ir no-op. Tas, kā nav kokā, pēc deploy nav arī live, tāpēc pirms spiešanas kokam jābūt pilnam — šaurais renders citu domēnu lapas atstāj vietā, bet ar roku izdzēsts fails pazūd arī no vietnes ([deploy.md](deploy.md)).
+**Poga augšupielādē VISU lokālo koku:** kā nav kokā, tā pēc deploy nav arī vietnē ([deploy.md](deploy.md)).
 
 Visi POST endpoints atgriež HTMX-friendly response — panel HTML body + `HX-Trigger` headeris ar toast payload-u.
 

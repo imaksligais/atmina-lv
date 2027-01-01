@@ -343,3 +343,112 @@ def test_saeima_vote_lens_filters_convocation(tmp_path, monkeypatch, fixture_db,
     assert f"Balsoja {prev}. Saeimā" in html
     assert f"1 no 100 balsoja arī {prev}. Saeimā" in html
     assert f"Vai deputāts iepriekšējā, {prev}. Saeimā" in html
+
+
+def test_saeima_committee_work(tmp_path, monkeypatch, fixture_db):
+    """Sadaļa «Komisijas»: ko katra komisija izskata tagad.
+
+    Kļūmes, ko ķer: (1) 14. Saeimas vai pabeigts dokuments ieskaitīts 15. Saeimas komisijai;
+    (2) līdzatbildīgai komisijai rakstīts «Nav likumprojektu»; (3) pieprasījums ieskaitīts
+    likumprojektos; (4) beidzies termiņš rādīts kā spēkā esošs vai kā «nav norādīts», arī lapai,
+    kas uzbūvēta pirms termiņa; (5) nezināmas komisijas dokuments pazūd bez ziņas;
+    (6) komisijai ar tikai lēmuma projektu slēgtā rinda tukša, otrreizējā caurlūkošana bez posma;
+    (7) «Rādīt vēl» un saite #kom-… nestrādā."""
+    import functools
+    import threading
+    from datetime import datetime, timedelta
+    from http.server import ThreadingHTTPServer
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    from src.db import get_db
+    from tests.test_multiselect_dropdown import _QuietHandler
+
+    budget, legal, eu = "Budžeta un finanšu (nodokļu) komisija", "Juridiskā komisija", "Eiropas lietu komisija"
+    later, past = (f"{datetime.now() + timedelta(days=d):%Y-%m-%d}" for d in (30, -3))
+    # numurs, posms, statuss, atbildīgā, referents, termiņš
+    rows = [(f"{n}/Lp15", "1.lasījums", "procesā", budget, "Andris Šuvajevs", later) for n in range(901, 910)] + [
+        ("910/Lp15", "1.lasījums", "procesā", legal, None, past),
+        ("911/Lp15", "1.lasījums", "procesā", legal, None, None),
+        ("912/Lp15", "iesniegts", "procesā", legal, None, None),
+        ("913/Lp15", "3.lasījums", "pieņemts", legal, None, None),
+        ("914/Lp14", "1.lasījums", "procesā", legal, None, later),
+        ("915/P15", "iesniegts", "procesā", "Pieprasījumu komisija", None, None),
+        ("916/Lp15", None, "procesā", None, None, None),
+        ("918/Lm15", "iesniegts", "procesā", "Mandātu, ētikas un iesniegumu komisija", None, None),
+        # Agrāka lasījuma termiņš otrreizējā caurlūkošanā nav «beidzies termiņš».
+        ("919/Lp15", "otrreizēja caurlūkošana", "procesā", "Ārlietu komisija", "Referents X", past),
+        ("917/Lp15", "iesniegts", "procesā", "Izdomātā komisija", None, None),
+    ]
+    db = get_db(fixture_db)
+    for nr, stage, status, committee, referent, due in rows:
+        bill = db.execute(
+            "INSERT INTO saeima_bills (document_nr, bill_type, title, current_stage, current_status, referent, page_read_at)"
+            " VALUES (?,?,?,?,?,?,'2026-12-29 12:00:00')", (nr, nr.split("/")[1], f"Projekts {nr}", stage, status, referent)).lastrowid
+        if committee:
+            db.execute("INSERT INTO saeima_bill_committees (bill_id, role, name) VALUES (?, 'atbildīgā', ?)", (bill, committee))
+        if due:
+            db.execute("INSERT INTO saeima_bill_deadlines (bill_id, stage_name, due) VALUES (?, '2.lasījums', ?)", (bill, due))
+        if nr == "912/Lp15":
+            db.execute("INSERT INTO saeima_bill_committees (bill_id, role, name) VALUES (?, 'līdzatbildīgā', ?)", (bill, eu))
+    db.commit()
+    db.close()
+
+    import src.render.saeima as saeima_mod
+    warned: list[str] = []
+    monkeypatch.setattr(saeima_mod.logger, "warning", lambda msg, *a: warned.append(msg % a))
+    html = _render(tmp_path, monkeypatch, fixture_db, ELECTED)
+    assert warned and "Izdomātā komisija" in warned[0], "nezināmā komisija nav nosaukta"
+    assert "Vēl 1 likumprojektam atbildīgā komisija tur nav norādīta" in html
+
+    handler = functools.partial(_QuietHandler, directory=str(tmp_path / "site" / "atmina"))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_api.sync_playwright() as pw:
+            try:
+                browser = pw.chromium.launch()
+            except Exception as exc:  # pragma: no cover
+                pytest.skip(f"Chromium nav pieejams: {exc}")
+            page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+            errors: list[str] = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            url = f"http://127.0.0.1:{server.server_address[1]}/saeima.html"
+
+            def item(name):
+                return page.locator(".slv-kom-item", has=page.locator(".slv-kom-name", has_text=name))
+
+            page.goto(f"{url}#kom-budzeta-un-finansu-nodoklu-komisija")
+            box = item(budget)
+            assert box.get_attribute("open") is not None, "saite #kom-… komisiju neatver"
+            assert box.locator(".slv-kom-n").inner_text().endswith("9")
+            assert box.locator(".slv-kom-work .lkv1-sq").count() == 9
+            assert box.locator(".slv-bill:visible").count() == 6
+            box.get_by_text("Rādīt vēl 3").click()
+            assert box.locator(".slv-bill:visible").count() == 9
+            assert "Referents Andris Šuvajevs" in box.locator(".slv-bill").first.inner_text()
+
+            box = item(legal)
+            box.locator("summary").click()
+            bills = box.locator(".slv-bill").all_inner_texts()
+            assert [b.split("\n")[0].split()[-1] for b in bills] == ["910/Lp15", "911/Lp15", "912/Lp15"], bills
+            assert "Termiņš beidzies" in bills[0] and "nav norādīts" in bills[1].split("līdz")[1], bills
+            assert "Līdzatbildīga par 1 likumprojektu" in item(eu).locator("summary").inner_text()
+            work = item("Pieprasījumu komisija").locator(".slv-kom-work")
+            assert work.inner_text().strip() == "1 pieprasījums" and not work.locator(".lkv1-sq").count()
+
+            assert "1 lēmuma projekts" in item("Mandātu, ētikas").locator("summary").inner_text()
+            box = item("Ārlietu komisija")
+            box.locator("summary").click()
+            assert "Otrreizējā caurlūkošana" in box.inner_text() and "Nav posma datu" not in box.inner_text()
+            assert "Termiņš beidzies" not in box.inner_text(), box.inner_text()
+
+            # Tā pati lapa pēc termiņa beigām.
+            page.clock.set_fixed_time(datetime.now() + timedelta(days=40))
+            page.reload()
+            row = item(budget).locator(".slv-bill").first
+            assert "Termiņš beidzies" in row.inner_text() and "Priekšlikumi līdz" not in row.inner_text(), row.inner_text()
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()

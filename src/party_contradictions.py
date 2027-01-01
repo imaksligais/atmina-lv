@@ -16,7 +16,7 @@ frakcijas nostājas blīvums (≥60 % no kastajām balsīm). Ex-ST ierobežojums
 kopš ~2026-04-16 ST frakcijas avotā nav, tāpēc tās solījumiem kandidāti
 pēc tā datuma nav aprēķināmi pēc konstrukcijas (izmeklēts 2026-08-06).
 
-Plāns: docs/plans/2026-08-06-partiju-pretrunu-saura-versija.md.
+Plāns: docs/plans/archive/2026-08-06-partiju-pretrunu-saura-versija.md.
 """
 
 from __future__ import annotations

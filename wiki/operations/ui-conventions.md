@@ -53,6 +53,19 @@ Frontend un chrome noteikumi, kas nav acīmredzami no koda. Pārcelts no privāt
 - **Profila cilņu joslas `profile-stat-value` tikai REĀLIEM skaitļiem** (pozīcijas, balsojumi, pretrunas, saites). "Pārskats" cilnei value-span NAV — `parskats_data|length` ir bloku skaits (1–4), ne saturs, un lasījās kā viltus metrika. Bez-skaitļa cilnes augstumu tur `.profile-stat { justify-content:center }`.
 - **Filtru/kārtošanas pogām `aria-pressed` vienmēr kopā ar aktīvo klasi** — veidnē sākumstāvoklis, JS vienā vietā (`setActive()` pzv1); jauns pārslēgšanas punkts bez tā atstāj ekrāna lasītājam novecojušu stāvokli (`tests/test_toggle_aria_pressed.py`).
 
+## Partijas lapa (2026-12-28)
+
+- **Galvenais objekts ir vietas Saeimas puslokā** (`_seat_arcs()`, tā pati ģeometrija un secība kā `saeima.html`). Skaitlis ir vēlēšanu rezultāts («ievēlēti no 100»), ne šodienas frakcija. Partijai bez vietām pusloka nav.
+- **Politiķu rindas ir `.pnv1-row` no Profiliem**, dati no `_fetch_personas()`. Pozīcijām, solījumiem un spriedzēm viena rinda `.pty-row`: šaura kolonna | teksts, bez kastēm.
+- **Cilnes skaitlis = kopskaits**; saraksts rāda jaunākos, beigās saite uz filtrētu pilno sarakstu. Finanšu cilnē summas nav: tā telefona pogā neietilpst.
+
+## Spriedžu lapa (2027-01-01)
+
+- **Galvenais objekts ir partiju tabula** (`tensions._party_matrix()`): rindā runātāja partija, kolonnā otra puse, septiņas lielākās un «Bezp.», «Nav» (partija nav norādīta), «Citas». Skaita visu, kas nav atbalsts; tabulas summa = visi ieraksti bez atbalstiem, mazās partijas nosauktas zem tabulas.
+- **Šūnas skaitlis = atvērtais saraksts:** klikšķis notīra izvēlnes un rāda tieši tik ierakstu; `data-cell` uz pogas un rindas raksta Python, JS neko nepārrēķina. Adrese: `?type=`, `?party=`, `?person=` (uz tām saista citas lapas) un `?cell=AS>JV`; nezināmu vērtību ignorē.
+- Visi ieraksti ir HTML, pa mēnešiem (`.lpv1-month`), jaunākais atvērts. Telefonā tabula ritinās pati; lipīgajai pirmajai kolonnai vajag savu fonu arī kājenē.
+- Lapa paliek atsevišķa: `saites.html` rāda tikai jaunāko ierakstu pārī. Ar ekrānlasītāju nav pārbaudīta.
+
 ## Prozas tabulas (pārskati, sintēzes) — `.post-content table`
 
 - **Kartītes telefonā ir apzināts izņēmums** no golden-rules `tehnika.md` «nepārvērt tabulas kartītēs» (operators 2026-11-25): tas attiecas tikai uz prozas tabulām; skaitliskās tabulas (`valdiba`, `saites`, `vieta`) paliek tabulas.
@@ -71,6 +84,7 @@ Uz datora bija SLIKTĀK: `.table-scroll > table { min-width: max-content }` noz�
 - **`min-width: max-content` NEATTIECAS uz `.post-content`.** Skaitliskām tabulām (balsojumu matrica, `.tbl` kurētajās analīzēs) tas paliek pareizs — tur kolonna nedrīkst lūzt. Prozas tabulās to atceļ, un `auto` izkārtojums sašaurina platāko kolonnu pats.
 - **Trim šaurajām kolonnām ir platuma grīda** (1., 2. un pēdējā; kopā ~23rem). Bez tās `auto` izkārtojums prozas kolonnai atdod visu un pārējās nomērdē — pirmajā mēģinājumā «Avots» sanāca `ls / m.l / v`, viens burts rindā.
 - **`overflow-wrap: break-word`, NEKAD `anywhere`.** `anywhere` lauž vārdus pa burtiem arī tad, kad tas nav vajadzīgs; `break-word` lauž tikai vārdu, kas pats ir garāks par rindu.
+- **Tabula atvērtā rindā (`.fp-in`) telefonā ir īss ieraksts, ne kartīte** (2026-12-27): bez rāmja, etiķete un vērtība vienā rindiņā, kolonna «#» paslēpta.
 - **≤768 px tabula vairs nav tabula.** Rindas kļūst par kartītēm: 1. šūna = virsraksts, `Partija` = apakšvirsraksts bez etiķetes, `Pozīcija`/`Apraksts` bez etiķetes (šūna JAU ir kartītes teksts), pārējām etiķete virs satura. `Avots` paliek ar etiķeti — operatora lēmums 2026-09-08, kartītē tas nav traucēklis.
 
 **Etiķetes nāk no servera, ne no JS.** `src/render/_common/filters.py::_label_table_cells()` (izcelta no `blog.py` 2026-09-23, lai sedz arī sintēzes) pieliek katrai `<td>` tās kolonnas nosaukumu kā `data-label`; CSS to lasa ar `attr()`. Pārskatos to sauc `_brief_markdown_to_html`, sintēzēs `_enhance_synthesis_html` — tikai uz AUTORU markdown tabulām, pirms vidžetu injekcijas: `syn-*` vidžetu tabulas etiķetes neiegūst (tās jau ir kartītes ar savu struktūru). Stingrā CSP inline skriptus nogalina, un ārējs skripts nozīmētu salauztu lapu, ja tas neielādējas. **Fail-safe:** ja rindas šūnu skaits nesakrīt ar galvenes kolonnu skaitu, tā tabula paliek pilnīgi neaiztikta — nepareizi piešķirta etiķete ir sliktāka par neviena, un klusa šūnas pazušana vēl sliktāka.
@@ -114,6 +128,7 @@ Veidne `_weekly_page.html.j2`, uzbūve `src/render/weekly_brief.py`, teksta form
 - **`cover.layout`:** `fill` (noklusējums; zīmējums vai foto tikpat augsts kā teksts blakus, malas drīkst apgriezt), `side` (datu grafiks blakus), `wide` (plats datu grafiks zem ievada). Datu grafiku nesamazina, lai to pēc tam atvērtu ar klikšķi: galvenais jāredz uzreiz.
 - **Datu vāks lapā ir bez sava logo un virsraksta:** `cover.crop` un `cover.crop_mob` = `[x1, y1, x2, y2]` vāka PNG un `-mob.png` pikseļos; pilnais vāks paliek kartītēm un sociālajiem tīkliem. Ja izgriežot pazūd atruna, to ieliek `cover.note`. Pēc vāka pārzīmēšanas izgriezumu pārbauda no jauna.
 - Tēmu pārim `crop` griež tikai tumšo attēlu (drukas rāmis). `cover.image` = cits fails, ja vākā iezīmēts teksts nav izgriežams.
+- **Tēmas maiņa neko nenobīda** (operators 2026-12-27): tumšajā tēmā gaišā mala ap datu vāku ir 8 px ēna, ne `padding`; tēmu pāra attēliem ir viens formāts 16:9. Tests: `test_theme_switch_does_not_move_the_article_head`.
 - Teksta sleja 760 px, tabulas un attēli satura platumā.
 
 ## «Atraduma» lapa rindās (2026-12-27, operators)
@@ -154,6 +169,13 @@ Veidne `_weekly_page.html.j2`, uzbūve `src/render/weekly_brief.py`, teksta form
 - **Bez bēšas kastes kastē** (operators 2026-10-21/23: «izskatās lēti»). Saraksta vienums = plakana rinda ar 3 px krāsainu `border-inline-start` + 1 px apakšlīniju (paraugs `.saites-pair-row`, `.prv2-detail-related`); kartīte = viena virsma (`--paper`), daļas atdala līnijas, ne fona toņi (paraugs `.prv2-card`). Dalīšanās = `share_buttons` makro, ne sava poga.
 - **Sākumlapas galva = avīzes galva** (operators 2026-10-23): bez kastes, spīduma un punktu fona — matlīnijas, serif virsraksti, skaitļi kā kolonnas (`subgrid`); statiska taksonomija (tips, datums) ir teksts, pilulas tikai interaktīviem elementiem (meklētājs, ieejas saites).
 
+## Gada lapa (`gads.html.j2`)
+- Datorā viss stāv uz 12 kolonnām līdz navigācijas malām: daļas pa trim (1, 5, 9), balsojumi pa diviem, frakcijas pa astoņām. Šaura kreisā sleja ar tukšu vietu zem virsraksta ir noraidīta (operators 28.12.2026.).
+- Zālē viens punkts ir viens deputāts: kas ir abās Saeimās, pārslēdzot aizslīd, pirmajā skatā `gdv1.js` pārslēdz īsto slēdzi no 14. uz 15. (paraksts un vārdi nedrīkst atšķirties no redzamā). Pieskāriens (`assets/gdv1.js`) ņem tuvāko punktu un rāda, kas tas ir; frakcijas rinda izgaismo tās vietas un, ja vajag, pārslēdz Saeimu. Bez JS punkts ved uz profilu, frakcija uz partijas lapu.
+- 14. un 15. Saeimu pārslēdz CSS (`:has(:checked)`); lielie skaitļi frakcijām pārslēdzas līdzi. Paraksts ir sastāva datums, ne «pirms vēlēšanām».
+- Secība: Saeima, valdības, «Toreiz un tagad», mēneši, divi cieši balsojumi, skaitļi. Kas no ziņas iznāca, ir `.gd-after` zem tās, klusāks par pašu ziņu un ar savu avotu.
+- Robeža starp telefonu un datoru ir `em`: ar palielinātu tekstu paliek viena sleja.
+
 ## Tēmu ikonas
 
 - **Ikona tikai lielajās virsmās** (tēmu direktorija, tēmas lapas virsraksts) ar makro `topic_icon(icon, prefix)`; birkās, filtros un meklēšanā ikonu nav. Krāsu dod vecāka `--topic-color`.
@@ -171,6 +193,9 @@ Veidne `_weekly_page.html.j2`, uzbūve `src/render/weekly_brief.py`, teksta form
 - **Katrs skaitītājs, kas var pārsniegt 999, iet caur formatētāju** (2026-11-23): veidnē `{{ n|lv_number }}` («26 682», nedalāma atstarpe), Python kodā `_lv_number()`, JS — `window.atminaFmtN` (`assets/sgv1.js`). Skaitļa un lietvārda saskaņa JS — `window.atminaLvPlural(n, "pozīcija", "pozīcijas")` (tas pats fails; veidnē `lv_plural`). `toLocaleString('lv-LV')` četrciparu skaitli NEgrupē («7956») — to nelieto. Identifikatori (reģistrācijas numurs, likumprojekta numurs) nav skaitītāji un paliek kā ir.
 - **Jaunu filtru reģistrē tikai `_make_env()`** (`src/render/_orchestrator.py`): testi vidi ņem no turienes (kopš 2026-11-23, `3cf5e74a6`), savus aizstājējus liek pēc tam. Testā nebūvē `Environment(loader=FileSystemLoader(...))` ar roku — tāda vide krīt ar `No filter named …`, tiklīdz veidne dabū jaunu filtru.
 - Pārbaude pārlūkā, ne ar grep: `.scratch/rsf-2026-11-23/measure.py` metode — redzamā teksta mezgli ar ≥4 cipariem pēc kārtas, izņemot gadus un citētu avota tekstu; nosauc, cik lapu pārbaudītas.
+
+- **Datu grafiks ritinot nemainās** (operators 2026-12-28: «skrollojot zemāk tie charti mainās, liekas jocīgi»): josla uzreiz rāda īsto vērtību, bez `animation-timeline: view()` un izaugšanas.
+- **Partijas cilne «Finanses»** (2026-12-28): rindas ar līnijām (`.party-fin`), ne kastes; skaitļus dod `finanses.party_donations()`.
 
 ## Layout slazdi
 

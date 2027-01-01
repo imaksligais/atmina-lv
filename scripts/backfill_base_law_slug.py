@@ -1,12 +1,11 @@
-"""Phase 1B-ii Step 0 — populate saeima_bills.base_law_slug retroactively.
+"""Piesaista likumprojektus likumu lapām (`saeima_bills.base_law_slug`), piem., pēc jaunas lapas.
 
-Iterē pār bills WHERE base_law_slug IS NULL, izsauc _resolve_base_law_slug
-ar title + jaunākā saistītā vote motif konkatenāciju. Idempotents:
-re-run = same final state, jo WHERE filter aizsargā jau matched bills.
+Skata tikai projektus bez saites; saiti dod `_resolve_base_law_slug` pēc virsraksta.
 
-Usage:
-    python scripts/backfill_base_law_slug.py             # production DB
-    python scripts/backfill_base_law_slug.py --db path/to/atmina.db
+    .venv/Scripts/python.exe scripts/backfill_base_law_slug.py --rollback data/rollback_<x>.sql          # plāns
+    .venv/Scripts/python.exe scripts/backfill_base_law_slug.py --rollback data/rollback_<x>.sql --apply  # raksta
+
+`--apply` prasa, lai atgriešanas fails jau ir (gitā) un sakrīt ar plānu.
 """
 
 import argparse
@@ -23,6 +22,13 @@ from src.db import get_db
 from src.saeima import _resolve_base_law_slug, load_laws_index
 
 logger = logging.getLogger(__name__)
+
+
+def plan_links(db, laws_index: dict[str, str]) -> tuple[list[tuple[int, str, str, str]], int]:
+    """→ ([(id, numurs, virsraksts, likuma lapa)], cik projektu bez likuma lapas)."""
+    rows = db.execute("SELECT id, document_nr, title FROM saeima_bills WHERE base_law_slug IS NULL ORDER BY id").fetchall()
+    links = [(r[0], r[1], r[2], slug) for r in rows if (slug := _resolve_base_law_slug(r[2], laws_index))]
+    return links, len(rows) - len(links)
 
 
 def backfill_base_law_slug(
@@ -46,23 +52,9 @@ def backfill_base_law_slug(
     logger.info("Loaded %d laws from index", len(laws_index))
 
     db = get_db(db_path)
-    rows = db.execute("""
-        SELECT b.id, b.document_nr, b.title,
-               (SELECT motif FROM saeima_votes WHERE bill_id=b.id ORDER BY id DESC LIMIT 1) AS motif
-        FROM saeima_bills b
-        WHERE b.base_law_slug IS NULL
-        ORDER BY b.id
-    """).fetchall()
-
-    matched, unmatched = 0, 0
-    for r in rows:
-        match_text = f"{r['title']} {r['motif'] or ''}"
-        slug = _resolve_base_law_slug(match_text, laws_index)
-        if slug:
-            db.execute("UPDATE saeima_bills SET base_law_slug=? WHERE id=?", (slug, r["id"]))
-            matched += 1
-        else:
-            unmatched += 1
+    links, unmatched = plan_links(db, laws_index)
+    matched = len(links)
+    db.executemany("UPDATE saeima_bills SET base_law_slug=? WHERE id=?", [(slug, i) for i, _, _, slug in links])
     db.commit()
 
     # Compute GLOBAL coverage for warning (not per-run)
@@ -93,13 +85,32 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Backfill saeima_bills.base_law_slug")
     parser.add_argument("--db", default="data/atmina.db", help="Path to SQLite DB")
+    parser.add_argument("--rollback", type=Path, required=True)
+    parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    db = get_db(args.db)
+    links, unmatched = plan_links(db, load_laws_index(_PARENT / "wiki"))
+    db.close()
+    sql = "\n".join(["-- Atgriež scripts/backfill_base_law_slug.py: likumprojektu saites uz likumu lapām.", "BEGIN;",
+                     *(f"UPDATE saeima_bills SET base_law_slug=NULL WHERE id={i}; -- {nr} {slug}" for i, nr, _, slug in links),
+                     "COMMIT;", ""])
+    if not args.apply:
+        for _, nr, title, slug in links:
+            print(f"{nr}\t{slug}\t{title}")
+        args.rollback.write_text(sql, encoding="utf-8", newline="\n")
+        print(f"plāns: {len(links)} saites, {unmatched} bez likuma lapas; DB nav rakstīts nekas. Atgriešana: {args.rollback}")
+        return 0
+    if not args.rollback.exists() or args.rollback.read_text(encoding="utf-8").replace("\r\n", "\n") != sql:
+        print("STOP: atgriešanas faila nav vai tas neatbilst plānam", file=sys.stderr)
+        return 2
     result = backfill_base_law_slug(args.db)
     print(
         f"Matched: {result['matched']}, Unmatched: {result['unmatched']}, "
         f"Coverage: {result['coverage_pct']:.1f}%"
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

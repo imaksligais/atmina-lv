@@ -95,16 +95,16 @@ def _party_detail(out: Path) -> None:
         "party": {"id": 1, "name": "Jaunā Vienotība", "short_name": "JV", "color": "#2a6",
                   "coalition_status": "coalition", "x_handle": "jaunavienotiba",
                   "website": "https://vienotiba.lv"},
-        "last_news": {"url": "https://example.lv/n", "politician": "Anna Kalna",
-                      "title": "Ziņa", "title_full": "Ziņa", "date": "2026-10-20"},
-        "last_x": {"url": "https://x.com/a/1", "politician": "Anna Kalna",
-                   "title": "Ieraksts", "title_full": "Ieraksts", "date": "2026-10-20"},
         "members": members,
-        "claims": [claim, dict(claim, topic="Budžets")], "claims_count": 2,
+        "member_groups": [{"label": "Politiķi", "members": members}],
+        "party_filter": "Jaunā Vienotība", "program_source": None,
+        "claims": [claim, dict(claim, topic="Budžets")], "claims_count": 40,
         "program_by_topic": [{"topic": "Ekonomika", "promises": [
             {"stance": "Solījums.", "source_url": "https://example.lv/p"}]}],
         "program_count": 1,
-        "votes": [],
+        "votes": [{"id": 1, "date": "2026-10-01", "title": "Budžets", "decision": "1. lasījums · Pieņemts",
+                   "cells": [1, 0, 0, 0], "top": 1}],
+        "votes_total": 40, "tensions_total": 40,
         "tensions": [{"badge": "badge-red", "type_label": "Kritika", "lv_date": "2026-10-01",
                       "source_name": "Anna Kalna", "target_name": "Bruno Liepa",
                       "topic": "Ekonomika", "description": "Apraksts.",
@@ -281,15 +281,16 @@ CASES = [
     ("partijas", "partijas.html", None, ".party-card",
      ".party-card-link, .party-card-social a, .filter-btn", 8),
     ("mediji", "mediji.html", None, ".party-card", ".party-card-link", 2),
-    ("partija-biedri", "partijas/tap.html", "biedri", ".politician-card",
-     ".back-link, .profile-links a, .party-activity-item, .politician-card-name,"
-     " .x-icon-link, .activity-label, .activity-source", 12),
-    ("partija-pozicijas", "partijas/tap.html", "pozicijas", "#tab-pozicijas .card",
-     "#tab-pozicijas a", 4),
-    ("partija-programma", "partijas/tap.html", "programma", "#tab-programma .card",
+    ("partija-biedri", "partijas/tap.html", "biedri", ".pnv1-row",
+     ".back-link, .pty-links a, .profile-stat, .pnv1-name", 10),
+    ("partija-pozicijas", "partijas/tap.html", "pozicijas", "#tab-pozicijas .pty-row",
+     "#tab-pozicijas a", 5),
+    ("partija-programma", "partijas/tap.html", "programma", "#tab-programma .pty-row",
      "#tab-programma a", 1),
-    ("partija-spriedzes", "partijas/tap.html", "spriedzes", "#tab-spriedzes .card",
-     "#tab-spriedzes a", 2),
+    ("partija-spriedzes", "partijas/tap.html", "spriedzes", "#tab-spriedzes .pty-row",
+     "#tab-spriedzes a", 5),
+    ("partija-balsojumi", "partijas/tap.html", "balsojumi", "#tab-balsojumi .pty-vote",
+     "#tab-balsojumi a", 2),
     ("raksts", "blog/2026-08-14.html", None, ".brief-back",
      ".brief-back, .brief-footnav-link, .bd-next a, .post-content td a", 8),
     ("saturs", "blog/analize.html", ".post-toc-head", ".post-toc",
@@ -297,8 +298,8 @@ CASES = [
     ("sakumlapa", "index.html", None, ".focus-grid",
      ".focus-quote-who a, .focus-quote-meta a, .focus-duel-name, .focus-duel-meta a,"
      " .prv2-pane-meta a, .hero-search-input, .hero-search-btn", 14),
-    # Kājene (base.html.j2, katrā lapā): zīmols, 4 teksta saites un 4 ikonas (bija 24 px).
-    ("kajene", "index.html", None, ".footer-links", ".footer-brand, .footer-links a, .footer-social a", 9),
+    # Kājene (base.html.j2, katrā lapā): zīmols, 4 teksta saites un 5 ikonas (bija 24 px).
+    ("kajene", "index.html", None, ".footer-links", ".footer-brand, .footer-links a, .footer-social a", 10),
 ]
 
 

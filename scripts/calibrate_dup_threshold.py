@@ -7,9 +7,9 @@ zināmiem dublikātu pāriem un negatīvajiem pāriem, un izvēlas slieksni θ a
 
 **Pozitīvie** — 2026-09-23 backfill 1. partijas dublikāti
 (`docs/audits/2026-09-23-backfill-batch1/README.md` § Dublikāti). Tie paši
-dublikāti tika izdzēsti (`scripts/fix_backfill_batch1_old_claims_2026-09-23.py`),
+dublikāti tika izdzēsti (`scripts/oneoff-db/fix_backfill_batch1_old_claims_2026-09-23.py`),
 tāpēc dzēstās puses vektors DB vairs nav. To atjauno no rollback faila
-(`data/rollback_backfill_batch1_old_claims_2026-09-23.sql`): tā `topic` +
+(`data/rollback/2026-09/rollback_backfill_batch1_old_claims_2026-09-23.sql`): tā `topic` +
 `stance` tiek iegulti ar to pašu `embed_text(f"{normalize_topic(topic)}:
 {stance}")`, ko lieto `store_claim` — tātad tieši tas vektors, kas būtu
 glabāts. Dzīvā puse lieto glabāto vektoru. Divi 2026-09-24 pāri
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 DB_URI = f"file:{(ROOT / 'data' / 'atmina.db').as_posix()}?mode=ro"
-ROLLBACK_SQL = ROOT / "data" / "rollback_backfill_batch1_old_claims_2026-09-23.sql"
+ROLLBACK_SQL = ROOT / "data" / "rollback" / "2026-09" / "rollback_backfill_batch1_old_claims_2026-09-23.sql"
 
 POSITIVES = [
     (521141, 521099), (532362, 532334), (18230, 18229), (18230, 18231),

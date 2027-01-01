@@ -17,6 +17,34 @@ from src.render._common.constants import _PARTY_LOWERCASE_WORDS
 
 _RIGA = ZoneInfo("Europe/Riga")
 
+
+def tension_days(db) -> dict[int, str]:
+    """``political_tensions.id`` → diena, kad izteikums TEIKTS (LV, «YYYY-MM-DD»).
+
+    Avota publicēšanas diena; bez tās — ieraksta diena (created_at ir UTC, T17).
+    ``published_at`` ar laika joslu (X vienmēr UTC) pārvērš LV laikā, citādi
+    tvīts pēc pusnakts parādās iepriekšējā dienā; bez joslas tas jau ir LV.
+    """
+    recorded: dict[int, str] = {}
+    said: dict[int, str] = {}
+    for tid, day, published in db.execute(
+            "SELECT pt.id, DATE(pt.created_at, 'localtime'), d.published_at "
+            "FROM political_tensions pt LEFT JOIN documents d ON d.source_url = pt.source_url"):
+        recorded[tid] = day or ""
+        if not published:
+            continue
+        value = str(published)
+        try:
+            moment = datetime.fromisoformat(value)
+        except ValueError:
+            pass
+        else:
+            if moment.tzinfo is not None:
+                value = moment.astimezone(_RIGA).isoformat()
+        said[tid] = min(said.get(tid, value[:10]), value[:10])
+    return {**recorded, **said}
+
+
 def trailing_days_cutoff(days: int = 7) -> str:
     """ISO date that opens a window of exactly ``days`` calendar days ending
     TODAY (LV), inclusive — for ``col >= cutoff`` filters.
@@ -209,6 +237,11 @@ def iso_datetime_lv(value: str | None) -> str:
         dt = dt.replace(tzinfo=_RIGA)
     return dt.isoformat(timespec="seconds")
 
+
+LV_MONTHS = (
+    "janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs",
+    "jūlijs", "augusts", "septembris", "oktobris", "novembris", "decembris",
+)
 
 _LV_MONTHS_LOC = (
     "janvārī", "februārī", "martā", "aprīlī", "maijā", "jūnijā",

@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 8
 votes: 258
 contradictions: 0
-mentioned_in: 69
+mentioned_in: 70
 last_active: 2026-12-10
 top_topics:
 - Tieslietas
@@ -17,5 +17,5 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 5 claims
+- **30d:** 4 claims
 <!-- /SYNC-AUTO -->

@@ -384,7 +384,7 @@ def test_profile_tab_set_former_with_parskats_keeps_saeima():
 
 
 # ── «Balso kopā ar savu frakciju» (faction_alignment_data) ──────────
-# Plāns docs/plans/2026-10-09-parskats-frakcijas-sakritiba.md § Definīcija.
+# Plāns docs/plans/archive/2026-10-09-parskats-frakcijas-sakritiba.md § Definīcija.
 
 
 @pytest.fixture

@@ -2,6 +2,7 @@
 name: quality-reviewer
 description: Final quality gate before publishing — validates data integrity, source links, completeness, and neutrality
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): visi projekta aģenti nes

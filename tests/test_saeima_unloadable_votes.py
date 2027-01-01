@@ -30,7 +30,7 @@ def test_the_list_is_exactly_the_audited_records():
 
     2026. gada trīs ieraksti pievienoti 2026-08-18: līdz tam tie DB dzīvoja kā
     tukšas `saeima_votes` čaulas (id 5831–5833), kuras tajā pašā solī dzēstas
-    (`data/{fix,rollback}_secret_ballot_shells_2026-08-18.sql`). Pieci
+    (`data/rollback/2026-08/{fix,rollback}_secret_ballot_shells_2026-08-18.sql`). Pieci
     2026-11-03 ieraksti — 15. Saeimas pirmās sēdes vadības vēlēšanas.
     """
     assert len(UNLOADABLE_VOTES) == 24

@@ -1,32 +1,32 @@
 # Politiķi — Indekss
 
-_Atjaunots: 2026-12-26 20:41:32_
+_Atjaunots: 2027-01-01 02:21:20_
 
-**269** politiķi, **15379** pozīcijas
+**269** politiķi, **15693** pozīcijas
 
 ## Apvienotais saraksts (55)
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/andris-kulbergs\|Andris Kulbergs]] | 1222 | 9 | 5529 | 2026-12-26 |
-| [[persons/guntars-vitols\|Guntars Vītols]] | 362 | 1 | 158 | 2026-12-24 |
-| [[persons/edvards-smiltens\|Edvards Smiltēns]] | 257 | 1 | 5863 | 2026-12-18 |
+| [[persons/andris-kulbergs\|Andris Kulbergs]] | 1225 | 10 | 5529 | 2026-12-31 |
+| [[persons/guntars-vitols\|Guntars Vītols]] | 366 | 1 | 158 | 2026-12-31 |
+| [[persons/edvards-smiltens\|Edvards Smiltēns]] | 258 | 1 | 5863 | 2026-12-29 |
 | [[persons/maris-kucinskis\|Māris Kučinskis]] | 187 | 2 | 5451 | 2026-12-21 |
-| [[persons/edgars-tavars\|Edgars Tavars]] | 144 | 1 | 6789 | 2026-12-23 |
-| [[persons/aivis-cerins\|Aivis Ceriņš]] | 109 | 0 | 0 | 2026-12-24 |
-| [[persons/reinis-poznaks\|Reinis Pozņaks]] | 103 | 0 | 0 | 2026-12-23 |
+| [[persons/edgars-tavars\|Edgars Tavars]] | 150 | 1 | 6789 | 2026-12-31 |
+| [[persons/aivis-cerins\|Aivis Ceriņš]] | 112 | 0 | 0 | 2026-12-28 |
+| [[persons/reinis-poznaks\|Reinis Pozņaks]] | 105 | 0 | 0 | 2026-12-31 |
 | [[persons/karlis-serzants\|Kārlis Seržants]] | 88 | 0 | 0 | 2026-12-17 |
-| [[persons/edgars-putra\|Edgars Putra]] | 75 | 0 | 6958 | 2026-12-26 |
-| [[persons/ceslavs-batna\|Česlavs Batņa]] | 57 | 1 | 7129 | 2026-12-23 |
+| [[persons/edgars-putra\|Edgars Putra]] | 78 | 0 | 6958 | 2026-12-30 |
+| [[persons/ceslavs-batna\|Česlavs Batņa]] | 62 | 1 | 7129 | 2026-12-29 |
 | [[persons/juris-vilums\|Juris Viļums]] | 53 | 0 | 7452 | 2026-12-22 |
-| [[persons/raimonds-bergmanis\|Raimonds Bergmanis]] | 46 | 0 | 6641 | 2026-12-23 |
+| [[persons/raimonds-bergmanis\|Raimonds Bergmanis]] | 47 | 0 | 6641 | 2027-01-01 |
 | [[persons/andris-skride\|Andris Skride]] | 37 | 0 | 258 | 2026-12-16 |
-| [[persons/aiva-viksna\|Aiva Vīksna]] | 35 | 0 | 7897 | 2026-12-22 |
-| [[persons/edgars-bergholcs\|Edgars Bergholcs]] | 31 | 0 | 0 | 2026-12-14 |
-| [[persons/maris-ozolins\|Māris Ozoliņš]] | 24 | 0 | 257 | 2026-12-20 |
-| [[persons/edgars-stelmahers\|Edgars Štelmahers]] | 23 | 0 | 14 | 2026-12-20 |
-| [[persons/martins-brencis\|Mārtiņš Brencis]] | 18 | 0 | 258 | 2026-12-26 |
-| [[persons/viesturs-vitovskis\|Viesturs Vitovskis]] | 18 | 0 | 14 | 2026-12-17 |
+| [[persons/aiva-viksna\|Aiva Vīksna]] | 36 | 0 | 7897 | 2026-12-27 |
+| [[persons/edgars-bergholcs\|Edgars Bergholcs]] | 32 | 0 | 0 | 2026-12-28 |
+| [[persons/maris-ozolins\|Māris Ozoliņš]] | 25 | 0 | 257 | 2026-12-28 |
+| [[persons/edgars-stelmahers\|Edgars Štelmahers]] | 24 | 0 | 14 | 2026-12-29 |
+| [[persons/martins-brencis\|Mārtiņš Brencis]] | 21 | 0 | 258 | 2026-12-26 |
+| [[persons/viesturs-vitovskis\|Viesturs Vitovskis]] | 19 | 0 | 14 | 2026-12-28 |
 | [[persons/maris-sprindzuks\|Māris Sprindžuks]] | 17 | 0 | 3324 | 2026-12-16 |
 | [[persons/janis-jenzis\|Jānis Jenzis]] | 15 | 0 | 139 | 2026-12-15 |
 | [[persons/linda-matisone\|Linda Matisone]] | 13 | 0 | 8407 | 2026-12-17 |
@@ -43,8 +43,8 @@ _Atjaunots: 2026-12-26 20:41:32_
 | [[persons/andrejs-svilans\|Andrejs Svilāns]] | 5 | 0 | 4734 | 2026-12-10 |
 | [[persons/raivis-kalejs\|Raivis Kalējs]] | 5 | 0 | 1314 | 2026-10-29 |
 | [[persons/liga-mengelsone\|Līga Meņģelsone]] | 5 | 0 | 254 | 2026-12-15 |
+| [[persons/dagnis-straubergs\|Dagnis Straubergs]] | 5 | 0 | 254 | 2026-12-26 |
 | [[persons/karina-mikelsone\|Karīna Miķelsone]] | 4 | 0 | 256 | 2026-12-20 |
-| [[persons/dagnis-straubergs\|Dagnis Straubergs]] | 4 | 0 | 254 | 2026-12-15 |
 | [[persons/andis-caunitis\|Andis Caunītis]] | 4 | 0 | 248 | 2026-12-15 |
 | [[persons/raimonds-vejonis\|Raimonds Vējonis]] | 4 | 0 | 245 | 2026-12-14 |
 | [[persons/lauris-lizbovskis\|Lauris Lizbovskis]] | 3 | 0 | 7183 | 2026-10-22 |
@@ -68,12 +68,12 @@ _Atjaunots: 2026-12-26 20:41:32_
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/janis-dombrava\|Jānis Dombrava]] | 360 | 1 | 6167 | 2026-12-22 |
-| [[persons/ansis-pupols\|Ansis Pūpols]] | 348 | 0 | 0 | 2026-12-26 |
+| [[persons/ansis-pupols\|Ansis Pūpols]] | 371 | 0 | 0 | 2026-12-31 |
+| [[persons/janis-dombrava\|Jānis Dombrava]] | 367 | 1 | 6167 | 2026-12-31 |
 | [[persons/rihards-kols\|Rihards Kols]] | 220 | 0 | 2237 | 2026-12-22 |
-| [[persons/ilze-indriksone\|Ilze Indriksone]] | 213 | 1 | 5309 | 2026-12-23 |
-| [[persons/edvards-ratnieks\|Edvards Ratnieks]] | 196 | 0 | 0 | 2026-12-25 |
-| [[persons/elina-treija\|Elīna Treija]] | 192 | 0 | 0 | 2026-12-25 |
+| [[persons/ilze-indriksone\|Ilze Indriksone]] | 216 | 1 | 5309 | 2026-12-30 |
+| [[persons/edvards-ratnieks\|Edvards Ratnieks]] | 206 | 0 | 0 | 2026-12-30 |
+| [[persons/elina-treija\|Elīna Treija]] | 197 | 0 | 0 | 2026-12-31 |
 | [[persons/arturs-butans\|Artūrs Butāns]] | 100 | 1 | 7303 | 2026-12-21 |
 | [[persons/edvins-snore\|Edvīns Šnore]] | 86 | 0 | 7906 | 2026-12-16 |
 | [[persons/janis-vitenbergs\|Jānis Vitenbergs]] | 82 | 0 | 3849 | 2026-12-20 |
@@ -84,7 +84,7 @@ _Atjaunots: 2026-12-26 20:41:32_
 | [[persons/roberts-zile\|Roberts Zīle]] | 36 | 0 | 0 | 2026-12-13 |
 | [[persons/janis-eglits\|Jānis Eglīts]] | 35 | 0 | 1098 | 2026-11-03 |
 | [[persons/girts-lapins\|Ģirts Lapiņš]] | 33 | 1 | 1618 | 2026-12-20 |
-| [[persons/ugis-mitrevics\|Uģis Mitrevics]] | 30 | 0 | 8457 | 2026-12-16 |
+| [[persons/ugis-mitrevics\|Uģis Mitrevics]] | 31 | 0 | 8457 | 2026-12-26 |
 | [[persons/raivis-dzintars\|Raivis Dzintars]] | 11 | 0 | 5766 | 2026-10-04 |
 | [[persons/janis-grasbergs\|Jānis Grasbergs]] | 9 | 0 | 7325 | 2026-12-17 |
 | [[persons/edmunds-teirumnieks\|Edmunds Teirumnieks]] | 8 | 0 | 7511 | 2026-10-29 |
@@ -96,30 +96,30 @@ _Atjaunots: 2026-12-26 20:41:32_
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/baiba-braze\|Baiba Braže]] | 437 | 0 | 222 | 2026-12-26 |
-| [[persons/evika-silina\|Evika Siliņa]] | 340 | 4 | 1146 | 2026-12-25 |
+| [[persons/baiba-braze\|Baiba Braže]] | 439 | 0 | 222 | 2026-12-29 |
+| [[persons/evika-silina\|Evika Siliņa]] | 343 | 4 | 1146 | 2026-12-31 |
 | [[persons/valdis-dombrovskis\|Valdis Dombrovskis]] | 195 | 0 | 0 | 2026-12-22 |
-| [[persons/edmunds-jurevics\|Edmunds Jurēvics]] | 183 | 2 | 7763 | 2026-12-22 |
-| [[persons/andrejs-judins\|Andrejs Judins]] | 181 | 2 | 8524 | 2026-12-23 |
+| [[persons/edmunds-jurevics\|Edmunds Jurēvics]] | 188 | 2 | 7763 | 2026-12-31 |
+| [[persons/andrejs-judins\|Andrejs Judins]] | 182 | 2 | 8524 | 2026-12-26 |
 | [[persons/rihards-kozlovskis\|Rihards Kozlovskis]] | 102 | 1 | 1513 | 2026-11-08 |
 | [[persons/arvils-aseradens\|Arvils Ašeradens]] | 95 | 0 | 999 | 2026-12-11 |
 | [[persons/inese-vaidere\|Inese Vaidere]] | 85 | 0 | 0 | 2026-12-23 |
+| [[persons/vilnis-kirsis\|Vilnis Ķirsis]] | 58 | 0 | 0 | 2026-12-30 |
 | [[persons/inese-libina-egnere\|Inese Lībiņa-Egnere]] | 56 | 0 | 1248 | 2026-12-25 |
-| [[persons/vilnis-kirsis\|Vilnis Ķirsis]] | 56 | 0 | 0 | 2026-12-19 |
 | [[persons/zane-skujina-rubene\|Zane Skujiņa-Rubene]] | 47 | 0 | 7731 | 2026-12-24 |
 | [[persons/janis-patmalnieks\|Jānis Patmalnieks]] | 43 | 0 | 8356 | 2026-12-04 |
 | [[persons/davis-martins-daugavietis\|Dāvis Mārtiņš Daugavietis]] | 36 | 0 | 7937 | 2026-12-18 |
 | [[persons/sandra-kalniete\|Sandra Kalniete]] | 34 | 0 | 0 | 2026-12-23 |
 | [[persons/ainars-latkovskis\|Ainars Latkovskis]] | 30 | 0 | 8148 | 2026-12-20 |
 | [[persons/zanda-kalnina-lukasevica\|Zanda Kalniņa-Lukaševica]] | 26 | 1 | 7217 | 2026-11-25 |
+| [[persons/ugis-rotbergs\|Uģis Rotbergs]] | 24 | 0 | 7754 | 2026-12-31 |
 | [[persons/raimonds-cudars\|Raimonds Čudars]] | 23 | 0 | 4799 | 2026-12-16 |
-| [[persons/ugis-rotbergs\|Uģis Rotbergs]] | 21 | 0 | 7754 | 2026-12-22 |
 | [[persons/inga-berzina\|Inga Bērziņa]] | 19 | 0 | 4548 | 2026-12-21 |
 | [[persons/dace-melbarde\|Dace Melbārde]] | 19 | 0 | 0 | 2026-11-08 |
 | [[persons/agnese-krasta\|Agnese Krasta]] | 16 | 0 | 8110 | 2026-10-01 |
 | [[persons/gatis-liepins\|Gatis Liepiņš]] | 13 | 0 | 7140 | 2026-12-18 |
-| [[persons/irma-kalnina\|Irma Kalniņa]] | 10 | 0 | 7972 | 2026-12-03 |
-| [[persons/ingrida-circene\|Ingrīda Circene]] | 9 | 0 | 6266 | 2026-10-08 |
+| [[persons/irma-kalnina\|Irma Kalniņa]] | 12 | 0 | 7972 | 2026-12-30 |
+| [[persons/ingrida-circene\|Ingrīda Circene]] | 10 | 0 | 6266 | 2026-12-29 |
 | [[persons/agita-zarina-sture\|Agita Zariņa-Stūre]] | 9 | 0 | 7628 | 2026-10-29 |
 | [[persons/anda-caksa\|Anda Čakša]] | 8 | 0 | 3371 | 2026-11-30 |
 | [[persons/anna-rancane\|Anna Rancāne]] | 8 | 0 | 8344 | 2026-10-28 |
@@ -136,20 +136,20 @@ _Atjaunots: 2026-12-26 20:41:32_
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/jurgis-liepnieks\|Jurģis Liepnieks]] | 283 | 0 | 0 | 2026-12-23 |
-| [[persons/maija-krastina\|Maija Krastiņa]] | 183 | 0 | 0 | 2026-12-26 |
-| [[persons/filips-rajevskis\|Filips Rajevskis]] | 141 | 0 | 0 | 2026-12-26 |
+| [[persons/jurgis-liepnieks\|Jurģis Liepnieks]] | 289 | 0 | 0 | 2026-12-29 |
+| [[persons/maija-krastina\|Maija Krastiņa]] | 207 | 0 | 0 | 2026-12-31 |
+| [[persons/filips-rajevskis\|Filips Rajevskis]] | 165 | 0 | 0 | 2026-12-31 |
 | [[persons/lato-lapsa\|Lato Lapsa]] | 118 | 0 | 0 | 2026-08-20 |
-| [[persons/janis-slaidins\|Jānis Slaidiņš]] | 112 | 0 | 0 | 2026-12-19 |
-| [[persons/latvijas-darba-deveju-konfederacija\|Latvijas Darba devēju konfederācija]] | 102 | 0 | 0 | 2026-12-23 |
-| [[persons/latvijas-banka\|Latvijas Banka]] | 96 | 0 | 0 | 2026-12-25 |
+| [[persons/janis-slaidins\|Jānis Slaidiņš]] | 115 | 0 | 0 | 2026-12-28 |
+| [[persons/latvijas-darba-deveju-konfederacija\|Latvijas Darba devēju konfederācija]] | 104 | 0 | 0 | 2026-12-28 |
+| [[persons/latvijas-banka\|Latvijas Banka]] | 100 | 0 | 0 | 2026-12-30 |
 | [[persons/latvijas-armija-nbs\|Latvijas armija (NBS)]] | 92 | 0 | 0 | 2026-12-16 |
-| [[persons/valsts-kontrole\|Valsts kontrole]] | 68 | 0 | 0 | 2026-12-21 |
+| [[persons/valsts-kontrole\|Valsts kontrole]] | 70 | 0 | 0 | 2026-12-30 |
 | [[persons/krisjanis-klavins\|Krišjānis Kļaviņš]] | 60 | 0 | 0 | 2026-08-20 |
 | [[persons/didzis-smits\|Didzis Šmits]] | 57 | 1 | 3397 | 2026-12-16 |
 | [[persons/marats-kasems\|Marats Kasems]] | 57 | 0 | 0 | 2026-08-20 |
 | [[persons/janis-sarts\|Jānis Sārts]] | 49 | 0 | 0 | 2026-12-23 |
-| [[persons/kaspars-gorkss\|Kaspars Gorkšs]] | 47 | 0 | 0 | 2026-12-23 |
+| [[persons/kaspars-gorkss\|Kaspars Gorkšs]] | 48 | 0 | 0 | 2026-12-29 |
 | [[persons/skaidrite-abrama\|Skaidrīte Ābrama]] | 39 | 0 | 7653 | 2026-11-01 |
 | [[persons/otto-ozols\|Otto Ozols]] | 38 | 0 | 0 | 2026-10-20 |
 | [[persons/latvijas-valsts-mezi-lvm\|Latvijas valsts meži (LVM)]] | 27 | 0 | 0 | 2026-12-07 |
@@ -173,15 +173,31 @@ _Atjaunots: 2026-12-26 20:41:32_
 | [[persons/latvija-latviesiem\|Latvija latviešiem]] | 0 | 0 | 0 |  |
 | [[persons/tv24\|TV24]] | 0 | 0 | 0 |  |
 
+## Bezpartejisks (11)
+
+| Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
+|---|---|---|---|---|
+| [[persons/edgars-rinkevics\|Edgars Rinkēvičs]] | 363 | 0 | 120 | 2026-12-30 |
+| [[persons/matiss-zuravlevs\|Matīss Žuravļevs]] | 298 | 0 | 0 | 2026-12-31 |
+| [[persons/raivis-melnis\|Raivis Melnis]] | 89 | 0 | 0 | 2026-12-25 |
+| [[persons/hosams-abu-meri\|Hosams Abu Meri]] | 79 | 0 | 1306 | 2026-11-19 |
+| [[persons/igors-rajevs\|Igors Rajevs]] | 67 | 1 | 7455 | 2026-12-31 |
+| [[persons/kriss-lipsans\|Krišs Lipšāns]] | 64 | 0 | 0 | 2026-12-31 |
+| [[persons/karlis-purgailis\|Kārlis Purgailis]] | 64 | 0 | 0 | 2026-12-28 |
+| [[persons/girts-jaunzems\|Ģirts Jaunzems]] | 62 | 0 | 0 | 2026-12-29 |
+| [[persons/linda-liepina\|Linda Liepiņa]] | 56 | 0 | 8055 | 2026-12-30 |
+| [[persons/reinis-uzulnieks\|Reinis Uzulnieks]] | 45 | 0 | 0 | 2026-11-19 |
+| [[persons/normunds-stanevics\|Normunds Staņēvičs]] | 29 | 0 | 0 | 2026-12-30 |
+
 ## Progresīvie (18)
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/andris-suvajevs\|Andris Šuvajevs]] | 309 | 3 | 8356 | 2026-12-23 |
-| [[persons/atis-svinka\|Atis Švinka]] | 254 | 1 | 5908 | 2026-12-26 |
+| [[persons/andris-suvajevs\|Andris Šuvajevs]] | 310 | 3 | 8356 | 2026-12-29 |
+| [[persons/atis-svinka\|Atis Švinka]] | 261 | 1 | 5908 | 2026-12-31 |
 | [[persons/andris-spruds\|Andris Sprūds]] | 159 | 1 | 2693 | 2026-12-23 |
-| [[persons/viesturs-kleinbergs\|Viesturs Kleinbergs]] | 89 | 0 | 0 | 2026-12-16 |
-| [[persons/marta-kotello\|Marta Kotello]] | 80 | 0 | 0 | 2026-12-26 |
+| [[persons/viesturs-kleinbergs\|Viesturs Kleinbergs]] | 90 | 0 | 0 | 2026-12-30 |
+| [[persons/marta-kotello\|Marta Kotello]] | 88 | 0 | 0 | 2026-12-30 |
 | [[persons/martins-stakis\|Mārtiņš Staķis]] | 72 | 0 | 0 | 2026-12-25 |
 | [[persons/jana-simanovska\|Jana Simanovska]] | 41 | 0 | 7969 | 2026-12-24 |
 | [[persons/agnese-lace\|Agnese Lāce]] | 27 | 0 | 153 | 2026-12-15 |
@@ -196,33 +212,17 @@ _Atjaunots: 2026-12-26 20:41:32_
 | [[persons/krista-burane\|Krista Burāne]] | 9 | 0 | 218 | 2026-12-10 |
 | [[persons/liga-rasnaca\|Līga Rasnača]] | 2 | 0 | 2454 | 2022-05-22 |
 
-## Bezpartejisks (11)
-
-| Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
-|---|---|---|---|---|
-| [[persons/edgars-rinkevics\|Edgars Rinkēvičs]] | 352 | 0 | 120 | 2026-12-25 |
-| [[persons/matiss-zuravlevs\|Matīss Žuravļevs]] | 280 | 0 | 0 | 2026-12-26 |
-| [[persons/raivis-melnis\|Raivis Melnis]] | 87 | 0 | 0 | 2026-12-25 |
-| [[persons/hosams-abu-meri\|Hosams Abu Meri]] | 79 | 0 | 1306 | 2026-11-19 |
-| [[persons/igors-rajevs\|Igors Rajevs]] | 66 | 1 | 7455 | 2026-12-22 |
-| [[persons/karlis-purgailis\|Kārlis Purgailis]] | 62 | 0 | 0 | 2026-12-22 |
-| [[persons/kriss-lipsans\|Krišs Lipšāns]] | 60 | 0 | 0 | 2026-12-23 |
-| [[persons/girts-jaunzems\|Ģirts Jaunzems]] | 60 | 0 | 0 | 2026-12-25 |
-| [[persons/linda-liepina\|Linda Liepiņa]] | 54 | 0 | 8055 | 2026-12-17 |
-| [[persons/reinis-uzulnieks\|Reinis Uzulnieks]] | 45 | 0 | 0 | 2026-11-19 |
-| [[persons/normunds-stanevics\|Normunds Staņēvičs]] | 24 | 0 | 0 | 2026-12-22 |
-
 ## Latvija Pirmajā Vietā (23)
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/ainars-slesers\|Ainārs Šlesers]] | 304 | 2 | 4649 | 2026-12-20 |
-| [[persons/eriks-stendzenieks\|Ēriks Stendzenieks]] | 255 | 0 | 0 | 2026-12-24 |
-| [[persons/maris-mezals\|Māris Mežals]] | 129 | 0 | 0 | 2026-12-20 |
-| [[persons/kristaps-kristopans\|Kristaps Krištopans]] | 112 | 0 | 7267 | 2026-12-26 |
+| [[persons/ainars-slesers\|Ainārs Šlesers]] | 305 | 2 | 4649 | 2026-12-29 |
+| [[persons/eriks-stendzenieks\|Ēriks Stendzenieks]] | 262 | 0 | 0 | 2026-12-30 |
+| [[persons/maris-mezals\|Māris Mežals]] | 130 | 0 | 0 | 2026-12-29 |
+| [[persons/kristaps-kristopans\|Kristaps Krištopans]] | 116 | 0 | 7267 | 2026-12-27 |
 | [[persons/edmunds-zivtins\|Edmunds Zivtiņš]] | 42 | 0 | 8368 | 2026-12-18 |
+| [[persons/roberts-zemaitis\|Roberts Žemaitis]] | 33 | 0 | 256 | 2026-12-28 |
 | [[persons/maija-armaneva\|Maija Armaņeva]] | 32 | 0 | 3234 | 2026-12-18 |
-| [[persons/roberts-zemaitis\|Roberts Žemaitis]] | 32 | 0 | 256 | 2026-12-23 |
 | [[persons/ramona-petravica\|Ramona Petraviča]] | 23 | 0 | 7509 | 2026-10-29 |
 | [[persons/andrejs-klementjevs\|Andrejs Klementjevs]] | 17 | 0 | 250 | 2026-12-20 |
 | [[persons/viktorija-pleskane\|Viktorija Pleškāne]] | 15 | 1 | 8181 | 2026-11-26 |
@@ -270,10 +270,10 @@ _Atjaunots: 2026-12-26 20:41:32_
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/jazeps-basko\|Jāzeps Baško]] | 213 | 0 | 0 | 2026-12-24 |
+| [[persons/jazeps-basko\|Jāzeps Baško]] | 220 | 0 | 0 | 2026-12-31 |
 | [[persons/alvis-hermanis\|Alvis Hermanis]] | 174 | 0 | 0 | 2026-10-07 |
-| [[persons/janis-hermanis\|Jānis Hermanis]] | 122 | 0 | 0 | 2026-12-21 |
-| [[persons/aleksandrs-kirsteins\|Aleksandrs Kiršteins]] | 101 | 1 | 7034 | 2026-12-22 |
+| [[persons/janis-hermanis\|Jānis Hermanis]] | 126 | 0 | 0 | 2026-12-31 |
+| [[persons/aleksandrs-kirsteins\|Aleksandrs Kiršteins]] | 110 | 1 | 7034 | 2026-12-30 |
 | [[persons/edvarts-krusts\|Edvarts Krusts]] | 62 | 0 | 0 | 2026-12-20 |
 | [[persons/ainars-mielavs\|Ainars Mielavs]] | 13 | 0 | 0 | 2026-12-11 |
 | [[persons/eriks-pucens\|Ēriks Pucens]] | 11 | 0 | 0 | 2026-09-24 |
@@ -284,9 +284,9 @@ _Atjaunots: 2026-12-26 20:41:32_
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/andris-velps\|Andris Velps]] | 365 | 0 | 0 | 2026-12-25 |
-| [[persons/raivis-zeltits\|Raivis Zeltīts]] | 172 | 0 | 0 | 2026-12-22 |
-| [[persons/dace-lindberga\|Dace Lindberga]] | 113 | 0 | 0 | 2026-12-24 |
+| [[persons/andris-velps\|Andris Velps]] | 374 | 0 | 0 | 2026-12-30 |
+| [[persons/raivis-zeltits\|Raivis Zeltīts]] | 178 | 0 | 0 | 2026-12-31 |
+| [[persons/dace-lindberga\|Dace Lindberga]] | 117 | 0 | 0 | 2026-12-28 |
 | [[persons/janis-zalans\|Jānis Zalāns]] | 7 | 0 | 0 | 2026-10-06 |
 
 ## Suverēnā vara/Jaunlatvieši (15)
@@ -313,14 +313,14 @@ _Atjaunots: 2026-12-26 20:41:32_
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/juris-puce\|Juris Pūce]] | 186 | 0 | 0 | 2026-12-22 |
-| [[persons/ivars-ijabs\|Ivars Ijabs]] | 39 | 0 | 0 | 2026-12-22 |
+| [[persons/juris-puce\|Juris Pūce]] | 190 | 0 | 0 | 2026-12-30 |
+| [[persons/ivars-ijabs\|Ivars Ijabs]] | 40 | 0 | 0 | 2026-12-31 |
 
 ## JKP (2)
 
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
-| [[persons/martins-stals\|Mārtiņš Štāls]] | 98 | 0 | 0 | 2026-12-24 |
+| [[persons/martins-stals\|Mārtiņš Štāls]] | 118 | 0 | 0 | 2026-12-30 |
 | [[persons/janis-citskovskis\|Jānis Citskovskis]] | 32 | 0 | 0 | 2026-12-21 |
 
 ## Gods kalpot Rīgai (1)
@@ -353,7 +353,7 @@ _Atjaunots: 2026-12-26 20:41:32_
 | Politiķis | Pozīcijas | Pretrunas | Balsojumi | Pēdējā aktivitāte |
 |---|---|---|---|---|
 | [[persons/janis-tutins\|Jānis Tutins]] | 19 | 0 | 0 | 2026-12-12 |
-| [[persons/aleksandrs-bartasevics\|Aleksandrs Bartaševičs]] | 14 | 0 | 247 | 2026-11-26 |
+| [[persons/aleksandrs-bartasevics\|Aleksandrs Bartaševičs]] | 15 | 0 | 247 | 2026-12-26 |
 
 ## Gobzema saraksts (2)
 

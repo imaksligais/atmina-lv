@@ -35,6 +35,7 @@ UPDATE_KINDS = {
     "saites": ("Saites un izkārtojums", "Saturs nav mainīts."),
 }
 PLAIN = "Vienkāršiem vārdiem"
+ABBR = "Saīsinājumi:"  # šīs sadaļas rindkopa, ko lapā rāda aizvērtu zem kopsavilkuma
 CAVEATS = "Ko mēs neapgalvojam"
 TIMELINE = "Laika līnija"
 RELATED = "Saistītie raksti"
@@ -174,8 +175,13 @@ def _pairs(scope: Tag, soup: BeautifulSoup) -> None:
     def lead(el: Tag) -> Tag | None:
         kids = [k for k in el.contents if not (isinstance(k, NavigableString) and not k.strip())]
         first = kids[0] if len(kids) > 1 else None
-        ok = isinstance(first, Tag) and first.name == "strong" and len(first.get_text()) <= 60
-        return first if ok else None
+        if not isinstance(first, Tag) or first.name != "strong" or len(first.get_text()) > 60:
+            return None
+        # Etiķete ir pabeigta tikai ar pieturzīmi aiz tās; citādi treknais vārds
+        # ir teikuma sākums, un sadalot teikums pārtrūktu.
+        rest = "".join(k.get_text() if isinstance(k, Tag) else str(k) for k in kids[1:]).lstrip()
+        done = first.get_text().rstrip().endswith((".", ":", "?", "!")) or rest.startswith(("—", "–", ",", "("))
+        return first if done else None
 
     for el in scope.find_all(["p", "li"]):
         if el.find_parent(["table", "blockquote"]) or el.find_parent(class_="claim-card"):
@@ -187,6 +193,8 @@ def _pairs(scope: Tag, soup: BeautifulSoup) -> None:
         label.extract()
         for k in list(el.contents):
             box.append(k.extract())
+        if box.contents and isinstance(box.contents[0], NavigableString):
+            box.contents[0].replace_with(re.sub(r"^\s*[—–,]\s*", "", box.contents[0]))
         label["class"] = "fp-pair-k"
         was_p = el.name == "p"
         if was_p:
@@ -307,13 +315,20 @@ def build_finding_page(name: str, html: str) -> str:
             + (f", bet ir arī {str(extra[0])[:80]!r}" if extra else ""))
 
     page = soup.new_tag("div", attrs={"class": "fp"})
-    page.append(_side(secs.pop(PLAIN), soup, "fp-plain"))
+    plain = _side(secs.pop(PLAIN), soup, "fp-plain")
+    page.append(plain)
 
     caveats = _side(secs.pop(CAVEATS), soup, "fp-cav")
     cav_items = caveats.find("ul").find_all("li", recursive=False)
     page.append(BeautifulSoup(
         f'<p class="fp-main-cav">{cav_items[0].decode_contents()} '
         f'<a href="#{caveats.h2["id"]}">Visas atrunas</a></p>', "html.parser"))
+    abbr = next((p for p in plain.find_all("p") if p.get_text().startswith(ABBR)), None)
+    if abbr:
+        box = BeautifulSoup('<details class="fp-rest"><summary>Saīsinājumi</summary></details>', "html.parser")
+        text = abbr.extract().decode_contents().strip()[len(ABBR):].strip()
+        box.details.append(BeautifulSoup(f"<p>{text}</p>", "html.parser"))
+        page.append(box)
     if len(cav_items) > CAVEATS_SHOWN + 1:
         more = BeautifulSoup(
             f'<details class="fp-rest"><summary>Vēl {len(cav_items) - CAVEATS_SHOWN} atrunas</summary><ul></ul></details>',

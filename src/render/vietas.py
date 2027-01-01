@@ -4,7 +4,7 @@ Vieta = Saeimas komisija/delegācija (14. Saeima, titania) vai organizācija
 no amatpersonu deklarācijām (VID), kurā vismaz DIVI izsekoti politiķi ir
 bijuši vienlaikus: komisijā periodi pārklājas ≥ ``MIN_OVERLAP_DAYS``,
 organizācijā abiem ir kopīgs deklarācijas gads. Tikai fakts ar avotu —
-nekad «strādāja kopā» (plāns docs/plans/2026-11-22-saites-v2-posms2-plans.md).
+nekad «strādāja kopā» (plāns docs/plans/archive/2026-11-22-saites-v2-posms2-plans.md).
 
 ``build_places(db)`` aprēķina visu vienreiz renderā; to lieto gan
 ``vietas/<slug>.html`` + Saites lapas saraksts, gan profila «Saites» cilne,

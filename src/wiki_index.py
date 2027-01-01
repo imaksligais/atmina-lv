@@ -234,28 +234,26 @@ def _build_parties_index(db: sqlite3.Connection) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _build_laws_index(wiki_dir: Path) -> str:
-    """Build laws/likumi.md — parsed from existing law files."""
+def _build_laws_index(wiki_dir: Path, db: sqlite3.Connection) -> str:
+    """Build laws/likumi.md — likumu lapas ar piesaistīto likumprojektu skaitu."""
     now = now_lv()
     laws_dir = wiki_dir / "laws"
     if not laws_dir.exists():
         return "# Likumi — Indekss\n\nNav likumu.\n"
 
+    # Skip the index file itself (current canonical name and any legacy)
+    pages = [p for p in sorted(laws_dir.glob("*.md")) if p.stem not in ("likumi", "index")]
+    bills = dict(db.execute("SELECT base_law_slug, COUNT(*) FROM saeima_bills "
+                            "WHERE base_law_slug IS NOT NULL GROUP BY 1").fetchall()) if pages else {}
     entries = []
-    for p in sorted(laws_dir.glob("*.md")):
-        # Skip the index file itself (current canonical name and any legacy)
-        if p.stem in ("likumi", "index"):
-            continue
+    for p in pages:
         text = p.read_text(encoding="utf-8")
         # Parse title from first # heading
         title_match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
         title = title_match.group(1).strip() if title_match else p.stem
-        # Parse vote count
-        votes_match = re.search(r"\*\*Saistītie balsojumi:\*\*\s*(\d+)", text)
-        votes = int(votes_match.group(1)) if votes_match else 0
-        entries.append({"slug": p.stem, "title": title, "votes": votes})
+        entries.append({"slug": p.stem, "title": title, "bills": bills.get(p.stem, 0)})
 
-    entries.sort(key=lambda e: e["votes"], reverse=True)
+    entries.sort(key=lambda e: (-e["bills"], e["title"].casefold()))
 
     lines = [
         "# Likumi — Indekss",
@@ -264,11 +262,11 @@ def _build_laws_index(wiki_dir: Path) -> str:
         "",
         f"**{len(entries)}** likumi",
         "",
-        "| Likums | Saistītie balsojumi |",
+        "| Likums | Likumprojekti |",
         "|---|---|",
     ]
     for e in entries:
-        lines.append(f"| [[laws/{e['slug']}\\|{e['title']}]] | {e['votes']} |")
+        lines.append(f"| [[laws/{e['slug']}\\|{e['title']}]] | {e['bills']} |")
     lines.append("")
     return "\n".join(lines) + "\n"
 

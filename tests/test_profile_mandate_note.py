@@ -1,6 +1,6 @@
 """Saeimā cilnes mandāta piezīme — end-to-end caur render_politicians.
 
-Plāns: docs/plans/2026-10-09-saeima-mandata-piezime.md. Nosauktā kļūme: bez
+Plāns: docs/plans/archive/2026-10-09-saeima-mandata-piezime.md. Nosauktā kļūme: bez
 teikuma lasītājs, redzot, ka ministra balsojumi beidzas maijā, var domāt, ka
 trūkst datu vai ka politiķis neiet uz darbu. Sargs: ja pēc ``since`` ir nodota
 balss (15. Saeimā atgriezies deputāts), teikums vairs nav patiess → slēpj un

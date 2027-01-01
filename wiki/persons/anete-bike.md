@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 11
 votes: 258
 contradictions: 0
-mentioned_in: 141
+mentioned_in: 142
 last_active: 2026-12-16
 top_topics:
 - ES politika
@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/es-politika|ES politika]] (27%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (27%), [[topics/arpolitika|Ārpolitika]] (27%)
-- **30d:** 7 claims
+- **30d:** 3 claims
 <!-- /SYNC-AUTO -->

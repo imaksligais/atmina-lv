@@ -1,53 +1,51 @@
 ---
 title: "Amatpersonas un valsts finansētās biedrības: ko rāda deklarāciju un maksājumu sasaiste"
-description: "Sasaistījām 2 095 amatpersonu deklarācijas ar 76 819 valsts budžeta maksājumu rindām biedrībām. 165 pārklājumi, no kuriem lielākā daļa izrādās nevainīgi — un tieši tas padara redzamus divus kanālus, kuros ministrijas rīcības brīvība ir īsta, un sešus gadījumus, kuros amats, nauda un lēmumu vara atrodas tuvu cits citam."
-lead: "Salīdzinājām 2 095 amatpersonu deklarācijas ar valsts maksājumiem biedrībām. No 165 pārklājumiem izceļam sešus, kuros amats, nauda un lēmumu vara ir tuvu. Pārkāpumu tas nepierāda."
+group: "Nauda biedrībām"
 date: "2026-08-12"
-as_of: "2026-11-27"
 tags: ["NVO", "deklarācijas", "interešu konflikts", "Valsts kase", "SIF", "caurskatāmība"]
 image: "amatpersonas-un-biedribas.png"
 image_light: "amatpersonas-un-biedribas-light.png"
+as_of: "2026-12-27"
+lead: "Atradām 165 politiķa un organizācijas pārus, kuros deklarācijā minētā biedrība vai nodibinājums ir saņēmis valsts naudu. Sešus gadījumus aprakstām sīkāk. Pārkāpumu dati nepierāda."
+description: "Salīdzinājām 2 095 amatpersonu deklarācijas ar 76 819 valsts maksājumu rindām biedrībām: 165 sakritības, seši sīkāk aprakstīti gadījumi un tas, ko dati nerāda (labots 2026-12-27)"
+list_line: "Kuri politiķi deklarējuši saistību ar biedrībām, kas saņem valsts naudu."
 ---
 
 # Amatpersonas un valsts finansētās biedrības: ko rāda deklarāciju un maksājumu sasaiste
 
-**Datu avoti:** [VID amatpersonu deklarācijas](https://www6.vid.gov.lv/VAD) (2 095 deklarācijas pēc datu attīrīšanas, 2002–2025) · Valsts kases pārskats "Valsts budžeta maksājumi biedrībām un nodibinājumiem" (76 819 maksājumu rindas, 2024. gada janvāris – 2026. gada 15. jūlijs; sk. mūsu [NVO finansējuma kopainas lapu](/analizes/nvo-valsts-maksajumi.html)) | **Metode un ierobežojumi:** lapas beigās
+**Avoti:** [VID amatpersonu deklarācijas](https://www6.vid.gov.lv/VAD), Valsts kases maksājumu pārskats, biedrību lapas, likumi, prese | **Dati uz:** maksājumi līdz 2026. gada 15. jūlijam; amati un teksts pārbaudīti 27. decembrī
 
----
+## Vienkāršiem vārdiem
 
-## Ko mēs darījām
+Amatpersonas VID deklarācijā norāda savus amatus un ienākumus. Mēs tos salīdzinājām ar valsts maksājumiem biedrībām un nodibinājumiem.
 
-Katra valsts amatpersona deklarācijā uzrāda amatus un ienākumu avotus ar organizāciju reģistrācijas numuriem. Valsts kase publicē, kurām biedrībām un nodibinājumiem valsts budžets maksā — arī ar reģistrācijas numuriem. Mēs šīs divas kopas sasaistījām pēc reģistrācijas numura: **165 gadījumos** mūsu uzskaitīta politiķa deklarācijā parādās organizācija, kas 2024.–2026. gadā saņēmusi valsts naudu.
+Atradām 165 gadījumus, kuros politiķa deklarācijā ir organizācija, kas saņēmusi valsts naudu. Sīkāk aprakstām sešus. Vairumā no tiem naudu maksāja iestāde, kuru politiķis nevadīja.
 
-Lielākā daļa pārklājumu izrādās nevainīgi, un to ir svarīgi pateikt uzreiz: sporta federāciju un pašvaldību savienību amatos politiķi sēž pēc amata; autoratlīdzību pārvaldnieki (AKKA/LAA) izmaksā honorārus tūkstošiem autoru; liela daļa "valsts naudas" ir ES fondu plūsma ar konkursu un noteiktām likmēm, kur ministra paraksts neko neizšķir. **Pārbaudot izceltos gadījumus pret pirmavotiem — pašām deklarācijām, maksājumu ekonomiskās klasifikācijas (EKK) kodiem un normatīvajiem aktiem — no 165 pārklājumiem paliek daži, kuros amats, nauda un lēmumu vara atrodas pietiekami tuvu, lai par tiem jautātu.** Par tiem ir šī lapa.
+Amats biedrībā nav pārkāpums. Dati nerāda, ka kāds būtu lēmis par labu savai biedrībai.
 
-## Kur naudai seko lēmums, nevis formula
+## Ko nozīmē 165 sakritības
 
-Lielākā daļa valsts naudas biedrībām plūst pa ceļiem, kuros atsevišķs politiķis neko nevar izšķirt: ES fondu projektus atlasa pēc kritērijiem, subsīdijas aprēķina pēc likmēm, kas ierakstītas noteikumos, dotācijas sadala konkursos ar vērtēšanas komisijām. Katram maksājumam grāmatvedībā ir izdevumu kods, kas pasaka izdevuma veidu — un, kad mēs šos kodus pārbaudījām, lielākā daļa sākotnējo aizdomu izira: lēmēja tur vienkārši nav.
+<!-- FAKTS: 165 | politiķa un organizācijas pāri: deklarācijas par 2002.–2025. gadu, valsts maksājumi 2024.–2026. gadā -->
 
-Palika divi ceļi, kuros no maksājumu datiem nevar redzēt atlasi pēc formulas. Neviens no tiem nav aizliegts — bet tieši tāpēc tajos ir vērts skatīties visrūpīgāk.
+Lielākajā daļā neatradām, ka politiķis varētu lemt par maksājumu. Bieži amats federācijā vai pašvaldību savienībā pienākas līdz ar valsts vai pašvaldības amatu.
 
-**1. Ministrijas pašas izdevumi par pasākumiem.** Daļu budžeta ministrija tērē "savas nozares vadībai", un no šīs naudas tā var samaksāt arī biedrībai. Grāmatvedībā tie ir maksājumi ar izdevumu kodu 2231 ministrijas pašas darbības programmās. [Budžeta klasifikācijā](https://likumi.lv/ta/id/124833-noteikumi-par-budzetu-izdevumu-klasifikaciju-atbilstosi-ekonomiskajam-kategorijam) tas ir kods iestādes sabiedrisko aktivitāšu izdevumiem, piemēram, pasākumu rīkošanai. Kods parāda, par ko maksāts, bet ne to, kā saņēmējs izraudzīts: vai bija konkurss vai cita atlase, no tā nevar secināt. Šādi Ārlietu ministrija 2025. gadā maksāja biedrībai "Sievietes drošībai" (3. gadījums zemāk); pēc Anetes Biķes teiktā, vēstniecību iesniegtos publiskās diplomātijas programmas projektus izvērtējusi komisija, kuras sastāvs noteikts saskaņā ar ministrijas iekšējiem noteikumiem.
+<span id="ko-mes-darijam"></span><span id="sesi-gadijumi"></span>
 
-**2. Valdības rezerve "Līdzekļi neparedzētiem gadījumiem".** Naudu no tās piešķir ar atsevišķu Ministru kabineta rīkojumu — katrs piešķīrums ir atsevišķs valdības lēmums bez konkursa un bez formulas. Latvijas Paralimpiskā komiteja pa šo ceļu 2024.–2026. gadā saņēma **1,32 miljonus eiro** — 37,9 % no visa tās valsts finansējuma; Latvijas Šaušanas federācija — 73 276 eiro divos decembra maksājumos. Ticamākais skaidrojums abos gadījumos ir sportistu naudas balvas, taču tieši šiem maksājumiem publiski redzamais pamatojums ir visīsākais: rīkojums, un viss.
+Salīdzinājām 2 095 deklarācijas par 2002.–2025. gadu ar 76 819 maksājumu rindām par 2024.–2026. gadu pēc organizācijas reģistrācijas numura. Tāpēc politiķa amats organizācijā var būt beidzies pirms maksājumiem. 2026. gada dati beidzas 15. jūlijā, tāpēc šis gads ir nepilns. Visus maksājumus var apskatīt lapā [Valsts maksājumi NVO](/analizes/nvo-valsts-maksajumi.html).
 
-## Seši gadījumi
+Liela daļa naudas ir ES projekti ar konkursu un noteiktām likmēm. Autoru biedrība AKKA/LAA izmaksā honorārus tūkstošiem autoru, tāpēc arī tā ir daudzās deklarācijās.
 
-### 1. Rīgas mērs un Samariešu apvienība
+## Ārlietu ministrija un «Sievietes drošībai»
 
-Viesturs Kleinbergs (Progresīvie) gandrīz desmit gadus vadīja ["Latvijas Samariešu apvienības"](https://samariesi.lv) dienestu "Samariešu atbalsts mājās". [Deklarācijas](https://www6.vid.gov.lv/VAD?Name=Viesturs&Surname=Kleinbergs) rāda algu no apvienības vēl 2024. gadā (5 812 eiro; 2021.–2023. gadā — 20–25 tūkstoši gadā). Tajā pašā laikā viņš bija Rīgas domes deputāts — 2021.–2022. gadā ar komisijas vadības amatu, un **2022. gadā — domes Sociālo jautājumu komitejas priekšsēdētājs** — pilsētā, kas ir viens no lielākajiem sociālo pakalpojumu pircējiem valstī. Par šo amatu savienošanu pēc [Neatkarīgās publikācijas](https://nra.lv/neatkariga/komentari/elita-veidemane/419534-rigas-domes-progresivais-samarietis-iespejams-iekulies-interesu-konflikta.htm) (2023) **KNAB paziņoja, ka izvērtēs deputāta rīcības atbilstību likumam; vai izvērtēšana notika un ar kādu iznākumu — publiski nav zināms.** Kopš [2025. gada jūnija Kleinbergs ir Rīgas mērs](https://lvportals.lv/dienaskartiba/377898-par-rigas-meru-ievele-viesturu-kleinbergu-2025); jaunākajā deklarācijā viņš joprojām uzrāda amatu Latvijas "Aprūpe mājās" asociācijā — nozares organizācijā, kuras biedri ir [Rīgas Labklājības departamenta pakalpojumu sniedzēju sarakstā](https://ld.riga.lv/wp-content/uploads/2025/05/Aprupe-majas-_2025-05.pdf).
+<!-- FAKTS: 21 826 € | ministrija samaksāja biedrībai 2025. gadā -->
 
-Godīgai kopainai jāpasaka arī pretējais: valsts budžets apvienībai 2024.–2026. gadā pārskaitīja 6,42 miljonus eiro, taču vairāk nekā trešdaļa ir klientu pensiju un pabalstu caurplūde, un finansējuma straujais kāpums (0,27 → 2,07 miljoni gadā) notika **pēc** Kleinberga aiziešanas, to nes Atveseļošanas fonda projekts. Arī KNAB publiski formulētais tests — alga no pašvaldības naudas ir pieļaujama, ja pamatā ir atklāts konkurss vai deleģējums — apvienības gadījumā, spriežot pēc iepirkumu un deleģēšanas līgumu ķēdes, visticamāk runā viņam par labu. Paliek secība: pakalpojumu sniedzēja algots vadītājs → pircēja komitejas priekšsēdētājs → pircēja pilsētas mērs, un KNAB paziņojums bez publiskota turpinājuma pa vidu.
+Anete Biķe, tagad ministrijas parlamentārā sekretāre, tajā laikā strādāja ministrijā un bija biedrības amatpersona. Viņa raksta, ka finansējuma komisijā nepiedalījās. Toreizējā ministre Baiba Braže agrāk bija biedrības valdē.
 
-### 2. Premjers un divas nozares organizācijas
+<span id="3-arlietu-ministrija-un-biedriba-sievietes-drosibai"></span>
 
-Andris Kulbergs (Apvienotais saraksts) kļuva par Ministru prezidentu 2026. gada 28. maijā. ["Auto asociācijas"](https://www6.vid.gov.lv/VAD?Name=Andris&Surname=Kulbergs) valdes locekļa amatu viņš deklarēja nepārtraukti no 2022. līdz 2025. gadam, un no valdes izstājās tikai [2026. gada 27. jūnijā — mēnesi pēc stāšanās premjera amatā](https://diena.lv/raksts/latvija/zinas-71/kulbergs-atstajis-auto-asociacijas-valdes-locekla-amatu). Asociācija 2025. gadā saņēma 54 000 eiro no IZM — pēc maksājumu struktūras tā ir Erasmus+ (ES) projektu nauda bez politiskas rīcības brīvības, tāpēc naudas stāsta te nav. Ir cits: kā [rakstīja Diena](https://diena.lv/raksts/latvija/zinas-71/kulbergs-atstajis-auto-asociacijas-valdes-locekla-amatu), darbu asociācijas valdē turpināja Krišs Lipšāns — toreiz premjera ārštata padomnieks juridiskajos jautājumos, kopš 2026. gada 17. novembra satiksmes ministrs ([LSM](https://www.lsm.lv/raksts/zinas/latvija/17.11.2026-kulbergs-nosauc-iecereto-jaunas-valdibas-sastavu.a672254/)).
+**Baiba Braže** (Jaunā Vienotība) ir biedrības [«Sievietes drošībai»](https://womenforsecurity.lv) dibinātāja un [deklarēja](https://www6.vid.gov.lv/VAD?Name=Baiba&Surname=Bra%C5%BEe) valdes locekles amatu par 2023. un 2024. gadu. Pēc mums pieejamām reģistra ziņām, no valdes viņa izstājās 2024. gada aprīlī, ap laiku, kad kļuva par ministri. Pirmais lielais maksājums bija vairāk nekā gadu vēlāk. Ienākumu no biedrības viņas deklarācijās nav.
 
-Otrs pavediens ir retorika. 2026. gada 10. jūlijā premjers publiski minēja LDDK, LTRK un Auto asociāciju kā organizācijas, kas darbojas, "saglabājot neatkarību no valsts budžeta piefinansējuma". [Re:Baltica jūlijā konstatēja](https://rebaltica.lv/2026/07/vai-kulbergam-taisniba-par-nvo-finansejumu/), ka LDDK valsts naudu saņem; Valsts kases dati rāda kopainu — LDDK 2024.–2026. gadā saņēma **1,05 miljonus eiro**, no kuriem aptuveni 397 tūkstoši nav ES fondu nauda. Augusta sākumā premjers formulējumu mainīja. Kulbergs pats LDDK padomes locekļa amatu bija deklarējis tikai 2022. gada amata sākuma deklarācijā; [pašreizējā LDDK padomē](https://lvportals.lv/dienaskartiba/374124-lddk-padome-par-prezidentu-ievelets-andris-bite-un-14-padomes-locekli-2025) viņa nav.
-
-### 3. Ārlietu ministrija un biedrība «Sievietes drošībai»
-
-Baiba Braže (Jaunā Vienotība) ir biedrības ["Sievietes drošībai"](https://womenforsecurity.lv) dibinātāja un [deklarēja](https://www6.vid.gov.lv/VAD?Name=Baiba&Surname=Bra%C5%BEe) valdes locekles amatu gan par 2023., gan par 2024. gadu. Pieejamie reģistra dati liecina, ka no valdes viņa izstājās 2024. gada aprīlī — dienās ap stāšanos ministres amatā — un šodien biedrības valdē viņas nav; pirmais lielais maksājums notika vairāk nekā gadu vēlāk. 2025. gadā Ārlietu ministrija biedrībai izmaksāja 21 826 eiro, un tie grāmatoti ar **EKK 2231 ministrijas pašas apakšprogrammā "Nozaru vadība un politikas plānošana"**, nevis kā dotācija. Kā biedrība izraudzīta, šis kods nerāda; pēc Anetes Biķes teiktā, projektus vērtēja komisija (sk. viņas atbildi zemāk). Abi lielākie maksājumi laika ziņā aptver [ĀM un biedrības kopīgi rīkoto starptautisko apmācību Rīgā 2025. gada maijā](https://lvportals.lv/dienaskartiba/376231-azijas-un-eiropas-valstu-parstavjus-izglitos-ano-programmas-sievietes-miers-un-drosiba-jautajumos-2025), kuru saskaņā ar pasākuma pieteikumu bija paredzēts atklāt pašai ministrei. Ienākumu no biedrības deklarācijās nav nevienā gadā.
+Ministrija šo naudu grāmatoja kā savus izdevumus programmā «Nozaru vadība un politikas plānošana» (izdevumu kods 2231), nevis kā dotāciju. Kā biedrība izraudzīta, kods nerāda. Abi lielākie maksājumi bija ap laiku, kad [ministrija, biedrība un Āzijas–Eiropas fonds Rīgā rīkoja mācības](https://lvportals.lv/dienaskartiba/376231-azijas-un-eiropas-valstu-parstavjus-izglitos-ano-programmas-sievietes-miers-un-drosiba-jautajumos-2025) 2025. gada maijā. Tās bija paredzēts atklāt ministrei.
 
 **Pēc 2026. gada vēlēšanām.** Ar to pašu biedrību saistīta arī Anete Biķe (Apvienotais saraksts), kura 2026. gada novembrī sāka pildīt Ārlietu ministrijas parlamentārās sekretāres pienākumus ([ĀM, 20.11.2026.](https://www.mfa.gov.lv/lv/jaunums/amata-stajas-arlietu-ministrijas-parlamentara-sekretare-anete-bike)). LSM raksta, ka viņa ir biedrības dibinātāja un valdes locekle kopš 2023. gada ([LSM](https://www.lsm.lv/raksts/zinas/latvija/20.11.2026-izglitibas-un-zinatnes-ministrijas-parlamentara-sekretare-bus-ilze-vergina-arlietu-ministrijas-anete-bike.a672769/)). No 2024. gada jūlija līdz 2026. gada maijam Biķe strādāja Ārlietu ministrijā — par vecāko referenti un trešo sekretāri. Visās četrās šī laika [deklarācijās](https://www6.vid.gov.lv/VAD?Name=Anete&Surname=Bi%C4%B7e) viņa norādījusi amatu biedrībā «Sievietes drošībai»: par 2024. gadu — «Valdes locekle», par 2025. gadu un beidzot darbu — «Amatpersona». Tātad 2025. gadā, kad ministrija biedrībai samaksāja 21 826 eiro, Biķe bija gan ministrijas darbiniece, gan biedrības amatpersona.
 
@@ -55,49 +53,116 @@ Baiba Braže (Jaunā Vienotība) ir biedrības ["Sievietes drošībai"](https://
 
 Ko joprojām nezinām: kādi tieši bija Biķes amata pienākumi ministrijā, vai viņai bija kāda cita iesaiste ministrijas sadarbībā ar biedrību ārpus atbildē minētās komisijas un projektu īstenošanas un kāda bija viņas loma biedrībā saistībā ar maija apmācību. Uzņēmumu reģistra atvērtajos datos par amatpersonām Biķe 26. novembrī bija biedrības valdē; šis ieraksts reģistrēts 2025. gada 15. aprīlī ([UR amatpersonas](https://data.gov.lv/dati/lv/dataset/officers)). Biedrības vietnes kontaktu lapā viņa norādīta kā «Valdes locekle» ([biedrība](https://womenforsecurity.lv/par-mums/kontakti/), [arhīva kopija 26.11.](https://web.archive.org/web/20261126140151/https://womenforsecurity.lv/par-mums/kontakti/)). Amats biedrībā ir deklarēts. Šie dati nepierāda pārkāpumu.
 
-### 4. Kultūras ministre, SIF padome un divas biedrības
+## Rīgas mērs un Samariešu apvienība
 
-Sabiedrības integrācijas fonds (SIF) ir lielākais NVO projektu finansētājs. Pēc [SIF likuma](https://likumi.lv/ta/id/26310-sabiedribas-integracijas-fonda-likums) 9. panta kultūras ministrs ir fonda padomes loceklis **pēc amata**, un padome pēc 10. panta lemj par konkursu nolikumu prasībām un fondam piešķirto valsts budžeta līdzekļu izlietojumu. Agnese Lāce ([kultūras ministre no 2024. gada jūnija līdz 2026. gada maijam](https://lvportals.lv/dienaskartiba/364966-kulturas-ministres-amata-apstiprinata-agnese-lace-2024)) pirms politikas bija [domnīcas PROVIDUS vadošā migrācijas un integrācijas pētniece](https://providus.lv/cilveki/agnese-lace/). Viņas pilnvaru laikā PROVIDUS no SIF saņēma 371 tūkstoti eiro, bet biedrība "Gribu palīdzēt bēgļiem", kuras biedres statusu Lāce pati bija norādījusi deklarācijas brīvprātīgajā sadaļā, — 156 tūkstošus. [Deklarācijā par 2024. gadu](https://www6.vid.gov.lv/VAD?Name=Agnese&Surname=L%C4%81ce) šī brīvprātīgā sadaļa ir tukša.
+<!-- FAKTS: 5 812 € | Viestura Kleinberga alga apvienībā 2024. gadā; iepriekš 20–25 tūkst. € gadā -->
 
-Arī šeit skaitļiem vajag mērogu: aptuveni divas trešdaļas SIF maksājumu PROVIDUS ir ES instrumentu (Atveseļošanas fonda, PMIF) plūsma, kur padomes rīcības brīvības nav; padomes pārraudzītajā nacionālajā NVO fonda programmā PROVIDUS viņas pilnvaru laikā saņēma 116 tūkstošus. Viņas vadītā Kultūras ministrija PROVIDUS nesamaksāja neko, konkursus vērtē komisijas, un ienākumu no abām biedrībām Lāces deklarācijās nav. Jautājums ir par caurskatāmību padomes locekles pusē — biedra statusa norāde, kas vienā gadā ir un nākamajā pazūd, lēmumu ķēdi neļauj izvērtēt no malas.
+Viņš 2022. gadā vienlaikus strādāja apvienībā un vadīja Rīgas domes Sociālo jautājumu komiteju. KNAB 2023. gadā atbildēja, ka darbs biedrībā pats par sevi neliecina par pārkāpumu, bet viņa darbību izvērtēs. Iznākumu neatradām.
 
-### 5. Aizsardzības ministrs un ārpolitikas domnīca
+<span id="1-rigas-mers-un-samariesu-apvieniba"></span>
 
-Andris Sprūds (Progresīvie) [desmit gadus (2011–2021) bija Latvijas Ārpolitikas institūta direktors](https://www6.vid.gov.lv/VAD?Name=Andris&Surname=Spr%C5%ABds) — pēdējos pilnajos darbības gados ar 24–27 tūkstošu eiro gada ienākumiem no institūta (alga un honorāri kopā; ienākumi no institūta beidzās 2021. gadā). Kopš 2022. gada viņš ir institūta konsultatīvajā padomē — amats, kas, spriežot pēc deklarācijām, ir bez atlīdzības. Institūta valsts finansējums 2024.–2026. gadā — 136 640 eiro — **pilnībā nāk no Ārlietu ministrijas**, t. i., no valdības, kurā Sprūds no 2023. gada septembra līdz 2026. gada maijam sēdēja kā aizsardzības ministrs. Maksātājs nav viņa vadītā ministrija, un tieši tāpēc šis gadījums lapā ir kā tipveida ilustrācija: Latvijas domnīcu ekosistēma ir tik maza, ka ministru un pētniecības iestāžu personālijas regulāri pārklājas — tas nav pārkāpums, bet tā ir struktūra, kuru vērts redzēt.
+Kleinbergs (Progresīvie) gandrīz desmit gadus vadīja [Latvijas Samariešu apvienības](https://samariesi.lv) dienestu «Samariešu atbalsts mājās» ([deklarācijas](https://www6.vid.gov.lv/VAD?Name=Viesturs&Surname=Kleinbergs)). Daļu šī laika, kopš 2020. gada, viņš bija arī Rīgas domes deputāts, un Rīga pērk sociālos pakalpojumus. Kopš [2025. gada jūnija](https://lvportals.lv/dienaskartiba/377898-par-rigas-meru-ievele-viesturu-kleinbergu-2025) viņš ir Rīgas mērs. Jaunākajā deklarācijā viņš norādījis amatu arī nozares asociācijā «Aprūpe mājās». Tās biedri ir Rīgas [Labklājības departamenta pakalpojumu sniedzēju sarakstā](https://ld.riga.lv/wp-content/uploads/2025/05/Aprupe-majas-_2025-05.pdf).
 
-### 6. Deputāte, iepirkuma komisija un neizskaidrota ienākumu rinda
+**Ko teica iestādes.** [KNAB laikrakstam «Neatkarīgā»](https://nra.lv/neatkariga/komentari/elita-veidemane/419534-rigas-domes-progresivais-samarietis-iespejams-iekulies-interesu-konflikta.htm) atbildēja, ka darbs biedrībā pats par sevi neliecina par pārkāpumu, bet Kleinberga darbību izvērtēs resoriskajā pārbaudē. Alga no pašvaldības naudas ir pieļaujama, ja biedrība to saņēmusi atklātā konkursā vai deleģēta pārvaldes uzdevuma veikšanai. Ja deputāts pats piedalījies lēmumā par naudu biedrībai, divus gadus viņš no tās algu saņemt nedrīkst. Dome skaidroja, ka apvienība strādā pēc sadarbības un iepirkumu līgumiem. Vai Kleinbergs šādos lēmumos piedalījās, neesam noskaidrojuši.
 
-Zane Skujiņa-Rubene (Jaunā Vienotība; deputāte 14. Saeimā) pirms ievēlēšanas Saeimā strādāja Latvijas Paralimpiskajā komitejā un bija tās **iepirkuma komisijas priekšsēdētājas vietniece**. [Amata beigu deklarācijā](https://www6.vid.gov.lv/VAD?Name=Zane&Surname=Skuji%C5%86a-Rubene) (darbs beigts 2021. gada decembrī) viņa uzrādīja no komitejas saņemtus **50 577 eiro pozīcijā "citi ienākumi"** — deklarācijas paskaidrojumu sadaļa ir tukša, un summa aptuveni trīs reizes pārsniedz viņas gada algu komitejā (2019.–2021. gadā 14–16 tūkstoši). Ticamākais nevainīgais skaidrojums ir paralimpiskās delegācijas izdevumu vai balvu administrēšanas caurplūde — līdzīgas, mazākas "citu ienākumu" rindas viņas deklarācijās ir arī agrāk —, taču apstiprinājuma tam nav. Komitejas valsts finansējums 2024.–2026. gadā ir 3,47 miljoni eiro, tostarp 1,32 miljoni pa MK rīkojumu kanālu (sk. augstāk). Deklarācija ir publiska un summa tajā ir pašas deputātes uzrādīta; atklātais jautājums ir viens — par ko šis maksājums bija.
+**Valsts nauda.** No valsts budžeta apvienība 2024.–2026. gadā saņēma 6,42 milj. €. Vairāk nekā trešdaļa no tās ir klientu pensijas un pabalsti, kas tikai iet caur apvienību. Atveseļošanas fonda projekta nauda strauji pieauga pēc tam, kad Kleinbergs tur vairs nestrādāja. Pašvaldības maksājumu šajos datos nav.
 
-## Durvis, pa kurām staigā abos virzienos
+## Premjers, Auto asociācija un Darba devēju konfederācija
 
-Šī sadaļa nav par maksājumiem, bet par cilvēkiem: nozares organizāciju vadītāji kļūst par tās pašas nozares politikas veidotājiem — un dažkārt tur amatus abās pusēs vienlaikus.
+<!-- FAKTS: 54 000 € | Auto asociācijai no Izglītības un zinātnes ministrijas 2025. gadā -->
 
-**Lauksaimniecības nozare rāda modeli visskaidrāk:**
+Pēc maksājumu veida tā ir ES programmas Erasmus+ nauda. Ziņu, ka Andris Kulbergs būtu lēmis par šo maksājumu, mums nav. Viņa aiziešana no valdes reģistrēta mēnesi pēc tam, kad viņš kļuva par premjeru.
 
-- Armands Krauze vadīja Latvijas Biškopības biedrību līdz pat 2023. gada septembrim (algu no biedrības gan pēdējoreiz deklarējis par 2020. gadu) — un tieši tajā mēnesī kļuva par zemkopības ministru, nozares augstāko amatpersonu.
-- Kaspars Melnis pirms politikas vadīja Lopkopības saimniecību asociāciju un bija Lauksaimniecības organizāciju sadarbības padomes valdē; vēlāk kļuva par klimata un enerģētikas ministru, bet 14. Saeimā vadīja Publisko izdevumu un revīzijas komisiju — to, kas uzrauga valsts naudas izlietojumu.
-- Edgars Putra 2023. gadā **vienlaikus** bija Zemkopības ministrijas parlamentārais sekretārs un lauksaimnieku interešu organizācijas "Zemnieku saeima" valdes loceklis. Kopš 2026. gada 17. novembra viņš ir zemkopības ministrs.
-- Jānis Grasbergs ir Saeimas deputāts un vienlaikus Holšteinas šķirnes audzētāju asociācijas valdē — organizācijā, kas saņem ciltsdarba subsīdijas.
+<span id="2-premjers-un-divas-nozares-organizacijas"></span>
 
-Naudu šīs organizācijas saņem galvenokārt pēc ES noteikumiem un normatīvām likmēm — atsevišķu maksājumu ministrs neizšķir. Modeļa būtība ir cita: cilvēks, kurš vakar vadīja organizāciju, šodien veido politiku, kurā tā darbojas, un zina, kuras durvis ministrijā ver kurš.
+**Auto asociācija.** Kulbergs (Apvienotais saraksts) valdes locekļa amatu [deklarēja](https://www6.vid.gov.lv/VAD?Name=Andris&Surname=Kulbergs) no 2022. līdz 2025. gadam. Premjers viņš ir kopš 2026. gada 28. maija, un izmaiņas valdē Uzņēmumu reģistrā ierakstītas [27. jūnijā](https://diena.lv/raksts/latvija/zinas-71/kulbergs-atstajis-auto-asociacijas-valdes-locekla-amatu). Kad tieši viņš amatu atstāja, avots nenorāda. Valdē palika Krišs Lipšāns, toreiz premjera ārštata padomnieks. Kopš 2026. gada 17. novembra viņš ir satiksmes ministrs ([LSM](https://www.lsm.lv/raksts/zinas/latvija/17.11.2026-kulbergs-nosauc-iecereto-jaunas-valdibas-sastavu.a672254/), [LETA](https://www.leta.lv/home/important/3258A55B-5D78-4A74-BE63-13FF619F8E4E)).
 
-**Otrs modelis — viena biedrība, vairāki augsta ranga politiķi.** "Eiropas Kustības Latvijā" valdē nepārtraukti kopš 2013. gada ir 14. Saeimas priekšsēdētājas biedre Zanda Kalniņa-Lukaševica (amats deklarēts arī par 2025. gadu); pēc pašu deklarācijām valdē ilgstoši bijuši arī Sandra Kalniete (2008–2010) un Rihards Kols (2015–2024). Biedrību galvenokārt finansē SIF konkursi (60 tūkstoši 2024.–2026. gadā), bet viena maksājumu rinda nāk no pašas Saeimas administratīvā budžeta — iestādes, kuras vadībā 14. Saeimā bija viena no valdes loceklēm.
+**LDDK.** 2026. gada 11. jūlijā premjers rakstīja, ka Latvijas Darba devēju konfederācija (LDDK), Auto asociācija un citas organizācijas strādā, «saglabājot neatkarību no valsts budžeta piefinansējuma» ([x.com](https://x.com/AndrisKulbergs/status/2075718627022848087)). [Re:Baltica](https://rebaltica.lv/2026/07/vai-kulbergam-taisniba-par-nvo-finansejumu/) norādīja, ka LDDK valsts naudu saņem. Pēc Valsts kases datiem, 2024.–2026. gadā tie ir 1,05 milj. €, un pēc mūsu aprēķina ap 397 000 € no tiem nav ES fondu nauda. Kulbergs teica, ka pats par šo organizāciju pārstāvēšanu nav saņēmis «ne centa» ([LSM](https://www.lsm.lv/raksts/zinas/latvija/20.07.2026-kulbergs-nemaina-nostaju-par-finansejumu-nvo-aktivisti-versas-pie-prezidenta.a655642/)). Augusta sākumā premjers formulējumu mainīja. LDDK padomes locekļa amatu viņš deklarēja 2022. gadā; [2025. gadā ievēlētajā padomē](https://lvportals.lv/dienaskartiba/374124-lddk-padome-par-prezidentu-ievelets-andris-bite-un-14-padomes-locekli-2025) viņa nav.
 
-## Ko šie dati NEPIERĀDA
+## Bijusī kultūras ministre un SIF nauda
 
-Šī sadaļa ir tikpat svarīga kā iepriekšējās. Neviens no aprakstītajiem gadījumiem **nepierāda** likuma pārkāpumu: amats biedrībā valsts amatpersonai pats par sevi ir likumīgs un deklarējams — un tieši deklarēšana ir tas, kāpēc mēs to vispār redzam. Vairums naudas plūsmu iet caur konkursiem, normatīvām likmēm vai ES fondiem, kur atsevišķa politiķa ietekmes nav. Mēs neapgalvojam, ka kāds ir lēmis par labu savai organizācijai; mēs rādām, kur amati, nauda un lēmumu vara atrodas pietiekami tuvu, lai sabiedrībai būtu pamats prasīt paskaidrojumus — un kur (KNAB paziņojuma turpinājums Kleinberga gadījumā, maksājuma mērķis Skujiņas-Rubenes gadījumā) atbildes šobrīd publiski nav.
+<!-- FAKTS: 371 000 € | domnīcai PROVIDUS no Sabiedrības integrācijas fonda (SIF) viņas pilnvaru laikā -->
+
+Agnese Lāce agrāk strādāja domnīcā PROVIDUS, bet kā ministre bija SIF padomē pēc amata. Aptuveni divas trešdaļas summas ir ES nauda, un projektus vērtē komisijas. Vai Lāce piedalījās lēmumos par šo naudu, neesam pārbaudījuši.
+
+<span id="4-kulturas-ministre-sif-padome-un-divas-biedribas"></span>
+
+SIF finansē biedrību projektus. Kultūras ministrs ir tā padomē pēc amata, un padome lemj par konkursu prasībām un valsts budžeta naudu ([SIF likums](https://likumi.lv/ta/id/26310-sabiedribas-integracijas-fonda-likums), 9. un 10. pants). Lāce bija ministre [no 2024. gada jūnija](https://lvportals.lv/dienaskartiba/364966-kulturas-ministres-amata-apstiprinata-agnese-lace-2024) līdz 2026. gada maijam; no 2023. gada septembra viņa bija Kultūras ministrijas parlamentārā sekretāre, bet pirms politikas — [PROVIDUS pētniece](https://providus.lv/cilveki/agnese-lace/).
+
+No SIF nacionālās NVO programmas PROVIDUS šajā laikā saņēma 116 000 €. Biedrība «Gribu palīdzēt bēgļiem» no SIF saņēma 156 000 €. Lāce agrāk brīvprātīgi bija norādījusi, ka ir tās biedre; [deklarācijā par 2024. gadu](https://www6.vid.gov.lv/VAD?Name=Agnese&Surname=L%C4%81ce) šī sadaļa ir tukša, un no tās neredz, vai viņa vēl bija biedre. Ienākumu no abām organizācijām viņas deklarācijās nav. Kultūras ministrija PROVIDUS nemaksāja neko. Kā Lāce piedalījās konkrētos padomes lēmumos, neesam pārbaudījuši.
+
+## Bijušais aizsardzības ministrs un domnīca
+
+<!-- FAKTS: 136 640 € | Latvijas Ārpolitikas institūtam 2024.–2026. gadā -->
+
+Visu summu maksāja Ārlietu ministrija, kuru Andris Sprūds nevadīja. Viņš bija institūta direktors līdz 2021. gadam un kopš 2022. gada ir tā konsultatīvajā padomē.
+
+<span id="5-aizsardzibas-ministrs-un-arpolitikas-domnica"></span>
+
+Sprūds (Progresīvie) institūtu vadīja no 2011. gada un pēdējos gados tur saņēma 24–27 tūkst. € gadā ([deklarācijas](https://www6.vid.gov.lv/VAD?Name=Andris&Surname=Spr%C5%ABds)). Par darbu padomē, spriežot pēc deklarācijām, viņš atlīdzību nesaņem. Aizsardzības ministrs viņš bija no 2023. gada septembra līdz 2026. gada maijam.
+
+## Deputāte un Paralimpiskā komiteja
+
+<!-- FAKTS: 50 577 € | «citi ienākumi» no komitejas Zanes Skujiņas-Rubenes deklarācijā -->
+
+Par ko šis maksājums bija, deklarācijā nav rakstīts. Summu viņa norādīja pati, beidzot darbu komitejā 2021. gada decembrī, pirms ievēlēšanas Saeimā.
+
+<span id="6-deputate-iepirkuma-komisija-un-neizskaidrota-ienakumu-rinda"></span>
+
+Skujiņa-Rubene (Jaunā Vienotība, 14. Saeimas deputāte) komitejā bija iepirkuma komisijas priekšsēdētājas vietniece ([deklarācija](https://www6.vid.gov.lv/VAD?Name=Zane&Surname=Skuji%C5%86a-Rubene)). Viņas alga tur bija 14–16 tūkst. € gadā. Mazākas «citu ienākumu» summas ir arī agrāko gadu deklarācijās. Iespējams, 50 577 € bija nauda delegācijas izdevumiem vai balvām, bet apstiprinājuma tam nav. No valsts budžeta komiteja 2024.–2026. gadā saņēma 3,47 milj. €, jau pēc viņas aiziešanas.
+
+## Kas strādājis gan nozarē, gan politikā
+
+<!-- FAKTS: 7 | šeit nosaukti politiķi -->
+
+Četri darbojušies lauksaimniecības organizācijās, trīs ir vai bijuši «Eiropas Kustības Latvijā» valdē. Vai tas ietekmējis kādu lēmumu, dati nerāda.
+
+<span id="durvis-pa-kuram-staiga-abos-virzienos"></span>
+
+- **Armands Krauze** vadīja Latvijas Biškopības biedrību līdz 2023. gada septembrim. Tajā pašā mēnesī viņš kļuva par zemkopības ministru. Algu no biedrības pēdējoreiz deklarēja par 2020. gadu.
+- **Kaspars Melnis** vadīja Lopkopības saimniecību asociāciju un bija Lauksaimniecības organizāciju sadarbības padomes valdē. Vēlāk viņš bija klimata un enerģētikas ministrs un 14. Saeimas Publisko izdevumu un revīzijas komisijas vadītājs.
+- **Edgars Putra** 2023. gadā vienlaikus bija Zemkopības ministrijas parlamentārais sekretārs un biedrības «Zemnieku saeima» valdes loceklis. Kopš 2026. gada 17. novembra viņš ir zemkopības ministrs ([LETA](https://www.leta.lv/home/important/3258A55B-5D78-4A74-BE63-13FF619F8E4E)).
+- **Jānis Grasbergs** deklarējis gan deputāta amatu, gan vietu Holšteinas šķirnes audzētāju asociācijas valdē. Asociācija saņem subsīdijas ciltsdarbam.
+- **Zanda Kalniņa-Lukaševica** (14. Saeimas priekšsēdētājas biedre) «Eiropas Kustības Latvijā» valdē ir kopš 2013. gada, **Sandra Kalniete** bija 2008.–2010. gadā, **Rihards Kols** 2015.–2024. gadā. Biedrība 2024.–2026. gadā galvenokārt SIF konkursos saņēma 60 000 €. Viens maksājums ir no Saeimas budžeta; tā mērķi neesam noskaidrojuši.
+
+Lauksaimniecības organizācijām naudu galvenokārt aprēķina pēc ES noteikumiem un likmēm, un atsevišķus maksājumus ministrs neizšķir. Amati un gadi ir no pašu politiķu deklarācijām; tās var atrast [VID datubāzē](https://www6.vid.gov.lv/VAD).
+
+## Kur no datiem neredz, kā izraudzīts saņēmējs
+
+<!-- FAKTS: 2 | maksājumu veidi -->
+
+Tie ir ministrijas pašas izdevumi un valdības rezerve neparedzētiem gadījumiem. Abi ir atļauti. Dati rāda summu un veidu, bet ne to, kā izvēlēts saņēmējs.
+
+<span id="kur-naudai-seko-lemums-nevis-formula"></span>
+
+**Ministrijas pašas izdevumi.** Ministrija no naudas savas nozares vadībai var samaksāt arī biedrībai. Kods 2231 [budžeta klasifikācijā](https://likumi.lv/ta/id/124833-noteikumi-par-budzetu-izdevumu-klasifikaciju-atbilstosi-ekonomiskajam-kategorijam) ir iestādes sabiedrisko aktivitāšu izdevumiem, piemēram, pasākumiem. Vai bija konkurss vai cita atlase, tas nerāda.
+
+**Valdības rezerve.** Naudu no «Līdzekļiem neparedzētiem gadījumiem» piešķir ar Ministru kabineta rīkojumu. Latvijas Paralimpiskā komiteja tā 2024.–2026. gadā saņēma 1,32 milj. €, 37,9 % no visas tās valsts naudas. Latvijas Šaušanas federācija saņēma 73 276 €. Iespējams, tās ir sportistu balvas, bet maksājumu datos mērķis nav norādīts.
+
+Pārējā nauda pārsvarā ir ES projekti, subsīdijas pēc likmēm un konkursi ar komisijām.
+
+## Ko mēs neapgalvojam
+
+<span id="ko-sie-dati-nepierada"></span>
+
+- Neapgalvojam, ka kāds no nosauktajiem pārkāpis likumu vai lēmis par labu savai organizācijai.
+- No izdevumu koda nevar zināt, vai pirms maksājuma bija konkurss vai cita atlase.
+- Pašvaldību līgumu un maksājumu šajos datos nav.
+- Ja amats nav deklarēts vai biedrības lapa ir novecojusi, mēs to varam neredzēt.
 
 ## Metode
 
-1. **Sasaiste pēc reģistrācijas numura** (ne nosaukuma — bez vārdabrāļu trokšņa): VID deklarāciju amatu, ienākumu, uzkrājumu un kapitāldaļu sadaļas pret Valsts kases maksājumu saņēmējiem (141 pāris), papildus pilnteksta skenēšana pa deklarāciju oriģināliem, kas parsēšanas robu dēļ pievienoja vēl 24 pārus. Kopā 165 unikāli (politiķis, organizācija) pāri.
-2. **Katra maksājuma juridiskā daba** pēc EKK koda un budžeta programmas: dotācija / pakalpojuma pirkums / normatīva likme / ES fondu plūsma / iestādes pašas izdevums. Šis tests izslēdza aptuveni pusi sākotnēji aizdomīgo gadījumu.
-3. **Pirmavotu pārlase izceltajiem gadījumiem**: oriģinālās deklarācijas (ne kopsavilkumi), organizāciju publiskās lapas, normatīvie akti, prese. Datu kvalitātes pārbaudē atklājām, ka VID portāla vārda meklēšana sešiem politiķiem bija piesaistījusi citu vārdabrāļu deklarācijas; pēc sasaistīšanas šīs 72 rindas identificējām pēc īpašumu pēctecības un no datu kopas izņēmām (tāpēc deklarāciju kopskaits ir 2 095, ne sākotnēji ielasītās 2 167).
-4. **Ierobežojumi**: Valsts kases dati sedz tikai valsts budžetu (pašvaldību līgumi nav redzami); dati līdz 2026. gada 15. jūlijam. **Amatu fakti šajā lapā balstās pašu amatpersonu iesniegtajās VID deklarācijās un organizāciju publiskajās lapās — ne Uzņēmumu reģistra izrakstos** (tie ir maksas dokumenti, un mēs tos apzināti nepirkām). Praktiskā nozīme: ja amatpersona amatu deklarācijā nav uzrādījusi vai organizācijas lapa ir novecojusi, mēs to neredzam; pretējā virzienā kļūdīties ir grūtāk — deklarācija ir pašas amatpersonas parakstīts dokuments ar likumā noteiktu atbildību par saturu. Ja kāds no aprakstītajiem amatiem reģistrā izrādās citāds, [sakiet — izlabosim](mailto:redakcija@atmina.lv).
+- **Sasaiste.** Pēc reģistrācijas numura salīdzinājām deklarāciju amatus, ienākumus, uzkrājumus un kapitāldaļas ar maksājumu saņēmējiem: 141 pāris. Vēl 24 atradām, pārmeklējot deklarāciju pilno tekstu.
+- **Maksājuma veids.** Katram maksājumam skatījāmies izdevumu kodu un budžeta programmu: dotācija, pakalpojums, likme, ES projekts vai iestādes pašas izdevums.
+- **Pārbaude.** Sešiem gadījumiem lasījām oriģinālās deklarācijas, biedrību lapas, likumus un presi. Vietām izmantojām arī Uzņēmumu reģistra atvērtos datus; maksas izrakstus nepirkām.
+- **Vienādi vārdi.** Sešiem politiķiem bija piesaistītas citu cilvēku deklarācijas ar tādu pašu vārdu. Šīs 72 deklarācijas izņēmām, tāpēc to ir 2 095, nevis 2 167.
+- **Atbildes.** Šajā lapā ir Anetes Biķes atbilde. Tā ir atbilde uz mūsu ierakstu X. Citu šeit nosaukto cilvēku atbilžu mūsu vietnei lapā nav.
+
+Ja kāds amats norādīts nepareizi, [rakstiet mums](mailto:redakcija@atmina.lv).
 
 ## Avoti
 
-- [VID valsts amatpersonu deklarāciju reģistrs](https://www6.vid.gov.lv/VAD) — visas citētās deklarācijas atrodamas pēc vārda un uzvārda
+- [VID valsts amatpersonu deklarāciju reģistrs](https://www6.vid.gov.lv/VAD) — deklarācijas meklē pēc vārda un uzvārda; cilvēkiem ar vienādu vārdu jāsalīdzina arī amats
 - Valsts kases pārskats "Valsts budžeta maksājumi biedrībām un nodibinājumiem" (2024–2026, atjaunots 15.07.2026) — datu kopa un mūsu apstrāde aprakstīta [NVO finansējuma kopainas lapā](/analizes/nvo-valsts-maksajumi.html)
 - [Sabiedrības integrācijas fonda likums](https://likumi.lv/ta/id/26310-sabiedribas-integracijas-fonda-likums) (9. un 10. pants)
 - [Re:Baltica: "Vai Kulbergam taisnība par NVO finansējumu?"](https://rebaltica.lv/2026/07/vai-kulbergam-taisniba-par-nvo-finansejumu/) (2026-07-21)
@@ -107,11 +172,12 @@ Naudu šīs organizācijas saņem galvenokārt pēc ES noteikumiem un normatīv�
 - [PROVIDUS: Agnese Lāce](https://providus.lv/cilveki/agnese-lace/)
 - [Rīgas Labklājības departaments: "Aprūpe mājās" pakalpojumu sniedzēju saraksts (2025)](https://ld.riga.lv/wp-content/uploads/2025/05/Aprupe-majas-_2025-05.pdf)
 
-## Labojumi
+## Labojumi un papildinājumi
 
-- 2026\. gada 26. novembrī pēc 15. Saeimas vēlēšanām un jaunās valdības apstiprināšanas atjaunoti amati: Lipšāns un Putra — ministri; Braže vairs nav ārlietu ministre; Melnim, Skujiņai-Rubenei un Kalniņai-Lukaševicai norādīti amati 14. Saeimā. Maksājumu dati un gadījumu saturs nav mainīti.
-- 2026\. gada 26. novembrī 3. gadījums papildināts ar Anetes Biķes deklarācijām un pašreizējo amatu, virsraksts pārdēvēts, «Stāvoklis uz» → 26.11.2026. Maksājumu dati joprojām līdz 2026. gada 15. jūlijam. Komentāru neprasījām; ko nezinām, pateikts tekstā.
-- 2026\. gada 27. novembrī 3. gadījumā pievienota Anetes Biķes atbilde X un ministrijas 2025. gada paziņojuma teikums par publiskās diplomātijas programmu, sadaļā «Kur naudai seko lēmums» — viņas teiktais par komisiju; «Ko nezinām» precizēts, «Stāvoklis uz» → 27.11.2026.
-- 2026\. gada 27. decembrī labots: rakstījām, ka izdevumu kods 2231 nozīmē maksājumu bez konkursa un ka Ārlietu ministrija biedrībai «Sievietes drošībai» maksāja, konkursu neizsludinot. Kods to nepierāda: tas parāda tikai izdevuma veidu. Vai un kāda atlase notika, no maksājumu datiem nav zināms.
-
-*Atmiņa nepieraksta vērtējumu, bet secību: datums, pozīcija, avots. Ja pamanāt kļūdu — sakiet, izlabosim.*
+- 2026-11-26 | labots | Pēc 15. Saeimas vēlēšanām un jaunās valdības apstiprināšanas atjaunoti amati: Lipšāns un Putra — ministri; Braže vairs nav ārlietu ministre; Melnim, Skujiņai-Rubenei un Kalniņai-Lukaševicai norādīti amati 14. Saeimā. Maksājumu dati un gadījumu saturs nav mainīti.
+- 2026-11-26 | papildināts | 3. gadījums papildināts ar Anetes Biķes deklarācijām un pašreizējo amatu, virsraksts pārdēvēts, «Stāvoklis uz» → 26.11.2026. Maksājumu dati joprojām līdz 2026. gada 15. jūlijam. Komentāru neprasījām; ko nezinām, pateikts tekstā.
+- 2026-11-27 | papildināts | 3. gadījumā pievienota Anetes Biķes atbilde X un ministrijas 2025. gada paziņojuma teikums par publiskās diplomātijas programmu, sadaļā «Kur naudai seko lēmums» — viņas teiktais par komisiju; «Ko nezinām» precizēts, «Stāvoklis uz» → 27.11.2026.
+- 2026-12-27 | labots | Rakstījām, ka izdevumu kods 2231 nozīmē maksājumu bez konkursa un ka Ārlietu ministrija biedrībai «Sievietes drošībai» maksāja, konkursu neizsludinot. Kods to nepierāda: tas parāda tikai izdevuma veidu. Vai un kāda atlase notika, no maksājumu datiem nav zināms.
+- 2026-12-27 | labots | Rakstījām, ka Kulbergs Auto asociācijas valdi atstāja 27. jūnijā. Tas ir datums, kad izmaiņas ierakstītas Uzņēmumu reģistrā. Viņa X ieraksts par LDDK ir no 11. jūlija (bijām rakstījuši: 10. jūlija).
+- 2026-12-27 | labots | Pie Kleinberga plašāk izklāstīta KNAB atbilde, arī tas, ka darbs biedrībā pats par sevi neliecina par pārkāpumu. Izņemts mūsu secinājums, ka KNAB nosacījumi, visticamāk, runā viņam par labu.
+- 2026-12-27 | labots | Izņemti mūsu minējumi un vērtējumi: ka lielākā daļa gadījumu ir «nevainīgi», ka visās sešās lietās politiķis bija tuvu lēmumam un ka agrāks darbs nozarē atver durvis ministrijā. Lāce un Sprūds vairs nav ministri; tagad tas pateikts virsrakstos.

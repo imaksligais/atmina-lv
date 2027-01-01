@@ -1,6 +1,6 @@
 # Saeimas pusloks — dizains (2026-10-08)
 
-**Ideja:** `docs/plans/2026-10-07-saeimas-pusloks-ideja.md`. **Ceļš:** arhitektūras (jauna lapa + jauns JS asset). Operators deleģēja atvērtos jautājumus; lēmumi zemāk pieņemti kopā ar advisor un gaida operatora pārskatu.
+**Ideja:** `docs/plans/archive/2026-10-07-saeimas-pusloks-ideja.md`. **Ceļš:** arhitektūras (jauna lapa + jauns JS asset). Operators deleģēja atvērtos jautājumus; lēmumi zemāk pieņemti kopā ar advisor un gaida operatora pārskatu.
 
 ## Mērķis
 

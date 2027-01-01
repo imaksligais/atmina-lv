@@ -910,30 +910,11 @@ details[open]::details-content { block-size: auto; }
 .card:hover { border-color: var(--accent-highlight); }
 
 /* Stats Row */
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  text-align: center;
-}
-.stat-card .stat-value {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--accent);
-  line-height: 1.2;
-}
-.stat-card .stat-label {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-top: 0.25rem;
-}
+/* Partijas lapas cilne «Finanses»: rindas ar līnijām, kā finanses.html. */
+.party-fin-h { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 600; }
+.party-fin { max-inline-size: 34rem; margin: 1rem 0; border-block-start: 1px solid var(--border); }
+.party-fin > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: 0.625rem; border-block-end: 1px solid var(--border-soft); }
+.party-fin dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stat-card-link {
   display: block;
   text-decoration: none;
@@ -1787,29 +1768,6 @@ img.prv2-avatar.prv2-avatar-photo {
   gap: 1.25rem;
 }
 
-/* Tendences → Konteksts cards */
-.ctx-grid { align-items: start; }          /* variable-height cards size to content, no stretch gaps */
-.ctx-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
-  margin-bottom: 0.6rem;
-}
-.ctx-chip {
-  display: inline-block;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.ctx-date { font-size: 0.78rem; color: var(--text-muted); }
-.ctx-body { font-size: 0.9rem; line-height: 1.55; overflow-wrap: anywhere; }
-.ctx-body > :first-child { margin-top: 0; }
-.ctx-body > :last-child { margin-bottom: 0; }
-.ctx-body p { margin: 0 0 0.6rem; }
-.ctx-body strong { color: var(--text); }
 
 /* ── Balsojumi: sēdes protokols (2026-12-24) ────────────────────────
    Markup: assets/bmv1.js. Rinda = jautājums; kolonnas (teksts | josla | par pret
@@ -2081,39 +2039,10 @@ img.prv2-avatar.prv2-avatar-photo {
 .profile-feed-link { font-size: 0.8rem; }
 
 /* ── X / Twitter feed ── */
-.card-avatar {
-  width: 36px; height: 36px; border-radius: 50%;
-  object-fit: cover; flex-shrink: 0;
-  border: 1.5px solid var(--border);
-}
-.card-avatar-placeholder {
-  width: 36px; height: 36px; border-radius: 50%;
-  background: var(--surface2); color: var(--text-muted);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
-  border: 1.5px solid var(--border);
-}
+
 /* Politician card internal structure — bāzes definīcijas apvienotas ar
    "Card redesign" bloku zemāk (nav dublikātu). */
-.activity-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-  min-width: 0;
-  color: var(--text-muted);
-  text-decoration: none;
-}
-a.activity-label:hover { color: var(--accent); }
-.activity-source {
-  color: var(--text-muted);
-  flex-shrink: 0;
-  text-decoration: none;
-  font-size: 0.7rem;
-  opacity: 0.6;
-  transition: opacity var(--transition), color var(--transition);
-}
-.activity-source:hover { opacity: 1; color: var(--accent); }
+
 
 /* ── Pārskatu saraksts (analizes.html): attēls pa kreisi, teksts blakus ── */
 .daily-row {
@@ -2158,6 +2087,88 @@ a.activity-label:hover { color: var(--accent); }
   .daily-row-title { font-size: 1.0625rem; }
   /* Apraksts sākas ar to pašu, ko saka virsraksts. */
   .daily-row-preview { display: none; }
+}
+
+/* ── Cilnes «Atradumi», «Sintēzes», «Tematiskās» un «Tendences» (2026-12-27;
+   templates/_analysis_list.html.j2, src/render/trends.py) ──
+   Bez JavaScript redzami visi paneļi; ar to — tikai aktīvais. */
+.js .anal-panel:not(.is-active) { display: none; }
+.js .anal-h { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.js) .anal-tabs { display: none; }
+html:not(.js) .anal-panel { margin-block-end: 3rem; }
+.al-g { display: grid; grid-template-columns: 11.5rem minmax(0,1fr); column-gap: 2rem; border-block-start: 1px solid var(--border) }
+.anal-h + .al-g { border-block-start: 0 }
+.al-g>:is(h2,h3) { margin: 0; padding-block: 1.1rem; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; line-height: 1.3; color: var(--text) }
+.al-row { display: grid; grid-template-columns: 7rem minmax(0,1fr) auto; column-gap: 1.25rem; align-items: start; padding-block: 1rem; color: inherit; text-decoration: none }
+.al-row+.al-row { border-block-start: 1px solid var(--border) }
+.al-img { inline-size: 100%; block-size: auto; aspect-ratio: 16/9; object-fit: cover; margin-block-start: .2rem }
+.al-t strong { display: block; font-family: var(--serif); font-size: 1.1875rem; font-weight: 600; line-height: 1.3; text-wrap: pretty }
+.al-t>span { display: block; margin-block-start: .25rem; color: var(--text-muted); font-size: .9375rem; line-height: 1.45; max-inline-size: 40rem }
+.al-row time,.tn-ctx time { color: var(--text-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; padding-block-start: .3rem; white-space: nowrap }
+/* tendences */
+.tn { margin-block-end: 3rem }
+.tn-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; border-block-end: 2px solid var(--text); padding-block: .6rem }
+.tn-h h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 600; line-height: 1.3 }
+.tn-h p { margin: 0; color: var(--text-muted); font-size: .875rem }
+.tn ul { list-style: none; margin: 0; padding: 0 }
+.tn>h3 { margin: 0; padding-block: 1rem .35rem; font-size: .9375rem; font-weight: 600; font-family: inherit }
+.tn li { border-block-end: 1px solid var(--border) }
+.tn li a,.tn-cols { display: grid; grid-template-columns: 13rem minmax(0,1fr) 8.5rem 5.5rem 5rem 5.5rem; column-gap: 1.25rem; align-items: center; min-block-size: 2.75rem; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums }
+.tn-cols { min-block-size: 0; padding-block: .7rem 0; color: var(--text-muted); font-size: .8125rem; line-height: 1.3; align-items: end }
+.tn-cols>span:nth-child(n+3),.tn-p,.tn-c,.tn li b { text-align: end }
+.tn-leg i { display: inline-block; inline-size: 1.1rem; block-size: .5rem; background: var(--text); margin-inline-end: .4rem }
+.tn-leg i.was { margin-inline-start: .9rem }
+.tn-n { font-weight: 600 }
+.tn-c,.tn-p { color: var(--text-muted); font-size: .9375rem }
+.tn li b { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums }
+.tn-b { display: grid; gap: 3px }
+.tn-b i { display: block; block-size: .55rem; background: var(--text) }
+.tn-b i.was,.tn-leg i.was { background: color-mix(in oklab,var(--text) 30%,var(--bg)) }
+.tn-note { margin: 1rem 0 0; max-inline-size: 47rem; color: var(--text-muted); font-size: .875rem; line-height: 1.55 }
+.tn-who li a { grid-template-columns: 13rem 17rem minmax(0,1fr) 3rem }
+.tn-s { color: var(--text-muted); font-size: .875rem; line-height: 1.3 }
+.tn-who details>summary { min-block-size: 2.75rem; font-weight: 600; font-size: .95rem; color: var(--accent) }
+.tn-ctx .al-g { border-block-start: 0; border-block-end: 1px solid var(--border) }
+.tn-ctx .al-g>h3 { font-family: inherit; font-size: .9375rem; font-weight: 400; color: var(--text-muted); padding-block: .85rem }
+.tn-ctx details+details { border-block-start: 1px solid var(--border) }
+.tn-ctx summary { display: grid; grid-template-columns: minmax(0,1fr) auto auto; column-gap: 1rem; align-items: center; min-block-size: 3rem; padding-block: .6rem; line-height: 1.4 }
+.tn-ctx summary>span { font-weight: 600 }
+.tn-ctx summary time { padding: 0 }
+.tn-body { max-inline-size: 44rem; padding-block-end: 1rem; line-height: 1.6 }
+.tn-body p { margin: 0 0 .8rem }
+.tn-body ul { list-style: disc; padding-inline-start: 1.1rem }
+.tn-body li { border: 0; margin-block-end: .4rem }
+.al-g.is-plain { grid-template-columns: minmax(0, 1fr); }
+.al-row.no-img { grid-template-columns: minmax(0, 1fr) auto; }
+.al-t > span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.al-row:active strong, .tn li a:active .tn-n { color: var(--accent); }
+:is(.al-row, .tn li a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.al-empty, .tn-none { padding-block: 1.5rem; color: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.al-row:hover strong, .tn li a:hover .tn-n) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+}
+@media (max-width: 768px) {
+  .al-g { display: block }
+  .al-g>:is(h2,h3) { padding-block: 1rem 0 }
+  .al-row { grid-template-columns: 5rem minmax(0,1fr); column-gap: .85rem; padding-block: .8rem }
+  .al-row time { grid-column: 2; padding: .15rem 0 0 }
+  .al-t strong { font-size: 1.0625rem; line-height: 1.28 }
+  .al-t>span { font-size: .875rem; line-height: 1.4 }
+  .tn-cols { display: block; padding-block: .6rem 0 }
+  .tn-cols>span:not(.tn-leg) { display: none }
+  .tn li a { grid-template-columns: minmax(0,1fr) auto; row-gap: .3rem; padding-block: .65rem }
+  .tn li .tn-n { grid-area: 1/1 }
+  .tn li b { grid-area: 1/2 }
+  .tn li .tn-b { grid-area: 2/1 }
+  .tn li .tn-p { grid-area: 2/2; font-size: .8125rem }
+  .tn li .tn-c { display: none }
+  .tn-who li a { grid-template-columns: minmax(0,1fr) auto }
+  .tn-who .tn-s { grid-area: 2/1 }
+  .tn-who li .tn-b { grid-area: 3/1/3/3 }
+  .tn-ctx .al-g>h3 { padding-block: .8rem 0; font-size: .8125rem }
+  .tn-ctx summary { padding-block: .4rem .6rem }
+  .al-row.no-img { grid-template-columns: minmax(0, 1fr); }
+  .al-row.no-img time { grid-column: 1; }
 }
 
 /* Chart containers */
@@ -2335,6 +2346,19 @@ html[data-theme="light"] img.theme-img-dark { display: none; }
   padding: 2px 8px;
   line-height: 1.4;
 }
+
+/* Saite uz gada lapu: zāle un virsraksts vienā rindā virs „Jaunākais". */
+.hero-year { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; margin-block-start: 1.25rem; padding-block: 1rem; border-block-start: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.hero-year:not(:has(svg)) { grid-template-columns: minmax(0, 1fr) auto; }
+.hero-year svg { display: block; inline-size: 100%; block-size: auto; }
+.hero-year circle { fill: var(--text-muted); }
+.hero-year::after { content: ""; inline-size: 0.6rem; block-size: 0.6rem; margin-inline-end: 0.2rem; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; }
+.hero-year-title { display: block; font-family: var(--serif); font-size: clamp(1.25rem, 1rem + 1.3vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.hero-year-desc { display: block; margin-block-start: 0.3rem; color: var(--text-soft); font-size: 0.9375rem; line-height: 1.4; text-wrap: pretty; }
+.hero-year:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.hero-year:active .hero-year-title { color: var(--accent-highlight-text); }
+@media (hover: hover) and (pointer: fine) { .hero-year:hover .hero-year-title { color: var(--accent-highlight-text); } }
+@media (min-width: 56.25em) { .hero-year { grid-template-columns: 11rem minmax(0, 1fr) auto; column-gap: 2rem; } }
 
 /* Josla „Jaunākais" (spec 2026-09-20-landing-jaunakais-design.md) —
    jaunākais pārskats + jaunākā analīze starp sākumpunktiem un karuseli. */
@@ -2971,144 +2995,7 @@ dialog.lb.is-pan .lb-img { block-size: 100%; max-inline-size: none; max-block-si
 }
 .back-link:active { opacity: 0.7; }
 
-/* Politician profile card */
-.profile-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-bottom: 2rem;
-}
-.profile-card-top {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--party-color, var(--accent));
-}
-.profile-identity {
-  flex: 1;
-  min-width: 0;
-}
-.profile-name-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-.profile-name-row h1 {
-  font-size: 1.2rem;
-  margin: 0;
-  line-height: 1.3;
-}
-.profile-links {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.profile-link-icon {
-  width: 16px;
-  height: 16px;
-  fill: var(--text-muted);
-  transition: fill var(--transition);
-}
-.profile-links a:hover .profile-link-icon {
-  fill: var(--accent);
-}
-.profile-link-icon-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-.party-header-split {
-  display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
-}
-.party-header-split .profile-identity {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.party-last-activity {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  flex: 1 1 0;
-  min-width: 200px;
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--surface2);
-}
-@media (max-width: 768px) {
-  .party-header-split {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .party-last-activity {
-    max-width: 100%;
-    min-width: 0;
-    padding-left: 0;
-    border-left: none;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--surface2);
-  }
-}
-.party-activity-label {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  opacity: 0.6;
-}
-.party-activity-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.15s;
-  min-width: 0;
-}
-.party-activity-item:hover {
-  color: var(--accent);
-}
-.party-activity-item:hover svg {
-  fill: var(--accent);
-}
-.party-activity-text {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.party-activity-date {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.6;
-}
-.profile-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.1rem;
-  flex-wrap: wrap;
-}
-.profile-role {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-.profile-party-tag {
-  font-size: 0.75rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  background: var(--surface2);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  text-decoration: none;
-  transition: border-color var(--transition), color var(--transition);
-}
-a.profile-party-tag:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
+
 
 /* Profila bio (src/render/bio.py): CVK ziņas + amati pēc VID deklarācijām.
    Gari grādu/iestāžu nosaukumi lūst (overflow-wrap), lapa neritinās. */
@@ -3328,8 +3215,6 @@ a.profile-party-tag:hover {
   .grid-2, .grid-3 {
     grid-template-columns: 1fr;
   }
-  .ctx-card { padding: 1rem; }
-  .ctx-body { font-size: 0.88rem; }
   /* Subtab bar (shared .pagehead-tabs): on narrow screens the 4 tabs exceed
      the viewport and pushed the whole PAGE into horizontal scroll. Contain it
      to an internal single-row scroll strip — no desktop change, no hidden-tab
@@ -3347,9 +3232,6 @@ a.profile-party-tag:hover {
   }
   .pagehead-tabs::-webkit-scrollbar { display: none; }
   .pagehead-tab { flex: 0 0 auto; }
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
-  .profile-card-top { padding: 1rem; gap: 0.75rem; }
-  .profile-name-row h1 { font-size: 1.15rem; }
   /* T3 (2026-09-05): agrāk cilnes tika spiestas vienā rindā (label 0.6rem,
      padding 0.15rem) — 390 px sešas cilnes bija nelasāmas. Tagad katra
      cilne ir vismaz dabiskā platumā, josla ritinās horizontāli,
@@ -3379,62 +3261,8 @@ a.profile-party-tag:hover {
   .container { padding: 0 1rem; }
 }
 
-@media (max-width: 480px) {
-  .stats-row { grid-template-columns: 1fr; }
-}
 
-/* Politician cards (horizontal — partija, politiki pages) */
-.politicians-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.75rem;
-}
-.politician-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.85rem 1rem;
-  transition: border-color 0.15s;
-  display: flex;
-  flex-direction: column;
-}
-.politician-card:hover { border-color: var(--accent); }
-.politician-card-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--text);
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (hover: hover) and (pointer: fine) {
-  .politician-card-name:hover { color: var(--accent); }
-}
-.politician-card-stats {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 0.4rem;
-}
-.politician-card-stats a { color: var(--text-muted); text-decoration: none; }
-.politician-card-stats a:hover { color: var(--accent); text-decoration: underline; }
-.politician-card .party-tag {
-  display: inline-block;
-  background: var(--surface2);
-  color: var(--text-muted);
-  padding: 0.1rem 0.5rem;
-  border-radius: 2rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-}
 .x-icon { width: 14px; height: 14px; fill: var(--text-muted); transition: fill 0.15s; }
-.x-icon-link { display: inline-flex; align-items: center; line-height: 1; }
-@media (hover: hover) and (pointer: fine) {
-  .x-icon-link:hover .x-icon { fill: var(--text); }
-}
 
 /* Party cards */
 .parties-grid {
@@ -4194,50 +4022,6 @@ a.profile-party-tag:hover {
   padding: 0.1rem 0.4rem;
 }
 
-/* ── Card redesign ── */
-.card-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 0.4rem;
-}
-.card-info {
-  flex: 1;
-  min-width: 0;
-}
-.card-name-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.card-role {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  margin-top: 0.1rem;
-}
-.stat-dot {
-  color: var(--border);
-  font-size: 0.75rem;
-}
-.card-last-activity {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.72rem;
-  margin-top: 0.4rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--surface2);
-  color: var(--text-muted);
-}
-.activity-date {
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Klātbūtnes josla (partijas.html) */
 .attendance-bar {
   height: 8px;
@@ -4498,6 +4282,8 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .brief-content > .art-head ~ .post-content > :where(p:not(:has(img)), blockquote, aside, section, details, .claim-list) { max-inline-size: 47.5rem; }
 .brief-content > .art-head ~ .post-content > :where(ul, ol) { max-inline-size: 46rem; }
 .art-head { margin-block-end: 2rem; }
+/* Gari vārdi ar 200 % tekstu telefonā citādi izstiepj visu lapu. */
+:is(.art-head, .al-g, .fp, .post-content) { overflow-wrap: break-word; }
 .art-meta {
   display: flex;
   align-items: center;
@@ -4529,8 +4315,11 @@ a.hero-election:focus-visible { outline: 2px solid var(--accent); outline-offset
 .art-lead { margin: 0; font-family: var(--serif); font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
 .art-fig { margin: 1.25rem 0 0; }
 .art-pic img { display: block; inline-size: 100%; block-size: auto; }
-/* Datu grafika fons ir gaišs arī tumšajā tēmā: tur vajag malu, lai teksts nesākas uz pašas robežas. */
-html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { padding: 1rem; background: #f8f3e9; }
+/* Tēmu pāra attēliem ir dažādas proporcijas; viens formāts, lai tēmas maiņa nenobīda tekstu. */
+.art-pic img:is(.theme-img-dark, .theme-img-light) { aspect-ratio: 16 / 9; object-fit: cover; }
+/* Datu grafika fons ir gaišs arī tumšajā tēmā: tur vajag malu, lai teksts nesākas uz pašas robežas.
+   Mala ir ēna, ne padding: citādi tēmas maiņa samazina attēlu un nobīda visu zem tā. */
+html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { background: #f8f3e9; box-shadow: 0 0 0 0.5rem #f8f3e9; }
 .art-cap {
   display: flex;
   justify-content: space-between;
@@ -4540,6 +4329,7 @@ html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { 
   font-size: 0.8125rem;
   line-height: 1.45;
 }
+:is(.art-head--side, .art-head--wide) .art-cap { margin-block-start: 1.1rem; }
 .art-zoom {
   min-block-size: var(--tap-target);
   margin-block: -0.75rem;
@@ -5074,7 +4864,8 @@ html:not([data-theme="light"]) :is(.art-head--side, .art-head--wide) .art-pic { 
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .pagehead-h1 { font-size: 2rem; }
+  /* vw griesti: ar lielu telefona burtu garš vārds ietilpst rindā, nelūst vidū (operators 2026-12-28). */
+  .pagehead-h1 { font-size: min(2rem, 10vw); hyphens: auto; }
   .pagehead-metrics {
     flex-wrap: wrap;
     gap: 18px;
@@ -7179,7 +6970,7 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
 @media (max-width: 600px) {
   .party-tab .data-table {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    grid-template-columns: minmax(0, 1fr) repeat(4, auto);
   }
   .party-tab .data-table :is(thead, tbody) { display: contents; }
   .party-tab .data-table tr {
@@ -7196,6 +6987,105 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
     padding-block-start: 0;
   }
   .party-tab .data-table th:nth-child(2) { padding-block-end: 0.5rem; }
+}
+
+/* ══ Partijas lapa (partijas/<slug>.html), 2026-12-28 ═══════════════════
+   Galvenais objekts = partijas vietas Saeimas puslokā (tā pati ģeometrija kā
+   saeima.html). Politiķu rindas ir .pnv1-row no personas.html; pozīcijas,
+   solījumi un spriedzes ir viena rindas forma: šaura kolonna | teksts. */
+.pty-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  margin-block-end: 2rem;
+}
+.pty-hero.is-plain { grid-template-columns: minmax(0, 1fr); }
+.pty-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.pty-status { display: flex; flex-wrap: wrap; gap: 0.125rem 1rem; margin: 0.75rem 0 0; font-weight: 600; }
+.pty-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.5rem 0 0; }
+.pty-facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.pty-facts dt { font-size: 0.8125rem; color: var(--text-muted); }
+.pty-facts dd { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.pty-fact-note { font-size: 0.875rem; font-weight: 400; color: var(--text-muted); }
+.pty-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 1.25rem 0 0; font-size: 0.875rem; }
+.pty-links a { color: var(--text-muted); }
+.pty-arc { position: relative; display: block; container-type: inline-size; color: var(--text); text-decoration: none; }
+.pty-arc svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.pty-arc:focus-visible { outline: 2px solid var(--accent); outline-offset: 0.5rem; }
+.pty-seat { fill: var(--border); }
+/* Gaišās partiju krāsas (AS, ZZS) uz krēmīga fona notur tumšāka mala. */
+.pty-seat.is-own { fill: var(--party-color); stroke: color-mix(in srgb, var(--party-color) 60%, var(--text)); stroke-width: 1.5; }
+.pty-arc-n, .pty-arc-l { position: absolute; inset-inline: 0; text-align: center; line-height: 1; }
+.pty-arc-n { inset-block-end: 6.5cqi; font-family: var(--serif); font-size: 10.5cqi; font-variant-numeric: tabular-nums; }
+.pty-arc-l { inset-block-end: 2.4cqi; font-size: 3.4cqi; color: var(--text-muted); }
+
+.pty .profile-stats-bar { margin-block-end: 1.5rem; border-block: 1px solid var(--border); background: none; }
+.pty .profile-stat { margin-block-end: -1px; }
+.pty .profile-stat.active { background: none; }
+.pty .profile-stat-value { font-variant-numeric: tabular-nums; }
+
+.pty .pnv1-table { --spine: var(--party-color); }
+.pty-people + .pty-people { margin-block-start: 2rem; }
+.pty-group { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; color: var(--text); }
+.pty-group-n { font-weight: 400; color: var(--text-muted); }
+.pty-people :is(.pnv1-head, .pnv1-row) { grid-template-columns: 2.5rem minmax(0, 1fr) repeat(3, 5.5rem) 0.75rem; }
+
+.pty-lead { margin: 0 0 0.75rem; }
+.pty-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--border-soft);
+}
+.pty-row p { margin: 0; }
+.pty-date { font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pty-head { line-height: 1.5; }
+.pty-topic { margin-inline-start: 0.5rem; font-size: 0.875rem; color: var(--text-muted); }
+.pty-short { font-size: 0.8125rem; color: var(--text-muted); }
+.pty-head .badge { margin-inline-start: 0.5rem; }
+.pty-who { display: inline-block; }
+.pty .pty-text { max-inline-size: 72ch; margin-block-start: 0.25rem; line-height: 1.55; overflow-wrap: break-word; }
+.pty-promise { grid-template-columns: 14rem minmax(0, 1fr); }
+.pty-promise-topic { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.55; }
+.pty-promise .pty-text:first-child { margin-block-start: 0; }
+.pty-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--tap-target);
+  margin-block-start: 0.75rem;
+  font-weight: 600;
+}
+.pty-vote { color: var(--text); }
+.pty-decision { display: block; margin-block-end: 0.125rem; font-size: 0.8125rem; color: var(--text-muted); }
+.pty-votes .pty-n { text-align: end; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.pty-votes td.pty-n.is-top { font-weight: 600; color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+  .pty-vote:hover, .pty-links a:hover { color: var(--accent); }
+  .pty-arc:hover .pty-arc-l { color: var(--accent); }
+}
+@media (max-width: 768px) {
+  .pty-hero { grid-template-columns: minmax(0, 1fr); }
+  .pty-arc { inline-size: min(100%, 24rem); margin-inline: auto; }
+  .pty-people :is(.pnv1-head, .pnv1-row) { grid-template-columns: 2.5rem minmax(0, 1fr) auto 0.5rem; }
+  .pty-row, .pty-promise { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; }
+}
+@media (max-width: 600px) {
+  .pty-links a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); }
+  .pty-links { margin-block-start: 0.5rem; }
+  .pty-vote { display: grid; align-content: center; min-block-size: var(--tap-target); }
+  .pty-who { line-height: var(--tap-target); } .pty-head .badge { margin-inline-start: 0; }
+  .pty .profile-stat-value { white-space: nowrap; }
 }
 
 /* Prozas tabulas (pārskati, sintēzes) NEritinās sāniski arī uz datora.
@@ -7313,11 +7203,35 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
   }
 }
 
+/* Tabula atvērtā rindā telefonā: vienas tabulas ieraksts ir dažas rindiņas ar
+   etiķetēm, ne atsevišķa kartīte, citādi 15 politiķu tabula aizņem 6 ekrānus. */
+@media (max-width: 768px) {
+  .post-content .fp-in table:not(.syn-matrix) tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    margin: 0;
+    padding: 0.65rem 0;
+    border: 0;
+    border-block-end: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+  }
+  .post-content .fp-in table:not(.syn-matrix) td { margin: 0; padding: 0; font-size: 0.9rem; }
+  .post-content .fp-in table:not(.syn-matrix) :is(td:first-child, td[data-label="#"] + td) {
+    flex-basis: 100%;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .post-content .fp-in td[data-label]::before { content: attr(data-label) ": "; display: inline; margin: 0; font-size: 0.8125rem; }
+  .post-content .fp-in td:first-child::before,
+  .post-content .fp-in td[data-label="#"] + td::before,
+  .post-content .fp-in td[data-label="Partija"]::before { content: none; }
+  .post-content .fp-in table:not(.syn-matrix) td[data-label="#"] { display: none; }
+}
+
 /* Empty ("—") cells sit back visually so real data reads first. */
 .post-content .cell-empty { color: var(--text-muted); opacity: .55; }
-
-/* Likuma lapa: saturs sākas ar <h2> uzreiz zem galvas (atstarpi dod .detail-head). */
-.law-content > :first-child { margin-block-start: 0; }
 
 /* Satura rādītājs ("Saturs") — compact anchor list before the prose. Reuses
    the neighbour box language (surface2 fill, border, radius). Both themes
@@ -8235,7 +8149,7 @@ html[data-theme="light"] .pzv1-row-topic-chip { color: color-mix(in srgb, var(--
 }
 
 /* ══ Profila lapa (politiki/<slug>.html), 2026-10-07 ═════════════════════
-   Plāns docs/plans/2026-10-07-profilu-dizains.md, B uzd. Visas klases `pp-*`
+   Plāns docs/plans/archive/2026-10-07-profilu-dizains.md, B uzd. Visas klases `pp-*`
    ir tikai šai lapai — `.profile-card` / `.profile-stats-bar` / `.timeline-*`
    paliek partiju un likumprojektu lapām. Krāsas — tikai esošie tokeni;
    tumšais ir noklusējums, gaišais — html[data-theme="light"]. */
@@ -9094,18 +9008,6 @@ a.pp-stat:active,
      zona aug tikai uz augšu, meta saišu — tikai uz leju (nepārklājas). */
   .focus-quote-who > a::after { inset-block: min(0px, 100% - var(--tap-target)) 0; }
   .focus-quote-meta a::after { inset-block: 0 min(0px, 100% - var(--tap-target)); }
-  .activity-source,
-  .x-icon-link,
-  .profile-links a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: var(--tap-target);
-    min-block-size: var(--tap-target);
-  }
-  .politician-card-name,
-  .activity-label { line-height: var(--tap-target); }
-  .party-activity-item { min-block-size: var(--tap-target); }
   .topic-filter .topic-filter-btn { min-block-size: var(--tap-target); }
   .pp-chart-table summary,
   .vad-year-more > summary { padding-block: 0.75rem; }
@@ -9697,25 +9599,66 @@ html[data-theme="light"] .slv {
 .slv-kom-head,
 .slv-kom-sum {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 4.5rem 1rem;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 18rem 1rem;
   gap: 0 1rem;
   align-items: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .slv-kom-head {
   padding-block: 0.5rem; border-block-end: 1px solid var(--border-soft);
   font-size: 0.8125rem; color: var(--text-muted);
 }
-.slv-kom-head > :nth-child(3) { text-align: end; }
 .slv-kom-head::after { content: ""; }
-.slv-kom-item { border-block-end: 1px solid var(--border-soft); }
+.slv-kom-item { border-block-end: 1px solid var(--border-soft); scroll-margin-block-start: calc(var(--nav-block-size) + 4.5rem); }
+@media (max-width: 767px) { .slv-kom-item { scroll-margin-block-start: calc(var(--nav-block-size) + 7rem); } }
 .slv-kom-sum { padding-block: 0.6rem; min-block-size: 44px; touch-action: manipulation; }
 .slv-kom-sum::after { justify-self: center; margin-inline: 0; }
 .slv-kom-name { font-family: var(--xv1-serif); font-size: 1rem; font-weight: 500; line-height: 1.25; }
 .slv-kom-chair { display: flex; align-items: baseline; gap: 0.4rem; min-inline-size: 0; font-size: 0.875rem; color: var(--text-soft); }
 .slv-kom-chair .slv-swatch { flex: none; align-self: center; }
 .slv-kom-list { color: var(--text-muted); white-space: nowrap; }
-.slv-kom-n { text-align: end; font-variant-numeric: tabular-nums; font-size: 0.875rem; color: var(--text-soft); }
+.slv-kom-intro { max-inline-size: 46rem; margin-block: 0 1rem; margin-inline: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-soft); }
+.slv-kom-key { white-space: nowrap; }
+.slv-kom-key .lkv1-sq,
+.slv-bills-head .lkv1-sq { vertical-align: -1px; }
+.slv-kom-work { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--text-soft); }
+.slv-kom-n { inline-size: 1.75rem; font-weight: 600; color: var(--text); }
+.slv-kom-work .lkv1-sqs { flex: 1; gap: 2px; }
+.slv-kom-work .lkv1-sq { inline-size: 0.5rem; block-size: 0.5rem; }
+.slv-kom-other { flex-basis: 100%; }
+.slv-kom .is-quiet { color: var(--text-muted); }
+/* Tumšajā tēmā parastie toņi mazos kvadrātos saplūst. */
+:root:not([data-theme="light"]) .slv-kom .lkv1-sq--iesniegts { --c: color-mix(in oklch, var(--accent) 48%, var(--bg)); }
+:root:not([data-theme="light"]) .slv-kom .lkv1-sq--pec1 { --c: color-mix(in oklch, var(--accent) 95%, var(--bg)); }
+:root:not([data-theme="light"]) .slv-kom .lkv1-sq--pec2 { --c: color-mix(in oklch, var(--accent) 35%, var(--text)); }
+.slv-bills-head,
+.slv-bill { display: grid; grid-template-columns: minmax(0, 1fr) 1rem; gap: 0 1rem; }
+.slv-bills-head { align-items: baseline; margin: 1.25rem 0 0; padding-block-end: 0.5rem; font-family: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--text); }
+.slv-bills-n { margin-inline-start: 0.25rem; font-weight: 400; color: var(--text-muted); }
+.slv-bills-col { font-size: 0.8125rem; font-weight: 400; color: var(--text-muted); }
+.slv-bills { list-style: none; margin: 0; padding: 0; }
+.slv-bill {
+  align-items: center; min-block-size: 44px; padding-block: 0.45rem;
+  border-block-start: 1px solid var(--border-soft);
+  color: var(--text); text-decoration: none; touch-action: manipulation; overflow-wrap: break-word;
+}
+.slv-bill::after { content: "›"; justify-self: center; color: var(--text-muted); }
+.slv-bills-head.has-facts,
+.slv-bill.has-facts { grid-template-columns: minmax(0, 1fr) 11rem 9rem 1rem; }
+.slv-bills-head.has-lead,
+.slv-bill.has-lead { grid-template-columns: minmax(0, 1fr) 21rem 1rem; }
+.slv-bill-title { font-size: 0.9375rem; line-height: 1.35; }
+.slv-bill-title small { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+.slv-bill-fact { font-size: 0.875rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.slv-bill-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.slv-bills-more {
+  display: block; min-block-size: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.875rem; color: var(--text); text-decoration: underline; text-underline-offset: 3px;
+}
+.slv-bills-more:active { opacity: 0.7; }
+.slv-bill:focus-visible,
+.slv-bills-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slv-bill:active { background: var(--surface2); }
 .slv-kom-members { list-style: none; margin: 0; padding: 0 0 0.5rem; }
 .slv-kom-row {
   display: grid;
@@ -9735,17 +9678,26 @@ html[data-theme="light"] .slv {
 .slv-kom-row:active { background: var(--surface2); }
 .slv-kom-src { margin-block: 0 0.9rem; margin-inline: 0; }
 .slv-kom-src a { font-family: var(--xv1-mono); font-size: 0.6875rem; color: var(--text-muted); }
-@container (inline-size < 36rem) {
+@container (inline-size < 44rem) {
   .slv-kom-head { display: none; }
   .slv-kom-sum {
-    grid-template-columns: minmax(0, 1fr) auto 1rem;
-    grid-template-areas: "name name chev" "chair n chev";
-    row-gap: 2px;
+    grid-template-columns: minmax(0, 1fr) 1rem;
+    grid-template-areas: "name chev" "chair chev" "work work";
+    gap: 4px 0.5rem;
   }
   .slv-kom-sum::after { grid-area: chev; }
   .slv-kom-name { grid-area: name; }
   .slv-kom-chair { grid-area: chair; font-size: 0.8125rem; }
-  .slv-kom-n { grid-area: n; font-size: 0.8125rem; }
+  .slv-kom-work { grid-area: work; font-size: 0.8125rem; }
+  .slv-bills-col { display: none; }
+  .slv-bills-head:is(.has-facts, .has-lead),
+  .slv-bill:is(.has-facts, .has-lead) { grid-template-columns: minmax(0, 1fr) 1rem; row-gap: 2px; }
+  .slv-bill > span { grid-column: 1; }
+  .slv-bill::after { grid-area: 1 / 2 / span 3; align-self: center; }
+  .slv-bill-fact { font-size: 0.8125rem; }
+  .slv-bill-label { position: static; inline-size: auto; block-size: auto; clip-path: none; white-space: normal; color: var(--text-muted); }
+}
+@container (inline-size < 36rem) {
   .slv-kom-row {
     grid-template-columns: minmax(0, 1fr) auto 1rem;
     grid-template-areas: "name list chev" "title list chev";
@@ -9756,6 +9708,8 @@ html[data-theme="light"] .slv {
   .slv-kom-mlist { grid-area: list; }
 }
 @media (hover: hover) and (pointer: fine) {
+  .slv-bill:hover .slv-bill-title,
+  .slv-bills-more:hover,
   .slv-kom-row:hover .slv-kom-mname { color: var(--accent); }
   .slv-kom-src a:hover { color: var(--accent); }
 }
@@ -9819,108 +9773,302 @@ html[data-theme="light"] .slv {
      sarakstā (meklē «a.pp-party::after»). */
 }
 
-/* ── Spriedzes: kartīte (kurš → kuram, apraksts, avots) ──
-   Partija = .pp-party-chip (profila valoda); apraksts = galvenais teksts. */
-.spv-card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.1rem 1.25rem; }
-.spv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-.spv-head .badge { flex: 0 0 auto; }
-.spv-pair {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.45rem;
-  min-width: 0;
-  font-size: 0.85rem;
-  line-height: 1.35;
+/* ── Sadaļas «Likumi» galva: Likumi | Likumprojekti (divas lapas) ── */
+.likumi-tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.75rem; margin-block: 0.75rem; }
+.likumi-tabs :is(h1, a), .lkv1-law > h1, .spv > h1 {
+  font-family: var(--serif); font-size: min(clamp(2rem, 1.2rem + 3vw, 3.5rem), 11vw); /* vw griesti: 200 % tekstā vārds ietilpst */
+  font-weight: 400; line-height: 1.1; letter-spacing: -0.02em;
 }
-.spv-person { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; }
-.spv-name { color: var(--text); font-weight: 600; }
-.spv-name:hover { text-decoration: underline; }
-.spv-arrow { color: var(--text-dim); }
-.spv-desc { margin: 0; color: var(--text); font-size: 1rem; line-height: 1.5; }
-.spv-foot {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.75rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-.spv-topic {
-  font-size: 0.72rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  background: var(--surface2);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.spv-meta { margin-left: auto; white-space: nowrap; }
-.spv-meta a { color: var(--text-muted); }
-.spv-meta a:hover { color: var(--text); }
-.spv-meta time { font-family: var(--mono); font-size: 0.75rem; }
-@media (max-width: 600px) {
-  .spv-card { padding: 1rem; }
-}
-
-/* ── Sadaļas «Likumi» josla: Pamatlikumi | Likumprojekti (divas lapas) ── */
-.likumi-tabs { display: flex; flex-wrap: wrap; border-block-end: 2px solid var(--border); margin-block-end: 1.5rem; }
-.likumi-tabs a {
-  padding: 0.6rem 1.25rem; min-block-size: 44px; display: inline-flex; align-items: center;
-  margin-block-end: -2px; border-block-end: 2px solid transparent;
-  color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500;
-  transition: color 0.15s, border-color 0.15s;
-}
+.likumi-tabs a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); color: var(--text-muted); }
 @media (hover: hover) and (pointer: fine) {
   .likumi-tabs a:hover { color: var(--text); }
 }
 .likumi-tabs a:active { opacity: 0.7; }
-.likumi-tabs a[aria-current="page"] { color: var(--accent); border-block-end-color: var(--accent); }
-/* likumi.html: atstarpe zem apakšvirsraksta;
-   tēmas tablete kartītē savā platumā, ne izstiepta (kartīte ir flex kolonna). */
-.likumi-filters { margin-block-start: 1rem; }
+.likumi-filters { align-items: center; margin-block: 1.5rem 1rem; }
+.likumi-filters .field { flex: 0 1 22rem; min-inline-size: min(100%, 16rem); }
 /* Tēmu saraksts stāv rindā ar čipiem — kompakts un čipa mērogā platumā. */
-.likumi-filters .multi-select, .lpv1 .multi-select { inline-size: min(100%, 15rem); }
+.likumi-filters .multi-select { inline-size: min(100%, 15rem); }
+.likumi-filters .multi-select { min-inline-size: min(100%, 11rem); }
 .lkv1-intro, .lkv1-count, .lkv1-empty { color: var(--text-muted); }
-.lkv1-count { font-variant-numeric: tabular-nums; }
-.lkv1 .bill-card-footer b { font-variant-numeric: tabular-nums; }
+.lkv1-intro { max-inline-size: 80ch; }
+.lkv1-count { margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+/* ── likumi.html un likumi/<slug>.html (2026-12-29). Lūzumi ir konteinera platumā rem:
+   200 % teksts dod to pašu saliktāko formu, ko telefons. ── */
+.lkv1 { --gap: 1.5rem; container: likumi / inline-size; }
+/* Kvadrāts = viens likumprojekts; kopīgs likumi.html, likuma lapai un likumprojekti.html.
+   Posmi: viena toņa progress (iesniegts → 2. las. kļūst piesātinātāks), tad zaļš/sarkans. */
+.lkv1-sq { --line: color-mix(in oklch, var(--text) 50%, var(--bg)); flex: none; display: inline-block; inline-size: 0.75rem; block-size: 0.75rem; border-radius: 1px; background: var(--c); }
+.lkv1-sq--iesniegts { --c: color-mix(in oklch, var(--accent) 45%, var(--bg)); }
+.lkv1-sq--pec1 { --c: color-mix(in oklch, var(--accent) 70%, var(--bg)); }
+.lkv1-sq--pec2 { --c: var(--accent); }
+.lkv1-sq--pienemts { --c: var(--green); }
+.lkv1-sq--noraidits { --c: var(--red); }
+.lkv1-sq--atsaukts { --c: color-mix(in oklch, var(--text) 40%, var(--bg)); }
+.lkv1-sq:is(.lkv1-sq--palika, .lkv1-sq--ieklauts, .lkv1-sq--turpinats, .lkv1-sq--nav) { --c: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+/* Projekts dzīvo tālāk citā numurā: puse kvadrāta. */
+.lkv1-sq:is(.lkv1-sq--ieklauts, .lkv1-sq--turpinats) { background: linear-gradient(135deg, var(--line) 50%, transparent 50%); }
+.lkv1-sqs { display: flex; flex-wrap: wrap; gap: 3px; }
+.lkv1-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 1.25rem; padding: 0; list-style: none; font-size: 0.875rem; }
+.lkv1-legend li { display: flex; align-items: center; gap: 0.4rem; }
+.lkv1-legend b { font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.lkv1-list { margin: 0; padding: 0; list-style: none; }
+.lkv1-list > li { border-block-end: 1px solid var(--border-soft); }
+.lkv1-line { display: grid; grid-template-columns: minmax(0, 24rem) 11rem minmax(0, 1fr) 8.5rem 0.75rem; column-gap: var(--gap); align-items: center; }
+.lkv1-head { padding-block: 0.5rem; border-block-end: 1px solid var(--border); font-size: 0.8125rem; color: var(--text-muted); }
+.lkv1-row { min-block-size: 3rem; padding-block: 0.5rem; color: var(--text); }
+:is(.lkv1-row, .lkv1-bill)::after { content: "›"; color: var(--text-muted); text-align: end; }
+.lkv1-row .lkv1-name { font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
+.lkv1-row :is(.lkv1-topic, .lkv1-last) { font-size: 0.875rem; line-height: 1.35; color: var(--text-muted); }
+.lkv1-last { text-align: end; font-variant-numeric: tabular-nums; }
+.lkv1-row .lkv1-bills { display: flex; align-items: center; gap: 0.75rem; min-inline-size: 0; font-size: 0.875rem; color: var(--text-muted); }
+.lkv1-bills b { flex: none; min-inline-size: 1.25rem; font-size: 1rem; font-weight: 600; color: var(--text); text-align: end; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.lkv1-row, .lkv1-bill):hover { background: var(--surface-hover); box-shadow: -0.75rem 0 var(--surface-hover), 0.75rem 0 var(--surface-hover); color: var(--text); }
+}
+:is(.lkv1-row, .lkv1-bill):active { background: var(--surface-hover); }
+:is(.lkv1-row, .lkv1-bill, .lkv1 .back-link, .likumi-tabs a, .lkv1-refs a, .lkv1-facts a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Likuma lapa */
+.lkv1 .back-link { margin-block: 0.5rem; }
+.lkv1-law > h1 { max-inline-size: 32ch; margin-block-end: 1.5rem; overflow-wrap: break-word; }
+.lkv1-law h2 { font-family: var(--serif); font-size: min(1.75rem, 10vw); font-weight: 500; line-height: 1.2; padding-block-end: 0.75rem; border-block-end: 1px solid var(--border); }
+.lkv1-law h3 { font-size: 1rem; font-weight: 600; line-height: 1.6; }
+.lkv1-law p { overflow-wrap: break-word; }
+.lkv1-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 4rem; align-items: start; }
+.lkv1-lead { display: grid; gap: 0.75rem; font-size: 1.125rem; }
+:is(.lkv1-lead, .lkv1-norm-text, .lkv1-change > p) a, .lkv1-refs a:not(.is-main) { text-decoration: underline; text-decoration-color: var(--border-strong); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.lkv1-lead a { font-size: 0.9375rem; color: var(--text-muted); }
+.lkv1-facts { margin: 0; border-block-start: 1px solid var(--border); }
+.lkv1-facts > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; padding-block: 0.6rem; border-block-end: 1px solid var(--border-soft); }
+.lkv1-facts dt { font-size: 0.875rem; color: var(--text-muted); }
+.lkv1-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0; font-variant-numeric: tabular-nums; }
+.lkv1-facts small { font-size: 0.875rem; color: var(--text-muted); }
+.lkv1-sec { margin-block-start: 3rem; scroll-margin-block-start: calc(var(--nav-block-size) + 1rem); }
+.lkv1-note { padding-block-start: 0.75rem; font-size: 0.875rem; color: var(--text-muted); }
+.lkv1-refs { display: grid; align-content: start; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.lkv1-refs a { color: var(--text-muted); }
+.lkv1-refs .is-main { font-family: var(--serif); font-size: 1.75rem; line-height: 1.75rem; color: var(--accent-highlight-text); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .lkv1-refs a:hover, .lkv1-lead a:hover { color: var(--accent-highlight-text); }
+  .lkv1-refs .is-main:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+}
+.lkv1-norms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4rem; }
+.lkv1-norm { display: grid; grid-template-columns: 5rem minmax(0, 1fr); column-gap: 1rem; padding-block: 1.25rem; border-block-end: 1px solid var(--border-soft); }
+.lkv1-norm-text { grid-column: 2; }
+.lkv1-norm .lkv1-refs { grid-area: 1 / 1; }
+.lkv1-change { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 13rem; column-gap: var(--gap); padding-block: 1rem; border-block-end: 1px solid var(--border-soft); }
+.lkv1-change > p { max-inline-size: 68ch; }
+.lkv1-bill { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 14rem 0.75rem; gap: 0.25rem var(--gap); padding-block: 1rem; color: var(--text); }
+.lkv1-bill::after { grid-area: 1 / 4; }
+.lkv1-bill time { grid-area: 1 / 1; font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lkv1-bill-text { grid-area: 1 / 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lkv1-bill small { grid-area: 2 / 2; font-size: 0.8125rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lkv1-state { grid-area: 1 / 3; display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+
+@container likumi (width < 54rem) {
+  .lkv1-top, .lkv1-norms { grid-template-columns: minmax(0, 1fr); }
+  .lkv1-facts > div { grid-template-columns: 8rem minmax(0, 1fr); column-gap: 0.75rem; }
+  .likumi-filters .field { flex: 1 0 100%; }
+  .lkv1-line { grid-template-columns: minmax(0, 1fr) auto 0.5rem; gap: 0.35rem 0.75rem; }
+  .lkv1-line .lkv1-topic, .lkv1-head .lkv1-name { display: none; }
+  .lkv1-row { padding-block: 0.75rem; }
+  .lkv1-row .lkv1-name { grid-area: 1 / 1 / 2 / 3; }
+  .lkv1-row::after { grid-area: 1 / 3; }
+  .lkv1-row .lkv1-bills b { text-align: start; }
+  .lkv1-change { grid-template-columns: minmax(0, 1fr); row-gap: 0.25rem; }
+  .lkv1-change .lkv1-refs { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  /* Pantu saites viena zem otras: katrai sava 44 px zona. */
+  .lkv1-refs { gap: 0; }
+  .lkv1-refs a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); }
+  .lkv1-refs .is-main { align-items: flex-start; }
+  .lkv1-bill { grid-template-columns: minmax(0, 1fr) auto 0.5rem; column-gap: 0.75rem; }
+  .lkv1-bill::after { grid-area: 1 / 3; }
+  .lkv1-state { grid-area: 1 / 2; }
+  .lkv1-bill-text { grid-area: 2 / 1 / 3 / 4; -webkit-line-clamp: 3; line-clamp: 3; }
+  .lkv1-bill small { grid-area: 3 / 1 / 4 / 4; }
+}
+/* Telefons ar 200 % tekstu: arī faktiem un pantiem viena sleja. */
+@container likumi (width < 18rem) {
+  .lkv1-facts > div, .lkv1-norm { grid-template-columns: minmax(0, 1fr); }
+  .lkv1-norm-text { grid-column: 1; }
+  .lkv1-head { display: none; }
+  .lkv1-norm .lkv1-refs { grid-area: auto; }
+  .lkv1-line, .lkv1-bill { grid-template-columns: minmax(0, 1fr) 0.5rem; }
+  .lkv1-row > *, .lkv1-row .lkv1-name { grid-area: auto / 1; }
+  .lkv1-row::after, .lkv1-bill::after { grid-area: 1 / 2; }
+  .lkv1-last { text-align: start; }
+  .lkv1-bill > *, .lkv1-bill-text, .lkv1-bill small { grid-area: auto / 1; }
+}
 .bill-card > .topic-chip { align-self: flex-start; margin-block: 0.4rem; }
 
-/* ── likumprojekti.html: josla «Kur likumprojekti ir tagad» + «Biežāk grozītie likumi» ── */
-.lpv1-stages, .lpv1-laws { margin-block: 1rem 1.5rem; }
-.lpv1-stages h2 { font-size: 1rem; margin-block-end: 0.5rem; }
-.lpv1-stagebar { display: flex; block-size: 12px; border-radius: 6px; overflow: clip; gap: 2px; margin-block-end: 0.5rem; }
-/* Posmu pogas: režģis bez lūzumpunkta — no 360 px 2 kolonnas (3 rindas),
-   platā ekrānā visas vienā rindā. */
-.lpv1-stage-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.4rem; }
-.lpv1-stage-btns .chip { justify-content: center; }
-.lpv1-law-btns { padding-block-start: 0.5rem; }
-/* «Biežāk grozītie likumi» — <details>, aizvērts; summary kā h2 ar bultiņu. */
-.lpv1-laws summary {
-  display: flex; align-items: center; gap: 0.4rem; min-block-size: 44px;
-  font-size: 1rem; font-weight: 600; line-height: 1.3;
+/* ── likumprojekti.html (2026-12-29): kvadrātu grupas ir filtrs, zem tām rindas pa mēnešiem.
+   Rinda, stāvoklis un kvadrāts ir .lkv1-*. ── */
+.lpv1-field { display: grid; grid-template-columns: var(--cols); grid-template-rows: repeat(3, auto); column-gap: 1.25rem; margin-block-start: 1.5rem; padding-block: 0.5rem; border-block: 1px solid var(--border); }
+.lpv1-group { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; align-content: start; align-items: start; padding: 0.75rem 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.lpv1-n { font-family: var(--serif); font-size: 2.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.lpv1-name { padding-block: 0.25rem 0.75rem; font-size: 0.875rem; line-height: 1.35; color: var(--text-muted); }
+.lpv1-group[aria-pressed="true"] .lpv1-name { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.lpv1-group .is-out { opacity: 0.2; }
+.lpv1-group:active { opacity: 0.7; }
+:is(.lpv1-group, .lpv1-link):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .lpv1-group:hover .lpv1-name { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 }
-.lpv1-dot { display: inline-block; flex-shrink: 0; inline-size: 0.7em; block-size: 0.7em; border-radius: 50%; }
-/* Posmi: viena toņa progress (iesniegts → 2. las. kļūst piesātinātāks), tad
-   zaļš/sarkans. Sajaukts ar --bg, ne transparent: tas pats tonis uz kartītes.
-   «Nav datu» — svītrots (josla) un tukšs aplis (punkts): tumšajā tēmā
-   --accent ir zilganpelēks, tāpēc vienlaidu pelēkais sakrita ar «Iesniegti». */
-.lpv1-seg-iesniegts { background: color-mix(in oklch, var(--accent) 45%, var(--bg)); }
-.lpv1-seg-pec1 { background: color-mix(in oklch, var(--accent) 70%, var(--bg)); }
-.lpv1-seg-pec2 { background: var(--accent); }
-.lpv1-seg-pienemts { background: var(--green); }
-.lpv1-seg-noraidits { background: var(--red); }
-/* Atsaukti: neitrāli pelēks no --text (bez zilganā --accent toņa, ar ko sakristu «Iesniegti»). */
-.lpv1-seg-atsaukts { background: color-mix(in oklch, var(--text) 40%, var(--bg)); }
-.lpv1-seg-nav {
-  background: repeating-linear-gradient(-45deg,
-    color-mix(in oklch, var(--text-muted) 70%, var(--bg)) 0 2px,
-    var(--bg) 2px 5px);
+.lpv1 .lkv1-note { max-inline-size: 100ch; }
+/* Rinda, kas sarakstā atstāj projektus ar spēkā esošu priekšlikumu termiņu. */
+.lpv1-open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; inline-size: 100%; min-block-size: 3.5rem; margin-block-start: 1.25rem; padding: 0.6rem 0; border: 0; border-block: 1px solid var(--border); background: none; color: var(--text); font: inherit; line-height: 1.4; text-align: start; cursor: pointer; }
+.lpv1-open[hidden] { display: none; }
+.lpv1-open b { font-weight: 600; }
+.lpv1-open > span:first-child { flex: 1 1 13rem; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.lpv1-open-next { color: var(--text-muted); }
+.lpv1-open-do { flex: none; display: inline-flex; align-items: center; }
+.lpv1-open:active { opacity: 0.7; }
+.lpv1-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .lpv1-open:hover { background: var(--surface-hover); box-shadow: -0.75rem 0 var(--surface-hover), 0.75rem 0 var(--surface-hover); } }
+#bills-open-note a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.25em; }
+.lpv1-com, .is-open-only .lpv1-by:not(.lpv1-com, .has-time) { display: none; }
+.is-open-only .lpv1-com { display: inline-block; }
+.lpv1-filters { margin-block-end: 0.75rem; }
+.lpv1-filters .field { flex: 1 1 16rem; }
+.lpv1-filters .multi-select { inline-size: 10.5rem; min-inline-size: 10.5rem; } /* piecas izvēlnes un meklētājs vienā rindā */
+/* Katrs otrais saraksts (telefonā labā kolonna) atveras pa kreisi, citādi izlien ārpus ekrāna. */
+.lpv1-filters .multi-select:nth-of-type(even) .multi-select-dropdown { inset-inline: auto 0; }
+.lpv1-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; min-block-size: var(--tap-target); }
+.lpv1-link { min-block-size: var(--tap-target); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 0.875rem; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.25em; cursor: pointer; }
+.lpv1-link:active { opacity: 0.7; }
+.lpv1-link[hidden] { display: none; }
+
+.lpv1-month { border-block-end: 1px solid var(--border); }
+.lpv1-month > summary { min-block-size: 3.5rem; }
+.lpv1-month h2 { font-family: var(--serif); font-size: min(1.375rem, 7vw); font-weight: 500; line-height: 1.2; }
+.lpv1-month-n { font-size: 0.9375rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lpv1-month .lkv1-list > li { border-block: 1px solid var(--border-soft); border-block-end: 0; }
+.lpv1-bill { grid-template-columns: 4.5rem minmax(0, 1fr) 10rem 13rem 0.75rem; }
+.lpv1-bill::after { grid-area: 1 / 5; }
+.lpv1-bill.lkv1-head { align-items: end; padding-block: 0.5rem; color: var(--text-muted); }
+.lpv1-bill.lkv1-head > .lkv1-topic { font-size: inherit; line-height: inherit; }
+.lpv1-bill.lkv1-head::after { content: none; }
+.lpv1-text { grid-area: 1 / 2; display: grid; gap: 0.2rem; min-inline-size: 0; }
+.lpv1-title { font-weight: 600; line-height: 1.4; overflow-wrap: break-word; }
+.lpv1-text .lkv1-bill-text { grid-area: auto; font-size: 0.9375rem; line-height: 1.5; color: var(--text-muted); }
+.lpv1-bill > .lkv1-topic { grid-area: 1 / 3; font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); }
+.lpv1-bill > .lkv1-state { grid-area: 1 / 4; }
+.lpv1-bill > .lkv1-state > span:only-child { margin-inline-start: 1.25rem; }
+.lpv1-by { margin-inline-start: 1rem; }
+.lpv1-due { display: inline-block; color: var(--text); }
+.lpv1-due[hidden] { display: none; }
+.lpv1-more-link { margin-block-start: 1.5rem; font-size: 0.9rem; }
+
+@container likumi (width < 54rem) {
+  .lpv1-field { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .lpv1-group { grid-row: auto; grid-template: auto auto / auto minmax(0, 1fr); gap: 0.4rem 0.6rem; align-items: baseline; padding-block: 0.6rem; }
+  .lpv1-n { font-size: 1.5rem; }
+  .lpv1-name { padding: 0; font-size: 0.9375rem; }
+  .lpv1-group .lkv1-sqs { grid-column: 1 / -1; gap: 2px; }
+  .lpv1-group .lkv1-sq { inline-size: 0.6rem; block-size: 0.6rem; }
+  .lpv1-filters { row-gap: 0.75rem; } /* 32 px pogu 44 px zonas nepārklājas */
+  .lpv1-filters .multi-select { flex: 1 1 9rem; inline-size: auto; min-inline-size: min(100%, 9rem); }
+  .lpv1-bill { grid-template-columns: auto minmax(0, 1fr) 0.5rem; }
+  .lpv1-bill.lkv1-head, .lpv1-bill > .lkv1-topic { display: none; }
+  .lpv1-bill::after { grid-area: 1 / 3; }
+  .lpv1-bill > .lkv1-state { grid-area: 1 / 2; justify-self: end; text-align: end; }
+  .lpv1-bill > .lkv1-state > span:only-child { margin: 0; }
+  .lpv1-text { grid-area: 2 / 1 / 3 / 4; }
+  .lpv1-due:not([hidden], .is-open-only *), .is-open-only :is(.lpv1-com, .has-time) { display: block; margin: 0; }
 }
-.lpv1-dot.lpv1-seg-nav { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--text-muted) 80%, var(--bg)); }
-.lpv1-note { font-size: 0.85rem; margin-block-start: 0.5rem; }
+@container likumi (width < 18rem) {
+  .lpv1-bill { grid-template-columns: minmax(0, 1fr) 0.5rem; }
+  .lpv1-bill::after { grid-area: 1 / 2; }
+  .lpv1-bill > :is(time, .lkv1-state, .lpv1-text, small) { grid-area: auto / 1; justify-self: start; text-align: start; }
+}
+
+/* ── spriedzes.html (2027-01-01): partiju tabula ir filtrs, zem tās ieraksti pa mēnešiem.
+   Lapa, ievads, izvēlnes un mēnesis ir .lkv1-* un .lpv1-*. ── */
+.spv > h1 { margin-block: 0.75rem; }
+.spv p { margin: 0; }
+.spv small { font-size: 0.8125rem; font-weight: 400; color: var(--text-muted); }
+/* 2 px atkāpe: izvēlētās šūnas rāmi ritinātājs nenogriež; −4 px (ar tabulas spraugu) —
+   partiju nosaukumi stāv uz lapas malas. relative: .sr-only paliek tabulā. */
+.spv-wrap { position: relative; margin: 1.5rem -4px 0; padding: 2px; max-inline-size: none; }
+.spv-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Jo vairāk ierakstu, jo sarkanāka šūna (l1–l5: no 1, 5, 10, 20, 40). */
+.spv-matrix { --l1: 12%; --l2: 27%; --l3: 46%; inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+html:not([data-theme="light"]) .spv-matrix { --l1: 22%; --l2: 40%; --l3: 60%; }
+.spv-matrix :is(th, td) { padding: 0; text-align: center; }
+.spv-matrix thead td { inline-size: 14rem; }
+.spv-matrix th { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+.spv-matrix thead th { padding-block-end: 0.4rem; }
+.spv-matrix th[scope="row"] { padding-inline-end: 1rem; font-size: 1rem; text-align: start; }
+.spv-matrix abbr { text-decoration: none; }
+.spv-short { display: none; }
+.spv-matrix tbody td { block-size: max(var(--tap-target), 2.75rem); background: var(--surface-deep); color: var(--text-muted); }
+.spv-matrix button { display: block; inline-size: 100%; min-block-size: max(var(--tap-target), 2.75rem); padding: 0; border: 0; background: color-mix(in srgb, var(--accent-highlight) var(--w), var(--surface-deep)); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.spv-matrix .l1 { --w: var(--l1); }
+.spv-matrix .l2 { --w: var(--l2); }
+.spv-matrix .l3 { --w: var(--l3); }
+.spv-matrix .l4 { --w: 80%; color: #fff; }
+.spv-matrix .l5 { --w: 100%; color: #fff; }
+.spv-matrix button[aria-pressed="true"] { position: relative; z-index: 1; box-shadow: inset 0 0 0 2px var(--bg), 0 0 0 2px var(--text); }
+.spv-matrix button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--text); outline-offset: -4px; }
+.spv-matrix button:active { translate: 0 2px; }
+.spv-matrix :is(.spv-sum, tfoot th[scope]) { font-size: 0.875rem; font-weight: 400; color: var(--text-muted); }
+.spv-matrix .spv-sum[class] { background: none; }
+.spv-matrix tfoot :is(th, td) { padding-block-start: 0.4rem; }
+
+.spv-filters { scroll-margin-block-start: calc(var(--nav-block-size) + 0.5rem); }
+.spv-filters .lpv1-result { margin-inline-start: auto; }
+.spv-filters [hidden], .spv :is(.lpv1-month, .spv-day, .spv-row, .lkv1-empty)[hidden] { display: none; }
+.spv .lkv1-empty { padding-block: 1.5rem; border-block: 1px solid var(--border); }
+#tensions-list { border-block-start: 1px solid var(--border); }
+.spv .lpv1-month:not([hidden]) { border-block: 0 1px; }
+
+.spv-day { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: var(--gap); border-block-start: 1px solid var(--border); }
+.spv-day > h3 { margin: 0; padding-block: 1rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.spv-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 11rem; column-gap: var(--gap); padding-block: 1rem; line-height: 1.6; overflow-wrap: break-word; }
+.spv-row:not([hidden]) ~ .spv-row { border-block-start: 1px solid var(--border-soft); }
+.spv-pair { font-weight: 600; }
+.spv-pair > span { display: block; }
+.spv-pair a { color: var(--text); }
+.spv-text { max-inline-size: 72ch; }
+.spv-meta { display: flex; flex-wrap: wrap; align-content: start; column-gap: 0.75rem; font-size: 0.875rem; color: var(--text-muted); }
+.spv-meta a { color: var(--text-muted); }
+.spv-topic { flex: 1 0 100%; }
+.spv-type { font-weight: 600; color: var(--text); }
+.spv-type.is-bad { color: var(--red); }
+.spv-type.is-good { color: var(--green); }
+.spv :is(.spv-pair, .spv-meta) a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .spv-matrix button:hover { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--text); }
+  .spv :is(.spv-pair, .spv-meta) a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.25em; }
+}
+/* Tabula ritinās pati, partijas saīsinājums paliek redzams; rinda ir vienā slejā. */
+@container likumi (width < 54rem) {
+  .spv-matrix { inline-size: max-content; font-size: 0.875rem; }
+  .spv-matrix thead td { inline-size: 3.25rem; }
+  .spv-matrix thead th { inline-size: max(var(--tap-target), 2.75rem); }
+  .spv-matrix th, .spv-matrix th[scope="row"] { font-size: 0.8125rem; }
+  .spv-matrix th[scope="row"] { padding-inline-end: 0.35rem; }
+  .spv-matrix tr > :first-child { position: sticky; inset-inline-start: 2px; z-index: 2; background: var(--bg); box-shadow: -4px 0 var(--bg); }
+  .spv-full { display: none; }
+  .spv-short { display: inline; }
+  .spv-filters .lpv1-result { flex: 1 0 100%; margin: 0; }
+  .spv-day { grid-template-columns: minmax(0, 1fr); }
+  .spv-day > h3 { padding-block: 0.75rem 0; }
+  .spv-row { grid-template-columns: minmax(0, 1fr); row-gap: 0.35rem; }
+  .spv-pair { display: flex; flex-wrap: wrap; column-gap: 0.35rem; }
+  .spv-pair a, .spv-meta a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); }
+  .spv-meta { align-items: center; }
+  .spv-topic { flex: 0 1 auto; min-inline-size: 0; }
+}
+
+.bill-detail-note { margin-block-start: 0.75rem; }
+.bill-facts { max-inline-size: 48rem; }
+.bill-facts dd { display: block; }
+.bill-facts dd span { display: block; }
+@container likumi (width >= 30rem) { .bill-facts .lkv1-facts > div { grid-template-columns: 11.5rem minmax(0, 1fr); } }
+.bill-facts a { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.25em; }
 
 /* ── balsojumi.html: kvadrātiņš → deputāts, saraksta kārtošana (Task 2b, 2026-10-16) ──
    Kvadrātiņi ar data-p ir klikšķināmi (blv1.js). Atgriezeniskā saite tikai ar
@@ -11220,82 +11368,134 @@ html[data-theme="light"] .brief-weekly { --wk-hot: var(--accent); --wk-dot: colo
   .news-filters .multi-select-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
-/* ── Gada atskats (gads.html.j2 + src/render/gads.py, 2026-12-24) ──
-   Katra daļa: teksts, tad viens attēls. Datorā teksts pa kreisi, attēls pa labi,
-   viena kopīga kolonnu līnija visai lapai. */
-.gd { max-inline-size: 1080px; margin-inline: auto; padding-block-start: 1.5rem; line-height: 1.55; }
+/* ── Gada atskats (gads.html.j2 + src/render/gads.py) ──
+   Datorā viss turas pie vienām kolonnu līnijām: 12 kolonnas ar 32 px spraugu,
+   daļas pa trim (1, 5, 9) vai pa četrām un astoņām; malas sakrīt ar navigāciju. */
+.gd {
+  --gd-gap: 1rem;
+  --gd-none: color-mix(in srgb, var(--text-muted) 45%, var(--bg));
+  padding-block-start: 1.5rem;
+  line-height: 1.5;
+}
 .gd p { margin: 0; max-inline-size: 60ch; text-wrap: pretty; }
-.gd .gd-note { color: var(--text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.gd-title {
-  margin: 0 0 2rem;
-  max-inline-size: 14ch;
-  font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+.gd .gd-note { color: var(--text-muted); font-size: 0.875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.gd h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-.gd h2 {
-  margin: 0 0 0.6rem;
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 1.35rem + 1vw, 2.1rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
+.gd h3 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
 
-/* Atvērums: viens skaitlis dominē */
-.gd-main { display: block; color: var(--text); }
-.gd-main-n {
+/* Atvērums: gads un zāle */
+.gd-title { margin: 0; font-family: var(--serif); font-size: clamp(1.75rem, 1.1rem + 2.2vw, 2.6rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.015em; }
+.gd-title > span {
   display: block;
-  margin-inline-start: -0.05em;
-  font-family: var(--serif);
-  font-size: min(clamp(5rem, 2rem + 15vw, 12rem), 26vw);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  margin-inline-start: -0.04em;
+  font-size: min(8.5rem, 34vw);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
   font-variant-numeric: lining-nums;
-  white-space: nowrap;
+  margin-block-end: 0.14em;
 }
-.gd-main-t { display: block; margin-block-start: 0.6rem; font-size: 1.125rem; }
-.gd-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1rem;
-  margin-block: 1.75rem 0.75rem;
-  border-block: 1px solid var(--border);
+.gd .gd-lead { margin-block-start: 0.9rem; font-family: var(--serif); font-size: 1.25rem; line-height: 1.4; }
+.gd-hall { position: relative; margin: 1.5rem 0 0; padding: 0; border: 0; min-inline-size: 0; }
+.gd-hall svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; scroll-margin-block: 5rem; }
+/* Punkts = deputāts. Kas ir abās Saeimās, pārslēdzot aizslīd uz jauno vietu. */
+.gd-dep { --x: var(--x1); --y: var(--y1); --c: var(--b); --on: 0; visibility: hidden; transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)); cursor: pointer; outline: 0; }
+.gd-dep.in-15 { --on: 1; visibility: visible; }
+.gd-hall:has(#gd-s14:checked) .gd-dep { --x: var(--x0); --y: var(--y0); --c: var(--a); --on: 0; visibility: hidden; }
+.gd-hall:has(#gd-s14:checked) .gd-dep.in-14 { --on: 1; visibility: visible; }
+.gd-dep circle { fill: color-mix(in srgb, var(--c) 85%, #fff); transform: scale(var(--on)); }
+html[data-theme="light"] .gd-dep circle { fill: var(--c); }
+.gd-hall.has-lit .gd-dep:not(.is-lit) circle { opacity: 0.16; }
+.gd-dep:is(.is-on, :focus-visible) circle { stroke: var(--text); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .gd-dep { transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1), visibility 0.9s; }
+  .gd-dep circle { transition: transform 0.6s cubic-bezier(0.6, 0, 0.2, 1), fill 0.9s linear, opacity 0.2s linear; }
+  .gd-hall.is-still :is(.gd-dep, .gd-dep circle) { transition: none; }
 }
-.gd-pair a { padding-block: 0.9rem; color: var(--text); line-height: 1.35; }
-.gd-n { display: block; font-family: var(--serif); font-size: 1.75rem; font-weight: 600; line-height: 1.2; font-variant-numeric: lining-nums; }
+@media (scripting: none) { .gd :is(.gd-pick, .gd-ballot) { display: none !important; } }
+.gd-pick { display: flex; align-items: center; gap: 0.75rem; min-block-size: 4rem; margin-block-start: 0.75rem; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.35; }
+.gd-pick img { flex: none; inline-size: 3rem; block-size: 3rem; border-radius: 50%; object-fit: cover; }
+.gd-pick-text { min-inline-size: 0; }
+.gd-pick-text b { display: block; color: var(--text); font-size: 1.0625rem; font-weight: 600; }
+.gd-pick .brief-more { flex: none; margin-inline-start: auto; }
+.gd-switch { display: grid; grid-template-columns: 1fr 1fr; margin-block-start: 0.75rem; text-align: center; }
+.gd-switch label { position: relative; display: grid; place-items: center; min-block-size: var(--tap-target); border: 1px solid var(--border-strong); font-weight: 600; cursor: pointer; }
+.gd-switch label:first-of-type { border-inline-end: 0; border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+.gd-switch label:last-of-type { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+.gd-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.gd-switch label:has(:checked) { background: var(--text); border-color: var(--text); color: var(--bg); }
+.gd-switch label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gd-switch > p { grid-column: 1 / -1; margin-block-start: 0.4rem; justify-self: center; }
+.gd-when-14, .gd-hall:has(#gd-s14:checked) .gd-when-15 { display: none; }
+.gd-hall:has(#gd-s14:checked) .gd-when-14 { display: block; }
+
+/* Frakcijas: telefonā tabula, datorā astoņas kolonnas */
+.gd-table { inline-size: 100%; margin-block-start: 1.25rem; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+.gd-table :is(th, td) { padding: 0; border-block-end: 1px solid var(--border); font-weight: 400; text-align: end; }
+.gd-table th:first-child { inline-size: 100%; text-align: start; }
+.gd-table thead th { padding: 0 0 0.4rem 0.75rem; color: var(--text-muted); font-size: 0.875rem; white-space: nowrap; }
+.gd-table thead th:first-child { padding-inline-start: 0; }
+.gd-table tbody th { block-size: var(--tap-target); line-height: 1.3; }
+.gd-table td { color: var(--text-muted); font-size: 1.0625rem; }
+.gd-table td > span { display: none; }
+/* Lielais skaitlis pieder tai Saeimai, kas izvēlēta zālē. */
+.gd:not(:has(#gd-s14:checked)) .gd-now, .gd:has(#gd-s14:checked) .gd-was { color: var(--text); font-family: var(--serif); font-size: 1.5rem; font-weight: 600; line-height: 1; }
+.gd-fac { display: flex; align-items: center; gap: 0.5rem; }
+.gd-key { flex: none; inline-size: 0.7rem; block-size: 0.7rem; border-radius: 50%; background: color-mix(in srgb, var(--pc) 85%, #fff); }
+html[data-theme="light"] .gd-key { background: var(--pc); }
+.gd.is-live .gd-table tbody tr { cursor: pointer; }
+.gd-table tr.is-on .gd-fac > :last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.gd :is(.gd-fac > :last-child, .vp-table th):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gd-table a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); color: var(--text); }
+.gd .gd-under { margin-block-start: 0.9rem; }
 
 /* Daļas */
-.gd-part { display: grid; gap: 1.25rem; margin-block-start: 4rem; }
-.gd-part > * { min-inline-size: 0; }
-.gd-show { container-type: inline-size; }
-.gd-say > p + p { margin-block-start: 0.6rem; }
+.gd-part { margin-block-start: 4rem; }
+.gd-say { margin-block-end: 1.5rem; }
+.gd-say > p { margin-block-start: 0.6rem; }
 .gd-row { border-block-start: 1px solid var(--border); }
-.gd-row:last-child { border-block-end: 1px solid var(--border); }
-.gd-body { padding-block: 0.5rem 1.5rem; }
-.gd-body > p + p { margin-block-start: 0.75rem; }
+.gd-body { padding-block: 0.25rem 1.25rem; }
 
-/* Mēneši: tēma, daļa, josla */
-.gd-months > .gd-row > summary {
-  display: grid;
-  grid-template-columns: 6.25rem minmax(0, 1fr) auto 1rem;
-  column-gap: 0.5rem;
-  row-gap: 0.45rem;
-  align-items: baseline;
-  padding-block: 0.8rem;
+/* Valdības uz gada joslas */
+.gd-year { position: relative; block-size: 3rem; background: var(--border-soft); }
+.gd-year > a {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--from);
+  display: flex;
+  align-items: center;
+  padding-inline-start: 0.75rem;
+  inline-size: calc(var(--w) - 3px);
+  background: var(--pc);
+  color: #17130c;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
 }
-.gd-months > .gd-row > summary::after { grid-area: 1 / 4; align-self: center; margin-inline: 0 0.2rem; }
-.gd-month { color: var(--text-muted); }
-.gd-topic { font-weight: 600; line-height: 1.3; }
-.gd-share { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
-.gd-bar { grid-column: 1 / -1; block-size: 6px; }
-.gd-bar > span { display: block; inline-size: var(--w); block-size: 100%; background: var(--accent); transform-origin: 0 50%; }
-.gd .gd-news { font-family: var(--serif); font-size: 1.25rem; line-height: 1.4; }
-.gd-body > .brief-more + .gd-note { margin-block-start: 0.75rem; }
+.gd-year > a:active { filter: brightness(0.9); }
+.gd-scale { display: grid; grid-template-columns: repeat(12, 1fr); margin-block-end: 0.75rem; font-size: min(0.75rem, 3.2vw); }
+.gd-scale a { display: flex; align-items: center; min-block-size: var(--tap-target); color: var(--text-muted); }
+.gd :is([id^="menesis-"], [id^="valdiba-"]) { scroll-margin-block-start: 5rem; }
+.gd [id^="valdiba-"]:target h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.gd-govs { list-style: none; margin: 0; padding: 0; }
+.gd-govs > li { padding-block: 1rem; border-block-start: 1px solid var(--border); }
+.gd-govs h3 + .gd-note { margin-block: 0.15rem 0.4rem; }
+.gd-nr { margin-inline-end: 0.5rem; }
+
+/* Mēneši */
+.gd-months > .gd-row > summary { display: grid; grid-template-columns: minmax(0, 1fr) 1rem; gap: 0.2rem 1rem; padding-block: 0.9rem; }
+.gd-months > .gd-row > summary::after { grid-area: 1 / 2; align-self: center; margin-inline: 0 0.2rem; }
+.gd-month { color: var(--text-muted); font-size: 0.9375rem; }
+.gd-news { grid-column: 1; display: grid; gap: 0.5rem; font-family: var(--serif); font-size: 1.125rem; line-height: 1.4; text-wrap: pretty; }
+.gd-months .brief-more { display: flex; }
+.gd-body > .brief-more + .gd-note { margin-block-start: 0.5rem; }
 .gd-topics { list-style: none; margin: 0.25rem 0 0; padding: 0; }
 .gd-topics a {
   display: flex;
@@ -11308,110 +11508,131 @@ html[data-theme="light"] .brief-weekly { --wk-hot: var(--accent); --wk-dot: colo
   font-variant-numeric: tabular-nums;
 }
 
-/* Valdības uz gada joslas */
-.gd-gov {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.35rem 1rem;
-  align-items: baseline;
-  padding-block: 0.9rem;
-  border-block-start: 1px solid var(--border);
-  color: var(--text);
-}
-.gd-gov:last-child { border-block-end: 1px solid var(--border); }
-.gd-gov-name { font-weight: 600; }
-.gd-gov-parties { text-align: end; }
-.gd-year { grid-column: 1 / -1; block-size: 12px; margin-block: 0.15rem; background: var(--border-soft); }
-.gd-year > span { display: block; inline-size: var(--w); block-size: 100%; margin-inline-start: var(--from); background: var(--accent); transform-origin: 0 50%; }
-.gd-gov-vote { text-align: end; }
-
-/* Divas Saeimas */
-.gd-arcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block-end: 1rem; }
-.gd-arc { display: block; inline-size: 100%; block-size: auto; }
-.gd-arc circle, .gd-key { --seat: color-mix(in srgb, var(--pc, transparent) 80%, #fff); }
-html[data-theme="light"] :is(.gd-arc circle, .gd-key) { --seat: var(--pc, transparent); }
-.gd-arc circle { fill: var(--seat); }
-.gd-arc circle:not([style]) { fill: none; stroke: var(--text-muted); stroke-width: 1.5; r: 8px; }
-.gd-arc text { text-anchor: middle; fill: var(--text); font: 600 48px/1 var(--serif); }
-.gd-arc .gd-arc-unit { fill: var(--text-muted); font: 400 18px/1 var(--sans); }
-.gd-key {
-  display: inline-block;
-  inline-size: 0.65rem;
-  block-size: 0.65rem;
-  flex: none;
-  border-radius: 50%;
-  background: var(--seat);
-}
-.gd-key:not([style]) { background: none; border: 1.5px solid var(--text-muted); }
-.gd-table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
-.gd-table :is(th, td) { padding: 0; border-block-end: 1px solid var(--border); font-weight: 400; text-align: end; inline-size: 3rem; }
-.gd-table :is(th, td) + :is(th, td) { padding-inline-start: 0.75rem; }
-.gd-table th:first-child { inline-size: auto; text-align: start; }
-.gd-table thead th { padding-block-end: 0.4rem; color: var(--text-muted); font-size: 0.875rem; }
-.gd-table tbody td { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
-.gd-table tbody th { block-size: var(--tap-target); line-height: 1.3; }
-.gd-fac { display: flex; align-items: center; gap: 0.5rem; padding-inline-end: 0.5rem; }
-.gd-table a { display: inline-flex; align-items: center; min-block-size: var(--tap-target); color: var(--text); }
-.gd-table .is-zero { color: var(--text-muted); font-weight: 400; }
+/* Kas no tā iznāca vai kas izšķīra: klusāk par pašu ziņu. */
+.gd-after { display: block; margin-block-start: 0.35rem; color: var(--text-muted); font-family: var(--sans); font-size: 0.9375rem; font-weight: 400; line-height: 1.45; }
 
 /* Ciešie balsojumi */
 .gd-vote > summary { gap: 1rem; padding-block: 0.8rem; }
+.gd-vote-seats { display: none; }
+.gd-vote :is(.gd-vote-seats, .vote-pic) .vote-seats { cursor: pointer; }
+.gd-vote .vote-seats circle.is-on { stroke: var(--text); stroke-width: 3; }
+.gd-vote .vote-seats circle.is-dim { opacity: 0.16; }
+.gd-vote .vp-table .is-pick { cursor: pointer; }
+.gd-vote .vp-table .is-on th { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.gd-ballot { display: none; }
+.gd .gd-ballot.is-picked { color: var(--text); font-weight: 600; }
+.gd-vote[open] .gd-ballot { display: block; flex-basis: 100%; order: 9; }
+.gd-vote[open] > summary { flex-wrap: wrap; }
 .gd-q { flex: 1; min-inline-size: 0; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
-.gd-q .gd-note { display: block; margin-block-start: 0.2rem; font-weight: 400; }
-.gd-score { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.gd-vote .vote-pic { max-inline-size: 34rem; overflow-x: auto; }
+.gd-q .gd-note { display: block; margin-block-start: 0.2rem; }
+.gd-score { display: grid; color: var(--text-muted); font-size: 0.875rem; line-height: 1.45; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.gd-score b { display: inline-block; min-inline-size: 1.4em; margin-inline-end: 0.15em; color: var(--text); font-size: 1rem; text-align: end; }
 
-/* Vārdi un pēc tam */
-.gd-word + .gd-word { margin-block-start: 2.5rem; }
-.gd-word h3 { margin: 0.9rem 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
-.gd-word .bc-who { color: var(--text); }
-.gd-word .gd-row > summary { padding-block: 0.6rem; }
-.gd-sides { margin: 0.75rem 0 0; }
-
-.gd-end .brief-more { margin-block-start: 0.5rem; }
-.gd-send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-block-start: 1.25rem; }
-.gd-send .share-btn { font-size: 1rem; }
-.gd-send .share-btn-x {
-  min-block-size: 3rem;
-  padding-inline: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--accent-brand);
-  color: #fff;
+/* Toreiz un tagad: telefonā pārvelkama rinda */
+.gd-words {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(19rem, 84%);
+  column-gap: 1.5rem;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
 }
+/* Visa kartīte ved uz pretrunu, seja un vārds uz profilu. */
+.gd-word .brief-more::before { content: ""; position: absolute; inset: 0; }
+.gd-who { position: relative; z-index: 1; justify-self: start; }
+.gd-word { position: relative; display: grid; align-content: start; row-gap: 1rem; padding-block: 1.25rem 0.5rem; border-block-start: 1px solid var(--border); scroll-snap-align: start; }
+.gd-who { display: flex; align-items: center; gap: 0.9rem; color: var(--text); font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.gd-who > :first-child { flex: none; display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; border-radius: 50%; object-fit: cover; background: var(--border-soft); }
+.gd-who .gd-note { display: block; }
+.gd-side > p + p { margin-block-start: 0.15rem; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.38; }
+
+/* Skaitļi un dalīšanās */
+.gd-sum { list-style: none; margin: 0; padding: 0; }
+.gd-sum a { display: block; padding-block: 0.9rem; border-block-start: 1px solid var(--border); color: var(--text); }
+.gd-sum b { display: block; margin-block-end: 0.3rem; font-family: var(--serif); font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+.gd-send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-block-start: 1.5rem; }
+.gd-send .share-btn { font-size: 1rem; }
+.gd-send .share-btn-x { min-block-size: 3rem; padding-inline: 1.5rem; border-radius: var(--radius); background: var(--accent-brand); color: #fff; }
 .gd-send .share-btn-x:active { translate: 0 2px; background: var(--accent-brand-hover); opacity: 1; }
 
 .gd a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.gd :is(.gd-main, .gd-pair a, .gd-gov, .gd-topics a):active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.gd :is(.gd-sum a, .gd-topics a):active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 @media (hover: hover) and (pointer: fine) {
-  .gd :is(.gd-main, .gd-pair a, .gd-topics a, .gd-table a):hover { color: var(--accent); }
-  .gd-gov:hover .gd-gov-name, .gd-word .bc-who:hover .bp-name { color: var(--accent); }
+  .gd :is(.gd-sum a, .gd-topics a, .gd-table a, .gd-who, .gd-scale a):hover { color: var(--accent); }
+  .gd-year > a:hover { filter: brightness(1.06); }
+  .gd-dep:hover circle { stroke: var(--text); stroke-width: 2; }
+  .gd-word:hover .brief-more { text-decoration: underline; text-underline-offset: 0.2em; }
+  .gd-table tbody tr:hover .gd-fac > :last-child { color: var(--accent); }
   .gd-send .share-btn-x:hover { color: #fff; background: var(--accent-brand-hover); text-decoration: none; }
 }
-/* Palielināts teksts: vārdam sava rinda, skaitlis zem tā. */
-@container (width < 16rem) {
-  .gd-months > .gd-row > summary { grid-template-columns: minmax(0, 1fr) auto 1rem; }
-  .gd-month { grid-column: 1 / -1; }
-  .gd-months > .gd-row > summary::after { grid-area: 2 / 3; }
-  .gd-gov { grid-template-columns: minmax(0, 1fr); }
-  .gd-gov > * { text-align: start; }
+/* Palielināts teksts šaurā ekrānā: skaitļi zem teikuma. */
+@media (max-width: 19.9em) {
   .gd-vote > summary { flex-wrap: wrap; }
   .gd-q { flex-basis: 100%; }
 }
-/* Josla izaug, kad rinda ienāk ekrānā; bez atbalsta vai ar samazinātu kustību tā jau ir pilna. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    :is(.gd-bar, .gd-year) > span { animation: gd-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
-    @keyframes gd-grow { from { transform: scaleX(0); } }
-  }
-}
-@media (min-width: 900px) {
-  .gd-open { display: grid; grid-template-columns: 5fr 7fr; column-gap: 3.5rem; align-items: end; }
-  .gd-title { grid-column: 1 / -1; max-inline-size: none; margin-block-end: 2.5rem; }
-  .gd-main { grid-column: 1 / -1; }
-  .gd-pair { grid-column: 1 / -1; }
-  .gd-part { grid-template-columns: 5fr 7fr; column-gap: 3.5rem; margin-block-start: 6rem; align-items: start; }
-  .gd-say { position: sticky; inset-block-start: calc(var(--nav-block-size) + 1.5rem); }
-  .gd-sides { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+/* em, ne px: ar palielinātu tekstu paliek vienas slejas izkārtojums. */
+@media (min-width: 56.25em) {
+  .gd { --gd-gap: 2rem; padding-block-start: 2.5rem; }
+  .gd-open { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gd-gap); }
+  .gd-title { grid-area: 1 / 1 / 2 / 5; }
+  .gd-title > span { margin-block-start: -0.09em; font-size: min(9.75rem, 13.2vw); }
+  .gd .gd-lead { grid-area: 2 / 1 / 3 / 5; align-self: end; font-size: 1.375rem; }
+  .gd-hall { grid-area: 1 / 5 / 3 / 13; margin: 0; }
+  .gd-pick { grid-area: 3 / 5 / 4 / 13; margin-block-start: 1rem; }
+  .gd-switch { position: absolute; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0; inline-size: 26.5%; margin: 0; }
+  .gd-switch label { font-size: 0.875rem; white-space: nowrap; }
+  .gd-switch > p { order: -1; margin: 0 0 0.35rem; }
+
+  .gd-table { display: block; margin-block-start: 1rem; }
+  .gd-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gd-table tbody { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--gd-gap); border-block-start: 1px solid var(--text); }
+  .gd-table tbody tr { display: grid; grid-template-rows: auto auto 1fr; padding-block-start: 1rem; }
+  .gd-table tbody :is(th, td) { display: block; block-size: auto; border: 0; text-align: start; }
+  .gd-table tbody td { order: -1; margin-block: 0.35rem 0.6rem; font-size: 0.9375rem; }
+  .gd:not(:has(#gd-s14:checked)) .gd-now, .gd:has(#gd-s14:checked) .gd-was { order: -2; margin: 0; font-size: clamp(3rem, 5vw, 4rem); letter-spacing: -0.03em; }
+  .gd:not(:has(#gd-s14:checked)) .gd-was > span, .gd:has(#gd-s14:checked) .gd-now > span { display: inline; }
+  .gd-table tbody th { font-size: 0.9375rem; }
+  .gd-fac { align-items: baseline; }
+  .gd-table a { min-block-size: 0; }
+  .gd .gd-under { max-inline-size: none; margin-block-start: 1.5rem; }
+
+  .gd-part { margin-block-start: 6.5rem; }
+  .gd-say { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gd-gap); align-items: first baseline; margin-block-end: 2rem; }
+  .gd-say > h2 { grid-column: 1 / 5; }
+  .gd-say > p { grid-column: 5 / -1; margin: 0; }
+  .gd-say > p + p { margin-block-start: 0.35rem; }
+  .gd-three { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gd-gap); }
+
+  .gd-year { block-size: 4.5rem; }
+  .gd-year > a { padding-inline-start: 1rem; font-size: 2.25rem; }
+  .gd-scale { font-size: 0.875rem; margin-block-end: 1rem; }
+
+  .gd-months > .gd-row { border-block-start-color: var(--text); }
+  .gd-months > .gd-row > summary { gap: 0.6rem 1rem; padding-block: 0.9rem 2rem; align-content: start; }
+  .gd-month { color: var(--text); font-family: var(--serif); font-size: 1.625rem; font-weight: 600; line-height: 1.15; }
+  .gd-news { grid-column: 1 / -1; }
+
+  .gd-votes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gd-gap); align-items: start; }
+  .gd-vote { border-block-start: 0; }
+  .gd-vote > summary { display: grid; grid-template-columns: minmax(0, 1fr) 1rem; gap: 1rem 0.5rem; align-items: start; padding: 0 0 1rem; }
+  .gd-vote-seats { display: block; grid-column: 1 / -1; }
+  .gd-vote .gd-ballot { display: block; grid-row: 2; grid-column: 1 / -1; }
+  .gd-vote-seats text { display: none; }
+  .gd-score { grid-row: 3; grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); padding-block-start: 0.75rem; border-block-start: 1px solid var(--text); }
+  .gd-score b { display: block; min-inline-size: 0; margin: 0 0 0.1rem; font-family: var(--serif); font-size: 2.25rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; text-align: start; }
+  .gd-q { grid-row: 4; font-size: 1.0625rem; }
+  .gd-vote > summary::after { grid-area: 4 / 2; margin-block-start: 0.45rem; }
+  .gd-vote .vote-pic > .vote-seats { display: none; }
+
+  .gd-words { grid-auto-rows: auto; row-gap: 0; margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .gd-word { grid-row: span 4; grid-template-rows: subgrid; border-block-start-color: var(--text); padding-block: 1.25rem 2.5rem; }
+  .gd-who > :first-child { inline-size: 6rem; block-size: 6rem; }
+  .gd-who { font-size: 1.25rem; }
+
+  .gd-sum a { border-block-start-color: var(--text); padding-block-start: 1.25rem; }
 }
 
 /* ── Palielināts teksts (pārlūka burti ap 200 %) ──

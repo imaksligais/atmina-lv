@@ -1,6 +1,6 @@
 """Profila galvenes bio: CVK kandidāta ziņas + amati pēc VID deklarācijām.
 
-Plāns: docs/plans/2026-09-25-personu-bio.md § Task 2. Bez brīva teksta —
+Plāns: docs/plans/archive/2026-09-25-personu-bio.md § Task 2. Bez brīva teksta —
 tikai strukturēti fakti ar avotu:
 
 - ``data/bio/cvk_sv2026.yaml`` (scripts/fetch_cvk_candidates.py) — dzimšanas
@@ -35,7 +35,7 @@ CVK_BIO_PATH = PROJECT_ROOT / "data" / "bio" / "cvk_sv2026.yaml"
 EP_BIO_PATH = PROJECT_ROOT / "data" / "bio" / "ep_deputati.yaml"
 SAEIMA_MANDATE_PATH = PROJECT_ROOT / "data" / "bio" / "saeima_mandats.yaml"
 
-# docs/plans/2026-10-09-saeima-mandata-piezime.md § Teikumi.
+# docs/plans/archive/2026-10-09-saeima-mandata-piezime.md § Teikumi.
 _MANDATE_TEMPLATES = {
     "ministrs": "Ir {office}. Deputāta mandātu nolika {since} uz amata laiku, "
                 "tāpēc Saeimā nebalso.",

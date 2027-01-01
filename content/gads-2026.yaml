@@ -1,0 +1,157 @@
+# Gada atskats (2026.html): tikai redakcionālie teikumi un izvēles.
+# Skaitļus no DB nolasa src/render/gads.py; teikumā ierakstītam skaitlim avots ir blakus.
+
+# Ievads zem virsraksta. {pirms}/{pec} = `ievada_frakcija` vietas abos sastāvos, no DB.
+ievads: "Trīs valdības, Saeimas vēlēšanas un jauna lielākā frakcija: «Apvienotajam sarakstam» iepriekšējā Saeimā bija {pirms} deputāti, jaunajā ir {pec}."
+ievada_frakcija: "AS"
+# Kāpēc tabula atšķiras no vēlēšanu rezultāta (pārskati 2026-10-16 un 2026-12-06).
+sastava_piezime: "LPV vēlēšanās ieguva 17 vietas. Pēc tam, kad Linda Liepiņa paziņoja, ka izstāsies, frakcija viņu 9. decembrī izslēdza."   # dok. 178485, 178468
+
+# Mēneša galvenās ziņas, visas 12. Avots ir viens no trim:
+# `parskats` = publicēts dienas vai nedēļas pārskats (vai to saraksts), `balsojums` = saeima_votes.id,
+# `saite` + `avots` = ārējs raksts. Renderis krīt, ja pārskata vai balsojuma nav.
+# `talak` = kas no tā iznāca vēlāk, ar savu avotu; tikai tur, kur tas palīdz saprast ziņu.
+menesi:
+  "2026-01":
+    - teksts: "15. janvārī Saeima noraidīja priekšlikumu izteikt neuzticību premjerei Evikai Siliņai: 18 par, 45 pret."
+      balsojums: 6185
+      talak:
+        teksts: "To prasīja Nacionālā apvienība, jo valdība turpināja finansēt sabiedrisko mediju saturu krievu valodā."   # dok. 33380
+        saite: "https://www.lsm.lv/raksts/zinas/latvija/15.01.2026-saeima-noraida-nacionalas-apvienibas-prasito-premjeres-silinas-demisiju-saistiba-ar-krievu-valodu-lsm.a630076/"
+        avots: "LSM, 15.01.2026"
+  "2026-02":
+    - teksts: "12. februārī Saeima šādu priekšlikumu noraidīja vēlreiz: 39 par, 48 pret, 1 atturējās."
+      balsojums: 6362
+      talak:
+        teksts: "Šoreiz Siliņai pārmeta ES migrācijas paktu un «Rail Baltica» uzraudzību."   # dok. 33368
+        saite: "https://www.lsm.lv/raksts/zinas/latvija/12.02.2026-premjere-silina-iztur-sesto-neuzticibas-balsojumu.a634267/"
+        avots: "LSM, 12.02.2026"
+  "2026-03":
+    - teksts: "Naktī uz 25. martu Latvijā un Igaunijā ielidoja un eksplodēja droni."
+      saite: "https://www.leta.lv/home/important/1AE7722A-6495-450A-B4F5-B15EA5660E80"   # dok. 160
+      avots: "LETA, 25.03.2026"
+      talak:
+        teksts: "Pēc nedēļas Saeima noraidīja priekšlikumu izteikt neuzticību aizsardzības ministram Andrim Sprūdam: 43 par, 50 pret, 1 atturējās."
+        balsojums: 6063
+  "2026-04":
+    - teksts: "16. aprīlī Saeima piekrita valsts 30 miljonu eiro aizdevumam «airBaltic»."
+      parskats: "2026-04-17"   # arī saeima_votes 99
+      talak:
+        teksts: "Nauda bija jāatdod līdz augusta beigām. Līdz 23. decembrim bija atmaksāta daļa, pārējai termiņu pagarināja līdz gada beigām."   # dok. 188600
+        saite: "https://www.lsm.lv/raksts/zinas/ekonomika/23.12.2026-airbaltic-sanem-restrukturizacijas-finansejuma-otro-dalu-125-miljonu-eiro-apmera.a677421/"
+        avots: "LSM, 23.12.2026"
+  "2026-05":
+    - teksts: "7. maijā Rēzeknē nokrita divi droni, kas ielidoja no Krievijas. 10. maijā atkāpās aizsardzības ministrs Andris Sprūds, 14. maijā demisionēja premjere Siliņa."
+      parskats: ["2026-05-07", "2026-05-10", "2026-05-14"]
+      talak:
+        teksts: "Vēlāk noskaidroja, ka tie bija Ukrainas droni, ko no kursa novirzīja Krievijas elektroniskā karadarbība."   # NBS, dok. 37114; Ukrainas ārlietu ministrs, dok. 32723. 7. maija pārskatā vēl «Krievijas droni»
+        saite: "https://nra.lv/latvija/regionos/521334-zinama-rezekne-nokrituso-dronu-izcelsme.htm"
+        avots: "NRA, 18.05.2026"
+    - teksts: "28. maijā Saeima izteica uzticību Andra Kulberga valdībai."
+      parskats: "2026-05-28"
+  "2026-06":
+    - teksts: "8. jūnijā NATO iznīcinātāji Latvijas gaisa telpā pirmo reizi notrieca ielidojušu dronu."
+      parskats: "2026-06-08"
+  "2026-07":
+    - teksts: "28. jūlijā valdība apstiprināja slimnīcu tīkla reformu."
+      parskats: "2026-07-28"
+      talak:
+        teksts: "Novembrī arī jaunās valdības deklarācijā ierakstīts, ka slimnīcu tīkls jāpārskata."   # dok. 166090
+        saite: "https://pmo.ee/8588590"
+        avots: "TVNET, 23.11.2026"
+  "2026-08":
+    - teksts: "Kiberuzbrukumā CSDD noplūda aptuveni 1,2 miljonu cilvēku dati. 19. augustā iestādes vadība paziņoja par atkāpšanos."
+      parskats: "2026-08-19"   # skaitlis: 2026-08-18 pārskata virsraksts
+      talak:
+        teksts: "Policija sāka kriminālprocesu, un decembrī CSDD vēl meklēja jaunu valdi."   # dok. 179093
+        saite: "https://pmo.ee/8599282"
+        avots: "TVNET, 10.12.2026"
+  "2026-09":
+    - teksts: "14. septembrī «airBaltic» sāka finanšu restrukturizāciju ASV tiesā."
+      parskats: "2026-09-14"
+      talak:
+        teksts: "Līdz 23. decembrim uzņēmums tās laikā no aizdevējiem saņēma 300 miljonus eiro."   # dok. 188569, 188600
+        saite: "https://diena.lv/raksts/latvija/zinas-71/_airbaltic_-sanemusi-otro-restrukturizacijas-finansejuma-dalu-125-miljonu-eiro-apmera"
+        avots: "Diena, 23.12.2026"
+    - teksts: "22. septembrī ES pagarināja sankcijas pret Krieviju, bet svītroja no saraksta oligarhus Usmanovu un Fridmanu. Latvija atturējās un tajā pašā dienā abiem noteica nacionālās sankcijas."
+      parskats: "2026-09-22"   # nacionālās sankcijas: dok. 113343
+  "2026-10":
+    - teksts: "3. oktobra Saeimas vēlēšanās «Apvienotais saraksts» ieguva 41 mandātu, bet Zaļo un Zemnieku savienība palika ārpus Saeimas."
+      parskats: "2026-10-16"   # oficiālie rezultāti; ZZS: 2026-10-04 un data/cvk_sv2026_rezultati.yaml
+  "2026-11":
+    - teksts: "3. novembrī sanāca 15. Saeima. 17. novembrī tā izteica uzticību Kulberga otrajai valdībai."
+      parskats: ["2026-11-03", "2026-11-17"]
+  "2026-12":
+    - teksts: "10. decembrī Saeima piekrita valsts galvojumam par «airBaltic» saistībām līdz 175 miljoniem eiro."
+      parskats: "2026-12-10"
+      talak:
+        teksts: "Ja uzņēmums pats nenorēķinātos, maksātu valsts."   # saeima_votes 8736, summary
+        balsojums: 8736
+    - teksts: "2027. gada budžets vēl nav pieņemts, tāpēc jaunais gads sāksies ar pagaidu budžetu."
+      parskats: "nedela-2026-12-21"
+
+# Valdības pēc uzticības balsojuma (saeima_votes.id = coalition_periods.source_vote_id).
+# {vietas} = koalīcijas frakciju vietas 15. Saeimā, no DB. `partija` = premjera partija (joslas krāsa).
+valdibas:
+  4411:
+    partija: "JV"
+    nosaukums: "Evikas Siliņas valdība"          # pretruna 81, konteksts
+    teksts: "«Jaunā Vienotība» un «Progresīvie» nevienojās par jaunu aizsardzības ministru, un premjere demisionēja."   # pārskati 2026-05-13, 2026-05-14
+  5754:
+    partija: "AS"
+    nosaukums: "Andra Kulberga pirmā valdība"    # pārskats 2026-05-28
+    teksts: "«Apvienotais saraksts» un Nacionālā apvienība līdz tam bija opozīcijā."
+  8649:
+    partija: "AS"
+    nosaukums: "Andra Kulberga otrā valdība"     # pārskats 2026-11-17
+    teksts: "Abām partijām kopā ir {vietas} no 100 vietām. Par valdību balsoja arī septiņi LPV deputāti."   # pārskats 2026-11-17
+
+# Ciešākie balsojumi: teikums par iznākumu. Kuri balsojumi te nonāk, izlemj noteikums kodā
+# (close_votes); balsojumu bez teikuma renderis nosauc stderr. `pienemts` jāsakrīt ar DB
+# iznākumu, citādi renderis krīt. Rāda divus, pārējie ir tikai skaitlī.
+# `izskira` = cik balsu izšķīra iznākumu. `piezime` = visa ķēde par to pašu jautājumu (T14).
+balsojumi:
+  8744:   # saeima_votes.summary; 51/Lp15
+    teksts: "Saeima nodeva komisijām Satversmes grozījumus par diviem dzimumiem un laulību"
+    pienemts: true
+    izskira: "Ja «par» būtu bijusi par vienu balsi mazāk, projekts komisijās nenonāktu."   # 40 pret 24 + 15
+    piezime: "Balsojums izšķīra tikai to, vai projektu skatīt komisijā."
+  6561:   # motif; 925/Lm14
+    teksts: "Saeima neizteica neuzticību satiksmes ministram Atim Švinkam"
+    pienemts: false
+    izskira: "Ja divi deputāti būtu balsojuši «par», nevis «pret», neuzticība būtu izteikta."   # 48 pret 50 + 1
+
+# Publicētas pretrunas (confirmed=1), pa vienai no katras 15. Saeimas frakcijas, lielākā
+# pirmā. `*_fragments` = burtiska daļa no claims.quote (renderis pārbauda),
+# `*_teksts` = atstāsts; `atruna` = būtiskākais apstāklis no pretrunas kopsavilkuma.
+pretrunas:
+  - id: 85      # abi izteikumi zināmi no mediju atstāstiem
+    frakcija: "AS"
+    agrak_teksts: "Igaunijas lēmumu slēgt transportam robežu ar Krieviju nosauca par kļūdainu."
+    velak_teksts: "Sacīja, ka Latvija šo lēmumu pilnībā atbalsta."
+    atruna: "Novembrī viņš teica, ka robežu slēgt ir neprātīgi, ja to nedara visas trīs Baltijas valstis kopā. Ārlietu ministrija skaidroja, ka tas nebija vērsts pret Igauniju."
+  - id: 45
+    frakcija: "LPV"
+    velak_fragments: "3.oktobrī Saeimas Vēlēšanās Latvijas tautai būs izvēle balsot vai nu par esošo valdības premjeru Kulbergu, vai arī premjeru Šleseru!"
+    atruna: "2025. gadā viņš atbildēja uz jautājumu, vai kandidētu, ja nekļūtu par Rīgas mēru. Oktobrī viņu ievēlēja Saeimā."   # data/cvk_sv2026_ievēlētie.yaml
+  - id: 97      # programmas solījums ir partijas, ne viņas vārdi (Data Contract 4a)
+    frakcija: "SV/AJ"
+    agrak_kad: "partijas programma"
+    agrak_teksts: "Programmā solīts vismaz piecus gadus nepaaugstināt nodokļus un neieviest jaunus."
+    velak_teksts: "Balsoja par frakcijas priekšlikumiem paaugstināt nodokli par atkritumu sadedzināšanu un ieviest nodokli par to termisku noārdīšanu."
+    atruna: "Programmā arī solīts neatbalstīt atkritumu dedzināšanas rūpnīcu būvniecību dzīvojamo māju tuvumā."
+  - id: 87
+    frakcija: "NA"
+    agrak_teksts: "Balsoja pret priekšlikumu atcelt prasību obligāti saņemt eID karti."   # saeima_votes 3448
+    velak_teksts: "Paziņoja, ka iesniedzis priekšlikumus, lai eID karte vairs nebūtu obligāta."
+    atruna: "2023. gadā tāpat balsoja vēl astoņi viņa frakcijas deputāti; partija tolaik bija valdībā."
+  - id: 90      # 17.12. balsojums «Par» (8814) nav 15.12. pusē
+    frakcija: "PRO"
+    agrak_teksts: "Atturējās, kad «Apvienotais saraksts» rosināja 2026. gadā ministriem nemaksāt reprezentācijas naudu."   # saeima_votes 7710
+    velak_teksts: "Pārmeta «Apvienotajam sarakstam» un Šleseram, ka tie Budžeta komisijā noraidīja viņa priekšlikumu šo naudu atcelt."   # pozīcija 767644; priekšlikums iesniegts agrāk (LETA 12.12., dok. 180053)
+    atruna: "Reprezentācijas nauda ir 20 % no ministra algas. 2025. gadā «Progresīvie» bija valdībā un «Apvienotais saraksts» opozīcijā, tagad ir otrādi."
+  - id: 84
+    frakcija: "JV"
+    agrak_fragments: "Labāk informēt īpašnieku, ka kāds nodeklarēja dzīves vietu viņa īpašumā, nekā sarežģīt visiem dzīvi"
+    velak_teksts: "Rakstīja, ka prasīt īpašnieka piekrišanu ir labāk nekā īpašnieku tikai informēt."
+    atruna: "Viedokļa maiņu viņš atzina pats: «Tomēr redzu, ka jautājums ir sarežģītāks (..).»"

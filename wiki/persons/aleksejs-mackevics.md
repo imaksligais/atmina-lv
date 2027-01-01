@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 2
 votes: 211
 contradictions: 0
-mentioned_in: 55
+mentioned_in: 56
 last_active: 2026-11-03
 top_topics:
 - Pašvaldības

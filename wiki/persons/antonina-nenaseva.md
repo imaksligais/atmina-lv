@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/izglitiba|Izglītība]] (28%), [[topics/sociala-politika|Sociālā politika]] (20%), [[topics/koalicija-un-partijas|Koalīcija un partijas]] (16%)
-- **30d:** 2 claims, 0.4× bāzes līnija
+- **30d:** 1 claims, 0.2× bāzes līnija
 - **Pretrunas:** 1 apstiprināta; pēdējā par [[topics/sociala-politika|Sociālā politika]], 2026-11-03
 <!-- /SYNC-AUTO -->

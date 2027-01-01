@@ -30,6 +30,8 @@ from src.profile_kind import derive_profile_kind
         # Real DB row (Māris Mežals, 2026-10-08): an MEP's assistant is not an MEP.
         ("tracked", "EP deputāta palīgs", 0, "politician"),
         ("tracked", "Rīgas mērs", 0, "regional"),
+        # Partijas dome nav pašvaldība (Ašeradens, 2026-12-28).
+        ("tracked", "Saeimas deputāts (14. Saeima), bijušais finanšu ministrs, «Vienotības» domes priekšsēdētājs", 0, "former"),
         ("tracked", "Saeimas deputāts", 70, "deputy"),
         ("tracked", "Bijušais Saeimas priekšsēdētājs", 0, "former"),
         # Real DB row: would mis-classify as `regional` if the bijuš filter

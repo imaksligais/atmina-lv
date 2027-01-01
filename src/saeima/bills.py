@@ -39,7 +39,7 @@ _VALID_STAGE_NAMES: frozenset[str] = frozenset({
     "otrreizēja caurlūkošana", "otrreizēja caurlūkošana priekšlikums",
     "atgriezts komisijā", "atsaukts",
     "tiesneša_amats", "procesuāls", "Lm14 cits",
-    "paziņojuma_balsojums",
+    "paziņojuma_balsojums", "atbilde",
     "nezināms",
 })
 
@@ -177,31 +177,50 @@ def _reading_from_motif(motif: str) -> str:
     return "nezināms"
 
 
-def _resolve_base_law_slug(
-    motif: str, laws_index: dict[str, str]
-) -> Optional[str]:
-    """Match motif text against `wiki/laws/likumi.md` slug → title index.
+_LAW_QUOTED_RE = re.compile(r"^Grozījum[si] likumā [“\"](.+?)[”\"]$")
+_LAW_LOCATIVE_RE = re.compile(r"^Grozījum[si] (.+likum)ā$")
+_CONSTITUTION_RE = re.compile(r"^Grozījum[si] (Latvijas Republikas Satversm)ē$")
+_TITLE_TAIL_RE = re.compile(r"\s*\([^()]*\)$")  # «(Saeimas kārtības ruļļa 39.p. kārtībā)»
 
-    Priority (case-insensitive):
-    1. Exact title substring match → return slug.
-    2. Title with trailing 'likums' inflection stripped, substring match → return slug.
-    3. None.
 
-    Spec § 6.2 contract.
-    """
-    if not motif or not laws_index:
-        return None
-
-    motif_lower = motif.lower()
-    for slug, title in laws_index.items():
-        if title.lower() in motif_lower:
-            return slug
-    # Fallback: try matching just the law name without trailing 'likums' inflection
-    for slug, title in laws_index.items():
-        base = re.sub(r"\s+likum[saiu]?\s*$", "", title, flags=re.IGNORECASE)
-        if base and base.lower() in motif_lower:
-            return slug
+def amended_law_name(title: str) -> str | None:
+    """Grozāmā likuma nosaukums nominatīvā no «Grozījumi … likumā» virsraksta.
+    Citas formas (Satversme, kārtības rullis, garš apraksts) → None."""
+    t = _TITLE_TAIL_RE.sub("", (title or "").strip())
+    m = _LAW_QUOTED_RE.match(t)
+    if m:
+        return f"«{m.group(1)}»"
+    m = _LAW_LOCATIVE_RE.match(t)
+    if m and " par " not in m.group(1):
+        return m.group(1) + "s"
     return None
+
+
+# Jaunais numurs, ar kuru nākamā Saeima turpina likumprojektu `b`; NULL = neturpina.
+# Numurs vien nav turpinājums: 14 no 69 Saeima līdz sesijas beigām neizskatīja (2026-12-28).
+CONTINUED_AS_SQL = (
+    "(SELECT n.document_nr FROM saeima_bills n WHERE n.continues_nr = b.document_nr "
+    "AND n.current_status IS NOT 'nav izskatāms') AS continued_as")
+
+
+def _law_key(name: str) -> str:
+    """Nosaukums salīdzināšanai: bez pēdiņām, mazie burti, «Likums "Par …"» = «Par …»."""
+    key = " ".join(re.sub(r"[“”„\"«»]", " ", name).split()).casefold()
+    return key.removeprefix("likums ") if key.startswith("likums par ") else key
+
+
+def _resolve_base_law_slug(
+    title: str, laws_index: dict[str, str]
+) -> Optional[str]:
+    """Likums, ko projekts groza (vai izdod no jauna): tieši šis nosaukums, ne tā daļa.
+
+    Līdz 2026-12-28 meklēja teksta gabalu, un pie Meža likuma stāvēja tiesneses
+    Mežales atbrīvošana (30 no 109 saitēm nepareizas, 11 trūka).
+    """
+    bare = _TITLE_TAIL_RE.sub("", (title or "").strip())
+    m = _CONSTITUTION_RE.match(bare)
+    name = m.group(1) + "e" if m else amended_law_name(bare) or bare
+    return {_law_key(t): slug for slug, t in laws_index.items()}.get(_law_key(name))
 
 
 LAW_TITLE_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
@@ -298,6 +317,9 @@ KNOWN_INSTITUTIONAL_SUBMITTERS = frozenset({
     "Valsts kontrole",
     "Valsts prezidents",
 })
+
+
+KNOWN_COMMITTEES = frozenset(n for n in KNOWN_INSTITUTIONAL_SUBMITTERS if n.endswith("komisija"))
 
 
 def _submitter_key(name: str) -> str:
@@ -412,6 +434,16 @@ _BILL_SUMMARY_OUTCOME = re.compile(
 )
 
 
+def bill_summary_problem(text: str) -> Optional[str]:
+    """Kāpēc teksts neder par likumprojekta aprakstu, vai None."""
+    if not text or text.startswith("Kopsavilkums nav pieejams"):
+        return "summary ir tukšs"
+    if "\n" in text:
+        return "summary jābūt vienā rindā"
+    m = _BILL_SUMMARY_OUTCOME.search(text)
+    return f"summary satur balsojuma iznākumu: {m.group(0)!r}" if m else None
+
+
 def set_bill_summary(db_path: str, document_nr: str, summary: str) -> None:
     """Raksta TIKAI saeima_bills.summary — last_updated_at nemaina, jo
     likumprojektu saraksti kārtojas pēc tā (upsert_bill to pārbīdītu uz «šodien»).
@@ -420,13 +452,8 @@ def set_bill_summary(db_path: str, document_nr: str, summary: str) -> None:
     nezināmu document_nr.
     """
     text = (summary or "").strip()
-    if not text:
-        raise ValueError("summary ir tukšs")
-    if "\n" in text:
-        raise ValueError("summary jābūt vienā rindā")
-    m = _BILL_SUMMARY_OUTCOME.search(text)
-    if m:
-        raise ValueError(f"summary satur balsojuma iznākumu: {m.group(0)!r}")
+    if problem := bill_summary_problem(text):
+        raise ValueError(problem)
     db = get_db(db_path)
     cur = db.execute(
         "UPDATE saeima_bills SET summary=? WHERE document_nr=?", (text, document_nr)
@@ -459,8 +486,9 @@ _AGENDA_INCLUSION_RE = re.compile(r"iekļaušan\w*\s+[^.]*?darba kārtīb", re.I
 # notiek tikai šeit.
 _FINAL_RESULTS = ("pieņemts", "paziņojums")
 # Lēmums bez balsojuma (`stage_kind='decision'`, avots titania): arī «Izskatīts»
-# (988/Lm14 — paziņojums par deputāta pilnvaru atjaunošanu).
-_FINAL_DECISION_RESULTS = _FINAL_RESULTS + ("izskatīts",)
+# (988/Lm14 — paziņojums par deputāta pilnvaru atjaunošanu) un «Atbildēts» (posms
+# `atbilde`: ministrs atbildējis uz jau pieņemtu pieprasījumu, 128/P14).
+_FINAL_DECISION_RESULTS = _FINAL_RESULTS + ("izskatīts", "atbildēts")
 _STAGE_KINDS = ("vote", "decision")
 
 
@@ -479,7 +507,8 @@ def derive_bill_denorm(db, bill_id: int) -> tuple[Optional[str], str]:
     balsojums («N.lasījums priekšlikums») tās pašas dienas lasījumu arī
     neaizstāj — vēlāk ielādēts priekšlikums dabū lielāku id (2026-10-09).
     Tajā pašā dienā augstāks lasījums aizstāj zemāku neatkarīgi no id
-    (steidzams 1.+2. vienā dienā; 2026-10-19).
+    (steidzams 1.+2. vienā dienā; 2026-10-19), un nodošana komisijai ir pirms
+    tās pašas dienas lēmuma (pieprasījums; ielāde to pieliek pēc balsojuma).
 
     Statuss:
     - Saeimas iznākums «Atsaukts…» (arī «Atsaukts: X atsauc parakstu») →
@@ -491,8 +520,10 @@ def derive_bill_denorm(db, bill_id: int) -> tuple[Optional[str], str]:
       `procesuāls` — tikai ja balsojuma motīvs nav darba kārtība / iekļaušana /
       nodošana komisijai (deputāta atsaukšana no komisijas, karavīru termiņa
       pagarinājums ir galīgi; 2026-10-20);
-    - lēmums bez balsojuma (ne-Lp) ar «Pieņemts»/«Paziņojums»/«Izskatīts» →
+    - lēmums bez balsojuma (ne-Lp) ar «Pieņemts»/«Paziņojums»/«Izskatīts»/«Atbildēts» →
       `pieņemts`;
+    - slēgts bez sava gala balsojuma (titania, 2026-12-28): «Iekļauts <numurs>» →
+      `iekļauts` (1257/Lp14); «Nav izskatāms» → `nav izskatāms` (104/Lp15);
     - otrreizēja caurlūkošana + «Pieņemts» → `pieņemts` (2026-10-20);
     - «Noraidīts» → `noraidīts`, ja tas nav priekšlikums; citādi `procesā`.
     """
@@ -505,6 +536,7 @@ def derive_bill_denorm(db, bill_id: int) -> tuple[Optional[str], str]:
            WHERE st.bill_id=? AND st.stage_kind IN ('vote', 'decision')
            ORDER BY (st.stage_name = 'procesuāls') ASC,
                     st.stage_date DESC,
+                    (st.stage_name = 'iesniegts') ASC,
                     (st.stage_name LIKE '% priekšlikums') ASC,
                     CASE WHEN st.stage_name GLOB '[0-9].lasījums*'
                          THEN CAST(substr(st.stage_name, 1, 1) AS INTEGER)
@@ -519,6 +551,10 @@ def derive_bill_denorm(db, bill_id: int) -> tuple[Optional[str], str]:
     not_lp = not (latest["bill_type"] or "").startswith("Lp")
     if result.startswith("atsaukts"):
         return stage, "atsaukts"
+    if result.startswith("iekļauts"):
+        return stage, "iekļauts"
+    if result == "nav izskatāms":
+        return stage, "nav izskatāms"
     if result == "likums" or (result == "pieņemts" and (
             stage.startswith("3.") or stage == "otrreizēja caurlūkošana")):
         return stage, "pieņemts"

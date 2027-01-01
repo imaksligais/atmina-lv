@@ -259,6 +259,10 @@ IKP010:
     hash: c13123f4
     iemesls: IKP uz iedzīvotāju mērķis
     rada: true
+  778775:
+    hash: fa9d5732
+    iemesls: kāpēc atšķiras pilsētu IKP uz iedzīvotāju
+    rada: true
 IRS010m:
   10985:
     hash: 3a116a62
@@ -355,6 +359,14 @@ IRS010m:
   778401:
     hash: 729d1c1f
     iemesls: par citas valsts datiem
+    rada: false
+  778502:
+    hash: d2cdaf82
+    iemesls: iedzīvotāju skaits tikai kā izlīdzināšanas modeļa kritērijs
+    rada: false
+  778503:
+    hash: f7d5d893
+    iemesls: iedzīvotāju skaits tikai kā nodokļa dalījuma mērs
     rada: false
 ISP010c:
   20746:
@@ -635,6 +647,10 @@ NVA011m:
     hash: d4c956a3
     iemesls: par aizbraukušo atgriešanos; bezdarbnieki pieminēti
     rada: false
+  778509:
+    hash: c8f3b83a
+    iemesls: par imigrāciju; bezdarbs ir arguments
+    rada: false
 PCI021m:
   19:
     hash: 7cbdb8dc
@@ -810,6 +826,22 @@ PCI021m:
     rada: false
   778380:
     hash: 3e081e28
+    iemesls: galvenā tēma ir algu fonda iesaldēšana; inflācija ir fons
+    rada: false
+  778484:
+    hash: 7942f753
+    iemesls: vai kreditēšana veicina inflāciju
+    rada: true
+  778533:
+    hash: '73556681'
+    iemesls: par inflāciju Lietuvā
+    rada: false
+  778723:
+    hash: 4695dd1e
+    iemesls: par amatpersonu algu iesaldēšanu; inflācija ir fons
+    rada: false
+  778734:
+    hash: 53241ecd
     iemesls: galvenā tēma ir algu fonda iesaldēšana; inflācija ir fons
     rada: false
 VFV050:

@@ -38,6 +38,20 @@
         b.setAttribute("aria-selected", on ? "true" : "false");
         b.setAttribute("tabindex", on ? "0" : "-1");
       });
+      reveal(btn);
+    }
+
+    // Šaurā ekrānā josla ritinās: aktīvajai cilnei jābūt redzamai. Ritina
+    // tikai pašu joslu — scrollIntoView pārvietotu arī lapu.
+    function reveal(btn) {
+      if (!btn || bar.scrollWidth <= bar.clientWidth) return;
+      var b = btn.getBoundingClientRect(), r = bar.getBoundingClientRect();
+      bar.scrollLeft += b.left - r.left - (r.width - b.width) / 2;
+    }
+
+    // Tīmekļa fonts maina ciļņu platumu pēc pirmās ritināšanas.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { reveal(bar.querySelector(cfg.tab + ".active")); });
     }
 
     bar.addEventListener("keydown", function (e) {

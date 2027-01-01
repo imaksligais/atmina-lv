@@ -279,6 +279,14 @@ def test_pozicijas_phone_layout_in_browser(tmp_path):
             pager = page.text_content("#pzv1-pagination")
             assert "Iepriekšējā" in pager and "Nākamā" in pager, pager
             assert "prev" not in pager and "next" not in pager, pager
+
+            # Saite ar nezināmu personu rāda visu sarakstu, zināma — atlasa.
+            page.goto(page.url + "?persona=Nav%20T%C4%81da")
+            page.wait_for_selector(".pzv1-row")
+            assert digits("#pzv1-total") == "55"
+            page.goto(page.url.split("?")[0] + "?persona=Anna%20Kalni%C5%86a")
+            page.wait_for_selector(".pzv1-row")
+            assert page.get_attribute(".pzv1-rail-person", "aria-pressed") == "true"
             browser.close()
     finally:
         server.shutdown()

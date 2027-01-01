@@ -14,7 +14,7 @@
 
 Joslas un šaubu pazīmes dzīvo vienā vietā: `.claude/agents/claim-extractor.md` § 4 (`confidence`). Īsumā: `quote=null` → ne vairāk par 0.65; jebkura šaubu pazīme → ≤ 0.6 un `reasoning` sākas ar `NEEDS_REVIEW: <pazīme>`; zem 0.5 marķieris vienmēr.
 
-> **Karogs dzīvo `reasoning` TEKSTĀ, un tikai prefiksā.** `needs_review` kolonnas vai parametra **nav** — pārbaudīts kodā 2026-08-02: `src/` nav neviena. Liekā atslēga claim vārdnīcā tiek **klusi atmesta**, tāpēc šādi „atzīmēts" claim nonāk DB izskatoties pilnīgi pārliecināts. (Līdz 2026-08-02 šeit bijusī confidence tabula prasīja tieši to — `"needs_review": true`.) Prefikss, ne beigas: no 113 atvērtajiem karogiem 97 bija tekstā beigās, un prefiksa vaicājums tos neredz. Atvērtos karogus lasa no `claims.review_status`, nekad no teksta (CLAUDE.md eskalācija 2).
+Karogu raksta tikai `reasoning` prefiksā un lasa no `claims.review_status` — CLAUDE.md eskalācija 2.
 
 ## Circuit breaker
 

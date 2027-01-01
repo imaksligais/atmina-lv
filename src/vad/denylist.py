@@ -1,7 +1,7 @@
 """VAD deklarāciju deny-list — aizsardzība pret homonīmu atkārtotu ievākšanu.
 
 Spec konteksts: data/NVO/izpete_2026-08-12/vad_homonimu_adjudikacija.md;
-purge rollback: data/rollback_vad_homonimu_purge_2026-08-12.sql.
+purge rollback: data/rollback/2026-08/rollback_vad_homonimu_purge_2026-08-12.sql.
 
 Fons (BACKLOG backlog/vad.md): pid=146 (Andris Bērziņš) vad_disambig hinti
 principiāli nešķir divus Saeimas deputātus ar vienu vārdu — abu amata teksts ir

@@ -35,7 +35,7 @@ Pakotnes `__init__.py` re-eksportē publisko virsmu, tāpēc zemāk esošās
 
 - Ziedojumus vispirms lejupielādē visām izsekotajām partijām, tad aizstāj visu tabulu vienā transakcijā. Sapludināšanas vairs nav: tā pazaudēja 438 574 €.
 - Ja partijai saņemts cits skaits, nekā sola API, ja id atkārtojas vai partijai pazuduši vairāk par 5 % ierakstu, ir `IncompleteSnapshotError` un DB paliek neskarta. Pazudusi partija parasti ir pārdēvēta: izlabo `TRACKED_PARTIES` un `PARTIES` (`src/render/finanses.py`).
-- Pirms ielādes nokopē četras `knab_*` tabulas uz `data/backups/`; paraugs `data/rollback_knab_refresh_2026-12-25.sql`.
+- Pirms ielādes nokopē četras `knab_*` tabulas uz `data/backups/`; paraugs `data/rollback/2026-12/rollback_knab_refresh_2026-12-25.sql`.
 - Lapa `finanses.html` nāk no šīm tabulām (`src/render/finanses.py`). Secinājumus par radniecību vai koordinētiem ziedojumiem tajā neraksti: KNAB tos nepierāda.
 
 ## Anomāliju tipi (tikai iekšēji, publiski nerāda)

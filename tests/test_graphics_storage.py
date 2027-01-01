@@ -233,7 +233,7 @@ class TestLinkAuditRow:
     Regresija (2026-09-15): CLI ceļš rakstīja audita rindu ar `source_id NULL`
     un tad `brief_images` rindu; nākamais `apply_migrations()` backfill to
     neredzēja un pielika OTRU audita rindu — 13 pāri septembrī, 0,507 USD
-    dubulti mēneša budžetā (`data/fix_image_audit_dedup_2026-09-15.sql`).
+    dubulti mēneša budžetā (`data/rollback/2026-09/fix_image_audit_dedup_2026-09-15.sql`).
     """
 
     def _audit(self, db, prompt, kind="brief", at="2026-09-15 10:00:00"):

@@ -135,7 +135,6 @@ def derive_profile_kind(
         return "analyst"
 
     active_chunks = active_role_chunks(role)
-    active_role = ", ".join(active_chunks)
 
     # «ministr» apakšvirkne viena pati ieliek ministros arī padomniekus,
     # parlamentāros sekretārus un premjera amata kandidātus (2026-10-07) —
@@ -154,7 +153,9 @@ def derive_profile_kind(
     mep_role = ", ".join(c for c in active_chunks if "palīg" not in c.lower()).lower()
     if re.search(r"\bep\b", mep_role) or "eiropas parlament" in mep_role:
         return "mep"
-    if any(t in active_role for t in ("mērs", "vicemērs", "domes")):
+    # Partijas dome («Vienotības» domes priekšsēdētājs) nav pašvaldība (2026-12-28).
+    municipal = ", ".join(c for c in active_chunks if not re.search(r"[»”\"] domes\b", c))
+    if any(t in municipal for t in ("mērs", "vicemērs", "domes")):
         return "regional"
 
     if current_term_vote_count > 0:

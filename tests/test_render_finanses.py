@@ -17,8 +17,11 @@ import pytest
 from bs4 import BeautifulSoup
 
 from src.db import get_db, init_db
+from src.render._common import og_render
 from src.render._orchestrator import _make_env
 from src.render.finanses import render_finanses
+from src.render.parties import _fetch_parties_page, render_parties
+from src.saeima.schema import init_saeima_tables
 from tests.test_multiselect_dropdown import _QuietHandler
 
 REPO = Path(__file__).resolve().parent.parent
@@ -46,6 +49,7 @@ def site(tmp_path_factory):
         (LPV, "Biedrība", "40001", 340000, "2026-05-07"), (LPV, "Biedrība", "40001", -340000, "2026-07-18"),
         (LPV, "Dace Parauga", "010160*****", 900, "2026-01-02"),
         (JV, "DACE PARAUGA", "010160*****", 100, "2025-01-02"),
+        (JV, "Tikai Atmaksa", "030380*****", -10, "2025-02-02"),
         (AJ, "Juris Paraugs", "020270*****", 50, "2026-02-02"),
         ("Jauna partija bez ieraksta", "Juris Paraugs", "020270*****", 7, "2026-02-02"),
     ]
@@ -66,6 +70,28 @@ def site(tmp_path_factory):
     render_finanses(_make_env(), db, out)
     db.close()
     return out
+
+
+def test_party_page_shows_the_same_sum_as_finanses(site, monkeypatch):
+    """KNAB raksta «LATVIJA PIRMAJĀ VIETĀ», mēs — «Latvija Pirmajā Vietā»: summa
+    bija redzama 2 no 19 partiju lapām. Apvienībai nepieskaita dalībpartijas."""
+    monkeypatch.setattr(og_render, "render_og_images", lambda jobs, out: 0)
+    db = get_db(str(site / "t.db"))
+    init_saeima_tables(str(site / "t.db"))
+    render_parties(_make_env(), db, site, _fetch_parties_page(db))
+    db.close()
+
+    def finanses(slug):
+        soup = BeautifulSoup((site / "partijas" / f"{slug}.html").read_text(encoding="utf-8"), "lxml")
+        return " ".join(soup.select_one("#tab-finanses").get_text(" ").split())
+
+    lpv = finanses("lpv")
+    assert "2026. gadā 900 € Kopš 2026. gada 900 €" in lpv   # 340 000 € atmaksāti
+    assert "Maksātāji kopš 2026. gada 2" in lpv and "Dalībpartiju" not in lpv
+    jv = finanses("jv")
+    assert "2026. gadā" not in jv and "Kopš 2025. gada 90 €" in jv
+    assert "Maksātāji kopš 2025. gada 1" in jv                                       # atmaksa vien nav maksātājs
+    assert "Dalībpartiju nauda te nav pieskaitīta: Partija «Vienotība»." in jv
 
 
 def _row(soup, name):
@@ -94,7 +120,7 @@ def test_page_states_what_knab_states(site):
 
     donors = [re.sub(r"\s+", " ", li.get_text(" ")).strip().replace("\xa0", " ") for li in soup.select(".fnv1-donors li")]
     assert donors[0] == "Dace Parauga JV, LPV 1 000 €"  # divi pieraksti, viens cilvēks
-    assert donors[-1] == "Biedrība LPV 0 €"  # viss atmaksāts
+    assert donors[-2] == "Biedrība LPV 0 €"  # viss atmaksāts
 
 
 def test_phone_shows_chosen_number_and_folds_rows_without_it(site):

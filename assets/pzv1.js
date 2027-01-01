@@ -440,15 +440,15 @@
   (function applyUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const persona = params.get("persona");
-    if (persona) {
-      const name = decodeURIComponent(persona);
-      pzState.persons.add(name);
-      const btn = document.querySelector(`.pzv1-rail-person[data-value="${CSS.escape(name)}"]`);
-      if (btn) setActive(btn, true);
+    const personBtn = persona && document.querySelector(
+      `.pzv1-rail-person[data-value="${CSS.escape(persona)}"]`);
+    if (personBtn) {
+      pzState.persons.add(persona);
+      setActive(personBtn, true);
       const details = document.getElementById("pzv1-rail-persons");
       if (details) details.open = true;
     }
-    // Neesoša tēma/partija (veca vai sagrozīta saite) → paliek noklusējums,
+    // Neesoša persona/tēma/partija (veca vai sagrozīta saite) → paliek noklusējums,
     // nevis neviena atzīmēta rinda un 0 rezultātu.
     const railHas = (axis, name) => !!document.querySelector(
       `.pzv1-rail-row[data-axis="${axis}"][data-value="${CSS.escape(name)}"]`);

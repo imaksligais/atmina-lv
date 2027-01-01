@@ -1,6 +1,6 @@
 # claim-extractor — Saeimas sēdes stenogramma pa runātājiem
 
-Plāns un mērījumi: `docs/plans/2026-11-30-stenogrammas-pa-runatajiem.md`. Pakete ir doka ID un runātāju (pid) saraksts no `scripts/plan_transcripts.py`.
+Plāns un mērījumi: `docs/plans/archive/2026-11-30-stenogrammas-pa-runatajiem.md`. Pakete ir doka ID un runātāju (pid) saraksts no `scripts/plan_transcripts.py`.
 
 1. **Lasi tikai savu runātāju.** Katram pid: `.venv/Scripts/python.exe scripts/plan_transcripts.py --show DOC PID --json`. `passages` ir runātāja paša vārdi; `context` ir sēdes vadītāja bloks — tikai lai saprastu jautājumu, nekad citātam. 14. Saeimai `debate_index` dod `document_nr` un «Par/Pret».
 2. **`support` un `quote` — katrs no viena `passages` fragmenta, burtiski, bez izlaidumiem («…»).** Kods to pārbauda (`not_in_speaker_turns`). Ko runātājs nolasa no cita («Citēju …: "…"»), nav viņa citāts un viņa pozīcija.

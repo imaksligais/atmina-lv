@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -34,12 +35,8 @@ from src.render._common import (
     BASE_URL,
     ELECTION_DATE,
     LAIME_LINK_DATES,
-    FALLBACK_COLOR,
-    TOPIC_COLORS,
     _render_page,
-    _slugify,
     hero_excerpt,
-    party_color_map,
     trailing_days_cutoff,
 )
 from src.render.daily_brief import brief_vote_seats, vote_seats_svg
@@ -56,6 +53,7 @@ from src.render.focus import (
 from src.vestnesis import transcript_doc_sql
 from src.render.politicians_tabs import _LV_MONTHS
 from src.render.tensions import _fetch_tensions
+from src.render.trends import fetch_trends, group_notes
 from src.render.votes_matrix import presence_motif_exclusion_sql
 from src.render.weekly_brief import week_label
 
@@ -200,85 +198,52 @@ def _fetch_hero_v2_data(db: sqlite3.Connection) -> dict[str, Any]:
 
 
 def _fetch_trends_data(db: sqlite3.Connection) -> dict[str, Any]:
-    """Chart data: topics, politicians, timeline for last 14 days.
+    """Sākumlapas tēmu saraksts: pozīciju skaits pa tēmām pēdējās 14 dienās.
 
-    All queries are restricted to claim_type='position' so the trend
-    visualization reflects rhetorical activity rather than the spiky
-    pattern of weekly Saeima vote batches.
-
-    Window narrowed from 30d → 14d and additionally clamped to CLEAN_START_DATE
-    so test-era (pre-2026-04-05) MMN-biased ingestion is excluded from the
-    public trend charts.
+    Cilnei «Tendences» ir savs aprēķins (``src/render/trends.py``).
     """
     window_cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).strftime("%Y-%m-%d")
     cutoff = max(window_cutoff, CLEAN_START_DATE)
-
-    # Topics by position claims
-    topic_rows = db.execute(f"""
+    rows = db.execute(f"""
         SELECT topic, COUNT(*) AS cnt
         FROM claims WHERE stated_at >= ? AND topic IS NOT NULL
           AND claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}
         GROUP BY topic ORDER BY cnt DESC LIMIT 15
     """, (cutoff,)).fetchall()
+    return {"topics": {"labels": [r["topic"] for r in rows], "values": [r["cnt"] for r in rows]}}
 
-    # Most active politicians (positions only)
-    pol_rows = db.execute("""
-        SELECT tp.name, tp.party, COUNT(*) AS cnt
-        FROM claims c JOIN tracked_politicians tp ON c.opponent_id = tp.id
-        WHERE c.stated_at >= ? AND c.claim_type = 'position'
-          AND tp.relationship_type NOT IN ('inactive', 'commentator')
-        GROUP BY c.opponent_id ORDER BY cnt DESC LIMIT 15
-    """, (cutoff,)).fetchall()
 
-    # Timeline: daily position counts
-    timeline_claims = db.execute(f"""
-        SELECT DATE(stated_at) AS day, COUNT(*) AS cnt
-        FROM claims WHERE stated_at >= ? AND claim_type = 'position' AND {PUBLIC_OPPONENT_WHERE}
-        GROUP BY day ORDER BY day
-    """, (cutoff,)).fetchall()
+# Grupas ciļņu «Sintēzes» un «Tematiskās» sarakstā (frontmatter ``group``).
+SYNTHESIS_GROUPS = ("Vēlēšanas un nozares", "airBaltic", "Valdības maiņa", "Saeima un politiķi")
+TEMATIC_GROUPS = ("Amatpersonu deklarācijas", "Nauda biedrībām", "Partijas")
 
-    timeline_docs = db.execute("""
-        SELECT DATE(scraped_at) AS day, COUNT(*) AS cnt
-        FROM documents WHERE scraped_at >= ?
-        GROUP BY day ORDER BY day
-    """, (cutoff,)).fetchall()
 
-    # Merge timelines into aligned arrays
-    all_days = sorted(set(
-        [r["day"] for r in timeline_claims if r["day"]] +
-        [r["day"] for r in timeline_docs if r["day"]]
-    ))
-    claims_by_day = {r["day"]: r["cnt"] for r in timeline_claims if r["day"]}
-    docs_by_day = {r["day"]: r["cnt"] for r in timeline_docs if r["day"]}
-    party_colors = party_color_map(db)
+def _list_groups(items: list[dict[str, Any]], names: tuple[str, ...], img_dir: str) -> list[dict[str, Any]]:
+    """Raksti saraksta rindās pa grupām; grupā jaunākais pirmais.
 
+    Raksts bez grupas vai ar nezināmu grupu nepazūd: tas iet «Pārējie», un
+    stderr nosauc lapu.
+    """
+    groups: dict[str, list[dict[str, Any]]] = {n: [] for n in (*names, "Pārējie")}
+    for a in items:
+        name = a.get("group") or ""
+        if name not in names:
+            print(f"[analīzes] {a.get('slug')}: grupa {name!r} nav sarakstā {names}", file=sys.stderr)
+            name = "Pārējie"
+        groups[name].append(_list_item(a, img_dir))
+    return [{"name": n, "items": sorted(g, key=lambda a: a["date"], reverse=True)}
+            for n, g in groups.items() if g]
+
+
+def _list_item(a: dict[str, Any], img_dir: str) -> dict[str, Any]:
     return {
-        "topics": {
-            "labels": [r["topic"] for r in topic_rows],
-            "values": [r["cnt"] for r in topic_rows],
-            # Stabiņu krāsas no kanoniskās tēmu paletes; nezināmas tēmas →
-            # neitrālais fallback. Krāsu masīvs paralēls ``labels``.
-            "colors": [
-                TOPIC_COLORS.get(r["topic"], FALLBACK_COLOR)
-                for r in topic_rows
-            ],
-        },
-        "politicians": {
-            "labels": [r["name"] for r in pol_rows],
-            "values": [r["cnt"] for r in pol_rows],
-            "slugs": [_slugify(r["name"]) for r in pol_rows],
-            # Katra politiķa stabiņš savas partijas krāsā (``parties.color``);
-            # ``tp.party`` var būt pilnā vai īsā formā — karte nes abas atslēgas.
-            "colors": [
-                party_colors.get(r["party"] or "", FALLBACK_COLOR)
-                for r in pol_rows
-            ],
-        },
-        "timeline": {
-            "labels": all_days,
-            "claims": [claims_by_day.get(d, 0) for d in all_days],
-            "documents": [docs_by_day.get(d, 0) for d in all_days],
-        },
+        "url": a.get("url") or f"sintezes/{a['slug']}.html",
+        "title": a.get("title", ""),
+        "line": a.get("list_line") or (a.get("cover") or {}).get("lead") or a.get("description", ""),
+        "date": str(a.get("date") or a.get("created") or ""),
+        "img_dir": img_dir,
+        "image_filename": a.get("image_filename"),
+        "image_light_filename": a.get("image_light_filename"),
     }
 
 
@@ -404,6 +369,7 @@ def render_dashboard(
     days_until: int,
     rankings: dict[str, list[dict[str, Any]]] | None = None,
     tensions: list[dict[str, Any]] | None = None,
+    year_link: dict[str, Any] | None = None,
 ) -> None:
     """Emit ``atmina_dir/index.html`` (homepage hero) + ``analizes.html``
     (combined index for analyses + syntheses + blog posts + trends).
@@ -492,6 +458,7 @@ def render_dashboard(
         "stats": stats,
         "days_until_election": days_until,
         "election_date": ELECTION_DATE.isoformat(),
+        "year_link": year_link,
         "laime_link": LAIME_LINK_DATES[0] <= today_lv() <= LAIME_LINK_DATES[1],
         "focus": focus,
         "hero_items": hero_items,
@@ -515,10 +482,13 @@ def render_dashboard(
     tematic = [a for a in analyses if a.get("kind") != "atradums"]
     _render_page(env, "analizes.html.j2", atmina_dir / "analizes.html", {
         "analyses": tematic,
+        "tematic_groups": _list_groups(tematic, TEMATIC_GROUPS, "analizes"),
         "atradumi": atradumi,
+        "atradumi_groups": [{"name": "", "items": [_list_item(a, "analizes") for a in atradumi]}],
         "syntheses": syntheses,
+        "synthesis_groups": _list_groups(syntheses, SYNTHESIS_GROUPS, "synthesis"),
         "posts": blog_posts,
         "post_months": _post_months(blog_posts),
-        "trends_data": trends_data,
-        "context_notes": context_notes,
+        "trends": fetch_trends(db, today_lv()),
+        "note_groups": group_notes(context_notes),
     })

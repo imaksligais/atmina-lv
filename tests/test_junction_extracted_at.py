@@ -1,6 +1,6 @@
 """Junction inversijas rindas fikss — plāna vārti (2026-08-04).
 
-Plāns: docs/plans/2026-08-04-junction-inversion-queue-fix.md. Četri vārti:
+Plāns: docs/plans/archive/2026-08-04-junction-inversion-queue-fix.md. Četri vārti:
 (a) citēts `mentioned` runātājs nonāk rindā ARĪ PĒC subject apstrādes;
 (b) `extracted_at` uzliekas abos iznākumos (claims + empty), un mentioned
     joslas apstrāde NEuzliek dokumenta `reviewed_at`;

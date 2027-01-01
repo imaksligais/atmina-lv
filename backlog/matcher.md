@@ -1,6 +1,6 @@
 # BACKLOG tēmas fails
 
-_Sadalīts no `BACKLOG.md` 2026-08-19 — saturs nemainīts. Statusa tagi, uzturēšanas kontrakts un ienākšanas noteikumi: [`../BACKLOG.md`](../BACKLOG.md) preambula. „§ Ne-darīt" un „§ Atliktais pēc 2026-09-06 verdiktiem" (agrāk „§ Operatora verdikti") paliek galvenajā failā._
+_Statusa tagi un uzturēšana: [`BACKLOG.md`](../BACKLOG.md). Noraidītais šajā tēmā: [`ne-darit.md`](ne-darit.md#matcher-un-dokumentu-saites)._
 
 ## Matcher / atribūcija
 
@@ -29,7 +29,7 @@ Agrākais jautājums par releja kanāla autoriem bez pieminējumu pārejas: 4 84
 
 *Īpašnieks:* operators.
 
-### [DEFERRED] Matcher neskenē `title` — plāna 2026-07-27 2. fāze (pilnvārda vārti, loma `mentioned`)
+### [DEFERRED] Vārds tikai virsrakstā (ne autors sākumā) — plāna 2026-07-27 2. fāze, loma `mentioned`
 
 Plāns: `docs/plans/2026-07-27-matcher-koliziju-plans.md` § 5 7. solis; pārējais izpildīts. 2026-09-25: 23 pāri / 22 doki no 3 011 web dokiem, kur vārds ir tikai virsrakstā, nelasīti (doki 4909, 80022, 79087). **Autors virsraksta sākumā («Vārds Uzvārds: …») kopš 2026-12-24 tiek piesaistīts kā `subject`** (`src/matcher.py::_match_author_from_title`; no 93 šādiem virsrakstiem bez jebkādas saites bija 7, trīs jaunākos pirms tam piesaistīja ar roku). Vecos nepiesaista: der tikai doks 29457 (Valainis) un 70307 (Elksniņš, 2021). Atlikušais ir vārds citur virsrakstā. *Trigeris (operators 2026-11-09):* skaits aug virs ~23 pāriem mēnesī. *Īpašnieks:* operators.
 

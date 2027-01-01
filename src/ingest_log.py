@@ -65,14 +65,15 @@ def _ensure_index_entry(dir_path: Path, year_month: str) -> bool:
     return True
 
 
-def _resolve_log_file(log_path: str) -> Path:
-    """Resolve ``log_path`` to the actual file to append to.
+def _resolve_log_file(log_path: str | None) -> Path:
+    """Resolve ``log_path`` (``None`` = ``DEFAULT_LOG_PATH``) to the file to append to.
 
     Paths ending in ``.md`` are treated as a single file (legacy).
     Any other path is treated as a directory and routed to the current
     month's file (``<log_path>/<YYYY-MM>.md``). Creates parent dir and
     header if the target does not yet exist.
     """
+    log_path = log_path or DEFAULT_LOG_PATH
     p = Path(log_path)
     if log_path.endswith(".md"):
         if not p.exists():
@@ -89,7 +90,7 @@ def _resolve_log_file(log_path: str) -> Path:
 
 
 def append_ingest_entry(
-    log_path: str = DEFAULT_LOG_PATH,
+    log_path: str | None = None,
     source_name: str = "",
     source_tier: int = 0,
     documents_added: int = 0,
@@ -120,7 +121,7 @@ def append_ingest_entry(
 
 def append_ingest_batch_summary(
     results: list[dict],
-    log_path: str = DEFAULT_LOG_PATH,
+    log_path: str | None = None,
 ) -> None:
     """Append a batch summary after ingest_all completes."""
     path = _resolve_log_file(log_path)
@@ -166,12 +167,13 @@ def append_ingest_batch_summary(
         )
 
 
-def read_ingest_log(log_path: str = DEFAULT_LOG_PATH, last_n: int = 20) -> list[str]:
+def read_ingest_log(log_path: str | None = None, last_n: int = 20) -> list[str]:
     """Read last N entry lines from the log (most recent first).
 
     When ``log_path`` is a directory, reads across monthly files newest
     first and concatenates until ``last_n`` entries are collected.
     """
+    log_path = log_path or DEFAULT_LOG_PATH
     p = Path(log_path)
     if log_path.endswith(".md"):
         if not p.exists():

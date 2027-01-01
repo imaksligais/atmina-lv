@@ -52,7 +52,6 @@
 !/README.md
 !/SECURITY.md
 !/pyproject.toml
-!/requirements.lock
 !/requirements.txt
 !/requirements-video.txt
 !/serve.py
@@ -247,6 +246,7 @@ docs/eval/_run-*
 
 # Rollback arhīvi (2026-09-02): *.gz ir ignorēti, bet pāra rollback obligāti komitējams
 !data/rollback_*.sql.gz
+!data/rollback/**/*.sql.gz
 
 # Testu fikstūras (2026-09-05, plāna 6.3): render_fixture_data.sql (4,0 MB) tagad
 # glabājas gzipēta (837 KB). Bez šīs negācijas `*.gz` rindā 125 to noklusēti
@@ -257,3 +257,6 @@ docs/eval/_run-*
 .pytest-tmp/
 # Partiju testa melnraksts — ģenerē scripts/render_partiju_tests.py (bez --publish); repo to neglabā (2026-11-25).
 content/partiju-tests/partiju-tests.draft.html
+
+# Nolasītie likumu teksti no likumi.lv (scripts/check_law_pages.py --fetch) — atjaunojami, ~10 MB.
+data/law_texts/

@@ -41,7 +41,7 @@ MEDIA_SOURCES = [
         "x_handle": "ltvzinas",
         "feed_type": "relay",
         # 2026-06-09 fikss pārcēla institūciju kontus uz 'organization'
-        # (data/fix_media_feeds_organization_2026-06-09.sql) — personas paliek
+        # (data/rollback/2026-06/fix_media_feeds_organization_2026-06-09.sql) — personas paliek
         # 'journalist'. Bez šī lauka atkārtota seed palaišana lēmumu atceltu
         # (notika 2026-08-19, atgriezts tajā pašā dienā).
         "relationship_type": "organization",

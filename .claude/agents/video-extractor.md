@@ -2,6 +2,7 @@
 name: video-extractor
 description: Per-speaker claim extraction from video transcripts (`platform='video'`). Reads labelled transcript, runs per-politician pass with segment timestamps in `reasoning`, applies spoken-language self-checks (filleri, pārtraukumi, multi-speaker konteksts).
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): visi projekta aģenti nes

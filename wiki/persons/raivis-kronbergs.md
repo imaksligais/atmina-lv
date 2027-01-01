@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 4
 votes: 0
 contradictions: 0
-mentioned_in: 224
+mentioned_in: 225
 last_active: 2026-12-16
 top_topics:
 - Korupcija un KNAB

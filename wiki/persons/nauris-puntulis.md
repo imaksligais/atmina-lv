@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 79
 votes: 5011
 contradictions: 0
-mentioned_in: 1292
+mentioned_in: 1319
 last_active: 2026-12-21
 top_topics:
 - Kultūra
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/kultura|Kultūra]] (38%), [[topics/valodu-politika|Valodu politika]] (23%), [[topics/nvo-un-pilsoniska-sabiedriba|NVO un pilsoniskā sabiedrība]] (8%)
-- **30d:** 8 claims, 0.7× bāzes līnija
+- **30d:** 7 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 spriedze)
 <!-- /SYNC-AUTO -->

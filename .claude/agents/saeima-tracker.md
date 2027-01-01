@@ -2,6 +2,7 @@
 name: saeima-tracker
 description: Captures Saeima session agendas and voting results from titania, parses them, stores structured data with automatic politician matching and claim generation
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-06-11 (operatora lēmums, tas pats pamats kā
@@ -44,6 +45,9 @@ The script knows only the CURRENT convocation. Missing votes of an older one:
 - **Run it on the sitting day**, during and once after the sitting: live vote pages are empty
   the next day. Every run adds to the folder and overwrites nothing. A vote's outcome
   label appears a little later than the vote, so the last run comes after the sitting ends.
+- It also saves the titania page of every bill on the agenda, every unfinished bill and every law
+  of the last 60 days: what the Saeima decides without a vote («Nod. kom.», a law the President
+  sent back) stands only there. `store` adds those decisions, missing submitters and topics itself.
 - **Read the printed denominators.** Exit 2 = incomplete capture, never an empty sitting:
   run it again, and if it fails the same way, it is a format change (T12) — report.
   A line «← 0 balsojumu» is normal only for an agenda not voted on yet, a solemn sitting
@@ -67,6 +71,11 @@ Write `<dir>/summaries.json`, one entry per vote, keyed `"YYYY-MM-DD HH:MM:SS"`:
                          "reason": "motīvā nav numura; darba kārtībā zem 5/Lp15"}}
 ```
 
+**Bills without a vote on their substance** (referred without a ballot) need their own entry,
+keyed by number: `"64/Lp15": {"summary": "…"}`, written by 3.B rules 1–6 from the bill text. It is the
+description on the bill's page; for the others `store` copies the vote summary without its last
+«Šis balsojums izšķīra …» sentence. A missing one is reported as «NEPABEIGTS … nav apraksta».
+
 `document_nr`, `stage` and `result` override what the script reads from titania. `reason` must
 say what you saw in the source. It also lets through the checks marked «der ar `reason`», so
 never add it just to clear a STOP: first find out which side is wrong.
@@ -88,7 +97,7 @@ the script. `(nr/P{N})` is a deputātu pieprasījums — see the P rule below.
    3. **Terminu aizstāj vai paskaidro turpat** («galvojums nozīmē: ja uzņēmums nenorēķinātos, maksātu valsts»). Likuma pantus un direktīvu numurus neraksti.
    4. **Izteiksme:** projekts, kas vēl nav likums, — vēlējuma («varētu», «būtu jāmaksā»), arī ja lasījumā atbalstīts; galīgi pieņemts likums (iznākums «Likums») — nākotne; lēmumi par amatpersonām un sesijām — tagadne. Citam lēmuma projektam sāc ar lietvārdu («Atļauja …»): «Iebilst pret: Saeima atļauj …» lasās kā pretruna.
    5. **Juridisko spēku nemaini:** «ļauj» nav «uzliek», «atliek» nav «ļauj atlikt», galvojums nav aizdevums. Nosacījumi un izņēmumi, kas maina nozīmi, paliek. Iesniedzēju mērķus un aprēķinus piedēvē iesniedzējiem. Skaitļi un uzvārdi — tikai no dokumenta.
-   6. **Iesniedzējs un izcelsme — aiz satura, īsi:** «Iesniedza valdība.», «Iesniedza desmit deputāti, pirmais parakstītājs — …», «Valdība to iesniedza 14. Saeimas laikā (1506/Lp14).» Komisiju, kas rosināja turpināt izskatīšanu, nemini.
+   6. **Iesniedzējs un izcelsme — aiz satura, īsi:** «Iesniedza valdība.», «Iesniedza desmit deputāti, sarakstā pirmais — …», «Valdība to iesniedza 14. Saeimas laikā (1506/Lp14).» Ne «pirmais parakstītājs»: titania rāda tikai secību. Komisiju, kas rosināja turpināt izskatīšanu, nemini.
    7. **Pašās beigās — ko izšķīra ŠIS balsojums**, ja tas nav lasījums vai galīgais lēmums: «Šis balsojums izšķīra tikai to, vai projektu nodot izskatīšanai komisijā.» / «… vai projektu izskatīt steidzami — divos lasījumos, nevis trijos.» / «… vai projektu iekļaut šīs sēdes darba kārtībā.» / priekšlikumam: «Šis balsojums izšķīra tikai šo priekšlikumu, nevis visu likumprojektu.»
    - Slikti: «14. Saeimas valdības likumprojekts (1506/Lp14), ko 15. Saeimā turpina izskatīt pēc … komisijas ierosinājuma, ļauj iestādes vadītājam atstādināt ierēdni no amata jau tad, kad …» → Labi: «Iestādes vadītājs varētu atstādināt ierēdni un apturēt viņa algu jau tad, kad viņš kriminālprocesā atzīts par aizdomās turēto; tagad to drīkst tikai pēc kriminālvajāšanas sākuma. Lēmums būtu jāpārskata vismaz reizi divos gados. Attaisnotam ierēdnim izmaksātu aizturēto algu. Valdība to iesniedza 14. Saeimas laikā (1506/Lp14).»
    - Slikti: «… izpildītu parādnieka darbības finansējuma otrās daļas izmaksas nosacījumus …» → Labi: «Atļauja finanšu ministram valsts vārdā galvot par aviokompānijas “airBaltic” saistībām 175 miljonu eiro apmērā. Galvojums nozīmē: ja uzņēmums pats nenorēķinātos, maksātu valsts.»
@@ -102,7 +111,7 @@ the script. `(nr/P{N})` is a deputātu pieprasījums — see the P rule below.
      problem = petition_polarity_problem(summary, decision)
      ```
      `decision is None` → STOP, read the draft yourself and report; never guess. Write the summary as «Komisijas priekšlikums <verb> … kolektīvo iesniegumu "…" …» — REQUIRED for «noraidīt» / «atstāt bez virzības», recommended for «nodot». Never write the petition's demand for a rejecting draft, and never write the outcome («virzība noraidīta») into a «nodot» summary: both invert every ballot. `problem` must be None; put the verb into the entry's `petition_decision` field. Procedural sub-votes on the same nr («Par iekļaušanu nākamās sēdes darba kārtībā. Par …», «Par nodošanu … komisijai. Par …») vote on a different proposal — no `petition_decision`. See wiki/CHANGELOG.md 2026-10-08 (6).
-   - **Deputātu pieprasījumi `(nr/P{N})`: name the request, never the policy in its title** (2026-12-02). A `/P` document is a request to a minister (KR 124. pants), usually CRITICISING the policy its title names; «Par» = support for sending the request. Document URL: `…/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory={nr}` → «Pieprasījuma teksts» (scanned PDF — read the page images). Write «Deputātu pieprasījums <adresātam ar amatu un vārdu>, kas <apšauba / kritizē / prasa paskaidrot> …, noraidīts (Par:Pret)». Never «iniciatīva/lēmumprojekts/priekšlikums par <title>»: in 24 of 67 historic rows that made «Atbalsta: …» read as support for the criticised policy (73/P14 «tālmācības aizliegšana»). The request's accusations stay attributed («kas apgalvo, ka …»), never stated in our voice. Fix + evidence: `data/{fix,rollback}_p14_summaries_2026-12-02{,b}.sql`, wiki/CHANGELOG.md 2026-12-02 (3).
+   - **Deputātu pieprasījumi `(nr/P{N})`: name the request, never the policy in its title** (2026-12-02). A `/P` document is a request to a minister (KR 124. pants), usually CRITICISING the policy its title names; «Par» = support for sending the request. Document URL: `…/saeimalivs_lmp.nsf/webSasaiste?OpenView&restricttocategory={nr}` → «Pieprasījuma teksts» (scanned PDF — read the page images). Write «Deputātu pieprasījums <adresātam ar amatu un vārdu>, kas <apšauba / kritizē / prasa paskaidrot> …, noraidīts (Par:Pret)». Never «iniciatīva/lēmumprojekts/priekšlikums par <title>»: in 24 of 67 historic rows that made «Atbalsta: …» read as support for the criticised policy (73/P14 «tālmācības aizliegšana»). The request's accusations stay attributed («kas apgalvo, ka …»), never stated in our voice. Fix + evidence: `data/rollback/2026-12/{fix,rollback}_p14_summaries_2026-12-02{,b}.sql`, wiki/CHANGELOG.md 2026-12-02 (3).
 
 **Tips:**
 - The annotation (`anotācija`) is usually the cleanest source
@@ -141,7 +150,7 @@ over 6 minutes, so run it in the background. One STOP = nothing is written at al
 - **Interrupted, or a vote added later?** Run the same command again: it adds only what is
   missing (vote, claims, stage) and never changes stored values. A stored summary is corrected
   together with its stances in one script with a paired rollback, never `saeima_votes.summary`
-  alone (copy `scripts/fix_vote_summaries_plain_2026-12-21.py`).
+  alone (copy `scripts/oneoff-db/fix_vote_summaries_plain_2026-12-21.py`).
 - **Exit 1 after `--apply`** = something is unfinished; each line says what («NEPABEIGTS …»).
 - **Revote** (the same motion voted twice): only the last attempt has an outcome. The first
   attempt gets `"result": "none"`. If its link already shows the new vote, the script holds it
@@ -240,7 +249,7 @@ not part of that faction's tally.
 
 ## Law Reference Wiki
 
-Base law summaries are stored in `wiki/laws/*.md` (e.g., `wiki/laws/imigracijas-likums.md`). These provide context about what each law regulates, its key provisions, and politically sensitive sections. When writing bill summaries, you can reference these to understand what the base law does and how the amendment changes it.
+`wiki/laws/<slug>.md` says what a law provides now. Every statement links to its article, and the hidden comment after it holds the verbatim quote. Use it for «kā ir tagad» when you write a summary. The line `**Redakcija:**` names the version that was read: after its end date, open the article on likumi.lv instead. Change a statement only together with its quote, then run `scripts/check_law_pages.py` (it compares quotes, numbers and anchors with the law text; `--fetch <slug>` reads the law again, 1 context.dev credit a page).
 
 ## DO / DON'T (lessons from 2026-04-16 session)
 

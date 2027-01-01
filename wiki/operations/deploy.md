@@ -122,11 +122,14 @@ katra kļūme = `exit 1`, deploy nenotiek. Apzināta apiešana, kopš 2026-12-10
    (CHANGELOG 2026-10-19 (4)). Renders «Atraduma» lapu kokā neliek tikai tad, ja tās
    frontmatter ir `draft: true` (`src/render/analyses.py`); bez šī karoga lapa kokā ir,
    tāpēc «Atradumiem» šie preflight vārti ir VIENĪGIE atļaujas vārti (pārskatiem — otrā aizsardzība).
+   Kopš 2026-12-28 pārskata apstiprinājumā ir arī attēla faila SHA-256: nomainīts vai
+   pārrakstīts attēls = apstiprini vēlreiz. Vispirms `approve_image`, tad `approve_publish.py`;
+   vecākām atļaujām salīdzina tikai tekstu.
    Kopš 2026-11-03 apstiprinājums attiecas uz saturu (SHA-256 avota tekstam,
    audits A1): labojums pēc apstiprināšanas → apstiprini vēlreiz; citādi deploy
    preflight atsaka (`saturs mainījies pēc apstiprināšanas`).
    **Publicēta «Atraduma» labojumu pirms operatora «jā» pārbauda divi neatkarīgi
-   lasītāji — advisor un otrs modelis (Codex; kopš 2026-11-11 Sol `gpt-6.1-sol`, agrāk Astra)** (operatora lēmums
+   lasītāji — advisor un otrs lasītājs (kopš 28.12.2026. vakara Opus 5.6 caur API, tikai lasa; līdz tam Codex: Astra `gpt-6.3-astra`, agrāk Sol `gpt-6.1-sol`)** (operatora lēmums
    2026-11-04); secība: abi lasītāji → operatora «jā» → `approve_publish.py` → renders → deploy.
    Raksta lapas pārrakstās tikai ar domēnu `analizes` (`--only=analizes,dashboard,blog,static`).
    **Wayback kopija, kas atbild 404, nav pazudusi** (2026-11-12): 4 kopijas, kas 08.–11.11.
@@ -146,6 +149,7 @@ kokā neliek, un deploy iziet veiksmīgi, tikai bez tā):
 .venv/Scripts/python.exe scripts/approve_publish.py nedela-2026-08-10     # nedēļas pārskats
 .venv/Scripts/python.exe scripts/approve_publish.py analizes/<slug>       # «Atradums»
 .venv/Scripts/python.exe scripts/approve_publish.py 2026-08-18 --revoke   # atsaukt
+.venv/Scripts/python.exe scripts/approve_publish.py 2026-05-07 --pirms <fails>  # teksta labojums vecā pārskatā ar tabulu nesakritību; fails = apstiprinātais teksts
 .venv/Scripts/python.exe scripts/approve_publish.py --list                # pēdējie 10
 ```
 

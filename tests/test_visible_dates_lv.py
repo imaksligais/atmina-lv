@@ -23,6 +23,7 @@ bs4 = pytest.importorskip("bs4")
 # ar \b veidne, kas izdrukā neapstrādātu published_at, paslīdētu garām (M9).
 ISO = re.compile(r"\b20\d\d-\d\d-\d\d(?!\d)")
 LV = re.compile(r"\b\d\d\.\d\d\.20\d\d\b")
+LV_DAY = re.compile(r"^\d\d\.\d\d\.$")  # «Tendences» piezīmes pēdējās divās nedēļās
 LV_SHORT = re.compile(r"\b\d\d\.\d\d\. \d\d:\d\d\b")  # X plūsmas šaurā kolonna
 
 # (lapu glob, CSS selektors, gaidāmā forma). Selektors trāpa TIKAI datuma
@@ -37,18 +38,17 @@ GROUPS = [
     ("politiki/*.html", ".pp-person-date[datetime]", LV),
     ("politiki/*.html", "td[style*='nowrap']", LV),
     ("politiki/*.html", ".prv2-pane-meta time", LV),
-    ("partijas/*.html", ".party-activity-date", LV),
-    ("partijas/*.html", ".party-tab .card span[style*='font-size:0.8rem']", LV),
+    ("partijas/*.html", ".pty-date", LV),
     ("partijas/*.html", "td[style*='nowrap']", LV),
-    ("spriedzes.html", ".spv-meta time", LV),
+    ("spriedzes.html", ".spv-day time", LV),
     ("temas/*.html", ".tema-pozicija-date", LV),
     ("index.html", ".hero-feature-pane-label", LV),
     ("index.html", ".latest-card-date", LV),
     ("index.html", ".brief-featured-date", LV),
     ("index.html", ".focus-quote-meta", LV),
     ("index.html", ".analysis-feat-date", LV),
-    ("analizes.html", ".analysis-feat-date", LV),
-    ("analizes.html", ".ctx-date", LV),
+    ("analizes.html", ".al-row time", LV),
+    ("analizes.html", ".tn-ctx time", LV_DAY),
     ("blog/*.html", ".bd-meta > span", LV),
     ("blog/*.html", ".bd-next-row [rel] > span", LV),
     ("blog.html", ".blog-entry .date", LV),

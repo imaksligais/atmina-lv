@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (20%), [[topics/sociala-politika|Sociālā politika]] (20%), [[topics/airbaltic|airBaltic]] (20%)
-- **30d:** 4 claims
+- **30d:** 3 claims, 1.0× bāzes līnija
 <!-- /SYNC-AUTO -->

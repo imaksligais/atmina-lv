@@ -189,10 +189,10 @@ def _seats_svg(seats: list[tuple[str, str, str]], *, names: bool = True) -> str:
         f'<text y="-16" class="vp-big">{total["Par"]}</text><text y="3" class="vp-unit">par</text></svg>')
 
 
-def vote_seats_svg(db: sqlite3.Connection, vote: Any) -> str:
+def vote_seats_svg(db: sqlite3.Connection, vote: Any, *, names: bool = False) -> str:
     """Tikai pusloks (sākumlapas kartītēm). Tukša virkne, ja balsu nav."""
     seats = _seats(db, vote)
-    return _seats_svg(seats, names=False) if seats else ""
+    return _seats_svg(seats, names=names) if seats else ""
 
 
 def _default_caption(vote: Any) -> str:

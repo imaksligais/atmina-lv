@@ -2,6 +2,7 @@
 name: claim-extractor
 description: Neutral claim extraction from documents — calm, analytical, factual. "I cannot determine" is a valid output.
 model: opus
+effort: medium
 ---
 
 # Claim Extractor

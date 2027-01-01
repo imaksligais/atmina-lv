@@ -418,7 +418,7 @@ class TestMotifToTopic:
 
     # 2026-07-28 — bare _stem("elektr") mis-routed every "Elektronisk*" bill
     # to Degviela un enerģētika (105 votes / 9171 claims backfilled via
-    # data/fix_topic_elektr_2026-07-28.sql). Specific guards precede the
+    # data/rollback/2026-07/fix_topic_elektr_2026-07-28.sql). Specific guards precede the
     # Energy block; energy itself narrowed to explicit stems.
 
     def test_elektronisko_plassazinas_maps_to_sabiedriskie_mediji(self):
@@ -476,7 +476,7 @@ class TestMotifToTopic:
 
     # 2026-06-11 session load: the generic `aizsardzīb` fallback classified
     # animal-welfare votes as defence (24 votes / 2103 claims backfilled
-    # 2026-06-12, see data/fix_dzivnieku_aizsardzibas_topic_2026-06-12.sql).
+    # 2026-06-12, see data/rollback/2026-06/fix_dzivnieku_aizsardzibas_topic_2026-06-12.sql).
 
     def test_dzivnieku_aizsardzibas_likums_is_lauksaimnieciba(self):
         """Animal-welfare law is agriculture policy, not defence."""
@@ -503,7 +503,7 @@ class TestMotifToTopic:
 
     # 2026-06-12 coverage revīzija: 543 votes fell through the generic
     # `pārvald`/`aizsardzīb`/`nodokl` fallbacks to "Valsts pārvalde" and were
-    # backfilled to their canonical topic (data/fix_motif_topic_coverage_2026-06-12.sql).
+    # backfilled to their canonical topic (data/rollback/2026-06/fix_motif_topic_coverage_2026-06-12.sql).
     # Each test below pins a stem family that MUST beat a generic rule.
 
     def test_nekustama_ipasuma_nodoklis_is_pasvaldibas(self):
@@ -663,6 +663,15 @@ class TestParseVoteSnapshotLiveSitting2026_11_20:
         assert "SV/AJ" not in names
         assert len(sv_aj) == 15, len(sv_aj)
         assert "Natālija Ābola" in {iv.deputy_name for iv in sv_aj}
+
+    def test_nebalso_total_survives_unnamed_rows(self):
+        """Dzīvais Playwright rindu rāda bez nosaukuma (`- row [ref=…]:`), tāpēc
+        «NEBALSO: n» no rindas virsraksta vairs nenāca un kopsumma palika 0
+        (59 balsojumi 2026-09-10…12-03). Vecajā formā rezultāts nemainās."""
+        got = {name: self._fx(name).total_nebalso for name in (
+            "vote_2026-12-03_nebalso.yml", "vote_a.md", "vote_b.md", "vote_c.md")}
+        assert got == {"vote_2026-12-03_nebalso.yml": 2,
+                       "vote_a.md": 5, "vote_b.md": 1, "vote_c.md": 15}
 
     def test_registration_ballot_keeps_all_deputies(self):
         vote = self._fx("vote_2026-11-20_registration.yml")
@@ -910,8 +919,8 @@ class TestResultSourceSeedMigration:
     Everything else stays NULL — we do not guess provenance.
     """
 
-    FIX = "data/fix_result_source_seed_2026-08-18.sql"
-    ROLLBACK = "data/rollback_result_source_seed_2026-08-18.sql"
+    FIX = "data/rollback/2026-08/fix_result_source_seed_2026-08-18.sql"
+    ROLLBACK = "data/rollback/2026-08/rollback_result_source_seed_2026-08-18.sql"
 
     def _read(self, rel):
         import pathlib
@@ -1225,7 +1234,7 @@ class TestMotifToTopic20260910Load:
     """2026-09-10 sēdes ielāde deva četrus nepareizus `topic` (backlog/saeima.md
     § `_motif_to_topic()` divas nepareizas tēmas): 332 balsojumu claims mantoja
     komisijas nosaukumu, `pretstatā` iekšējo «ets» un divus fallback. Pieraksts
-    CHANGELOG 2026-09-15 (1); dati migrēti `data/fix_vote_topics_2026-09-15.sql`.
+    CHANGELOG 2026-09-15 (1); dati migrēti `data/rollback/2026-09/fix_vote_topics_2026-09-15.sql`.
     """
 
     def test_health_crisis_motion_is_health_not_klimats(self):

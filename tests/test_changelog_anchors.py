@@ -37,6 +37,7 @@ _CHANGELOGS = {
     "CHANGELOG-arhivs-2026-09": _ROOT / "wiki" / "CHANGELOG-arhivs-2026-09.md",
     "CHANGELOG-arhivs-2026-10": _ROOT / "wiki" / "CHANGELOG-arhivs-2026-10.md",
     "CHANGELOG-arhivs-2026-11": _ROOT / "wiki" / "CHANGELOG-arhivs-2026-11.md",
+    "CHANGELOG-arhivs-2026-12": _ROOT / "wiki" / "CHANGELOG-arhivs-2026-12.md",
 }
 
 # Matches a link target like `CHANGELOG.md#some-anchor`, with or without a path

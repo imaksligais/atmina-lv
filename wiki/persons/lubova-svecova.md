@@ -17,6 +17,6 @@ top_topics:
 ---
 
 <!-- SYNC-AUTO -->
-- **30d:** 9 claims, 2.6× bāzes līnija
+- **30d:** 5 claims, 1.1× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (1 atbalsts)
 <!-- /SYNC-AUTO -->

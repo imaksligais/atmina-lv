@@ -363,7 +363,7 @@ def test_inflection_common_word_blocklist_daudzi(monkeypatch):
     "surname,text",
     [
         # 2026-09-22 DB audits: šīs trīs piesaistes bija DB (dzēstas, rollback
-        # data/rollback/20260922-*.sql). Uzvārds tekstā parādās TIKAI kā
+        # data/rollback/2026-09/rollback_20260922-*.sql). Uzvārds tekstā parādās TIKAI kā
         # apakšvirkne garākā vārdā — vietvārdā, tautas nosaukumā vai citā uzvārdā.
         ("Baško", "Uzbrukumā cietusi Bašņeftj rūpnīca Baškortostānas galvaspilsētā."),
         ("Baško", "Latviskuma pēdas: Baškorstāna, kur baškīriem vēl atceras kolonistus."),

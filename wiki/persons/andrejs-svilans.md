@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 5
 votes: 4734
 contradictions: 0
-mentioned_in: 72
+mentioned_in: 73
 last_active: 2026-12-10
 top_topics:
 - Vide

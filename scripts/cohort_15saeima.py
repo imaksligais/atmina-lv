@@ -1,6 +1,6 @@
 """15. Saeimas jauno deputātu kohorta — dati, priekšskatījums, SQL.
 
-Plāns: docs/plans/2026-10-05-15-saeimas-deputati.md. `build` lasa CVK
+Plāns: docs/plans/archive/2026-10-05-15-saeimas-deputati.md. `build` lasa CVK
 aprēķinu (gitignored) un raksta komitējamu data/seed/15saeima_kohorta.yaml.
 DB tikai lasa. Rakstīšana — tikai `emit-sql` izvadītais fails, ko operators
 apstiprina un izpilda (vārti B).

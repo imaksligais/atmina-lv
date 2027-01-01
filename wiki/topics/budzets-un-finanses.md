@@ -1,10 +1,10 @@
 ---
 topic: Budžets un finanses
-positions: 914
+positions: 931
 votes: 156548
-politicians: 107
-contradictions: 1
-last_activity: '2026-12-26 00:00:00'
+politicians: 108
+contradictions: 2
+last_activity: '2026-12-31 00:00:00'
 top_politicians:
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/guntars-vitols|Guntars Vītols]]'

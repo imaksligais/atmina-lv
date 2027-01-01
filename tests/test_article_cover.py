@@ -67,3 +67,30 @@ def test_data_cover_is_cropped_and_follows_title_and_lead(tmp_path):
 def test_bad_cover_frontmatter_stops(fm):
     with pytest.raises(ValueError):
         parse_cover("x.md", fm)
+
+
+def test_theme_switch_does_not_move_the_article_head(tmp_path):
+    """Tumšās tēmas mala ap datu vāku kādreiz bija padding: lapa zem attēla nolēca par 19 px."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    css = (orch.ASSETS_DIR / "style.css").read_text(encoding="utf-8")
+    svg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1456' height='604'/%3E"
+    with sync_api.sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        one = f'<img src="{svg}" width="1456" height="604">'
+        pair = "".join(f'<img class="theme-img-{t}" src="{svg}" width="{w}" height="{h}">'
+                       for t, w, h in (("dark", 1300, 720), ("light", 1376, 768)))
+        for layout, pics in (("fill", one), ("fill", pair), ("side", one), ("wide", one)):
+            for width in (390, 1280):
+                page = browser.new_page(viewport={"width": width, "height": 800})
+                page.set_content(f"""<html data-theme="light"><style>{css}</style><header class="art-head art-head--{layout}">
+                  <h1 class="art-title">T</h1><p class="art-lead">L</p><figure class="art-fig"><div class="art-pic">
+                  {pics}</div><figcaption class="art-cap">C</figcaption></figure></header>""")
+                rects = """t => { document.documentElement.dataset.theme = t;
+                  return [...document.querySelectorAll('.art-head, .art-pic img, .art-cap')]
+                    .filter(e => e.getClientRects().length).map(e => {
+                    const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }); }"""
+                light, dark = page.evaluate(rects, "light"), page.evaluate(rects, "dark")
+                assert light[1][2] > 100, "attēls nav uzzīmēts"
+                assert light == dark, (layout, width, light, dark)
+                page.close()
+        browser.close()

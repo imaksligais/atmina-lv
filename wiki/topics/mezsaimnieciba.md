@@ -1,10 +1,10 @@
 ---
 topic: Mežsaimniecība
-positions: 137
+positions: 141
 votes: 2430
 politicians: 36
 contradictions: 0
-last_activity: '2026-12-26 00:00:00'
+last_activity: '2026-12-29 00:00:00'
 top_politicians:
 - '[[persons/uldis-augulis|Uldis Augulis]]'
 - '[[persons/latvijas-valsts-mezi-lvm|Latvijas valsts meži (LVM)]]'

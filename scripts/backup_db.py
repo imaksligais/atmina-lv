@@ -12,12 +12,17 @@ Lietošana:
     .venv/Scripts/python.exe scripts/backup_db.py --force    # apiet nedēļas griestus
 
 Izejas kodi: 0 = kopija gatava un pārbaudīta; 1 = kļūda (nekas netika atzīmēts
-kā izdevies); 3 = atteikts, jo pēdējā kopija ir jaunāka par 7 dienām.
+kā izdevies); 3 = atteikts, jo pēdējā kopija ir jaunāka par 7 dienām; 4 = DB kopija
+gatava, bet daļu attēlu, video vai avotu kopiju nokopēt neizdevās (saraksts izdrukā).
 
 Atjaunošanas pārbaude notiek KATRĀ skrējienā, pirms augšupielādes: izveidotais
 fails tiek atšifrēts, atspiests, `PRAGMA integrity_check` jābūt `ok`, un
 `claims`/`documents`/`contradictions`/`context_notes` rindu skaitiem jāsakrīt ar
 momentuzņēmumu. Jebkura neatbilstība → nekas netiek augšupielādēts.
+
+Pēc DB kopijas lokālajā galamērķī `faili/` papildina arī attēlus, video un auditu avotu
+kopijas (`MEDIA`): tie nav ne gitā, ne datubāzē. Kopē jauno un mainīto, neko nedzēš;
+mainīta faila iepriekšējo kopiju pārceļ uz `faili/_ieprieksejie/<skrējiens>/`.
 """
 
 from __future__ import annotations
@@ -44,6 +49,7 @@ DEFAULT_TMP = REPO_ROOT / ".scratch" / "backup_tmp"  # E: disks — C: ir mazs
 COUNTED_TABLES = ("claims", "documents", "contradictions", "context_notes")
 CAP_DAYS = 7
 EXIT_CAP = 3
+EXIT_MEDIA = 4
 # Viena `zstd | gpg` posma griesti sekundēs (.env.backup: BACKUP_PIPE_TIMEOUT_S).
 # Mērīts 2026-10-21 uz kopijas: 2,95 GB → šifrēšana 19,1 s, atšifrēšana 8,3 s.
 # 1800 s ≈ 94× rezerve: der arī ~100× lielākai DB tajā pašā ātrumā vai daudz
@@ -51,6 +57,8 @@ EXIT_CAP = 3
 PIPE_TIMEOUT_S = 1800
 # Lēnai saspiestās DB augšupielādei atvēlētas 30 minūtes katrai ssh/scp darbībai.
 SSH_TIMEOUT_S = 1800
+MEDIA = ("output/images", "videos", "docs/audits")
+MEDIA_SKIP = {"node_modules", ".venv", "__pycache__"}
 NAME_RE = re.compile(r"^(atmina|csp)-(\d{4}-\d{2}-\d{2})\.(db\.zst\.gpg|sha256)$")
 
 
@@ -300,6 +308,44 @@ def _dates(names: list[str]) -> list[str]:
     return sorted({m.group(2) for n in names if (m := NAME_RE.match(n))})
 
 
+def copy_media(root: Path, dest: Path, run: str) -> tuple[int, int, list[str]]:
+    """Jaunie un mainītie `MEDIA` faili uz `dest`, saglabājot ceļu; → (pavisam, nokopēti, kļūdas).
+
+    Kopija var būt vienīgais veselais eksemplārs, tāpēc to nepārraksta: iepriekšējā versija aiziet uz
+    `_ieprieksejie/<run>/`, un tukšs oriģināls to neaizstāj. Viena faila kļūda pārējos neaptur."""
+    total = copied = 0
+    errors: list[str] = []
+    for folder in MEDIA:
+        if not (root / folder).is_dir():
+            if (dest / folder).is_dir():
+                errors.append(f"{folder}: mapes vairs nav, kopijā tā ir")
+            continue
+        for here, dirs, names in (root / folder).walk(on_error=lambda e: errors.append(str(e))):
+            dirs[:] = [d for d in dirs if d not in MEDIA_SKIP and not (here / d).is_junction()]
+            for name in names:
+                src, total = here / name, total + 1
+                rel = src.relative_to(root)
+                out = dest / rel
+                try:
+                    st, old = src.stat(), out.stat() if out.exists() else None
+                    if old and old.st_size == st.st_size and abs(old.st_mtime - st.st_mtime) < 3:
+                        continue
+                    if old and old.st_size and not st.st_size:
+                        raise OSError("oriģināls ir tukšs, kopija paturēta")
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    part = out.with_name(name + ".part")
+                    shutil.copy2(src, part)
+                    if old:
+                        previous = dest / "_ieprieksejie" / run / rel
+                        previous.parent.mkdir(parents=True, exist_ok=True)
+                        out.replace(previous)
+                    part.replace(out)
+                    copied += 1
+                except OSError as e:
+                    errors.append(f"{rel.as_posix()}: {e}")
+    return total, copied, errors
+
+
 def last_logged_backup(db_path: Path) -> str | None:
     db = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
     try:
@@ -427,6 +473,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"✓ {name}: {f['db_bytes'] / 1e9:.2f} GB → {f['gpg_bytes'] / 1e9:.3f} GB, "
                   f"integrity ok, skaiti {f['counts'] if name == 'atmina' else len(f['counts'])}")
         print(f"✓ Gatavs {details['duration_s']} s; dzēsti datumi: {sorted(stale) or 'nav'}")
+        if isinstance(dest, LocalDest):
+            total, new, errors = copy_media(REPO_ROOT, dest.root / "faili", work.name.removeprefix("run-"))
+            dbmod.log_action("media_backup", status="failed" if errors else "success", db_path=str(src),
+                             details={"files": total, "copied": new, "errors": len(errors), "first": errors[:20]})
+            print(f"✓ Attēli, video, avotu kopijas: {total} faili, jauni vai mainīti {new}")
+            if errors:
+                print(f"⚠ DB kopija ir gatava, bet {len(errors)} failiem kopijas nav vai tā ir veca:",
+                      *errors[:20], sep="\n  ")
+                print("Novērs cēloni un palaid vēlreiz ar --force.")
+                return EXIT_MEDIA
+        else:
+            print(f"⚠ Attēli un video ({', '.join(MEDIA)}) attālajā galamērķī netiek kopēti.")
         return 0
     except (BackupError, OSError, sqlite3.Error, ValueError) as e:
         print(f"KĻŪDA: {e}\nNekas netika atzīmēts kā izdevies.", file=sys.stderr)

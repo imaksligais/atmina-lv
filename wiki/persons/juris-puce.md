@@ -3,21 +3,21 @@ name: Juris Pūce
 party: Latvijas attīstībai
 role: «Latvijas attīstībai» valdes loceklis, bijušais partijas priekšsēdētājs
 relationship_type: tracked
-positions: 186
+positions: 190
 votes: 0
 contradictions: 0
-mentioned_in: 1338
-last_active: 2026-12-22
+mentioned_in: 1345
+last_active: 2026-12-30
 top_topics:
 - Koalīcija un partijas
 - Budžets un finanses
 - Izglītība
+- Ukraina un Krievija
 - Valsts pārvalde
-- Aizsardzība un drošība
 ---
 
 <!-- SYNC-AUTO -->
-- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (17%), [[topics/budzets-un-finanses|Budžets un finanses]] (15%), [[topics/izglitiba|Izglītība]] (10%)
-- **30d:** 58 claims, 2.9× bāzes līnija
+- **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (16%), [[topics/budzets-un-finanses|Budžets un finanses]] (15%), [[topics/izglitiba|Izglītība]] (9%)
+- **30d:** 53 claims, 2.4× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (13 spriedzes), [[persons/baiba-braze|Baiba Braže]] (3 spriedzes), [[persons/evika-silina|Evika Siliņa]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

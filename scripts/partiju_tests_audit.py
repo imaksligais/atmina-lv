@@ -1,6 +1,6 @@
 """Partiju tests — godīguma audits (tikai LASA).
 
-Plāna § 2 diagnoze kā atkārtojams ziņojums (`docs/plans/2026-09-14-partiju-tests-v1-godigums.md`):
+Plāna § 2 diagnoze kā atkārtojams ziņojums (`docs/plans/archive/2026-09-14-partiju-tests-v1-godigums.md`):
 
 * katram jautājumam: nolasāmas šūnas (par+pret), mazākuma grupa, verdikts pret
   quiz vārtu § 3.3 (nolasāmas ≥ 8 UN mazākums ≥ 3);

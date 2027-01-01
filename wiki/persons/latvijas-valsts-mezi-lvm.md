@@ -6,7 +6,7 @@ relationship_type: organization
 positions: 27
 votes: 0
 contradictions: 0
-mentioned_in: 899
+mentioned_in: 918
 last_active: 2026-12-07
 top_topics:
 - Mežsaimniecība
@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/mezsaimnieciba|Mežsaimniecība]] (59%), [[topics/digitala-politika|Digitālā politika]] (11%), [[topics/valsts-kapitalsabiedribas|Valsts kapitālsabiedrības]] (11%)
-- **30d:** 3 claims
+- **30d:** 1 claims, 0.3× bāzes līnija
 <!-- /SYNC-AUTO -->

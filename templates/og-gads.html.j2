@@ -1,0 +1,24 @@
+{% extends "_og_base.html.j2" %}
+{#- Gada atskata kartīte: 14. un 15. Saeimas sastāvs. Dati: src/render/gads.py. #}
+{% block css %}
+    h1 { font-size: 62px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.05; }
+    .arcs { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 26px; }
+    .arcs svg { display: block; width: 100%; }
+    .arcs circle:not([style]) { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+    .when { margin-top: 14px; text-align: center; font-size: 28px; color: var(--sub); white-space: nowrap; }
+{% endblock %}
+{% block body %}
+    <h1>{{ card.title }}</h1>
+    {% if card.saeimas %}
+    <div class="arcs">
+      {% for s in card.saeimas.sides %}
+      <div>
+        <svg viewBox="-212 -212 424 224">
+          {%- for d in s.seats %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="9"{% if d.color %} style="fill: {{ d.color }}"{% endif %}/>{% endfor %}
+        </svg>
+        <div class="when"><b>{{ s.nr }}. Saeima</b>, {{ s.when }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+{% endblock %}

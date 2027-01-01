@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 9
 votes: 218
 contradictions: 0
-mentioned_in: 104
+mentioned_in: 105
 last_active: 2026-12-10
 top_topics:
 - Kultūra

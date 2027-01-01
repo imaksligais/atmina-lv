@@ -3,11 +3,11 @@ name: Ainārs Šlesers
 party: Latvija Pirmajā Vietā
 role: Saeimas deputāts, LPV priekšsēdētājs, LPV frakcijas vadītājs
 relationship_type: tracked
-positions: 304
+positions: 305
 votes: 4649
 contradictions: 2
-mentioned_in: 1922
-last_active: 2026-12-20
+mentioned_in: 1933
+last_active: 2026-12-29
 top_topics:
 - Koalīcija un partijas
 - airBaltic
@@ -18,7 +18,7 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (22%), [[topics/airbaltic|airBaltic]] (9%), [[topics/imigracija|Imigrācija]] (7%)
-- **30d:** 39 claims, 0.9× bāzes līnija
+- **30d:** 31 claims, 0.7× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (12 spriedzes), [[persons/atis-svinka|Atis Švinka]] (4 uzbrukumi), [[persons/evika-silina|Evika Siliņa]] (3 spriedzes)
 - **Pretrunas:** 2 apstiprinātas; pēdējā par [[topics/velesanas|Vēlēšanas]], 2026-07-17
 <!-- /SYNC-AUTO -->

@@ -1,14 +1,14 @@
 ---
 topic: Transports
-positions: 261
+positions: 277
 votes: 26017
-politicians: 57
+politicians: 58
 contradictions: 1
-last_activity: '2026-12-26 00:00:00'
+last_activity: '2026-12-31 00:00:00'
 top_politicians:
 - '[[persons/atis-svinka|Atis Švinka]]'
+- '[[persons/maija-krastina|Maija Krastiņa]]'
 - '[[persons/andris-kulbergs|Andris Kulbergs]]'
 - '[[persons/kriss-lipsans|Krišs Lipšāns]]'
-- '[[persons/maija-krastina|Maija Krastiņa]]'
 - '[[persons/ansis-pupols|Ansis Pūpols]]'
 ---

@@ -1,10 +1,10 @@
 ---
 topic: Sociālā politika
-positions: 755
+positions: 774
 votes: 32951
 politicians: 135
 contradictions: 11
-last_activity: '2026-12-25 00:00:00'
+last_activity: '2026-12-31 00:00:00'
 top_politicians:
 - '[[persons/elina-treija|Elīna Treija]]'
 - '[[persons/matiss-zuravlevs|Matīss Žuravļevs]]'

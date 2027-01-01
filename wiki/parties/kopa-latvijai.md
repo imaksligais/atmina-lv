@@ -1,7 +1,7 @@
 ---
 party: Kopā Latvijai
 members: 2
-claims: 33
+claims: 34
 program_promises: 0
 contradictions: 0
 votes_par: 138

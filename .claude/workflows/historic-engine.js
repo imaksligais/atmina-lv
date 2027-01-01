@@ -136,7 +136,7 @@ date is establishable. Deduplicate. Cap at ${PER} best URLs.${
         seeds.length ? `\nAlso INCLUDE these operator-supplied seed URLs: ${JSON.stringify(seeds)}` : ''
       }
 Return JSON {urls:[{url, why, guessedDate}]}. An EMPTY list is a valid, honest answer — do not invent URLs.`,
-      { label: `discover:${pol.name}`, phase: 'Discover', schema: DISCOVER_SCHEMA, agentType: 'general-purpose', model: 'opus' }
+      { label: `discover:${pol.name}`, phase: 'Discover', schema: DISCOVER_SCHEMA, agentType: 'general-purpose', model: 'opus', effort: 'medium' }
     ).then((d) => ({ pol, urls: (d?.urls || []).slice(0, PER) }))
   },
 
@@ -158,7 +158,7 @@ ${manifest}
 Return JSON: linked_doc_ids = the doc_ids linked to pid ${s1.pol.id} (SUMMARY linked_to["${s1.pol.id}"], may be empty);
 dateless_doc_ids = SUMMARY dateless intersected with linked_doc_ids; counts = the SUMMARY count fields.
 Do NOT publish, render, or deploy anything.`,
-      { label: `ingest:${s1.pol.name}`, phase: 'Ingest', schema: INGEST_SCHEMA, agentType: 'general-purpose', model: 'opus' }
+      { label: `ingest:${s1.pol.name}`, phase: 'Ingest', schema: INGEST_SCHEMA, agentType: 'general-purpose', model: 'opus', effort: 'medium' }
     ).then((ing) => ({ ...s1, ingest: ing, linked_doc_ids: ing?.linked_doc_ids || [] }))
   },
 
@@ -178,7 +178,7 @@ self-check, pass empty_doc_ids for every reviewed-but-empty doc, and call save_a
 12-doc quality envelope; if more than 12 ids, process the highest-salience 12 and note the remainder.
 Return JSON {claim_ids, claims:[{id,topic,stance,stated_at}], empty_doc_ids, failures}. Check result["failures"].`,
       // model pinned to Opus: feedback_extraction_model_policy (Sonnet rejected — LV grammar errors ~30-40% in stance)
-      { label: `extract:${s2.pol.name}`, phase: 'Extract', schema: EXTRACT_SCHEMA, agentType: 'claim-extractor', model: 'opus' }
+      { label: `extract:${s2.pol.name}`, phase: 'Extract', schema: EXTRACT_SCHEMA, agentType: 'claim-extractor', model: 'opus', effort: 'medium' }
     ).then((ex) => ({ ...s2, extract: ex }))
   },
 
@@ -208,7 +208,7 @@ evolution, role change, audience framing). Output structured CANDIDATES only —
 candidate give: kind (rhetoric_vs_rhetoric|rhetoric_vs_vote), old_claim_id, new_claim_id (or vote reference), topic,
 proposed severity (direct_contradiction|reversal|minor_shift), a Latvian summary, salience, faction-agreement % for
 vote candidates, and the journalist-test verdict.`,
-      { label: `hunt:${s3.pol.name}`, phase: 'Contradict', agentType: 'contradiction-hunter', model: 'opus' }
+      { label: `hunt:${s3.pol.name}`, phase: 'Contradict', agentType: 'contradiction-hunter', model: 'opus', effort: 'medium' }
     )
 
     const verdict = await agent(
@@ -227,7 +227,7 @@ store_contradiction defaults to confirmed=0 (UNPUBLISHED) — DO NOT set confirm
 Apply the LV grammar+stylistics gate to every stored summary (correct locījumi/garumzīmes, no anglicisms).
 Return JSON {candidates:<total reviewed>, survivors:[{id, old_claim_id, new_claim_id, severity, summary}]}
 where id is the contradiction id returned by store_contradiction.`,
-      { label: `verify:${s3.pol.name}`, phase: 'Contradict', schema: VERDICT_SCHEMA, agentType: 'devils-advocate', model: 'opus' }
+      { label: `verify:${s3.pol.name}`, phase: 'Contradict', schema: VERDICT_SCHEMA, agentType: 'devils-advocate', model: 'opus', effort: 'medium' }
     )
 
     return { ...s3, candidates: verdict?.candidates || 0, survivors: verdict?.survivors || [], hunted: true }

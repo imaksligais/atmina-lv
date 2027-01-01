@@ -40,6 +40,7 @@ WEEKLY_TASKS = {
     "saeima_vote_audit": "Saeimas balsojumu audits",
     "weekly_checks": "Pilnā testu kopa ar lēnajiem testiem",
     "db_backup": "Rezerves kopija",
+    "scratch_cleanup": "Darba mapes .scratch tīrīšana",
 }
 STATE_LABELS = {"done": "Pabeigts", "waiting": "Gaida", "blocked": "Bloķēts", "n/a": "Nav darba"}
 
@@ -77,13 +78,14 @@ def weekly_status(db, now: datetime) -> dict:
 
 
 def _editorial_steps(db, day: str) -> tuple[dict, dict]:
-    from src.briefs import publish_content_hash
+    from src.briefs import approval_change, publish_approval_hash, publish_content_hash
 
     digest = publish_content_hash(db, day)
     if not digest:
         return ({"status": "n/a", "details": "Nav melnraksta"}, {"status": "n/a", "details": "Nav pārskata"})
     approval = db.execute("SELECT content_sha256 FROM publish_approvals WHERE subject_key=?", (day,)).fetchone()
-    approved = bool(approval and approval[0] == digest)
+    approved = bool(approval and approval[0]
+                    and approval_change(approval[0], publish_approval_hash(db, day)) is None)
     decision = {"status": "done" if approved else "waiting",
                 "details": "Pārskats apstiprināts" if approved else "Vajadzīga operatora atļauja šai versijai"}
     row = db.execute(
@@ -328,8 +330,58 @@ def _check_generate(db, target_date: str) -> dict:
     }
 
 
+def _deploy_details(row) -> dict:
+    try:
+        d = json.loads(row["details"] or "{}")
+    except (ValueError, TypeError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _describe_deploy(row) -> str:
+    if row is None:
+        return "pēdējais deploy: nav reģistrēts"
+    version = _deploy_details(row).get("version_id")
+    return f"pēdējais deploy {row['timestamp']}, versija {version or '—'}"
+
+
 def _check_deploy(db, target_date: str) -> dict:
-    """Solis 11: vai rutīnas dienas darbs tiešām aizgāja uz atmina.lv.
+    """Solis 11: dienas pārskats (`_check_brief_deploy`) un pārējās apstiprinātās lapas.
+
+    Nedēļas pārskats (`nedela-…`) un «Atradums» (`analizes/<slug>`) ir vietnē,
+    ja jaunākā veiksmīgā deploy `approved_slugs` satur tā atslēgu un atļauja nav
+    jaunāka par šo deploy (labojums prasa jaunu atļauju). Skaitās atļaujas līdz
+    rutīnas dienas beigām. Ieraksts bez `approved_slugs` par tām neko nepierāda,
+    tāpēc tad soli nosaka tikai dienas pārskats.
+    """
+    from src.briefs import routine_day_window
+
+    step = _check_brief_deploy(db, target_date)
+    latest = db.execute(
+        "SELECT timestamp, details FROM logs WHERE action = 'deploy' AND status = 'success' "
+        "ORDER BY timestamp DESC LIMIT 1"
+    ).fetchone()
+    live = _deploy_details(latest).get("approved_slugs") if latest else None
+    if live is None:
+        return step
+    approvals = db.execute(
+        "SELECT subject_key, approved_at FROM publish_approvals "
+        "WHERE subject_key != ? AND approved_at < ? ORDER BY approved_at DESC, subject_key",
+        (target_date, routine_day_window(target_date)[1]),
+    ).fetchall()
+    pending = [r["subject_key"] for r in approvals
+               if r["subject_key"] not in live or r["approved_at"] > latest["timestamp"]]
+    if not pending:
+        return step
+    more = f" un vēl {len(pending) - 3}" if len(pending) > 3 else ""
+    names = f"{', '.join(pending[:3])}{more}"
+    if step["status"] in ("missing", "stale"):
+        return {**step, "details": f"{step['details']}; apstiprināts, bet nav izvietots: {names}"}
+    return {"status": "stale", "details": f"Apstiprināts, bet nav izvietots: {names}; {_describe_deploy(latest)}"}
+
+
+def _check_brief_deploy(db, target_date: str) -> dict:
+    """Vai rutīnas dienas darbs tiešām aizgāja uz atmina.lv.
 
     Līdz 2026-09-24 rutīna beidzās ar «10. ģenerēšana», tāpēc diena ar
     apstiprinātu, bet nekad neaizsūtītu pārskatu rādījās zaļa. Pēdu raksta
@@ -357,19 +409,6 @@ def _check_deploy(db, target_date: str) -> dict:
     from src.briefs import routine_day_window
     win_start, win_end = routine_day_window(target_date)
 
-    def _details(row) -> dict:
-        try:
-            d = json.loads(row["details"] or "{}")
-        except (ValueError, TypeError):
-            return {}
-        return d if isinstance(d, dict) else {}
-
-    def _describe(row) -> str:
-        if row is None:
-            return "pēdējais deploy: nav reģistrēts"
-        version = _details(row).get("version_id")
-        return f"pēdējais deploy {row['timestamp']}, versija {version or '—'}"
-
     def _newer_data(deployed_at: str):
         # claim_type='position' — tikai pozīcijas renderējas publiski (Datu kontrakts #4);
         # balsojumu claims pēc deploy vietni nepadara novecojušu.
@@ -389,9 +428,9 @@ def _check_deploy(db, target_date: str) -> dict:
         if newer:
             return {
                 "status": "stale",
-                "details": f"Pēc deploy ir jaunāki dati ({newer}); {_describe(deploy)}",
+                "details": f"Pēc deploy ir jaunāki dati ({newer}); {_describe_deploy(deploy)}",
             }
-        return {"status": "done", "details": _describe(deploy).capitalize()}
+        return {"status": "done", "details": _describe_deploy(deploy).capitalize()}
 
     in_window = db.execute(
         "SELECT timestamp, details FROM logs WHERE action = 'deploy' AND status = 'success' "
@@ -412,7 +451,7 @@ def _check_deploy(db, target_date: str) -> dict:
             ).fetchone()
             return {
                 "status": "n/a",
-                "details": f"Nav apstiprināta pārskata un nav deploy; {_describe(last_any)}",
+                "details": f"Nav apstiprināta pārskata un nav deploy; {_describe_deploy(last_any)}",
             }
         return _settle(in_window)
 
@@ -421,7 +460,7 @@ def _check_deploy(db, target_date: str) -> dict:
         "AND timestamp >= ? ORDER BY timestamp DESC",
         (approved_at,),
     ).fetchall()
-    carrying = [r for r in after if target_date in (_details(r).get("approved_slugs") or [])]
+    carrying = [r for r in after if target_date in (_deploy_details(r).get("approved_slugs") or [])]
     if carrying:
         # deploy.sh augšupielādē pilnu koku: live ir tas, ko nesa JAUNĀKAIS deploy.
         # Ja tas lapu vairs nenesa, lapa no atmina.lv ir pazudusi.
@@ -430,7 +469,7 @@ def _check_deploy(db, target_date: str) -> dict:
                 "status": "stale",
                 "details": (
                     f"Jaunākais deploy nesatur {target_date} — vēlākais deploy "
-                    f"{after[0]['timestamp']} pārskata lapu vairs nenesa; {_describe(after[0])}"
+                    f"{after[0]['timestamp']} pārskata lapu vairs nenesa; {_describe_deploy(after[0])}"
                 ),
             }
         return _settle(carrying[0])
@@ -439,13 +478,13 @@ def _check_deploy(db, target_date: str) -> dict:
             "status": "stale",
             "details": (
                 f"Pārskats apstiprināts {approved_at}; pēc tam deploy skaits: {len(after)}, bet "
-                f"pārskata lapa {target_date} nebija nevienā izvietotajā kokā; {_describe(after[0])}"
+                f"pārskata lapa {target_date} nebija nevienā izvietotajā kokā; {_describe_deploy(after[0])}"
             ),
         }
     if in_window is not None:
         return {
             "status": "stale",
-            "details": f"Pārskats apstiprināts {approved_at} — pēc deploy; {_describe(in_window)}",
+            "details": f"Pārskats apstiprināts {approved_at} — pēc deploy; {_describe_deploy(in_window)}",
         }
     last_any = db.execute(
         "SELECT timestamp, details FROM logs WHERE action = 'deploy' AND status = 'success' "
@@ -453,7 +492,7 @@ def _check_deploy(db, target_date: str) -> dict:
     ).fetchone()
     return {
         "status": "missing",
-        "details": f"Pārskats apstiprināts {approved_at}, bet pēc tam nav deploy; {_describe(last_any)}",
+        "details": f"Pārskats apstiprināts {approved_at}, bet pēc tam nav deploy; {_describe_deploy(last_any)}",
     }
 
 
@@ -563,6 +602,9 @@ def print_routine(target_date: str | None = None) -> dict:
         print(f"  {freshness_line()}")
     except Exception as e:
         print(f"  ⚠ Statistikas lapa: CSP pārbaude neizdevās — {type(e).__name__}: {e}")
+
+    from src.saeima.law_pages import expired_line
+    print(f"  {expired_line(Path(__file__).resolve().parents[1] / 'wiki' / 'laws', today_lv())}")
 
     # Ekstrakcijas sadal\u012bjuma pl\u0101ns (src/extraction_plan.py) \u2014 tikai p\u0113cpusdien\u0101
     # un tikai tad, ja anal\u012bzes solis nav pabeigts; pabeigta diena paliek klusa.

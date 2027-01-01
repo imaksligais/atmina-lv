@@ -2,6 +2,7 @@
 name: outlet-researcher
 description: Research one media outlet's transparency facts (ownership, funding, legal form, editorial leadership, founding) and propose a sourced sources.yaml `outlets:` entry for human review. On-demand, one outlet at a time.
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): visi projekta aģenti nes

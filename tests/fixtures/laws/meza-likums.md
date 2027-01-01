@@ -1,45 +1,31 @@
 # Meža likums
 
-**Pieņemts:** 2000-02-24
-**Likumi.lv:** https://likumi.lv/ta/id/2825-mesa-likums
-**Saistītie balsojumi:** 18
+**Pieņemts:** 24.02.2000. (spēkā no 17.03.2000.)
+**Redakcija:** spēkā no 15.10.2026.; nolasīta 28.12.2026.
+**Likumi.lv:** https://likumi.lv/ta/id/2825-meza-likums
 
-## Mērķis
-Likums regulē meža apsaimniekošanu, aizsardzību un izmantošanu Latvijā. Nosaka meža īpašnieku un valdītāju tiesības un pienākumus, koksnes ieguvi, meža atjaunošanu, bioloģiskās daudzveidības saglabāšanu un valsts meža pārvaldību. Latvijā meži aizņem ~52% teritorijas, padarot to par vienu no mežainākajām ES valstīm.
+## Par ko ir šis likums
+Likuma mērķis ir ilgtspējīga meža apsaimniekošana ar vienādām tiesībām un pienākumiem visiem īpašniekiem. Tas arī nosaka, kā valsts pārvalda un atsavina savu meža zemi ([2. pants](https://likumi.lv/ta/id/2825-meza-likums#p2)). <!-- p2: veicināt meža ekonomiski, ekoloģiski un sociāli ilgtspējīgu apsaimniekošanu un izmantošanu, visiem meža īpašniekiem vai tiesiskajiem valdītājiem nodrošinot vienādas tiesības […] un nosakot vienādus pienākumus; 2) reglamentēt valsts meža zemes pārvaldības un atsavināšanas nosacījumus -->
 
 ## Galvenās normas
-- **Meža pieejamība**: ikviens var brīvi pārvietoties valsts un pašvaldību mežos, ja vien nav īpaši ierobežojumi
-- **Koksnes ieguves veidi**: 7 ciršanas veidi — galvenā cirte, kopšanas cirte, rekonstruktīvā, sanitārā, pārveidošanas, ainavu un cita cirte
-- **Galvenās cirtes vecuma minimums**: 41–121 gads atkarībā no koku sugas un kvalitātes; kailcirtē platības ierobežojumi
-- **Ciršanas apliecinājums**: nepieciešams lielākajai daļai ciršanas darbu (izņemot sīkus kokus)
-- **Meža atjaunošana obligāta**: pēc ciršanas, kad vainagu segums nokrītas zem kritiskā līmeņa, īpašniekam jāatjauno mežs
-- **Bioloģiskā daudzveidība**: jāsaglabā bioloģiski vērtīgi struktūrelementi; ģenētisko resursu meži; augsnes un ūdeņu aizsardzība
-- **Meža parki**: kailcirte aizliegta; regulāra kopšana obligāta; izveido pašvaldība ar īpašnieka piekrišanu
-- **Atmežošana**: zemes pārveidošana citiem mērķiem atļauta tikai būvniecībai, ieguves rūpniecībai, lauksaimniecībai, biotopu atjaunošanai vai valsts drošībai; nepieciešama kompensācija
-- **Valsts mežu pārvaldība**: apsaimnieko AS "Latvijas valsts meži"; ciršanas apjomu nosaka ik pēc 5 gadiem
-
-## Politiski jutīgās sadaļas
-- **Kailciršu apjomi** — vides organizācijas regulāri iebilst pret pārāk lielu kailciršu platību; diskusija par ilgtspējīgas cirtes apjomiem
-- **AS "Latvijas valsts meži" peļņas izlietojums** — valsts uzņēmuma dividendes budžetā vs reinvestīcijas mežsaimniecībā
-- **Atmežošanas ierobežojumi** — spriedze starp ekonomiskās attīstības vajadzībām un meža saglabāšanu
-- **ES bioloģiskās daudzveidības stratēģija** — prasība aizsargāt 30% teritorijas; ietekme uz meža nozari
-- **Privāto mežu īpašnieku tiesības** — ierobežojumi ciršanai privātajos mežos rada neapmierinātību lauku reģionos
-- **Klimata politika un CO2 piesaiste** — meži kā oglekļa piesaistītāji; LULUCF regulējuma ietekme
-
-## Pašreizējie grozījumi Saeimā
-- ES Atmežošanas regulas (EUDR) ieviešana nacionālajā likumdošanā
-- Ciršanas apjomu pārskatīšana saistībā ar klimata mērķiem
-- Meža inventarizācijas un monitoringa sistēmas modernizācija
+- **Uzturēšanās mežā.** Valsts un pašvaldību mežā drīkst brīvi uzturēties un pārvietoties, ja normatīvajos aktos nav noteikts citādi. Īpašnieks to var ierobežot, taču aizliegums ir spēkā tikai tad, ja teritorija norobežota ar pārskatāmiem brīdinājuma uzrakstiem ([5. pants](https://likumi.lv/ta/id/2825-meza-likums#p5)). <!-- p5: Fiziskajām personām ir tiesības uzturēties un brīvi pārvietoties valsts un pašvaldības mežā, ja normatīvajos aktos nav noteikts citādi […] var ierobežot to īpašnieks vai tiesiskais valdītājs […] norobežot attiecīgo teritoriju ar pārskatāmiem brīdinājuma uzrakstiem […] Ierobežojums uzturēties un brīvi pārvietoties mežā ir spēkā tikai tad, ja izpildīta šā panta ceturtajā daļā noteiktā prasība -->
+- **Ogas un sēnes.** Valsts un pašvaldību mežā ikviens drīkst vākt savvaļas ogas, augļus, riekstus un sēnes, ievērojot noteikumus par uzturēšanos mežā ([16. pants](https://likumi.lv/ta/id/2825-meza-likums#p16)). <!-- p16: Valsts un pašvaldības mežā ikvienam ir tiesības vākt savvaļas ogas, augļus, riekstus un sēnes, ievērojot šā likuma 5. un 6.panta noteikumus -->
+- **Atļauja cirst kokus.** Pirms ciršanas mežā vajag Valsts meža dienesta apliecinājumu. Bez tā drīkst cirst, piemēram, kokus, kuru celma caurmērs ir mazāks par 12 centimetriem ([1.](https://likumi.lv/ta/id/2825-meza-likums#p1) un [12. pants](https://likumi.lv/ta/id/2825-meza-likums#p12)). <!-- p1: apliecinājums — Valsts meža dienesta izsniegts dokuments, kas apliecina konkrētas plānotās darbības likumību un ir uzskatāms par šīs darbības atļauju --> <!-- p12: Lai uzsāktu koku ciršanu mežā, nepieciešams apliecinājums. Apliecinājums nav nepieciešams: 1) tādu koku ciršanai, kuru celma caurmērs ir mazāks par 12 centimetriem -->
+- **Cik vecu mežu drīkst cirst.** Galvenajā cirtē egli drīkst cirst no 81 gada vecuma un apsi no 41 gada. Priedei tas ir 101 vai 121 gads, bērzam 71 vai 51 gads atkarībā no bonitātes jeb mežaudzes ražīguma. Agrāk drīkst cirst tad, ja koki sasnieguši noteikto caurmēru ([1.](https://likumi.lv/ta/id/2825-meza-likums#p1) un [9. pants](https://likumi.lv/ta/id/2825-meza-likums#p9)). <!-- p1: bonitāte — iedalījuma vienība mežaudzes ražīguma raksturošanai […] galvenās cirtes caurmērs — mežaudzes valdošās koku sugas pirmā stāva koku vidējais caurmērs 1,3 metru augstumā, kas jāsasniedz, lai mežaudzi varētu cirst galvenajā cirtē pirms galvenās cirtes vecuma sasniegšanas --> <!-- p9: Priede un lapegle | 101 | 101 | 121 | Egle, osis, liepa, goba, vīksna un kļava | 81 | 81 | 81 | Bērzs | 71 | 71 | 51 | […] Apse | 41 | 41 | 41 | 2) mežaudze ir sasniegusi galvenās cirtes caurmēru -->
+- **Kailcirtes platība.** Kailcirte kopā ar blakus esošajām, vēl neatjaunotajām platībām nedrīkst pārsniegt maksimālo platību, ko nosaka Ministru kabinets ([9.](https://likumi.lv/ta/id/2825-meza-likums#p9) un [13. pants](https://likumi.lv/ta/id/2825-meza-likums#p13)). <!-- p9: plānotās kailcirtes platība nepārsniedz normatīvajos aktos noteikto maksimālo kailcirtes platību kopā ar tai piegulošajās platībās esošajām visām mežaudzēm, kuras: a) nav atzītas par atjaunotām --> <!-- p13: Ministru kabinets izdod noteikumus par koku ciršanu mežā, kuros nosaka: […] 2) maksimālo kailcirtes platību -->
+- **Meža atjaunošana.** Ja pēc ciršanas mežaudze kļuvusi retāka par kritisko robežu, īpašniekam tā ir jāatjauno. Uz mežiem militāro poligonu teritorijā šis pienākums neattiecas ([21. pants](https://likumi.lv/ta/id/2825-meza-likums#p21)). <!-- p21: Meža īpašnieka vai tiesiskā valdītāja pienākums ir atjaunot mežaudzi pēc cirtes vai citu faktoru ietekmes, ja mežaudzes šķērslaukums ir kļuvis mazāks par kritisko šķērslaukumu […] neattiecas uz militāro poligonu teritorijās esošo mežu īpašniekiem -->
+- **Koki pie elektrolīnijām.** Pie 110 un 330 kilovoltu gaisvadu līnijām īpašnieks drīkst cirst bīstami augstus kokus vēl 15 metru joslā ārpus līnijas aizsargjoslas ([12. pants](https://likumi.lv/ta/id/2825-meza-likums#p12)). <!-- p12: ja koku ciršana nepieciešama, lai novērstu elektrisko tīklu gaisvadu līniju ar nominālo spriegumu 110 kilovoltu vai 330 kilovoltu apdraudējumu, meža īpašniekam vai tiesiskajam valdītājam ir tiesības meža zemē 15 metru platā joslā katrā pusē ārpus šo līniju aizsargjoslas cirst infrastruktūru potenciāli apdraudošā mežaudzē augošos kokus -->
+- **Atmežošana.** Mežu drīkst pārveidot citā zemes lietošanas veidā tikai likumā nosauktiem mērķiem, piemēram, būvniecībai, derīgo izrakteņu ieguvei vai lauksaimniecības zemei. Par to parasti jāmaksā valstij kompensācija; no tās atbrīvo, piemēram, īpaši aizsargājamo biotopu atjaunošanu ([41. pants](https://likumi.lv/ta/id/2825-meza-likums#p41)). <!-- p41: Platību atmežo, ja tas nepieciešams būvniecībai, derīgo izrakteņu ieguvei, lauksaimniecībā izmantojamās zemes ierīkošanai […] un persona ir kompensējusi valstij ar atmežošanas izraisīto negatīvo seku novēršanu saistītos izdevumus […] minētā kompensācija neattiecas uz personu, kura mežā veic meža infrastruktūras objektu būvniecību un īpaši aizsargājamo biotopu atjaunošanu -->
+- **Valsts meži.** Valsts mežu, kas ierakstīts uz Zemkopības ministrijas vārda, apsaimnieko akciju sabiedrība «Latvijas valsts meži». Pašu uzņēmumu un tā akcijas nedrīkst privatizēt vai atsavināt ([4. pants](https://likumi.lv/ta/id/2825-meza-likums#p4)). <!-- p4: valsts īpašumā esošās uz valsts vārda Zemkopības ministrijas personā zemesgrāmatā ierakstītās meža zemes apsaimniekošanu un aizsardzību veic akciju sabiedrība "Latvijas valsts meži" […] Akciju sabiedrību "Latvijas valsts meži" un šīs sabiedrības akcijas nedrīkst privatizēt vai atsavināt -->
+- **Ciršanas apjoms valsts mežos.** Cik daudz piecos gados drīkst nocirst galvenajā cirtē, aprēķina Valsts meža dienests un apstiprina Ministru kabinets ([45. pants](https://likumi.lv/ta/id/2825-meza-likums#p45)). <!-- p45: Koku ciršanas maksimālo apjomu hektāros un kubikmetros sadalījumā pa valdošajām koku sugām, ko atļauts nocirst galvenajā cirtē piecos gados, valsts mežiem aprēķina Valsts meža dienests un apstiprina Ministru kabinets -->
+- **Sodi.** Par patvaļīgu koku ciršanu naudas sods ir līdz 140 naudas soda vienībām fiziskajai personai un līdz 280 juridiskajai ([51. pants](https://likumi.lv/ta/id/2825-meza-likums#p51)). <!-- p51: Par koku patvaļīgu ciršanu vai bojāšanu piemēro brīdinājumu vai naudas sodu fiziskajai personai līdz simt četrdesmit naudas soda vienībām, bet juridiskajai personai — līdz divsimt astoņdesmit naudas soda vienībām -->
 
 <!-- BILLS-SYNC-AUTO -->
-## Aktuālie likumprojekti šajā likumā
+## Likumprojekti
+Kopš 2026. gada marta beigām Saeimā skatītie; no agrākajiem šeit ir tikai daži.
 
-| Bill nr | Nosaukums | Stadija | Datums |
+| Nr. | Nosaukums | Stadija | Datums |
 |---|---|---|---|
-| [1579/Lp14](/likumprojekti/1579-lp14.html) | Grozījumi Meža likumā | 2.lasījums (pieņemts) | 2026-10-08 |
-| [144/P14](/likumprojekti/144-p14.html) | zemkopības ministram Uldim Augulim 'Par gandrīz 400 gadus vecā Rucavas apkaimes meža nociršanas nenovēršanu, lai gan bija izteikti brīdinājumi par ciršanas nepieļaujamību, kā arī Meža pētīšanas stacijas un Valsts meža dienesta tiesiskas pārvaldības meža apsaimniekošanas jomā nenodrošināšanu' |  (procesā) | 2026-10-08 |
-| [1559/Lp14](/likumprojekti/1559-lp14.html) | Dabas stihiju izraisītu meža postījumu seku likvidēšanas likums | iesniegts (noraidīts) | 2026-10-08 |
-| [135/P14](/likumprojekti/135-p14.html) | zemkopības ministram Uldim Augulim \"Par Eiropas Parlamenta un Padomes Regulas (ES) 2024/1991 (2024.gada 24.jūnijs) par dabas atjaunošanu un ar ko groza Regulu (ES) 2022/869 neievērošanas riskiem meža nozarē, par ko ir atbildīga Zemkopības ministrija\" |  (procesā) | 2026-07-23 |
-| [949/Lm14](/likumprojekti/949-lm14.html) | Par Latgales apgabaltiesas tiesneses Ludmilas Mežales atbrīvošanu no tiesneša amata | tiesneša_amats (pieņemts) | 2026-05-27 |
-| [1291/Lp14](/likumprojekti/1291-lp14.html) | Grozījums Meža likumā | iesniegts (noraidīts) | 2026-05-27 |
+| [1579/Lp14](/likumprojekti/1579-lp14.html) | Grozījumi Meža likumā | kļuvis par likumu | 08.10.2026 |
+| [1291/Lp14](/likumprojekti/1291-lp14.html) | Grozījums Meža likumā | iesniegts · noraidīts | 01.04.2026 |
 <!-- /BILLS-SYNC-AUTO -->

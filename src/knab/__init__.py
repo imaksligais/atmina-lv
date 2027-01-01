@@ -29,20 +29,14 @@ from src.knab.ingest import (
     fetch_all,
     fetch_all_declarations,
     fetch_all_donations,
-    fetch_declaration_details,
 )
 from src.knab.parse import (
     API_BASE,
-    DECLARATIONS_URL,
-    DONATIONS_URL,
     FIELD_MAP,
     KNAB_BASE,
     LVL_TO_EUR_RATE,
     RATE_LIMIT_SECONDS,
     TRACKED_PARTIES,
-    parse_declaration_detail,
-    parse_declarations_page,
-    parse_donations_page,
 )
 from src.knab.queries import (
     get_alerts,
@@ -54,22 +48,15 @@ from src.knab.queries import (
 __all__ = [
     # parse — konstantes
     "API_BASE",
-    "DECLARATIONS_URL",
-    "DONATIONS_URL",
     "FIELD_MAP",
     "KNAB_BASE",
     "LVL_TO_EUR_RATE",
     "RATE_LIMIT_SECONDS",
     "TRACKED_PARTIES",
-    # parse — legacy HTML parseri
-    "parse_declaration_detail",
-    "parse_declarations_page",
-    "parse_donations_page",
     # ingest
     "fetch_all",
     "fetch_all_declarations",
     "fetch_all_donations",
-    "fetch_declaration_details",
     # queries
     "get_alerts",
     "get_party_summary",

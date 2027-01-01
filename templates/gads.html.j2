@@ -3,11 +3,11 @@
 {% set assets_prefix = "" %}
 {% from "_macros.html.j2" import share_buttons %}
 {#- Gada atskats. Dati un noteikumi: src/render/gads.py; redakcionālie teikumi ar
-    avotiem: content/gads-2026.yaml. Bez sava JS: rindas ir <details>. #}
+    avotiem: content/gads-2026.yaml. Bez JS strādā viss saturs; assets/gdv1.js atdzīvina zāles. #}
 
-{% block title %}{{ year }}. gads politiskajā atmiņā{% endblock %}
+{% block title %}{{ year }}. gads Latvijas politikā{% endblock %}
 {% block og_title %}{{ self.title() }}{% endblock %}
-{% block description %}Par ko {{ year }}. gadā runāja Latvijas politiķi, kurus Saeimas balsojumus izšķīra dažas balsis un kas mainījās pēc vēlēšanām.{% endblock %}
+{% block description %}Trīs valdības, vēlēšanas un jauna Saeima: gads pa mēnešiem, ciešākie balsojumi un politiķu nostājas toreiz un tagad.{% endblock %}
 {% block og_description %}{{ self.description() }}{% endblock %}
 {% block og_image %}{{ BASE_URL|default('https://atmina.lv') }}/assets/og/gads-{{ year }}.png{% endblock %}
 
@@ -16,49 +16,41 @@
 {% block content %}
 <article class="section gd">
   <header class="gd-open">
-    <h1 class="gd-title">{{ year }}. gads politiskajā atmiņā</h1>
-    <a class="gd-main" href="pozicijas.html">
-      <span class="gd-main-n">{{ numbers.positions|lv_number }}</span>
-      <span class="gd-main-t">{{ numbers.positions|lv_plural("pozīcija", "pozīcijas") }}, ko pauduši {{ numbers.people|lv_number }} {{ numbers.people|lv_plural("politiķis", "politiķi") }}</span>
-    </a>
-    <div class="gd-pair">
-      <a href="balsojumi.html"><span class="gd-n">{{ numbers.votes|lv_number }}</span> {{ numbers.votes|lv_plural("Saeimas balsojums", "Saeimas balsojumi") }}</a>
-      <a href="pretrunas.html"><span class="gd-n">{{ numbers.contradictions|lv_number }}</span> {{ numbers.contradictions|lv_plural("publicēta pretruna", "publicētas pretrunas") }}</a>
-    </div>
-    <p class="gd-note">Dati no {{ year }}. gada 1. janvāra līdz {{ when(numbers.as_of) }}</p>
+    <h1 class="gd-title"><span>{{ year }}.</span> gads Latvijas politikā</h1>
+    <p class="gd-lead">{{ lead }}</p>
+    {% if saeimas %}
+    <fieldset class="gd-hall">
+      <legend class="sr-only">Kuras Saeimas sastāvu rādīt zālē</legend>
+      <svg viewBox="-211 -211 422 222" role="group" aria-label="Deputāti pa frakcijām">
+        {%- for d in saeimas.people %}<a{% if d.slug %} href="politiki/{{ d.slug }}.html"{% endif %} class="gd-dep{% if d.f14 %} in-14{% endif %}{% if d.f15 %} in-15{% endif %}" data-name="{{ d.name }}" data-f14="{{ d.f14 }}" data-f15="{{ d.f15 }}"{% if d.photo %} data-photo="assets/photos/{{ d.slug }}.jpg"{% endif %} aria-label="{{ d.name }}, 14. Saeimā {{ d.f14 or "nav" }}, 15. Saeimā {{ d.f15 or "nav" }}" style="--x0: {{ d.x0 }}; --y0: {{ d.y0 }}; --x1: {{ d.x1 }}; --y1: {{ d.y1 }}; --a: {{ d.c14 or 'var(--gd-none)' }}; --b: {{ d.c15 or 'var(--gd-none)' }}"><circle r="10.5"/></a>{% endfor %}
+      </svg>
+      <div class="gd-switch">
+        {% for s in saeimas.sides %}
+        <label><input type="radio" name="gd-saeima" id="gd-s{{ s.nr }}"{% if loop.last %} checked{% endif %}><span>{{ s.nr }}. Saeima</span></label>
+        {% endfor %}
+        {% for s in saeimas.sides %}<p class="gd-note gd-when-{{ s.nr }}">{{ s.when }}</p>{% endfor %}
+      </div>
+    </fieldset>
+    <div class="gd-pick" aria-live="polite">Katrs punkts ir deputāts. Izvēlies punktu vai frakciju.</div>
+    {% endif %}
   </header>
 
-  {% if months %}
-  <section class="gd-part">
-    <div class="gd-say">
-      <h2>Par ko runāja</h2>
-      <p>Katra mēneša biežākā tēma un tās daļa no visām mēneša pozīcijām. Atver mēnesi, lai redzētu tā galveno ziņu.</p>
-      <p class="gd-note">Pozīcijas pilnā apjomā vācam kopš {{ year }}. gada aprīļa, tāpēc janvāra, februāra un marta te nav.</p>
-    </div>
-    <div class="gd-show gd-months">
-      {% for m in months %}
-      <details class="gd-row">
-        <summary>
-          <span class="gd-month">{{ m.name }}</span>
-          <span class="gd-topic">{{ m.top[0].topic }}</span>
-          <span class="gd-share">{{ m.top[0].share|round|int }}&nbsp;%</span>
-          <span class="gd-bar" aria-hidden="true"><span style="--w: {{ m.bar }}%"></span></span>
-        </summary>
-        <div class="gd-body">
-          {% if m.news %}
-          <p class="gd-news">{{ m.news }}</p>
-          <a class="brief-more" href="blog/{{ m.brief }}.html">Dienas pārskats, {{ m.brief|lv_date }}</a>
-          {% endif %}
-          <p class="gd-note">Biežākās tēmas starp {{ m.total|lv_number }} mēneša pozīcijām</p>
-          <ul class="gd-topics" role="list">
-            {% for t in m.top %}
-            <li><a href="temas/{{ t.slug }}.html"><span>{{ t.topic }}</span><span>{{ t.n|lv_number }}</span></a></li>
-            {% endfor %}
-          </ul>
-        </div>
-      </details>
-      {% endfor %}
-    </div>
+  {% if saeimas %}
+  <section aria-label="14. un 15. Saeimas frakcijas">
+    <table class="gd-table" role="table">
+      <caption class="sr-only">Deputātu skaits frakcijās {{ saeimas.sides[0].when }} un {{ saeimas.sides[1].when }}</caption>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Frakcija</th><th role="columnheader" scope="col">14.<span class="sr-only"> Saeima</span></th><th role="columnheader" scope="col">15.<span class="sr-only"> Saeima</span></th></tr></thead>
+      <tbody role="rowgroup">
+        {% for r in saeimas.rows %}
+        <tr role="row" data-f="{{ r.key }}" data-name="{{ r.name|replace("\u200b", "") }}">
+          <th role="rowheader" scope="row"><span class="gd-fac"><span class="gd-key" style="--pc: {{ r.color or 'var(--gd-none)' }}" aria-hidden="true"></span>{% if r.slug %}<a href="partijas/{{ r.slug }}.html">{{ r.name }}</a>{% else %}<span>{{ r.name }}</span>{% endif %}</span></th>
+          <td role="cell" class="gd-was"><span>bija </span>{{ r.before }}</td>
+          <td role="cell" class="gd-now"><span>tagad </span>{{ r.after }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="gd-note gd-under">Abos sastāvos ir {{ saeimas.stayed }} {{ saeimas.stayed|lv_plural("deputāts", "deputāti") }}; ministri, kas nolikuši mandātu, nav skaitīti. Vēlēšanas bija {{ election }}.{% if roster_note %} {{ roster_note }}{% endif %}{% if saeimas.former %} No {{ saeimas.outside }} ārpusfrakciju deputātiem 14. Saeimā {{ saeimas.former }} gada sākumā vēl bija frakcijā «Stabilitātei!».{% endif %}</p>
   </section>
   {% endif %}
 
@@ -66,52 +58,77 @@
   <section class="gd-part">
     <div class="gd-say">
       <h2>{{ {1: "Viena valdība", 2: "Divas valdības", 3: "Trīs valdības"}.get(governments|length, "Valdības") }}</h2>
-      <p>Katra sāka darbu ar uzticības balsojumu Saeimā. Josla rāda, kurā gada daļā tā strādāja.</p>
+      <p>Joslas krāsa ir premjera partija. Mēneša nosaukums atver tā ziņas.</p>
     </div>
-    <div class="gd-show">
+    <div class="gd-year">
+      {% for g in governments %}<a href="#valdiba-{{ loop.index }}" aria-label="{{ g.name }}" style="--from: {{ g.from_pct }}%; --w: {{ g.width_pct }}%; --pc: {{ g.color or 'var(--gd-none)' }}">{{ loop.index }}</a>{% endfor %}
+    </div>
+    <nav class="gd-scale" aria-label="Gada mēneši">{% for m in month_names %}<a href="#menesis-{{ loop.index }}" aria-label="{{ m }}">{{ m[:3]|lower }}</a>{% endfor %}</nav>
+    <ol class="gd-three gd-govs" role="list">
       {% for g in governments %}
-      <a class="gd-gov" href="balsojumi.html#vote-{{ g.vote_id }}">
-        <span class="gd-gov-name">{{ g.name }}</span>
-        <span class="gd-gov-parties">{{ g.factions|join(", ") }}</span>
-        <span class="gd-year" aria-hidden="true"><span style="--from: {{ g.from_pct }}%; --w: {{ g.width_pct }}%"></span></span>
-        <span class="gd-note">{% if loop.first %}līdz {{ when(g.until) if g.until else "gada beigām" }}{% elif g.until %}{{ when(g.since) }}–{{ when(g.until) }}{% else %}kopš {{ when(g.since) }}{% endif %}</span>
-        <span class="gd-note gd-gov-vote">{{ g.par }} par, {{ g.pret }} pret{% if g.att %}, {{ g.att }} atturējās{% endif %}</span>
-      </a>
+      <li id="valdiba-{{ loop.index }}">
+        <h3><span class="gd-nr" aria-hidden="true">{{ loop.index }}</span>{{ g.name }}</h3>
+        <p class="gd-note">{% if loop.first %}līdz {{ when(g.until) if g.until else "gada beigām" }}{% elif g.until %}{{ when(g.since) }}–{{ when(g.until) }}{% else %}kopš {{ when(g.since) }}{% endif %}, {{ g.factions|join(", ") }}</p>
+        <p>{{ g.text }}</p>
+        {% if g.vote %}<a class="brief-more" href="balsojumi.html#vote-{{ g.vote_id }}">Uzticības balsojums: {{ g.vote }}</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if then_now %}
+  <section class="gd-part">
+    <div class="gd-say">
+      <h2>Toreiz un tagad</h2>
+      <p>{{ then_now|length }} no {{ numbers.contradictions }} pretrunām, ko publicējām šogad: pa vienai no katra 15. Saeimā pārstāvētā saraksta.</p>
+    </div>
+    <div class="gd-three gd-words">
+      {% for c in then_now %}
+      <article class="gd-word">
+        <a class="gd-who" href="politiki/{{ c.slug }}.html">
+          {% if c.has_photo %}<img src="assets/photos/{{ c.slug }}.jpg" alt="" width="72" height="72" loading="lazy" decoding="async">{% else %}<span class="bp-face--none" aria-hidden="true">{{ c.initials }}</span>{% endif %}
+          <span>{{ c.politician_name }}<span class="gd-note">{{ c.faction }}</span></span>
+        </a>
+        {% for s in c.sides %}
+        <div class="gd-side"><p class="gd-note">{{ when(s.day) }}{% if s.moment %}, {{ s.moment }}{% endif %}</p><p>{% if s.is_quote %}„{{ s.text }}“{% else %}{{ s.text }}{% endif %}</p></div>
+        {% endfor %}
+        <div><p class="gd-note">{{ c.caveat }}</p>
+        <a class="brief-more" href="pretrunas/{{ c.id }}.html">Viss konteksts un avoti</a></div>
+      </article>
       {% endfor %}
     </div>
   </section>
   {% endif %}
 
-  {% if saeimas %}
+  {% if months %}
   <section class="gd-part">
     <div class="gd-say">
-      <h2>No 100 deputātiem palika {{ saeimas.stayed }}</h2>
-      <p>{{ saeimas.stayed }} {{ saeimas.stayed|lv_plural("deputāts", "deputāti") }} ir gan 14. Saeimas sastāvā {{ saeimas.sides[0].when }}, gan 15. Saeimas sastāvā {{ saeimas.sides[1].when }}. Vēlēšanas bija {{ election }}.</p>
-      <p class="gd-note">Ministri, kas nolikuši deputāta mandātu, te nav skaitīti.{% if saeimas.former %} Frakcijā «Stabilitātei!» gada sākumā vēl bija {{ saeimas.former }} no {{ saeimas.outside }} ārpusfrakciju deputātiem 14. Saeimā.{% endif %}</p>
-      <a class="brief-more" href="saeima.html">Visi 15. Saeimas deputāti</a>
+      <h2>Gads pa mēnešiem</h2>
+      <p>Atver mēnesi, lai redzētu avotu un to, par ko politiķi tad runāja visbiežāk.</p>
     </div>
-    <div class="gd-show">
-      <div class="gd-arcs">
-        {% for s in saeimas.sides %}
-        <svg class="gd-arc" viewBox="-212 -212 424 224" role="img" aria-label="{{ s.nr }}. Saeima: {% for r in saeimas.rows if r[s.key] %}{{ r.name }} {{ r[s.key] }}{% if not loop.last %}, {% endif %}{% endfor %}">
-          {%- for d in s.seats %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="9"{% if d.color %} style="--pc: {{ d.color }}"{% endif %}/>{% endfor -%}
-          <text y="-14">{{ s.nr }}.</text><text y="6" class="gd-arc-unit">Saeima</text>
-        </svg>
-        {% endfor %}
-      </div>
-      <table class="gd-table">
-        <caption class="sr-only">Deputātu skaits frakcijās</caption>
-        <thead><tr><th scope="col">Frakcija</th><th scope="col">14.</th><th scope="col">15.</th></tr></thead>
-        <tbody>
-          {% for r in saeimas.rows %}
-          <tr>
-            <th scope="row"><span class="gd-fac"><span class="gd-key"{% if r.color %} style="--pc: {{ r.color }}"{% endif %} aria-hidden="true"></span>{% if r.slug %}<a href="partijas/{{ r.slug }}.html">{{ r.name }}</a>{% else %}<span>{{ r.name }}</span>{% endif %}</span></th>
-            <td{% if not r.before %} class="is-zero"{% endif %}>{{ r.before or "–" }}</td>
-            <td{% if not r.after %} class="is-zero"{% endif %}>{{ r.after or "–" }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="gd-three gd-months">
+      {% for m in months %}
+      <details class="gd-row" id="menesis-{{ m.nr }}">
+        <summary>
+          <span class="gd-month">{{ m.name }}</span>
+          <span class="gd-news">{% for n in m.news %}<span>{{ n.text }}{% if n.after %}<span class="gd-after">{{ n.after }}</span>{% endif %}</span>{% endfor %}</span>
+        </summary>
+        <div class="gd-body">
+          {% for n in m.news %}{% for href, label in n.links %}<a class="brief-more" href="{{ href }}"{% if href.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{{ label }}</a>{% endfor %}{% endfor %}
+          {% if m.top %}
+          <p class="gd-note">Biežākās tēmas, daļa no {{ m.total|lv_number }} mēneša pozīcijām</p>
+          <ul class="gd-topics" role="list">
+            {% for t in m.top %}
+            <li><a href="temas/{{ t.slug }}.html"><span>{{ t.topic }}</span><span class="gd-share">{{ t.share|round|int }}&nbsp;%</span></a></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="gd-note">Politiķu teikto sistemātiski apkopojam kopš aprīļa, tāpēc tēmu te nav.</p>
+          {% endif %}
+        </div>
+      </details>
+      {% endfor %}
     </div>
   </section>
   {% endif %}
@@ -120,15 +137,17 @@
   <section class="gd-part">
     <div class="gd-say">
       <h2>Izšķīra dažas balsis</h2>
-      <p>Lēmumam vajag, lai «par» būtu vairāk nekā «pret» un «atturas» kopā. Labajā pusē ir tieši šie divi skaitļi.</p>
-      <p class="gd-note">{{ year }}. gadā ne vairāk kā trīs balsis izšķīra {{ close.total }} {{ close.total|lv_plural("balsojumu", "balsojumus") }}, neskaitot procedūru. Te ir tie, kuros par dokumentu balsoja tikai vienreiz.</p>
+      <p>Lai lēmumu pieņemtu, «par» jābūt vairāk nekā «pret» un «atturas» kopā.</p>
+      <p class="gd-note">Starpība nepārsniedza trīs balsis {{ close.total }} {{ close.total|lv_plural("balsojumā", "balsojumos") }}. Te ir divi no tiem.</p>
     </div>
-    <div class="gd-show">
+    <div class="gd-votes">
       {% for v in close.shown %}
-      <details class="gd-row gd-vote"{% if loop.first %} open{% endif %}>
+      <details class="gd-row gd-vote">
         <summary>
-          <span class="gd-q">{{ v.question }}<span class="gd-note">{{ v.day|lv_date }}, {{ v.outcome }}</span></span>
-          <span class="gd-score"><span aria-hidden="true">{{ v.par }}&thinsp;:&thinsp;{{ v.blockers }}</span><span class="sr-only">{{ v.par }} par, {{ v.blockers }} pret vai atturējās</span></span>
+          <span class="gd-vote-seats" aria-hidden="true">{{ v.seats|safe }}</span>
+          <span class="gd-note gd-ballot" aria-live="polite">Izvēlies punktu, lai redzētu, kā deputāts balsoja.</span>
+          <span class="gd-q">{{ v.text }}<span class="gd-note">{{ v.day|lv_date }}</span>{% if v.decided %}<span class="gd-after">{{ v.decided }}</span>{% endif %}</span>
+          <span class="gd-score"><span><b>{{ v.par }}</b> par</span><span><b>{{ v.pret }}</b> pret</span><span><b>{{ v.att }}</b> atturas</span></span>
         </summary>
         <div class="gd-body">{{ v.picture|safe }}</div>
       </details>
@@ -137,46 +156,21 @@
   </section>
   {% endif %}
 
-  {% if then_now %}
-  <section class="gd-part gd-words">
-    <div class="gd-say">
-      <h2>Vārdi un pēc tam</h2>
-      <p>{{ then_now|length }} no {{ numbers.contradictions }} šogad publicētajām pretrunām. Abas puses ir ar datumu, apstākļi ir zem «Konteksts».</p>
-    </div>
-    <div class="gd-show">
-      {% for c in then_now %}
-      <article class="gd-word">
-        <a class="bc-who" href="politiki/{{ c.slug }}.html">
-          {% if c.has_photo %}<img class="bp-face" src="assets/photos/{{ c.slug }}.jpg" alt="" width="40" height="40" loading="lazy" decoding="async">{% else %}<span class="bp-face bp-face--none" aria-hidden="true">{{ c.initials }}</span>{% endif %}
-          <span class="bp-head"><span class="bp-name">{{ c.politician_name }}</span><span class="bp-party">{{ c.party_short }}</span></span>
-        </a>
-        <h3>{{ c.headline }}</h3>
-        <dl class="gd-sides">
-          {% for s in c.sides %}
-          <div class="bc-side"><dt>{{ when(s.day) }}{% if s.moment %}, {{ s.moment }}{% endif %}</dt><dd>{% if s.is_quote %}„{{ s.text }}“{% else %}{{ s.text }}{% endif %}</dd></div>
-          {% endfor %}
-        </dl>
-        <details class="gd-row">
-          <summary>Konteksts</summary>
-          <div class="gd-body">
-            <p>{{ c.summary }}</p>
-            {% if c.context_note %}<p>{{ c.context_note }}</p>{% endif %}
-            <a class="brief-more" href="pretrunas/{{ c.id }}.html">Pretruna ar avotiem</a>
-          </div>
-        </details>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
   <section class="gd-part gd-end">
-    <div class="gd-say"><h2>Kā tas savākts</h2></div>
-    <div class="gd-show">
-      <p>Pozīcijas nāk galvenokārt no politiķu X kontiem, ziņu portāliem un Saeimas sēžu stenogrammām, balsojumi no Saeimas datubāzes. Katrai pozīcijai ir datums un avots. Skaits rāda, ko esam saglabājuši, nevis visu, ko politiķi teikuši, un nevienu nevērtē.</p>
-      <a class="brief-more" href="blog.html">Visi pārskati</a>
-      <div class="gd-send">{{ share_buttons((BASE_URL|default('https://atmina.lv')) ~ '/' ~ year ~ '.html', year ~ '. gads politiskajā atmiņā') }}</div>
+    <div class="gd-say">
+      <h2>No kā tas salikts</h2>
+      <p>Pozīcijas nāk galvenokārt no politiķu X kontiem, ziņu portāliem un Saeimas stenogrammām, balsojumi no Saeimas datubāzes. Katrai pozīcijai ir datums un avots. Skaits rāda, ko esam saglabājuši, nevis visu, ko politiķi teikuši. Politiķu teikto sistemātiski apkopojam kopš aprīļa, tāpēc par gada pirmajiem trim mēnešiem pozīciju ir maz. Saeimas balsojumi ir jau no janvāra.</p>
     </div>
+    <ul class="gd-three gd-sum" role="list">
+      <li><a href="pozicijas.html"><b>{{ numbers.positions|lv_number }}</b>{{ numbers.positions|lv_plural("pozīcija", "pozīcijas") }}, ko pauduši {{ numbers.people|lv_number }} {{ numbers.people|lv_plural("politiķis", "politiķi") }}</a></li>
+      <li><a href="balsojumi.html"><b>{{ numbers.votes|lv_number }}</b>{{ numbers.votes|lv_plural("Saeimas balsojums", "Saeimas balsojumi") }}</a></li>
+      <li><a href="pretrunas.html"><b>{{ numbers.contradictions|lv_number }}</b>{{ numbers.contradictions|lv_plural("publicēta pretruna", "publicētas pretrunas") }}</a></li>
+    </ul>
+    <div class="gd-send">{{ share_buttons((BASE_URL|default('https://atmina.lv')) ~ '/' ~ year ~ '.html', year ~ '. gads Latvijas politikā') }}<span class="gd-note">Dati līdz {{ when(numbers.as_of) }}</span></div>
   </section>
 </article>
+{% endblock %}
+
+{% block scripts %}
+<script src="assets/gdv1.js?v={{ assets_version }}" defer></script>
 {% endblock %}

@@ -218,7 +218,7 @@ Kopsavilkumus (`$D/summaries.json`) raksta `@saeima-tracker`; faila lauki un ize
 # 2. Trūkstošo ielāde (sausā palaide pēc noklusējuma)
 .venv/Scripts/python.exe scripts/ingest_saeima_missing_votes.py --parity data/parity_2025.json
 .venv/Scripts/python.exe scripts/ingest_saeima_missing_votes.py --parity data/parity_2025.json \
-    --dates 2025-04-10 --apply --rollback-out data/rollback_saeima_missing_votes_2026-07-25.sql
+    --dates 2025-04-10 --apply --rollback-out data/rollback/2026-07/rollback_saeima_missing_votes_2026-07-25.sql
 
 # `parentID=` saites → pastāvīgās (audita izejas kods 1). Tikai lasa; --write: SQL pāris + kartējums, DB nemaina
 .venv/Scripts/python.exe scripts/fix_parentid_vote_urls.py [--write]
@@ -260,8 +260,8 @@ Komandas un 4 fāzes: [video-setup.md](video-setup.md) § 5.
 .venv/Scripts/python.exe scripts/partiju_tests_draft.py            # T1: kandidāt-apgalvojumu melnraksts no DB (tikai lasa)
 .venv/Scripts/python.exe scripts/partiju_tests_validate.py         # T3: kodejums.json ↔ jautajumi.yaml ↔ DB; exit 1 pie kļūdas, drukā saucēju
 .venv/Scripts/python.exe scripts/render_partiju_tests.py           # T5: lokāls melnraksts (gitignorēts)
-.venv/Scripts/python.exe scripts/render_partiju_tests.py --publish # uz curated/atmina/analizes/ — TIKAI ar operatora atļauju; vienlaikus noņem `draft: true` kartītē
+.venv/Scripts/python.exe scripts/render_partiju_tests.py --publish # uz curated/atmina/analizes/ — TIKAI ar operatora atļauju
 ```
 
-Ieejas punkts turpinājumam: `docs/plans/2026-09-17-partiju-tests-handoff.md` (stāvoklis, bloķētājs, divi ceļi). Plāns un vēsture: `docs/plans/2026-09-10-skirotava-atmina.md`. Kartīte `content/analizes/partiju-tests.md` ar `draft: true` neparādās indeksā (`src/render/analyses.py`), tāpēc rutīnas deploy melnrakstu neaizved.
+Ieejas punkts turpinājumam: `docs/plans/2026-09-17-partiju-tests-handoff.md` (stāvoklis un turpinājums; v1 publicēta 2026-09-20). Plāns un vēsture: `docs/plans/archive/2026-09-10-skirotava-atmina.md`. Kartīte `content/analizes/partiju-tests.md` dod tikai ierakstu analīžu indeksā.
 

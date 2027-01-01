@@ -1,77 +1,56 @@
 ---
-title: "Saeimas 30. aprīļa sēde: koalīcijas plaisas un pensiju mozaīka"
-description: Apskatītie 37 balsojumi rāda, ka JV un ZZS dažādi balsoja par 2. pensiju līmeni un sprostu olu aizliegumu, NA kopā ar pārējo opozīciju neatbalstīja valdības budžeta grozījumu, bet Stabilitātei deputāti vieni paši iebilda aizsardzības likumiem
-lead: "Apskatītie 37 balsojumi rāda, kur koalīcijā šķīrās JV un ZZS, piemēram, par 2. pensiju līmeni un sprostu olu aizliegumu. Valdības budžeta grozījumu neatbalstīja neviena opozīcijas frakcija."
+group: "Saeima un politiķi"
 cover:
   crop: [30, 28, 1345, 738]
 politicians: [silina, ainars-slesers, mierina, jencitis, liepina, edmunds-zivtins, brakovska, dinevics, kutris, rokpelnis, augulis, gintere, jakovins, kozlovska, vucans, culkova, jefimijs-klementjevs, marcenko-jodko, sruogis, kirsteins, celapiters]
 topics: [koalicija-un-partijas, budzets-un-finanses, sociala-politika, valsts-parvalde]
 created: 2026-04-30
+title: "Saeimas 30. aprīļa sēde: kā JV un ZZS balsoja par pensijām un sprostu olām"
+as_of: "2026-04-30"
+lead: "No sēdes 68 balsojumiem apskatījām 37. Koalīcijas partneri JV un ZZS atšķīrās balsojumos par 2. pensiju līmeni un sprostu olu aizliegumu."
+description: "Saeimas 2026. gada 30. aprīļa sēdes 37 balsojumi: kā JV un ZZS dažādi balsoja par 2. pensiju līmeni un sprostu olām, kā opozīcija balsoja par budžeta vadības likuma grozījumu un kas ar projektiem notika vēlāk."
+list_line: "Kā koalīcijas partneri JV un ZZS balsoja par pensijām un sprostu olām."
 ---
 
-# Saeimas 30. aprīļa sēde: koalīcijas plaisas un pensiju mozaīka
+# Saeimas 30. aprīļa sēde: kā JV un ZZS balsoja par pensijām un sprostu olām
 
-> **Labojums 2026-12-26.** Sākotnējā versija NA nosauca par koalīcijas partneri un tās balsojumus skaidroja kā plaisu koalīcijā. Tā bija kļūda: 2026. gada 30. aprīlī valdību veidoja JV, Progresīvie un ZZS, bet NA bija opozīcijā. Pārrakstīta 1. sadaļa, NA pieminējumi 5. sadaļā un sadaļā «Saistīti balsojumi», kā arī 1. secinājums un raksta apraksts; 2. sadaļā precizēts, kā balsoja JV, Progresīvie un ZZS. Precizēts arī, ka 37 ir apskatīto, nevis visu sēdes balsojumu skaits.
+**Avoti:** Saeimas balsojumu ieraksti | **Dati uz:** 2026. gada 30. aprīli; projektu tālākā gaita pārbaudīta 27. decembrī
 
-## Konteksts
+## Vienkāršiem vārdiem
 
-2026\. gada 30. aprīļa Saeimas sēdē apskatīti **37 balsojumi** par 36 likumprojektiem un paziņojumiem. Pēc kopējā rezultāta tā ir rutīnas darba diena — 33 balsojumi pieņemti, tikai 4 noraidīti. Bet individuālo balsojumu sadalījums atklāj sešas atšķirīgas politiskas līnijas, ko kopējais skaita rezultāts noslēpj.
+Saeima 30. aprīlī galvenokārt lēma, kurus projektus nodot komisijām. Tas ir darba sākums, un likums ar to vēl nav pieņemts.
 
-Šajā sintēzē apskatām tos sešus signālus, kas pirmsvēlēšanu kontekstā (Saeimas vēlēšanas 2026. gada rudenī) ir nozīmīgāki par balsojumu rezultātiem.
+Valdību tobrīd veidoja Jaunā Vienotība (JV), Progresīvie (PRO) un Zaļo un zemnieku savienība (ZZS). Opozīcijā bija Nacionālā apvienība (NA), Apvienotais saraksts (AS) un «Latvija pirmajā vietā» (LPV). Koalīcijas partneri JV un ZZS dažos balsojumos šķīrās. Daļa ZZS deputātu atbalstīja divus pensiju 2. līmeņa projektus, bet no JV par nebalsoja neviens.
 
-## 1. MK budžeta grozījums bez opozīcijas frakciju atbalsta (1319/Lp14)
+Sprostu olu projektu JV atbalstīja, bet ZZS vairākums nē. Jūnijā Saeima šo projektu noraidīja.
 
-**Balsojums:** [50/28/7](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/738FB049C4580A4CC2258DEA000AF978?OpenDocument), pieņemts.
+## Kā balsoja par pensijām
 
-Ministru kabineta iesniegtais grozījums "Likumā par budžetu un finanšu vadību" piešķir Finanšu ministrijai tiesības palielināt apropriāciju kapitālsabiedrību akciju emisijas uzcenojumam. Tā ir tehniska instrumentu paplašināšana valdības rīcībā ar valsts kapitāldaļām.
+<!-- FAKTS: 2 no 3 | pensiju projektiem nodoti komisijām -->
 
-Frakciju sadalījums:
+Divus projektus par pensiju 2. līmeni nodeva komisijām: ZZS tiem deva 7 un 6 balsis par, JV un Progresīvie nevienu. Trešo, par pensiju indeksāciju divreiz gadā, noraidīja. Kāpēc deputāti tā balsoja, dati nerāda.
 
-| Frakcija | Par | Pret | Atturas | Nebalso |
-|---|---:|---:|---:|---:|
-| **JV** | 24 | 0 | 0 | 0 |
-| **NA** | **0** | **2** | **7** | **1** |
-| **PRO** | 8 | 0 | 0 | 0 |
-| **ZZS** | 13 | 0 | 0 | 1 |
-| AS | 0 | 10 | 0 | 0 |
-| LPV | 0 | 7 | 0 | 0 |
+<span id="2-pensiju-mozaika--tris-iniciativas-viena-diena"></span>
 
-**Neviena opozīcijas frakcija nedeva nevienu balsi PAR.** AS (10) un LPV (7) balsoja PRET, bet Nacionālajā apvienībā 7 deputāti atturējās, 2 balsoja PRET un 1 nebalsoja. MK iniciatīvu pieņēma ar 50 balsīm: 45 no koalīcijas (JV 24, ZZS 13, PRO 8) un 5 no deputātiem ārpus frakcijām.
-
-Koalīcija šajā balsojumā bija vienota. NA izvēlējās mīkstāku formu nekā AS un LPV; kāpēc tā vairākumā atturējās, no balsojuma vien nav nosakāms.
-
-## 2. Pensiju mozaīka — trīs iniciatīvas vienā dienā
-
-Vienā sēdē tika nodotas komisijām (vai noraidītas) **trīs atšķirīgas pensiju 2. līmeņa reformas iniciatīvas** no trim atšķirīgiem opozīcijas/labējiem spēkiem:
-
-| Iniciators | Likumprojekts | Balsojums | Rezultāts |
+| Iesniedza | Likumprojekts | Par / pret / atturas | Rezultāts |
 |---|---|---|---|
-| **NA** | [1322/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/0A2E3D8F48603D1FC2258DEA000AF97A?OpenDocument) | 47/8/32 | Pieņemts |
-| **LPV** | [1330/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/35BAD623005750FAC2258DEA000AF9BC?OpenDocument) | 45/13/26 | Pieņemts |
-| **Stabilitātei** | [1328/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/9997704F607B5900C2258DEA000AF9A5?OpenDocument) | 39/31/14 | **Noraidīts** |
+| **NA deputāti** | Valsts fondēto pensiju likums, [1322/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/0A2E3D8F48603D1FC2258DEA000AF97A?OpenDocument) | 47/8/32 | Nodots komisijām |
+| **LPV deputāti** | Valsts fondēto pensiju likums, [1330/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/35BAD623005750FAC2258DEA000AF9BC?OpenDocument) | 45/13/26 | Nodots komisijām |
+| **Deputāti** | Likums «Par valsts pensijām», [1328/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/9997704F607B5900C2258DEA000AF9A5?OpenDocument) | 39/31/14 | **Noraidīts** |
 
-Centrālais elements ir **JV pozīcija — atšķirīga katrai iniciatīvai**:
+JV deputātu balsis: par NA projektu 19 atturējās un 5 bija pret; par LPV projektu 14 atturējās un 10 bija pret; par trešo projektu visi 24 bija pret.
 
-- **NA pensiju iniciatīvai** JV: 19 atturas, 5 pret, 0 par
-- **LPV pensiju iniciatīvai** JV: 14 atturas, 10 pret, 0 par
-- **Stabilitātei pensiju iniciatīvai** JV: 0 atturas, **24 pret**, 0 par
+Projektu 1328/Lp14 sākotnēji piedēvējām partijai «Stabilitātei!»; iesniedzējus neesam pārbaudījuši. NA projektu Saeima nedēļu agrāk, 23. aprīlī, darba kārtībā vēl neiekļāva: 38 par, 4 pret, 40 atturējās.
 
-Stabilitātei iniciatīva ir vienīgā pensiju iniciatīva, ko JV monolīti noraidīja (24/24 PRET) — pārējās tika "ielaistas" komisijās ar atturēšanos. Arī PRO un ZZS Stabilitātei iniciatīvai pārsvarā balsoja PRET vai atturējās, kamēr NA un LPV iniciatīvām JV un PRO vairākumā atturējās.
+## Vai sprostu olu aizliegumu pieņēma
 
-**Šeit koalīcija šķīrās.** NA iniciatīvu atbalstīja 7 ZZS deputāti, LPV iniciatīvu — 6, bet neviens JV un PRO deputāts nebalsoja PAR.
+<!-- FAKTS: 31/27/16 | par, pret un atturas 1. lasījumā 11. jūnijā: noraidīts -->
 
-Šī asimetrija norāda uz divām lietām:
+Nē. 30. aprīlī projektu nodeva komisijām ar 60 balsīm, bet 11. jūnijā noraidīja 1. lasījumā. Aprīlī visi 24 JV deputāti bija par, bet no 13 ZZS deputātiem par bija 2, pret 4, 5 atturējās un 2 nebalsoja.
 
-1. **JV nav vienotas pozīcijas par 2PL reformu pēc satura** — citādi visās trijās iniciatīvās būtu redzams vienots PAR, PRET vai atturas signāls. Atturēšanās diapazons 14–19 deputātu starpā uzrāda iekšējās domstarpības par to, kas ir pieņemams.
-2. **Stabilitātei iniciatīvas saturs droši vien ir radikālāks** par NA un LPV iniciatīvām — pieprasīta tāda 2PL reforma, ko JV uzskatīja par nepieņemamu pat formālā 1. lasījumā, kamēr NA un LPV varianti tika ielaisti komisijā tālākam darbam.
+<span id="3-zzs-lauku-frakcijas-pretestiba-sprostu-olu-aizliegumam-1323lp14"></span>
 
-Trīs konkurējošas pensiju reformas iniciatīvas vienā dienā ir nopietns signāls, ka 2PL diskusija pirms vēlēšanām kļūst centrāla. To papildina paralēli notiekošā pensiju 2PL retorikas debatu eskalācija ārpus Saeimas — Šlesers (LPV) ar referenduma jautājumu, Vītols ar reformas projektu, Pūce (LA) un Līdaka (AS) ar pretpozīcijām.
-
-## 3. ZZS lauku frakcijas pretestība sprostu olu aizliegumam (1323/Lp14)
-
-**Balsojums:** [60/8/8](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/590B07BAA296E99BC2258DEA000AF98F?OpenDocument), pieņemts.
-
-Plašas deputātu grupas iniciatīva grozīt Dzīvnieku aizsardzības likumu, aizliedzot dējējvistu turēšanu sprostos līdz 2030. gadam. Pieņemts, bet ar uzkrītošu pretestību ZZS rindās:
+Deputātu grupa rosināja aizliegt dējējvistu turēšanu sprostos ar pārejas laiku līdz 2030. gadam (1323/Lp14). [30. aprīļa balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/590B07BAA296E99BC2258DEA000AF98F?OpenDocument): 60 par, 8 pret, 8 atturējās. [1. lasījums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/03CF467C422696D0C2258E14000AF941?OpenDocument): 31 par, 27 pret, 16 atturējās.
 
 | ZZS deputāts | Balsojums |
 |---|---|
@@ -85,33 +64,38 @@ Plašas deputātu grupas iniciatīva grozīt Dzīvnieku aizsardzības likumu, ai
 | Līga Kozlovska | Atturas |
 | Jānis Vucāns | Atturas |
 
-No 13 ZZS deputātiem **tikai 2 balsoja PAR**, 4 PRET, 5 atturējās, 2 nebalsoja. Tā ir reāla lauku frakcijas pretestība, kas atspoguļo tradicionālās ZZS bāzes (lauksaimnieku federācijas, Latvijas Olu Ražotāju asociācija) intereses pret pilsētas dzīvnieku aizsardzības iniciatīvām.
+LPV balsis dalījās: Mārcis Jencītis, Linda Liepiņa un Edmunds Zivtiņš balsoja pret, vēl trīs deputāti – par.
 
-LPV arī sadalījās: trīs deputāti (Mārcis Jencītis, Linda Liepiņa, Edmunds Zivtiņš) balsoja PRET, trīs PAR. Tas ir mazāk strukturāls — LPV ir mazāka un mazāk lauksaimnieciska partija — bet arī norāda, ka šī tēma šķeļ ne tikai pa partejisku, bet arī pa ekonomisko interešu līniju.
+## Kas atbalstīja budžeta vadības likuma grozījumu
 
-## 4. Stabilitātei deputātu izolēta opozīcija aizsardzības likumiem
+<!-- FAKTS: 50/28/7 | par, pret un atturas: nodots komisijām -->
 
-Saeimas sēdē divi balsojumi par drošības/medijiem nesa identisku 4 PRET sadalījumu:
+Par bija 45 koalīcijas deputāti un 5 deputāti ārpus frakcijām. AS un LPV balsoja pret, NA vairākums atturējās. Tas nebija balsojums par valsts budžeta grozīšanu.
 
-- **Grozījumi Sabiedrisko EPL likumā ([1334/Lp14](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/538F3BE3EDF174A9C2258DEA000AFA21?OpenDocument)):** 69/4/0
-- **Grozījumi Ieroču aprites likumā (1307/Lp14):** 70/4/0
+<span id="1-mk-budzeta-grozijums-bez-opozicijas-frakciju-atbalsta-1319lp14"></span>
 
-Visās četrās PRET balsīs vienmēr ir **vieni un tie paši četri deputāti**:
+Valdības projekts grozīt Likumu par budžetu un finanšu vadību (1319/Lp14, [balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/738FB049C4580A4CC2258DEA000AF978?OpenDocument)) ļautu finanšu ministram palielināt naudu ieguldījumam valsts uzņēmumu pamatkapitālā arī tad, ja akciju cena pārsniedz nominālvērtību.
 
-- Svetlana Čulkova (Stabilitātei)
-- Jefimijs Klementjevs (Stabilitātei)
-- Nataļja Marčenko-Jodko (Stabilitātei)
-- Vilis Sruoģis (Stabilitātei)
+| Frakcija | Par | Pret | Atturas | Nebalso |
+|---|---:|---:|---:|---:|
+| **JV** | 24 | 0 | 0 | 0 |
+| **NA** | **0** | **2** | **7** | **1** |
+| **PRO** | 8 | 0 | 0 | 0 |
+| **ZZS** | 13 | 0 | 0 | 1 |
+| AS | 0 | 10 | 0 | 0 |
+| LPV | 0 | 7 | 0 | 0 |
 
-Saeimas frakciju struktūrā šie deputāti šobrīd ir **ārpus jebkuras frakcijas** — Stabilitātei kā partija nav reģistrēta Saeimā kā formāla frakcija. Bet viņu balsošanas raksts ir ļoti konsekvents: krievvalodīgo mazākumtautību bloks, kas vienlaikus iebilst gan pret medijiem regulējošiem grozījumiem (kas skar krievvalodīgā satura ierobežojumus), gan pret ieroču aprites pastiprināšanu.
+Vēl 9 deputāti ārpus frakcijām balsoja pret. Kāpēc NA vairākums atturējās, no balsojuma nav nosakāms.
 
-Šis sadalījums ir politiski izolēts (4 deputāti pret 70+ koalīcijas+opozīcijas vienprātībai), bet saturīgi nemainīgs — un visdrīzāk to redzēsim atkārtoti turpmākajos balsojumos par mediju, ieroču un nacionālās drošības jautājumiem.
+## Kāpēc PVN projekts netika tālāk
 
-## 5. PVN noraidīts caur masveida atturēšanos (1329/Lp14)
+<!-- FAKTS: 41/10/35 | par, pret un atturas: noraidīts -->
 
-**Balsojums:** [41/10/35](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/D0FFDFA363347072C2258DEA000AF9A7?OpenDocument), noraidīts.
+Projekts par 5 % PVN mazu bērnu pārtikai un autiņbiksītēm neieguva klātesošo vairākumu. Atturēšanās nav balss pret, taču arī tā liedz vairākumu. No koalīcijas 32 deputāti atturējās, 10 bija pret, 3 ZZS deputāti par.
 
-LPV iesniegtais PVN grozījums tika noraidīts ar nestandarta tehniku — koalīcija pārsvarā nebalsoja PRET, bet **35 deputāti atturējās**, kas faktiski nogalināja iniciatīvu, neradot tiešu konfrontācijas momentu.
+<span id="5-pvn-noraidits-caur-masveida-atturesanos-1329lp14"></span>
+
+Projekts, kura iesniedzēju neesam pārbaudījuši (1329/Lp14, [balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/D0FFDFA363347072C2258DEA000AF9A7?OpenDocument)), paredzēja 5 % PVN mazu bērnu pārtikai un autiņbiksītēm.
 
 | Frakcija | Par | Pret | Atturas |
 |---|---:|---:|---:|
@@ -122,48 +106,61 @@ LPV iesniegtais PVN grozījums tika noraidīts ar nestandarta tehniku — koalī
 | **PRO** | 0 | 1 | **7** |
 | **ZZS** | 3 | 2 | **8** |
 
-Tā ir klasiska koalīcijas blokēšanas tehnika — atturēšanās ļauj formāli izvairīties no "pret nodokļu samazinājumu pilsoņiem" naratīva, vienlaikus nodrošinot, ka iniciatīva nekādu virzību nedabū. Šādu situāciju tipiski redzam, kad opozīcijas iniciatīva ir politiski populāra (PVN samazinājumi), bet koalīcijas budžeta plānojumam nepieņemama.
+Ārpus frakcijām vēl 10 deputāti balsoja par un 3 atturējās.
 
-Visi balsojušie AS, LPV un NA deputāti bija PAR. No koalīcijas iniciatīvu atbalstīja trīs ZZS deputāti.
+## Kas iebilda pret mediju, ieroču un e-identifikācijas likumu grozījumiem
 
-## 6. 12 240 pilsoņu kolektīvais iesniegums par virsstundām (972/Lm14)
+<!-- FAKTS: 4 | tie paši deputāti pret četros 30. aprīļa balsojumos -->
 
-**Balsojums:** [88/0/0](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/D41A43ABA05FC06CC2258DEA000AFB28?OpenDocument), pieņemts vienprātīgi.
+Svetlana Čulkova, Jefimijs Klementjevs, Nataļja Marčenko-Jodko un Vilis Sruoģis (Stabilitātei, ārpus frakcijām). Mediju grozījumiem vēlāk iebilda vairāk deputātu: 1. oktobrī tos pieņēma ar 55 balsīm pret 24.
 
-Kolektīvs iesniegums ar 12 240 pilsoņu parakstiem prasa "Apturēt virzītos grozījumus virsstundu un svētku dienu piemaksu samazināšanai". Saeima vienprātīgi (88/0/0) atbalstīja iesnieguma turpmāku virzību.
+<span id="4-stabilitatei-deputatu-izoleta-opozicija-aizsardzibas-likumiem"></span>
 
-Šeit ir paradokss, kas jāattīsta: **valdības koalīcija tieši tā, kas virzīja virsstundu piemaksu samazināšanas grozījumus**, pret ko pilsoņi tagad parakstās. JV, PRO un ZZS visi 100% balsoja PAR iesnieguma virzību — bet tas ir formāls procesuāls solis (pieņemt iesniegumu apspriešanai), nevis pēc būtības atbalsts.
+- **Sabiedrisko mediju likums (1334/Lp14).** Iekļaušana darba kārtībā: [68 par, 4 pret](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/B148468A21BBF661C2258DEA000AFA1F?OpenDocument). Nodošana komisijām: [69 par, 4 pret](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/538F3BE3EDF174A9C2258DEA000AFA21?OpenDocument); 16 nebalsoja, to skaitā 7 LPV deputāti. [3. lasījums 1. oktobrī](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/3672816610AEDB8DC2258E83003141EC?OpenDocument): 55 par, 24 pret.
+- **Ieroču aprites likums (1307/Lp14).** 1. lasījums: [70 par, 4 pret](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/A61A25DF663275DFC2258DEA000AFA59?OpenDocument). [3. lasījums 24. septembrī](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/F688F197CBDF3608C2258E7C00459DC3?OpenDocument): 77 par, 2 pret.
+- **Fizisko personu elektroniskās identifikācijas likums (1332/Lp14).** Nodošana komisijām: [79 par, 4 pret](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/6523872E4D763E4DC2258DEA000AF9BE?OpenDocument).
 
-Vienprātīgais balsojums ir tehniski nemaināms — Saeimai nav iespējas formāli noraidīt vairāk nekā 10 000 parakstītu kolektīvu iesniegumu. Patiesais balsojums būs vēlāk komisijā — vai virsstundu samazināšanas grozījumi tiks atsaukti, vai tikai formāli izskatīti un pēc tam tomēr virzīti tālāk.
+Deputātu pamatojumu šeit neapkopojām.
 
-12 240 paraksti ir liels skaits Latvijas politiskajā mērogā, un tas ir salīdzināms ar dažu mazo partiju vēlētāju bāzi. Iniciatīva sociālo politiku virza pirmsvēlēšanu kontekstā par konkrētu mērķi.
+## Ko Saeima nolēma par virsstundu iesniegumu
 
-## Saistīti balsojumi
+<!-- FAKTS: 88/0/0 | par, pret un atturas: iesniegumu virza tālāk -->
 
-Papildus iepriekš apspriestajiem politiski svarīgākajiem balsojumiem sēdē notika arī divi opozīcijas paziņojumi, ko koalīcija vienoti noraidīja:
+Saeima atbalstīja 12 240 pilsoņu iesnieguma turpmāko virzību. Tas nebija balsojums par to, vai apturēt piemaksu samazināšanu. Iesnieguma tālāko gaitu neesam pārbaudījuši.
 
-- **Par "Rail Baltica" projekta vadību (123/P14):** [40/47](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/F8D216ABAD8B118CC2258DEA000AFA1D?OpenDocument) — opozīcija (AS+LPV+NA+ārpusfrakcijas) PAR, koalīcija (JV+PRO+ZZS) PRET
-- **Par ministrijas publiskajiem iepirkumiem IT jomā (121/P14):** 41/48 — identiska koalīcijas-opozīcijas struktūra
+<span id="6-12-240-pilsonu-kolektivais-iesniegums-par-virsstundam-972lm14"></span>
 
-Abos gadījumos AS, LPV un NA balsoja vienoti PAR.
+Iesniegums prasa «Apturēt virzītos grozījumus virsstundu un svētku dienu piemaksu samazināšanai» (972/Lm14, [balsojums](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/D41A43ABA05FC06CC2258DEA000AFB28?OpenDocument)). Par balsoja arī 24 JV, 13 ZZS un 8 Progresīvo deputāti; viens ZZS un viens AS deputāts nebalsoja.
 
-## Secinājumi
+## Kas notika ar «Rail Baltica» un IT iepirkumu paziņojumiem
 
-1. **Koalīcijā šķīrās JV un ZZS.** Par NA un LPV pensiju iniciatīvām un par sprostu olu aizliegumu daļa ZZS deputātu balsoja citādi nekā JV. NA bija opozīcijā un četros balsojumos (1319 budžets, 1329 PVN, 121 IT, 123 Rail Baltica) kopā ar AS un LPV koalīcijas nostāju neatbalstīja.
+<!-- FAKTS: 2 | opozīcijas atbalstīti paziņojumi: abi noraidīti -->
 
-2. **JV iekšienē nav vienotas pozīcijas par 2PL reformu.** Atturēšanās diapazons 14–19 deputātiem trīs atsevišķos pensiju balsojumos uzrāda, ka pirms reālas 2PL reformas pieņemšanas JV būs vajadzīgas iekšējas debates.
+Par abiem balsoja visi balsojušie AS, LPV un NA deputāti. JV, ZZS un Progresīvie bija pret; vienīgi «Rail Baltica» balsojumā viens Progresīvo deputāts atturējās.
 
-3. **Stabilitātei kā ārpusfrakcijas spēks darbojas konsekventi pretēji visam pārējam Saeimas spektram drošības un mediju jautājumos.** 4 deputāti, 4 vienas dienas balsojumi, 100% identiskas pozīcijas. Tas nav protests pret konkrētiem grozījumiem, bet strukturāls naratīvs.
+<span id="saistiti-balsojumi"></span><span id="secinajumi"></span>
 
-4. **ZZS lauku-pilsētas plaisa atklāta atklātā balsojumā.** Sprostu olu aizlieguma grozījumi nav pirmais šādas plaisas signāls, bet šis dod konkrētus 9 deputātu vārdus, ko var izsekot turpmākajos lauksaimniecības/dzīvnieku labturības balsojumos.
+- **«Rail Baltica» projekta vadība (123/P14):** [40 par, 47 pret, 1 atturējās](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/F8D216ABAD8B118CC2258DEA000AFA1D?OpenDocument)
+- **Ministrijas IT iepirkumi (121/P14):** [41 par, 48 pret](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/0/CEB8C2B1448F7E3CC2258DEA000AFA1B?OpenDocument)
 
-5. **12 240 pilsoņu kolektīvais iesniegums par virsstundām ir testpunkts.** Vienprātīgais balsojums par virzību ir formāls. Reālais balsojums būs Sociālo un darba lietu komisijā — vai valdība atsauks pašu virsstundu piemaksu samazināšanas grozījumus, vai turpinās tos virzīt paralēli petīcijas iesniedzēju gribai.
+## Ko mēs neapgalvojam
 
-## Datu bāze
+- Balsojuma dati nerāda, kāpēc deputāts atturējās vai balsoja pret.
+- Nodošana komisijām neapliecina atbalstu projekta saturam.
+- Apskatīti 37 no sēdes 68 balsojumiem: tie, kas 30. aprīlī bija mūsu datubāzē. Tas nav atlasīts pēc nozīmes un nav pilns sēdes pārskats.
 
-Šī sintēze balstās uz:
+## Metode
 
-- 37 balsojumu ierakstiem `saeima_votes` (ID 140–176)
-- 3 228 individuāliem deputātu balsojumiem `saeima_individual_votes`
-- 36 likumprojektu metadatiem `saeima_bills`
-- Avots: [Saeimas 30.04.2026 sēdes darba kārtība](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/DK?ReadForm&active=1)
+<span id="konteksts"></span><span id="datu-baze"></span>
+
+Raksts balstās uz 37 balsojumiem par 36 likumprojektiem, paziņojumiem un lēmuma projektiem un uz 3 228 deputātu balsīm tajos. 33 balsojumos rezultāts bija «pieņemts», 4 «noraidīts»; «pieņemts» bieži nozīmē tikai nodošanu komisijām. Mediju likuma iekļaušana darba kārtībā pievienota vēlāk. Avots: [Saeimas sēžu darba kārtību kalendārs](https://titania.saeima.lv/LIVS14/SaeimaLIVS2_DK.nsf/DK?ReadForm&active=1), jāizvēlas 2026. gada 30. aprīlis.
+
+## Labojumi un papildinājumi
+
+- 2026-12-27 | labots | Sprostu olu projektu 30. aprīlī tikai nodeva komisijām. Bijām rakstījuši, ka aizliegums ir pieņemts. 11. jūnijā Saeima to noraidīja.
+- 2026-12-27 | labots | Projekts 1328/Lp14 ir par valsts pensiju indeksāciju. Bijām to saukuši par 2. pensiju līmeņa reformu un minējuši, ka tas ir «radikālāks».
+- 2026-12-27 | labots | Sabiedrisko mediju likums nav aizsardzības likums. Pret četros balsojumos bija tie paši četri deputāti; agrāk bijām nosaukuši tikai divus balsojumus. Izņemts mūsu raksturojums par viņiem kā bloku.
+- 2026-12-27 | labots | Rakstījām, ka par iesnieguma virzību balsoja visi ZZS deputāti; viens nebalsoja. «Rail Baltica» balsojumā viens Progresīvo deputāts atturējās.
+- 2026-12-27 | labots | Izņemti skaidrojumi, kam nav avota: par ZZS «lauku bāzi», JV «iekšējām domstarpībām», koalīcijas «blokēšanas tehniku» un partiju motīviem. Izņemti arī apgalvojumi bez avota, ka virsstundu piemaksu samazināšanu virzīja koalīcija un ka Saeima kolektīvo iesniegumu nevar noraidīt. Izņemts arī teikums par citu politiķu pensiju debatēm, jo tam nebija saišu. Virsraksts mainīts.
+- 2026-12-27 | papildināts | Pievienots, kas ar projektiem notika līdz oktobrim, un trūkstošās balsojumu saites.
+- 2026-12-26 | labots | Sākotnējā versija NA nosauca par koalīcijas partneri un tās balsojumus skaidroja kā plaisu koalīcijā. Tā bija kļūda: 2026. gada 30. aprīlī valdību veidoja JV, Progresīvie un ZZS, bet NA bija opozīcijā. Precizēts arī, ka 37 ir apskatīto, nevis visu sēdes balsojumu skaits.

@@ -1661,6 +1661,56 @@ class TestDeployStep:
         res = self._check(empty_routine_db)
         assert res["status"] == "n/a", res
 
+    def test_other_approved_pages_missing_from_site_are_stale(self, empty_routine_db):
+        """Apstiprināta nedēļa vai «Atradums», kā vietnē nav, nedrīkst dot zaļu soli."""
+        week = "nedela-2026-03-30"
+        db = get_db(empty_routine_db)
+        self._approve(db, self.DAY, "2026-04-07 22:00:00")
+        self._approve(db, week, "2026-04-07 22:01:00")
+        # Nākamās rutīnas dienas atļauja uz šo dienu neattiecas.
+        self._approve(db, "analizes/rit", "2026-04-08 05:00:00")
+        _log(db, "deploy", "2026-04-07 22:10:00",
+             details={"version_id": "v1", "approved_slugs": [self.DAY]})
+        res = self._check(empty_routine_db)
+        assert res["status"] == "stale", res
+        assert week in res["details"] and "v1" in res["details"]
+        assert "analizes/rit" not in res["details"]
+
+        _log(db, "deploy", "2026-04-07 22:20:00",
+             details={"version_id": "v2", "approved_slugs": [self.DAY, week]})
+        assert self._check(empty_routine_db)["status"] == "done"
+
+        # Labojums, kas apstiprināts pēc deploy: atslēga sarakstā ir, saturs vietnē vecs.
+        self._approve(db, "analizes/a1", "2026-04-07 22:30:00")
+        _log(db, "deploy", "2026-04-07 22:25:00",
+             details={"version_id": "v3", "approved_slugs": [self.DAY, week, "analizes/a1"]})
+        res = self._check(empty_routine_db)
+        assert res["status"] == "stale" and "analizes/a1" in res["details"], res
+
+        for n in range(2, 6):
+            self._approve(db, f"analizes/a{n}", "2026-04-07 22:40:00")
+        db.close()
+        details = self._check(empty_routine_db)["details"]
+        assert details.count("analizes/a") == 3 and "un vēl 2" in details, details
+
+    def test_other_pages_do_not_hide_missing_brief_and_old_log_is_silent(self, empty_routine_db):
+        """Dienas pārskata `missing` paliek pirmais; ieraksts bez `approved_slugs` neko nepierāda."""
+        week = "nedela-2026-03-30"
+        db = get_db(empty_routine_db)
+        self._approve(db, week, "2026-04-06 22:00:00")
+        _log(db, "deploy", "2026-04-07 16:00:00", details={"version_id": "v-legacy"})
+        res = self._check(empty_routine_db)
+        assert res["status"] == "done" and week not in res["details"], res
+
+        db.execute("DELETE FROM logs")
+        _log(db, "deploy", "2026-04-06 23:00:00",
+             details={"version_id": "v-old", "approved_slugs": []})
+        self._approve(db, self.DAY, "2026-04-07 22:00:00")
+        db.close()
+        res = self._check(empty_routine_db)
+        assert res["status"] == "missing", res
+        assert res["details"].startswith("Pārskats apstiprināts") and week in res["details"], res
+
     def test_failed_deploy_after_carrying_deploy_stays_done(self, empty_routine_db):
         """Neizdevies vēlāks deploy neko nenomainīja — live joprojām nes pārskatu."""
         db = get_db(empty_routine_db)

@@ -2,13 +2,13 @@
 // Ārpus HTML pārcelts stingrai CSP (script-src bez 'unsafe-inline').
 
 // --- partijas.html: koalīcijas/opozīcijas filtrs ---------------------------
-// Deleģēts klikšķis uz [data-filter] pogas: iezīmē aktīvo pogu un rāda/slēpj
+// Deleģēts klikšķis uz #party-filter [data-filter] pogas: iezīmē aktīvo pogu un rāda/slēpj
 // partiju kartītes pēc data-coalition atribūta. (Iepriekš inline filterParties.)
 document.addEventListener('click', function (e) {
-  var btn = e.target.closest('.filter-bar [data-filter]');
+  var btn = e.target.closest('#party-filter [data-filter]');
   if (!btn) return;
   var filter = btn.getAttribute('data-filter');
-  document.querySelectorAll('.filter-btn').forEach(function (b) {
+  btn.parentNode.querySelectorAll('[data-filter]').forEach(function (b) {
     b.classList.remove('active');
     b.setAttribute('aria-pressed', 'false');
   });

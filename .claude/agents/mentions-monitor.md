@@ -2,6 +2,7 @@
 name: mentions-monitor
 description: Monitors X/Twitter mentions of tracked politicians, aggregates and summarizes activity
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): visi projekta aģenti nes

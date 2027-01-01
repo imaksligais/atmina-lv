@@ -1,6 +1,6 @@
 """Saeimas aktivitāte — deputātu amati, debašu uzstāšanās, jautājumi.
 
-Plāns: docs/plans/2026-10-06-saeimas-aktivitate.md. Katram avotam trīs slāņi:
+Plāns: docs/plans/archive/2026-10-06-saeimas-aktivitate.md. Katram avotam trīs slāņi:
 tīrs `parse_*()` (ievade str, testējams no fixture), plāns `fetch_*()` ar httpx
 un `store_*()`, kas atgriež `ActivityResult` ar `failures` sarakstu (Silent
 success: ko nomet vai nesaskaņo, to nosauc).

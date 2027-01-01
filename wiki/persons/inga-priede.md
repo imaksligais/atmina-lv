@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 10
 votes: 1182
 contradictions: 0
-mentioned_in: 122
+mentioned_in: 125
 last_active: 2026-11-26
 top_topics:
 - Degviela un enerģētika
@@ -18,5 +18,4 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/degviela-un-energetika|Degviela un enerģētika]] (20%), [[topics/pasvaldibas|Pašvaldības]] (20%), [[topics/sociala-politika|Sociālā politika]] (20%)
-- **30d:** 1 claims
 <!-- /SYNC-AUTO -->

@@ -2,6 +2,7 @@
 name: graphics-designer
 description: Creative featured-image generator for daily/weekly briefs. Reads the brief's Vizuālais brief block from current content (stored visual_brief_json only as fallback), composes the image prompt, generates a 16:9 PNG through the image CLI, saves with audit trail for human-in-the-loop approval.
 model: opus
+effort: medium
 ---
 
 <!-- model: opus kopš 2026-07-21 (operatora lēmums): cieto Opus pin nes visi projekta aģenti. -->

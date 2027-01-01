@@ -21,6 +21,7 @@ from __future__ import annotations
 import gc
 import importlib.util
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -83,15 +84,66 @@ def _win_proactor_policy():
 # teardown to norij. Līdz 2026-09-02 tas bija noplūdinājis 26k failu / 13,7 GB
 # lietotāja AppData/Local/Temp mapē C diskā (~1 GB dienā).
 #
-# Labojums: pirms jebkura testa Python pagaidu bāze tiek pārcelta uz
-# `<repo>/.pytest-tmp`. Pytest savu numurēto mapi (`pytest-of-<user>/pytest-N`,
-# glabā trīs pēdējos palaidienus, slēdzene pret paralēliem palaidieniem) taisa
-# TAJĀ PAŠĀ bāzē, jo `getbasetemp()` lasa `tempfile.gettempdir()` lēni, pirmajā
-# `tmp_path` pieprasījumā. Tāpēc gan pytest, gan `mkstemp` faili krīt vienā
-# E diska mapē, ko pytest pats rotē. Apzināti NE `--basetemp=` addopts: fiksētu
-# basetemp pytest iztīra katra palaidiena SĀKUMĀ, un divi pārklājoši palaidieni
-# (check.sh fonā + aģenta pytest — 2026-09-02 tā notika) sabojātu viens otru.
+# Labojums: Python pagaidu bāze ir `<repo>/.pytest-tmp`, un tur pytest taisa savu
+# numurēto mapi (`pytest-of-<user>/pytest-N`). Tajā krīt arī visi `mkstemp` faili,
+# jau no testu savākšanas brīža (twikit js2py importējot uztaisa `mkdtemp()`, ko
+# neviens nedzēš: līdz 2026-12-30 saknē bija 3089 tukšas mapes). Zaļš skrējiens
+# savu mapi izdzēš, sarkans atstāj kritušo testu un kopīgo fikstūru mapes
+# (`pyproject.toml`, `tmp_path_retention_policy`). Pārtraukts skrējiens savu mapi
+# neizdzēš, un tā `.lock` pytest trīs dienas uzskata par dzīvu, tāpēc to satīra
+# nākamais skrējiens pēc procesa numura slēdzenē. Tests: test_pytest_tmp_cleanup.py.
+#
+# Apzināti NE `--basetemp=` addopts: fiksētu basetemp pytest iztīra katra
+# palaidiena SĀKUMĀ, un divi pārklājoši palaidieni (check.sh fonā + aģenta
+# pytest — 2026-09-02 tā notika) sabojātu viens otru.
 _TMP_ROOT = Path(__file__).resolve().parent.parent / ".pytest-tmp"
+
+
+def _pid_alive(pid: int) -> bool:
+    if sys.platform != "win32":
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            pass
+        return True
+    # Windows `os.kill(pid, 0)` nepārbauda, bet sūta Ctrl+C.
+    import ctypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return ctypes.get_last_error() == 5  # ERROR_ACCESS_DENIED: ir, bet svešs
+    code = ctypes.c_ulong()
+    kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+    kernel32.CloseHandle(handle)
+    return code.value == 259  # STILL_ACTIVE
+
+
+def _remove_killed_runs(root: Path) -> None:
+    for lock in root.glob("pytest-of-*/pytest-*/.lock"):
+        try:
+            dead = not lock.parent.is_symlink() and not _pid_alive(int(lock.read_text()))
+        except (OSError, ValueError):  # cits skrējiens slēdzeni tieši raksta vai dzēš
+            continue
+        if dead:
+            shutil.rmtree(lock.parent, ignore_errors=True)
+
+
+def pytest_sessionstart(session):
+    if not hasattr(session.config, "workerinput"):  # ne xdist darbinieks
+        _remove_killed_runs(_TMP_ROOT)
+    session.atmina_scratch = session.config._tmp_path_factory.mktemp("sqlite")
+    tempfile.tempdir = str(session.atmina_scratch)
+
+
+@pytest.hookimpl(tryfirst=True)  # pirms pytest dzēš skrējiena mapi
+def pytest_sessionfinish(session):
+    tempfile.tempdir = str(_TMP_ROOT)
+    gc.collect()  # aizver pamestos sqlite3 savienojumus; atvērtu failu Windows nedzēš
+    # Tikai paša izveidotā mape, ne `tempfile.tempdir`: to tests var būt nomainījis.
+    shutil.rmtree(session.atmina_scratch, ignore_errors=True)
 
 
 # --- 4. The production DB is unreachable by default -------------------------
@@ -114,9 +166,13 @@ BLOCKED_DB_PATH = str(_TMP_ROOT / "__tests_must_not_use_production_db__" / "atmi
 
 def _block_default_db_paths() -> None:
     import src.db as db
+    import src.ingest_log as ingest_log
     import src.render._common.constants as render_constants
     import src.wiki_format as wiki_format
 
+    # Ielādes žurnāls nav DB, tāpēc § 3 to neredz: testi līdz 28.12.2026. bija ierakstījuši
+    # 672 rindas īstajā wiki/log-ingest/ (sargā test_ingest_log.py).
+    ingest_log.DEFAULT_LOG_PATH = str(_TMP_ROOT / "log-ingest")
     db.DB_PATH = BLOCKED_DB_PATH
     render_constants.DEFAULT_DB_PATH = BLOCKED_DB_PATH
     wiki_format.DEFAULT_DB_PATH = BLOCKED_DB_PATH
@@ -191,15 +247,6 @@ def _no_stale_get_db_binding():
             "get_db left bound to a test stub in: " + ", ".join(sorted(leaked))
             + " — import these modules BEFORE patching src.db.get_db "
             "(tests/conftest.py § 5)", pytrace=False)
-
-
-@pytest.fixture(scope="session", autouse=True)
-def _tempfiles_live_under_repo_pytest_tmp(tmp_path_factory):
-    d = tmp_path_factory.mktemp("sqlite")
-    tempfile.tempdir = str(d)
-    yield
-    gc.collect()  # aizver pamestos sqlite3 savienojumus, pirms pytest rotē mapi
-    tempfile.tempdir = str(_TMP_ROOT)
 
 
 # --- 3. Production-DB tripwire -------------------------------------------
@@ -389,6 +436,9 @@ def _render_fixture_site(db_path: str, out: Path) -> Path:
     import src.render._orchestrator as _orch
     for name in ("_download_chart_js", "_download_annotation_plugin", "_download_d3"):
         mpatch.setattr(_orch, name, _fake_download)
+    # 2026.html prasa īstos 2026. gada balsojumus un pārskatus, kuru fixture DB nav
+    # (renderis tad krīt ar nolūku); lapu pārbauda tests/test_gads_page.py.
+    mpatch.setattr(_orch, "GADS_PUBLISHED", False)
 
     # Statistikas bloks «Ko saka politiķi»: fiksēti lēmumi par fixture DB
     # pozīcijām, lai katra rutīnas pārskatīšana nepārbīda baseline.

@@ -1,6 +1,6 @@
 """CVK 2026. gada Saeimas vēlēšanu kandidātu ziņu momentuzņēmums → data/bio/cvk_sv2026.yaml.
 
-Plāns: docs/plans/2026-09-25-personu-bio.md § Task 1.
+Plāns: docs/plans/archive/2026-09-25-personu-bio.md § Task 1.
 
 Tikai LASA DB (tracked_politicians, parties, vad_*). Tīkls: CVK alfabētiskais
 saraksts + katra vārda trāpījuma VISI vārdabrāļi (≥1 s starp pieprasījumiem).

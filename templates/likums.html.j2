@@ -1,23 +1,73 @@
 {% extends "base.html.j2" %}
-{% set active_page = "" %}
+{% set active_page = "likumi" %}
 {% set assets_prefix = "../" %}
-{% from "_macros.html.j2" import pagehead, metric %}
+{% from "_likumi_tabs.html.j2" import bill_square, bill_squares %}
 
 {% block title %}{{ law.title }}{% endblock %}
-{% block description %}{{ law.title }}: likuma grozījumu likumprojekti Saeimā un to virzība.{% endblock %}
+{% block description %}{{ law.title }}: kas likumā ir noteikts, ar saiti uz katru pantu, un likuma grozījumi Saeimā.{% endblock %}
 {% block og_description %}{{ self.description() }}{% endblock %}
 
-{% block content %}
-<section class="pagehead-section detail-head">
-  {% call pagehead("Likums", law.title) %}
-      {% if law.likumi_lv_url %}
-      {{ metric("Avots", "likumi.lv ↗", href=law.likumi_lv_url | safe_url) }}
-      {% endif %}
-      {{ metric("Likumprojekti", law.bills_count) }}
-  {%- endcall %}
-</section>
+{% macro refs(items, big=true) %}{% if items %}<ul class="lkv1-refs">
+  {% for r in items %}<li><a href="{{ r.href }}"{% if r.href.startswith("http") %} target="_blank" rel="noopener"{% endif %}{% if big and r.number %} class="is-main" aria-label="{{ r.text }}"{% endif %}>{{ r.number if big and r.number else r.text }}</a></li>
+  {% endfor %}</ul>{% endif %}{% endmacro %}
 
-<div class="law-content post-content">
-  {{ law.body_html | safe }}
-</div>
+{% block content %}
+<article class="lkv1 lkv1-law">
+  <a href="../likumi.html" class="back-link">&larr; Visi likumi</a>
+  <h1>{{ law.title }}</h1>
+  <div class="lkv1-top">
+    <div class="lkv1-lead">{% for p in law.lead %}<p>{{ p }}</p>{% endfor %}</div>
+    <dl class="lkv1-facts">
+      {% if law.adopted %}<div><dt>Pieņemts</dt><dd>{{ law.adopted }}</dd></div>{% endif %}
+      {% if law.version %}<div><dt>Aprakstītā redakcija</dt><dd>spēkā no {{ law.version[0] }}{% if law.version[1] %} līdz {{ law.version[1] }}{% endif %} <small>Nolasīta {{ law.version[2] }}</small></dd></div>{% endif %}
+      {% if law.likumi_lv_url %}<div><dt>Viss likums</dt><dd><a href="{{ law.likumi_lv_url|safe_url }}" target="_blank" rel="noopener">likumi.lv ↗</a></dd></div>{% endif %}
+      <div><dt>Saeimā</dt><dd>{% if law.bills %}<a href="#saeima">{{ law.bills|length }} {{ law.bills|length|lv_plural("likumprojekts", "likumprojekti") }}</a> {{ bill_squares(law.squares) }}{% else %}likumprojektu nav{% endif %}</dd></div>
+    </dl>
+  </div>
+
+  {% if law.changes %}
+  <section class="lkv1-sec">
+    <h2>Kas mainīsies</h2>
+    {% for r in law.changes %}
+    <div class="lkv1-change">
+      <h3>{{ r.name }}</h3>
+      <p>{{ r.text }}</p>
+      {{ refs(r.refs, big=false) }}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% for sec in law.sections %}
+  <section class="lkv1-sec">
+    <h2>{{ sec.title }}</h2>
+    {% if loop.first %}<p class="lkv1-note">Cipars ir panta numurs un atver pantu likumi.lv.</p>{% endif %}
+    <div class="lkv1-norms">
+      {% for r in sec.rows %}
+      <div class="lkv1-norm">
+        <div class="lkv1-norm-text">{% if r.name %}<h3>{{ r.name }}</h3>{% endif %}<p>{{ r.text }}</p></div>
+        {{ refs(r.refs) }}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  {% if law.bills %}
+  <section class="lkv1-sec" id="saeima">
+    <h2>Likumprojekti Saeimā</h2>
+    <p class="lkv1-note">Galvenokārt tie, ko Saeima skatījusi kopš {{ law.bills_since }}.</p>
+    <ul class="lkv1-list">
+      {% for b in law.bills %}
+      <li><a class="lkv1-bill" href="../likumprojekti/{{ b.slug }}.html">
+        {% if b.last_day %}<time datetime="{{ b.last_day }}">{{ b.last_day|lv_date }}</time>{% else %}<span></span>{% endif %}
+        <span class="lkv1-state">{{ bill_square(b.state) }}{{ b.state_text }}</span>
+        <span class="lkv1-bill-text">{{ b.text }}</span>
+        <small>{{ b.document_nr }}{% if b.earlier_nr %}, iepriekš {{ b.earlier_nr }}{% endif %}</small>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>
 {% endblock %}

@@ -17,7 +17,7 @@
 
   {# 15. Saeimas vēlēšanu rezultāti no data/cvk_sv2026_rezultati.yaml
      (scripts/fetch_cvk_results.py). Nav faila → bloka nav. Koalīcijas
-     žetoni kartītēs seko parties.coalition_status — līdzšinējās valdības koalīcija līdz jaunās apstiprināšanai. #}
+     žetoni kartītēs seko parties.coalition_status. #}
   {% if election %}
   <section class="election-results" aria-labelledby="sv2026-rezultati">
     <div class="section-head">
@@ -66,7 +66,7 @@
       </table>
     </div>
     <p class="election-more"><a href="saeima.html">Skatīt visus {{ election.seats_total }} ievēlētos →</a></p>
-    <p class="election-note">Procentus CVK rēķina no derīgo vēlēšanu aplokšņu kopskaita; vietas sadala katrā vēlēšanu apgabalā atsevišķi. Koalīcijas un opozīcijas atzīmes kartītēs atbilst līdzšinējās valdības koalīcijai, kas strādā līdz jaunās valdības apstiprināšanai.</p>
+    <p class="election-note">Procentus CVK rēķina no derīgo vēlēšanu aplokšņu kopskaita; vietas sadala katrā vēlēšanu apgabalā atsevišķi. Atzīmes «Koalīcija» un «Opozīcija» kartītēs ir pēc pašreizējās valdības.</p>
   </section>
   {% endif %}
 
@@ -85,13 +85,13 @@
           <span class="analysis-feat-date">08.07.2026</span>
         </div>
         <h3 class="analysis-feat-title">Partiju programmas 2026: solījumu karte</h3>
-        <div class="analysis-feat-desc">Ko partijas sola pirms vēlēšanām? Visu 14 startējošo sarakstu oficiālās CVK programmas vienā kartē — pilna pārklājuma tēmas, kvantificēto solījumu tabula, četras polarizācijas asis un klusēšanas zonas.</div>
+        <div class="analysis-feat-desc">Ko partijas solīja pirms vēlēšanām? Visu 14 startējošo sarakstu oficiālās CVK programmas vienā kartē — pilna pārklājuma tēmas, kvantificēto solījumu tabula, četras polarizācijas asis un klusēšanas zonas.</div>
         <span class="analysis-feat-cta">Lasīt sintēzi →</span>
       </div>
     </a>
   </div>
 
-  <div class="chip-row" style="margin-bottom:1.5rem;">
+  <div class="chip-row" id="party-filter" role="group" aria-label="Partijas statuss" style="margin-bottom:1.5rem;">
     <button class="chip filter-btn active" aria-pressed="true" data-filter="all">Visas</button>
     <button class="chip filter-btn" aria-pressed="false" data-filter="coalition">Koalīcija</button>
     <button class="chip filter-btn" aria-pressed="false" data-filter="opposition">Opozīcija</button>
@@ -108,10 +108,9 @@
           {% if p.coalition_status == 'coalition' %}Koalīcija{% elif p.coalition_status == 'not_in_saeima' %}Nav Saeimā{% else %}Opozīcija{% endif %}
         </span>
       </div>
-      <div class="party-card-ideology">{{ p.ideology or '' }}</div>
       {% if p.election_result %}<div class="party-card-election">Vēlēšanas 2026: {{ p.election_result.percent }} · {{ p.election_result.seats_text }}</div>{% endif %}
       <div class="party-card-stats">
-        <span>{{ p.member_count }} {{ p.member_count|lv_plural("biedrs", "biedri") }}</span>
+        <span>{{ p.member_count }} {{ p.member_count|lv_plural("politiķis", "politiķi") }}</span>
         <span>{{ p.claims_count|lv_number }} {{ p.claims_count|lv_plural("pozīcija", "pozīcijas") }}</span>
         <span>{{ p.contradictions_count }} {{ p.contradictions_count|lv_plural("pretruna", "pretrunas") }}</span>
       </div>

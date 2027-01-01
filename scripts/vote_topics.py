@@ -8,7 +8,7 @@ Lietošana:
     .venv/Scripts/python.exe scripts/vote_topics.py status
     .venv/Scripts/python.exe scripts/vote_topics.py decide 412/Lp14 Tieslietas
     .venv/Scripts/python.exe scripts/vote_topics.py freeze b01 --keys-file keys.txt
-    git add data/rollback_vote_topics_b01.sql && git commit ...   # eskalācija 8
+    git add data/rollback/2026-10/rollback_vote_topics_b01.sql && git commit ...   # eskalācija 8
     .venv/Scripts/python.exe scripts/vote_topics.py apply b01
     .venv/Scripts/python.exe scripts/vote_topics.py rollback b01
     .venv/Scripts/python.exe scripts/vote_topics.py abandon b01   # tikai nepiemērotai
@@ -108,7 +108,9 @@ def cmd_decide(db, args) -> int:
         return _err(f"nekanoniska tēma {args.topic!r}; derīgās: {', '.join(TOPIC_GROUPS)}")
     n = sum(1 for nr, motif in db.execute("SELECT document_nr, motif FROM saeima_votes")
             if document_key(nr, motif)[0] == args.key)
-    if n == 0:
+    has_bills = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='saeima_bills'").fetchone()
+    bill = has_bills and db.execute("SELECT id FROM saeima_bills WHERE document_nr = ?", (args.key,)).fetchone()
+    if n == 0 and not bill:
         return _err(f"atslēgai {args.key!r} nav neviena balsojuma")
     rid = record_decision(db, args.key, args.topic, method="human", model=None,
                           confidence=1.0, input_hash="manual", review_status="confirmed")

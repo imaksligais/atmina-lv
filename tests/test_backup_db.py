@@ -101,16 +101,16 @@ def setup(tmp_path):
     return {"src": src, "dest": dest, "pass": passfile, "argv": argv, "tmp": tmp_path}
 
 
-def _backup_rows(src: Path) -> list:
+def _backup_rows(src: Path, action: str = "db_backup") -> list:
     db = sqlite3.connect(src)
     try:
-        return db.execute("SELECT status, details FROM logs WHERE action='db_backup'").fetchall()
+        return db.execute("SELECT status, details FROM logs WHERE action=? ORDER BY id", (action,)).fetchall()
     finally:
         db.close()
 
 
 @needs_tools
-def test_weekly_backup_restores_and_respects_cap_and_retention(setup):
+def test_weekly_backup_restores_and_respects_cap_and_retention(setup, monkeypatch):
     mod = _load_script()
     mod.REPO_ROOT = setup["tmp"] / "repo"  # testa tmp_path ir zem īstā repo (.pytest-tmp)
     dest, src = setup["dest"], setup["src"]
@@ -118,6 +118,11 @@ def test_weekly_backup_restores_and_respects_cap_and_retention(setup):
     for n in old:
         (dest / n).write_bytes(b"old")
     (dest / "piezimes.txt").write_text("nav kopija", encoding="utf-8")
+    images = mod.REPO_ROOT / "output" / "images" / "briefs"
+    cover, lib = images / "vaks.png", mod.REPO_ROOT / "videos" / "r" / "node_modules" / "x.js"
+    for p in (cover, lib, *(images / n for n in ("1_slegts.png", "2_tukss.png", "3_labots.png"))):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"1")
 
     # 1) Pirmais skrējiens: kopija atjaunojama, skaiti sakrīt, .sha256 sakrīt.
     assert mod.main(setup["argv"]) == 0
@@ -138,6 +143,21 @@ def test_weekly_backup_restores_and_respects_cap_and_retention(setup):
     assert details["dest_kind"] == "local"
     assert str(dest.as_posix()) not in rows[0][1] and "pass.txt" not in rows[0][1]
     assert not (setup["tmp"] / "work").exists() or not any((setup["tmp"] / "work").iterdir())
+    # Attēli nav ne gitā, ne DB: pazudis oriģināls paliek kopijā, bibliotēkas nekopē.
+    saved = dest / "faili" / "output" / "images" / "briefs" / "vaks.png"
+    assert saved.read_bytes() == b"1" and not (dest / "faili" / "videos").exists()
+    cover.unlink()
+    # Līdz nākamajai reizei viens fails kļuvis tukšs, divi laboti, un vienu no tiem tur cits process.
+    for name, data in (("1_slegts.png", b"22"), ("2_tukss.png", b""), ("3_labots.png", b"22")):
+        (images / name).write_bytes(data)
+    real_copy = mod.shutil.copy2
+
+    def copy2(src, dst):
+        if Path(src).name == "1_slegts.png":
+            raise PermissionError("fails ir atvērts citā programmā")
+        return real_copy(src, dst)
+
+    monkeypatch.setattr(mod.shutil, "copy2", copy2)
 
     # 2) Otrais skrējiens tajā pašā nedēļā bez --force: atteikums, nekas nemainās.
     before = sorted(p.name for p in dest.iterdir())
@@ -146,12 +166,18 @@ def test_weekly_backup_restores_and_respects_cap_and_retention(setup):
     assert len(_backup_rows(src)) == 1
 
     # 3) Ar --force: skrien, un retention atstāj BACKUP_KEEP=2 datumus; svešs fails paliek.
-    assert mod.main([*setup["argv"], "--force"]) == 0
+    # DB kopija ir izdevusies arī tad, ja attēlu nokopēt nevar, bet par to pasaka atsevišķs kods.
+    assert mod.main([*setup["argv"], "--force"]) == mod.EXIT_MEDIA
     names = sorted(p.name for p in dest.iterdir())
-    dates = {re.search(r"\d{4}-\d{2}-\d{2}", n).group() for n in names if n != "piezimes.txt"}
+    dates = {re.search(r"\d{4}-\d{2}-\d{2}", n).group() for n in names if n not in ("piezimes.txt", "faili")}
     assert dates == {"2026-01-19", day}, names
-    assert "piezimes.txt" in names
-    assert len(_backup_rows(src)) == 2
+    assert "piezimes.txt" in names and saved.exists()
+    assert [r[0] for r in _backup_rows(src)] == ["success", "success"]
+    assert [(s, json.loads(d)["errors"]) for s, d in _backup_rows(src, "media_backup")] == [("success", 0), ("failed", 2)]
+    copies = {n: (saved.parent / n).read_bytes() for n in ("1_slegts.png", "2_tukss.png", "3_labots.png")}
+    assert copies == {"1_slegts.png": b"1", "2_tukss.png": b"1", "3_labots.png": b"22"}
+    previous = [p for p in (dest / "faili" / "_ieprieksejie").rglob("*") if p.is_file()]
+    assert [(p.name, p.read_bytes()) for p in previous] == [("3_labots.png", b"1")], "iepriekšējā versija pazudusi"
 
 
 @needs_tools

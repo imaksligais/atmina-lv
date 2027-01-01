@@ -483,7 +483,7 @@ def vote_alignment_data(
 
 
 # «Balso kopā ar savu frakciju» (profila Pārskats) — plāns
-# docs/plans/2026-10-09-parskats-frakcijas-sakritiba.md § Definīcija.
+# docs/plans/archive/2026-10-09-parskats-frakcijas-sakritiba.md § Definīcija.
 FACTION_ALIGNMENT_MIN_VOTES = 20
 FACTION_ALIGNMENT_MIN_OTHERS = 3
 

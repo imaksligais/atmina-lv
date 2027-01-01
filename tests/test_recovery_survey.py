@@ -317,10 +317,13 @@ def test_already_claimed_beside_pair_is_skipped_and_counted(db):
 
 
 def test_already_claimed_inversion_pair_leaves_both_lanes(db):
-    from src.quoted_speaker import pending_quoted_mentioned
+    """Arī audita 12./15. pārbaude (`find_inversions`) to neskaita par zudušu runātāju."""
+    from src.quoted_speaker import find_inversions, pending_quoted_mentioned
     _doc(db, 141, SPEAKING_B_ONLY_SUBJECT_SILENT, [(A, "subject"), (B, "mentioned")])
     _claim(db, 141, B)
     assert pending_quoted_mentioned(db, days=1) == []
+    audit = find_inversions(db, days=1)
+    assert (audit["checked"], audit["inversions"], audit["already_claimed"]) == (1, [], 1)
     res = _survey(db)
     assert res["bands"]["inversion"] == []
     assert res["already_claimed"] == 1

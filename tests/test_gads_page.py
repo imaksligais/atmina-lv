@@ -4,7 +4,8 @@ Kļūmes, ko ķer: (1) skaitļos iekļūst klātbūtnes reģistrācija, medija v
 `needs_review` pozīcija; (2) redzama neapstiprināta pretruna; (3) balsojums no
 ķēdes vai ar lielu pārsvaru parādīts kā ciešs; (4) lapa rodas bez --drafts vai
 nonāk sitemapā, kamēr nav publicēta; (5) mēneša ziņa atsaucas uz pārskatu, kas
-nav publicēts.
+nav publicēts, vai uz cita mēneša balsojumu; (6) teikums par balsojuma iznākumu
+ir pretējs DB iznākumam.
 """
 
 from __future__ import annotations
@@ -22,10 +23,17 @@ from src.render._common import og_render
 from src.saeima.schema import init_saeima_bills, init_saeima_tables
 
 CONTENT = {
-    "menesi": {"2026-05": {"teksts": "Maija ziņa.", "parskats": "2026-05-14"}},
-    "valdibas": {1: "Pirmā valdība"},
-    "balsojumi": {2: {"jautajums": "Ciešais jautājums"}, 3: {"jautajums": "Ķēdes jautājums"}},
-    "pretrunas": [{"id": 1}, {"id": 2}],
+    "ievads": "Bija {pirms}, tagad {pec}.",
+    "ievada_frakcija": "AA",
+    "menesi": {"2026-05": [{"teksts": "Maija ziņa.", "parskats": "2026-05-14"},
+                           {"teksts": "Balsojuma ziņa.", "balsojums": 1,
+                            "talak": {"teksts": "Kas iznāca.", "balsojums": 2}}],
+               "2026-01": [{"teksts": "Janvāra ziņa.", "saite": "https://a.lv/1", "avots": "Avots"}]},
+    "valdibas": {1: {"nosaukums": "Pirmā valdība", "teksts": "Kopā {vietas} vietas."}},
+    "balsojumi": {2: {"teksts": "Ciešais iznākums", "pienemts": False, "izskira": "Pietrūka divu."},
+                  3: {"teksts": "Ķēdes iznākums", "pienemts": True}},
+    "pretrunas": [{"id": 1, "frakcija": "AA", "atruna": "Būtiskā atruna."},
+                  {"id": 2, "frakcija": "BB", "atruna": "Cita atruna."}],
 }
 
 
@@ -121,23 +129,73 @@ def test_year_page_numbers_match_db_and_stay_unpublished(site, monkeypatch):
     page = BeautifulSoup((render({"gads"}, True) / "2026.html").read_text(encoding="utf-8"), "html.parser")
     article = page.select_one("article.gd")
     text = article.get_text(" ", strip=True)
-    assert article.select_one(".gd-main-n").get_text(strip=True) == "3"
-    assert [n.get_text(strip=True) for n in article.select(".gd-n")] == ["5", "1"]
-    month = article.select_one(".gd-months .gd-row")
-    assert month.select_one(".gd-topic").get_text(strip=True) == "Izglītība"
-    assert "67" in month.select_one(".gd-share").get_text()
-    assert month.select_one('a[href="blog/2026-05-14.html"]') and "Maija ziņa." in text
-    assert "Publicētā pretruna" in text and "„Vēlāk teica“" in text
-    assert "Neapstiprinātā pretruna" not in text
+    assert [n.get_text(strip=True) for n in article.select(".gd-sum b")] == ["3", "5", "1"]
+    assert "Bija 50, tagad 50." in text
+    january, may = article.select(".gd-months .gd-row")
+    assert january.select_one('a[href="https://a.lv/1"]') and not january.select(".gd-topics")
+    assert may.select_one(".gd-topics li").get_text(" ", strip=True).startswith("Izglītība 67")
+    assert may.select_one('a[href="blog/2026-05-14.html"]') and may.select_one('a[href="balsojumi.html#vote-1"]')
+    assert "Maija ziņa." in may.select_one("summary").get_text()
+    # Iznākums drīkst būt no cita mēneša, bet ar savu avotu.
+    assert may.select_one("summary .gd-after").get_text() == "Kas iznāca."
+    assert may.select_one('a[href="balsojumi.html#vote-2"]')
+    assert article.select_one('.gd-word a[href="pretrunas/1.html"]') and "„Vēlāk teica“" in text
+    assert "Būtiskā atruna." in text and "Cita atruna." not in text
     votes = [v.get_text(" ", strip=True) for v in article.select(".gd-vote .gd-q")]
-    assert len(votes) == 1 and votes[0].startswith("Ciešais jautājums")
+    assert len(votes) == 1 and votes[0].startswith("Ciešais iznākums") and votes[0].endswith("Pietrūka divu.")
+    assert [b.get_text() for b in article.select(".gd-score b")] == ["49", "51", "0"]
     assert article.select_one('.vote-pic a[href="balsojumi.html#vote-2"]')
     # 100 deputāti katrā Saeimā, 30 abās (070–099).
-    assert "No 100 deputātiem palika 30" in text
-    assert [len(a.select("circle")) for a in article.select(".gd-arc")] == [100, 100]
-    assert "Pirmā valdība" in text
+    assert "Abos sastāvos ir 30 deputāti" in text
+    # Viens punkts uz cilvēku: 100 katrā Saeimā, 30 kopīgie nav dubultoti.
+    dots = article.select(".gd-hall .gd-dep")
+    assert [len(dots), sum("in-14" in d["class"] for d in dots), sum("in-15" in d["class"] for d in dots)] == [170, 100, 100]
+    assert {a["href"] for a in article.select(".gd-scale a")} >= {f"#{d['id']}" for d in article.select(".gd-months details")}
+    assert [td.get_text() for td in article.select(".gd-table td")][:2] == ["bija 50", "tagad 50"]
+    # Vecā Saeima strādā arī pēc vēlēšanām, tāpēc paraksts ir datums, ne «pirms vēlēšanām».
+    assert [f.get_text(strip=True) for f in article.select(".gd-switch > p")] == ["4. jūnijā", "20. novembrī"]
+    assert [i["id"] for i in article.select(".gd-switch input[checked]")] == ["gd-s15"]
+    assert "Pirmā valdība" in text and "Kopā 50 vietas." in text
 
-    broken = {**CONTENT, "menesi": {"2026-05": {"teksts": "Maija ziņa.", "parskats": "2026-05-15"}}}
-    content.write_text(yaml.safe_dump(broken, allow_unicode=True), encoding="utf-8")
-    with pytest.raises(ValueError, match="nav publicēts pārskats"):
-        render({"gads"}, True)
+    month = "2026-05"
+    for broken, error in (
+        ({"menesi": {month: [{"teksts": "Z.", "parskats": "2026-05-15"}]}}, "nav publicēts pārskats"),
+        ({"menesi": {month: [{"teksts": "Z.", "balsojums": 2}]}}, "nav šajā mēnesī"),
+        ({"balsojumi": {2: {"teksts": "Pieņēma", "pienemts": True}}}, "neatbilst iznākumam"),
+    ):
+        content.write_text(yaml.safe_dump({**CONTENT, **broken}, allow_unicode=True), encoding="utf-8")
+        with pytest.raises(ValueError, match=error):
+            render({"gads"}, True)
+
+
+def test_hall_answers_taps_on_deputy_faction_and_month(site):
+    """Kļūme, ko ķer: punkts, frakcija vai mēnesis izskatās spiežams, bet neko neparāda."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    render, _ = site
+    out = render({"gads", "static"}, True)
+    with sync_api.sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto((out / "2026.html").as_uri())
+        pick = page.locator(".gd-pick")
+        visible = "[...document.querySelectorAll('.gd-dep')].filter(a => getComputedStyle(a).visibility === 'visible').length"
+        assert page.evaluate(visible) == 100
+
+        # Pieskāriens blakus punktam trāpa tuvākajam deputātam.
+        box = page.locator(".gd-dep.in-15").first.bounding_box()
+        page.mouse.click(box["x"] + box["width"] + 2, box["y"] + box["height"] / 2)
+        assert "Deputāts" in pick.inner_text() and page.locator(".gd-dep.is-on").count() == 1
+
+        page.locator(".gd-table tbody tr").first.click()
+        assert "50 deputāti" in pick.inner_text() and page.locator(".gd-dep.is-lit").count() == 50
+        page.locator("label:has(#gd-s14)").click()
+        assert page.evaluate(visible) == 100 and "4.\u00a0jūnijā, no tiem" in pick.inner_text()
+
+        page.locator('.gd-scale a[href="#menesis-5"]').click()
+        assert page.evaluate("document.querySelector('#menesis-5').open")
+
+        vote = page.locator(".gd-vote").first
+        vote.locator(".gd-q").click()
+        vote.locator(".vote-pic circle").first.click()
+        assert "Deputāts" in vote.locator(".gd-ballot").inner_text()
+        browser.close()

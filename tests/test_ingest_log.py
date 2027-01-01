@@ -1,5 +1,7 @@
 import tempfile
 from pathlib import Path
+from uuid import uuid4
+
 from src.ingest_log import append_ingest_entry, read_ingest_log
 
 
@@ -67,3 +69,16 @@ def test_read_ingest_log_last_n():
         entries = read_ingest_log(str(log_path), last_n=3)
         assert len(entries) == 3
         assert "Source-4" in entries[0]  # most recent first
+
+
+def test_code_under_test_never_writes_the_real_journal():
+    """Kļūme (28.12.2026.): testi caur fetch_all_twitter() ierakstīja 672 rindas īstajā
+    wiki/log-ingest/2026-12.md, un pārbaude «vai šodien bija ielāde» vairs nevarēja nokrist."""
+    real = Path(__file__).resolve().parent.parent / "wiki" / "log-ingest"
+    before = {f.name: f.stat().st_size for f in real.glob("*.md")}
+
+    mark = f"aizsargs {uuid4()}"  # testu žurnāls ir kopīgs xdist darbiniekiem
+    append_ingest_entry(source_name=mark, documents_added=1)
+
+    assert any(mark in entry for entry in read_ingest_log(last_n=1000))
+    assert {f.name: f.stat().st_size for f in real.glob("*.md")} == before

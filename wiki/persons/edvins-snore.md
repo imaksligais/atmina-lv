@@ -6,7 +6,7 @@ relationship_type: tracked
 positions: 86
 votes: 7906
 contradictions: 0
-mentioned_in: 1011
+mentioned_in: 1018
 last_active: 2026-12-16
 top_topics:
 - Imigrācija
@@ -18,6 +18,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/imigracija|Imigrācija]] (24%), [[topics/ukraina-un-krievija|Ukraina un Krievija]] (15%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (12%)
-- **30d:** 5 claims, 0.7× bāzes līnija
+- **30d:** 4 claims, 0.8× bāzes līnija
 - **Spriedzes:** [[persons/evika-silina|Evika Siliņa]] (2 uzbrukumi), [[persons/antonina-nenaseva|Antoņina Ņenaševa]] (1 uzbrukums)
 <!-- /SYNC-AUTO -->

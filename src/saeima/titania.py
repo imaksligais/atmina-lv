@@ -155,3 +155,39 @@ def parse_stage_table(page_html: str) -> list[dict]:
             stages.append({"name": "Saeimas sēde", "date": _iso(sede),
                            "result": res or None})
     return stages
+
+
+# Aile «Iesniedzēji:»; komisijas projektam etiķete ir saite, ne <font> (15 no 529, 2026-12-28).
+_SUBMITTERS_RE = re.compile(r"Iesniedzēji:\s*</(?:font|a)>([^<]*)")
+_MERGED_INTO_RE = re.compile(r"kurā likumprojekts ir iekļauts.*?openSasaiste\('(\d+/Lp\d+)'", re.S)
+
+
+def parse_submitters(page_html: str) -> Optional[str]:
+    """«Ministru kabinets» vai «Uzvārds Vārds, Uzvārds Vārds»; nav ailes → None."""
+    m = _SUBMITTERS_RE.search(_html.unescape(page_html))  # Lm un P lapās burti ir entītijas
+    return _text(m[1]) or None if m else None
+
+
+# Bloks zem dokumentiem: «<font>Referents: </font>Rancāne Anna», «Atbildīgā komisija: <div>…».
+_FIELD_RE = re.compile(r">\s*([^<>:]{4,40}):\s*(?:</(?:font|a)>|<div\b[^>]*>)([^<]*)")
+
+
+def parse_fields(page_html: str) -> dict[str, str]:
+    """Aizpildītie lauki «etiķete → vērtība» zem posmu tabulas (visi, arī nezināmi)."""
+    return {label.strip(): value for label, raw in _FIELD_RE.findall(_html.unescape(page_html))
+            if (value := _text(raw))}
+
+
+def parse_deadlines(page_html: str) -> list[tuple[str, str]]:
+    """Rinda «Termiņš» → [(posma aile, teksts)], piem. («2. lasījums», «Priekšlikumi līdz 20.02.2027»)."""
+    m = _TABLE_RE.search(page_html)
+    rows = _rows(m[1]) if m else []
+    head = next((c for k, c in rows if k == "headRowCT"), [])
+    due = next((c for k, c in rows if k == "infoRowCT" and c and c[0][0] == "Termiņš"), [])
+    return [(name, text) for (name, _), (text, _) in zip(head[1:], due[1:], strict=False) if text]
+
+
+def parse_merged_into(page_html: str) -> Optional[str]:
+    """Likumprojekta numurs, kurā šis iekļauts (1257/Lp14 → 1189/Lp14)."""
+    m = _MERGED_INTO_RE.search(page_html)
+    return m[1] if m else None

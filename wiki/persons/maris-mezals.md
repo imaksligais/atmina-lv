@@ -3,11 +3,11 @@ name: Māris Mežals
 party: Latvija Pirmajā Vietā
 role: Rīgas domes deputāts
 relationship_type: tracked
-positions: 129
+positions: 130
 votes: 0
 contradictions: 0
-mentioned_in: 1306
-last_active: 2026-12-20
+mentioned_in: 1309
+last_active: 2026-12-29
 top_topics:
 - Koalīcija un partijas
 - Aizsardzība un drošība
@@ -22,6 +22,6 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/koalicija-un-partijas|Koalīcija un partijas]] (24%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (8%), [[topics/valsts-parvalde|Valsts pārvalde]] (7%)
-- **30d:** 10 claims, 1.1× bāzes līnija
+- **30d:** 10 claims, 1.2× bāzes līnija
 - **Spriedzes:** [[persons/andris-kulbergs|Andris Kulbergs]] (4 spriedzes), [[persons/baiba-braze|Baiba Braže]] (3 uzbrukumi), [[persons/evika-silina|Evika Siliņa]] (2 uzbrukumi)
 <!-- /SYNC-AUTO -->

@@ -72,7 +72,7 @@ The one-liner above already does this — just run it, read its single JSON line
 NEVER fold diacritics; keep exact Latvian names. Set input=name, existing_claim_count=position_claims (expect 0),
 and note = "dark_zone, <votes> Saeimas balsojumi" (or "no_position_claims" for filler rows).
 Return JSON {resolved:[{input,id,name,party,existing_claim_count,note}]}. Honest empty list if coverage has none.`,
-  { label: 'target', phase: 'Target', schema: TARGET_SCHEMA, agentType: 'general-purpose', model: 'opus' }
+  { label: 'target', phase: 'Target', schema: TARGET_SCHEMA, agentType: 'general-purpose', model: 'opus', effort: 'medium' }
 )
 
 const resolved = (tgtOut?.resolved || []).filter((r) => r.id != null).slice(0, COUNT)

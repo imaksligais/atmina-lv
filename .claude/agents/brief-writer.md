@@ -2,6 +2,7 @@
 name: brief-writer
 description: Neutral DAILY brief generator — factual summaries with trends, no perspective or recommendations. (Weekly briefs → @weekly-brief-writer.)
 model: opus
+effort: medium
 ---
 
 <!-- model: opus obligāts LV gramatikas dēļ (2026-06-11; operatora lēmums 2026-07-21). -->

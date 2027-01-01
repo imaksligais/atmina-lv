@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import ast
 import re
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -68,10 +69,62 @@ _BARE_DATE_CALL = re.compile(r"\b(?:datetime|date)\s*\(\s*([\w.]+)\s*\)", re.I)
 # ir parametra (UTC vērtības) pārrēķins. Tas nav kolonnas lasījums, tāpēc kolonnu vārti uz to neattiecas — bet tā ir
 # atpazīta forma, ne klusa caurlaide.
 _LOCALTIME_VALUE = re.compile(
-    r"\b(?:datetime|date)\s*\(\s*(?:\?|'now')\s*,\s*'localtime'\s*\)", re.I
+    r"\b(?:datetime|date)\s*\(\s*(?:\?|:\w+|'now')\s*,\s*'localtime'\s*\)", re.I
 )
 
 
+def _text_of(node: ast.AST) -> str:
+    """Virknes izteiksmes teksts; ne-literāļu daļas izlaistas."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):  # f-string SQL (src/briefs.py)
+        return "".join(_text_of(v) for v in node.values)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return _text_of(node.left) + _text_of(node.right)
+    return ""
+
+
+_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def _own_nodes(scope: ast.AST):
+    """Mezgli tikai šajā funkcijā (vai modulī), bez iekšējām funkcijām."""
+    todo = list(ast.iter_child_nodes(scope))
+    while todo:
+        node = todo.pop()
+        yield node
+        if not isinstance(node, _FUNCTIONS):
+            todo.extend(ast.iter_child_nodes(node))
+
+
+def _appended_sql(tree: ast.AST) -> list[tuple[int, str]]:
+    """Pa daļām salikts vaicājums: `sql = "…"` + visi vēlākie `sql += "…"` tajā
+    pašā funkcijā. Atsevišķi gabals `AND created_at >= ?` tabulu nenosauc, tāpēc
+    vārti to neredzēja. Saraksts + `" AND ".join()` paliek ārpus tvēruma."""
+    out: list[tuple[int, str]] = []
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (*_FUNCTIONS, ast.Module)):
+            continue
+        bases: dict[str, list[tuple[int, str]]] = {}
+        parts: dict[str, list[tuple[int, str]]] = {}
+        for node in _own_nodes(fn):
+            if isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Add):
+                target, into = node.target, parts
+            elif isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target, into = node.targets[0], bases
+            else:
+                continue
+            if isinstance(target, ast.Name) and (text := _text_of(node.value)):
+                into.setdefault(target.id, []).append((node.lineno, text))
+        for name, starts in bases.items():
+            for line, text in starts:
+                later = sorted(p for p in parts.get(name, []) if p[0] > line)
+                if later:
+                    out.append((line, " ".join([text, *(t for _, t in later)])))
+    return out
+
+
+@cache
 def _sql_literals() -> list[tuple[Path, int, str]]:
     """Katrs virknes literālis `src/**/*.py` — ar SQL komentāriem nogrieztiem.
 
@@ -83,17 +136,9 @@ def _sql_literals() -> list[tuple[Path, int, str]]:
     for path in sorted(SRC.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                raw = node.value
-            elif isinstance(node, ast.JoinedStr):  # f-string SQL (src/briefs.py)
-                raw = "".join(
-                    v.value for v in node.values
-                    if isinstance(v, ast.Constant) and isinstance(v.value, str)
-                )
-            else:
-                continue
-            if raw:
+            if isinstance(node, (ast.Constant, ast.JoinedStr)) and (raw := _text_of(node)):
                 out.append((path, node.lineno, _SQL_COMMENT.sub("", raw)))
+        out.extend((path, line, _SQL_COMMENT.sub("", raw)) for line, raw in _appended_sql(tree))
     return out
 
 
@@ -177,22 +222,29 @@ def test_utc_column_is_never_read_bare():
 
 
 # UTC kolonna salīdzināta ar parametru vai literāli BEZ jebkādas funkcijas
-# (`t.created_at >= ?`). Abi virzieni un BETWEEN. Labā puse `datetime('now', …)`
+# (`t.created_at >= ?` vai `:no`). Abi virzieni un visas trīs BETWEEN vietas. Labā puse `datetime('now', …)`
 # netiek ķerta — tas ir UTC pret UTC un ir pareizi (src/social_agent/candidates.py).
-_UTC_COL = rf"(?:(\w+)\.)?(?:{'|'.join(sorted(UTC_COLUMNS))})"
-_BARE_COMPARE = re.compile(
-    rf"(?<![\w.])({_UTC_COL})\s*(?:>=|<=|<>|!=|=|<|>|\bBETWEEN\b)\s*(?:\?|')"
-    rf"|(?:\?|')\s*(?:>=|<=|<>|!=|=|<|>)\s*({_UTC_COL})\b",
-    re.I,
-)
+_UTC_COL = rf"(?<![\w.])(?P<col>(?:(?P<alias>\w+)\.)?(?:{'|'.join(sorted(UTC_COLUMNS))}))\b"
+_VALUE = r"(?:\?|'|:[a-z_]\w*)"
+_OP = r"\s*(?:>=|<=|<>|!=|=|<|>)\s*"
+_BETWEEN = r"\s*\b(?:NOT\s+)?BETWEEN\s+"
+_BOUND = r"(?:\w+\s*\([^()]*\)|'[^']*'|[^\s()']+)"  # viena BETWEEN robeža
+_BARE_COMPARE = [re.compile(p, re.I) for p in (
+    rf"{_UTC_COL}(?:{_OP}|{_BETWEEN}){_VALUE}",
+    rf"{_UTC_COL}{_BETWEEN}{_BOUND}\s+AND\s+{_VALUE}",
+    rf"{_VALUE}(?:{_OP}|{_BETWEEN}){_UTC_COL}",
+    rf"{_VALUE}{_BETWEEN}{_BOUND}\s+AND\s+{_UTC_COL}",
+)]
 # Aizstājvārds nedrīkst "apēst" nākamo atslēgvārdu (`FROM claims JOIN …`),
 # citādi tabula aiz JOIN netiek reģistrēta un īsts defekts paiet garām.
-_FROM_JOIN = re.compile(
-    r"\b(?:FROM|JOIN)\s+(\w+)"
-    r"(?:\s+(?:AS\s+)?(?!(?:join|left|right|full|inner|outer|cross|natural|where|on"
-    r"|using|group|order|limit|union|set|values)\b)(\w+))?",
-    re.I,
+_NOT_KEYWORD = (
+    r"(?!(?:join|left|right|full|inner|outer|cross|natural|where|on"
+    r"|using|group|order|limit|union|set|values)\b)"
 )
+# Arī tabulas vietā: f-virknē `FROM {x} JOIN analyses a` paliek `FROM  JOIN analyses a`.
+_TABLE_REF = rf"{_NOT_KEYWORD}(\w+)(?:\s+(?:AS\s+)?{_NOT_KEYWORD}(\w+))?"
+_FROM_JOIN = re.compile(rf"\b(?:FROM|JOIN)\s+{_TABLE_REF}", re.I)
+_COMMA_TABLE = re.compile(rf"\s*,\s*{_TABLE_REF}", re.I)  # `FROM a x, b y`
 # LV tabulas, kurām TIEŠĀM ir `created_at` un to raksta `now_lv()` (tie paši avoti
 # kā UTC_TABLES). `documents` un `contradictions` arī ir LV, bet `created_at` tām
 # nav (`scraped_at`, `detected_at`), tāpēc šeit tās nestāv. Nekvalificētu kolonnu
@@ -203,10 +255,20 @@ LV_CREATED_AT_TABLES = {
 }
 
 
+def _table_refs(sql: str) -> list[tuple[str, str | None]]:
+    """(tabula, aizstājvārds) no `FROM|JOIN`, arī aiz komata."""
+    refs = []
+    for m in _FROM_JOIN.finditer(sql):
+        while m:
+            refs.append((m.group(1), m.group(2)))
+            m = _COMMA_TABLE.match(sql, m.end())
+    return refs
+
+
 def _alias_tables(sql: str) -> dict[str, str]:
     """`{aizstājvārds vai tabula: tabula}` no `FROM|JOIN tabula [AS] alias`."""
     tables: dict[str, str] = {}
-    for table, alias in _FROM_JOIN.findall(sql):
+    for table, alias in _table_refs(sql):
         tables[table.lower()] = table.lower()
         if alias:
             tables[alias.lower()] = table.lower()
@@ -236,7 +298,7 @@ def _scope_tables(sql: str, pos: int) -> set[str] | None:
         rest = sql[after[0].start():]
         end = _CLAUSE_END.search(rest)
         segment = rest[: end.start()] if end else rest
-    return {t.lower() for t, _ in _FROM_JOIN.findall(segment)}
+    return {t.lower() for t, _ in _table_refs(segment)}
 
 
 def _localtime_cols_not_utc(sql: str) -> list[str]:
@@ -280,9 +342,10 @@ def _bare_utc_comparisons(sql: str) -> list[str]:
     tables = _alias_tables(sql)
     named = set(tables.values())
     hits = []
-    for m in _BARE_COMPARE.finditer(_LOCALTIME_CALL.sub("", sql)):
-        col = m.group(1) or m.group(3)
-        alias = m.group(2) or m.group(4)
+    stripped = _LOCALTIME_CALL.sub("", sql)
+    found = {m.start("col"): (m["col"], m["alias"])
+             for rx in _BARE_COMPARE for m in rx.finditer(stripped)}
+    for _, (col, alias) in sorted(found.items()):
         if alias:
             if tables.get(alias.lower()) in UTC_TABLES:
                 hits.append(col)
@@ -312,10 +375,46 @@ def _bare_utc_comparisons(sql: str) -> list[str]:
          ["t.created_at"]),
         ("SELECT * FROM political_tensions t WHERE t.created_at >= datetime('now', ?)", []),
         ("SELECT * FROM political_tensions t WHERE datetime(t.created_at, 'localtime') >= ?", []),
+        # Nosaukts parametrs (abi virzieni).
+        ("SELECT * FROM analyses WHERE created_at >= :no", ["created_at"]),
+        ("SELECT * FROM analyses WHERE :no <= created_at", ["created_at"]),
+        ("SELECT * FROM analyses WHERE datetime(created_at, 'localtime') >= :no", []),
+        # BETWEEN: otrā robeža, NOT, un kolonna kā robeža.
+        ("SELECT * FROM analyses WHERE created_at BETWEEN datetime('now', '-7 days') AND ?",
+         ["created_at"]),
+        ("SELECT * FROM analyses WHERE created_at NOT BETWEEN ? AND ?", ["created_at"]),
+        ("SELECT * FROM analyses WHERE ? BETWEEN created_at AND judged_at", ["created_at"]),
+        ("SELECT * FROM analyses WHERE ? BETWEEN judged_at AND created_at", ["created_at"]),
+        ("SELECT * FROM claims c JOIN analyses a ON 1 WHERE ? BETWEEN c.created_at AND a.created_at",
+         ["a.created_at"]),
+        ("SELECT * FROM analyses WHERE created_at BETWEEN datetime('now', '-7 days') "
+         "AND datetime('now')", []),
+        # JOIN ar komatu.
+        ("SELECT * FROM claims c, political_tensions t WHERE t.created_at >= ?", ["t.created_at"]),
+        ("SELECT * FROM political_tensions t, claims c WHERE c.created_at >= ?", []),
     ],
 )
 def test_bare_utc_comparison_matcher(sql, flagged):
     assert _bare_utc_comparisons(sql) == flagged
+
+
+@pytest.mark.parametrize(
+    ("source", "flagged"),
+    [
+        ('def f(x):\n    sql = "SELECT * FROM analyses WHERE 1"\n    if x:\n'
+         '        sql += " AND created_at >= ?"\n', ["created_at"]),
+        ('def f(x):\n    sql = f"SELECT * FROM {x} JOIN analyses a"\n'
+         '    sql += f" WHERE a.created_at >= :no AND {x}"\n', ["a.created_at"]),
+        ('def f(x):\n    sql = "SELECT * FROM claims WHERE 1"\n'
+         '    sql += " AND created_at >= ?"\n', []),
+        # Cita funkcija ar to pašu mainīgā vārdu — cits vaicājums.
+        ('def f():\n    sql = "SELECT * FROM analyses"\n'
+         'def g(sql):\n    sql += " AND created_at >= ?"\n', []),
+    ],
+)
+def test_appended_sql_is_read_as_one_query(source, flagged):
+    hits = [c for _, sql in _appended_sql(ast.parse(source)) for c in _bare_utc_comparisons(sql)]
+    assert hits == flagged
 
 
 def test_utc_column_is_never_compared_bare():

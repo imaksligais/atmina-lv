@@ -4,232 +4,189 @@
 
 {% block title %}{{ party.display_name or party.name }}{% endblock %}
 {% block description -%}
-{{ party.display_name or party.name }}{% if party.short_name and party.short_name != (party.display_name or party.name) %} ({{ party.short_name }}){% endif %}: partijas politiķu teiktais{% if program_count %}, balsojumi un programmas solījumi{% else %} un balsojumi{% endif %}.
+{{ party.display_name or party.name }}{% if party.short_name and party.short_name != (party.display_name or party.name) %} ({{ party.short_name }}){% endif %}: partijas politiķu teiktais{% if votes_total and program_count %}, balsojumi un programmas solījumi{% elif votes_total %} un balsojumi{% elif program_count %} un programmas solījumi{% endif %}.
 {%- if members %} Politiķi: {{ members|length|lv_number }}.{% endif %}
 {%- if claims_count %} Pozīcijas: {{ claims_count|lv_number }}.{% endif %}
 {%- endblock %}
 {% block og_description %}{{ self.description() }}{% endblock %}
 {% block og_image %}{{ BASE_URL|default('https://atmina.lv') }}/assets/og/partijas/{{ party.short_name|party_page_slug }}.png{% endblock %}
 
+{% macro tab(id, label, value, active=false) -%}
+      <button class="profile-stat{% if active %} active{% endif %}" id="tab-btn-{{ id }}" role="tab" aria-controls="tab-{{ id }}" aria-selected="{{ 'true' if active else 'false' }}" tabindex="{{ 0 if active else -1 }}" data-tab="{{ id }}">
+        <span class="profile-stat-value">{{ value }}</span>
+        <span class="profile-stat-label">{{ label }}</span>
+      </button>
+{%- endmacro %}
+
+{% macro chip(short) -%}
+{% if short %} <span class="pty-short">{{ short }}</span>{% endif %}
+{%- endmacro %}
+
 {% block content %}
-<section class="section">
+{% set result = party.election_result %}
+<section class="section pty" style="--party-color: {{ party.color or 'var(--text-muted)' }};">
   <a href="../partijas.html" class="back-link">&larr; Visas partijas</a>
 
-  <div class="profile-card" style="--party-color: {{ party.color or 'var(--border)' }};">
-    <div class="profile-card-top party-header-split">
-      <div class="profile-identity">
-        <div class="profile-name-row">
-          <h1>{{ party.display_name or party.name }}</h1>
-          <div class="profile-links">
-            {% if party.x_handle %}
-            <a href="https://x.com/{{ party.x_handle }}" target="_blank" rel="noopener" title="@{{ party.x_handle }}">
-              <svg viewBox="0 0 24 24" class="profile-link-icon"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </a>
-            {% endif %}
-            {% if party.website %}
-            <a href="{{ party.website }}" target="_blank" rel="noopener" title="{{ party.website }}" class="profile-link-icon-wrap">
-              <svg viewBox="0 0 24 24" class="profile-link-icon" style="width:16px;height:16px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
-            </a>
-            {% endif %}
-          </div>
-        </div>
-        <div class="profile-meta">
-          <span class="profile-role">{{ party.ideology or '' }}</span>
-          <span class="profile-party-tag">{% if party.coalition_status == 'coalition' %}Koalīcija{% elif party.coalition_status == 'not_in_saeima' %}Nav Saeimā{% else %}Opozīcija{% endif %}</span>
-        </div>
-      </div>
-      {% if last_news or last_x %}
-      <div class="party-last-activity">
-        <span class="party-activity-label">Pēdējā aktivitāte</span>
-        {% if last_news %}
-        <a href="{{ last_news.url | safe_url }}" target="_blank" rel="noopener" class="party-activity-item" title="{{ last_news.politician }} — {{ last_news.title_full }}">
-          <svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:var(--text-muted);flex-shrink:0;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
-          <span class="party-activity-text">{{ last_news.politician }} — {{ last_news.title }}</span>
-          <span class="party-activity-date">{{ last_news.date|lv_date }}{% if last_news.date[11:16] %} {{ last_news.date[11:16] }}{% endif %}</span>
-        </a>
-        {% endif %}
-        {% if last_x %}
-        <a href="{{ last_x.url | safe_url }}" target="_blank" rel="noopener" class="party-activity-item" title="{{ last_x.politician }} — {{ last_x.title_full }}">
-          <svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:var(--text-muted);flex-shrink:0;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          <span class="party-activity-text">{{ last_x.politician }} — {{ last_x.title }}</span>
-          <span class="party-activity-date">{{ last_x.date|lv_date }}{% if last_x.date[11:16] %} {{ last_x.date[11:16] }}{% endif %}</span>
-        </a>
-        {% endif %}
-      </div>
+  <header class="pty-hero{% if not (result and result.arc) %} is-plain{% endif %}">
+    <div class="pty-id">
+      <h1 class="pty-name">{{ party.display_name or party.name }}</h1>
+      <p class="pty-status">{% if party.coalition_status == 'coalition' %}Koalīcijā{% elif party.coalition_status == 'not_in_saeima' %}{% if members|selectattr('saeima15')|list %}Nav savas frakcijas Saeimā{% else %}Nav Saeimā{% endif %}{% else %}Opozīcijā{% endif %}</p>
+      {% if result %}
+      <dl class="pty-facts">
+        <div><dt>15. Saeimas vēlēšanās</dt><dd>{{ result.percent }}</dd></div>
+        <div><dt>Balsis</dt><dd>{{ result.votes_text }}</dd></div>
+        {% if not result.arc %}<div><dt>Vietas Saeimā</dt><dd>0{% if result.below_threshold %} <span class="pty-fact-note">zem 5&nbsp;% barjeras</span>{% endif %}</dd></div>{% endif %}
+      </dl>
+      {% endif %}
+      {% if party.website or party.x_handle %}
+      <p class="pty-links">
+        {% if party.website %}<a href="{{ party.website }}" target="_blank" rel="noopener">{{ party.website|replace('https://', '')|replace('www.', '') }} ↗</a>{% endif %}
+        {% if party.x_handle %}<a href="https://x.com/{{ party.x_handle }}" target="_blank" rel="noopener" aria-label="X: @{{ party.x_handle }}">@{{ party.x_handle }} ↗</a>{% endif %}
+      </p>
       {% endif %}
     </div>
-    <div class="profile-stats-bar" role="tablist" aria-label="Partijas sadaļas">
-      <button class="profile-stat active" id="tab-btn-biedri" role="tab" aria-controls="tab-biedri" aria-selected="true" tabindex="0" data-tab="biedri">
-        <span class="profile-stat-value">{{ members|length|lv_number }}</span>
-        <span class="profile-stat-label">Biedri</span>
-      </button>
-      <button class="profile-stat" id="tab-btn-pozicijas" role="tab" aria-controls="tab-pozicijas" aria-selected="false" tabindex="-1" data-tab="pozicijas">
-        {#- Kopskaits, ne saraksta griesti (`claims` ir LIMIT 100) — tas pats skaitlis kā OG kartītē. #}
-        <span class="profile-stat-value">{{ claims_count|lv_number }}</span>
-        <span class="profile-stat-label">Pozīcijas</span>
-      </button>
-      {% if program_by_topic %}
-      <button class="profile-stat" id="tab-btn-programma" role="tab" aria-controls="tab-programma" aria-selected="false" tabindex="-1" data-tab="programma">
-        <span class="profile-stat-value">{{ program_count|lv_number }}</span>
-        <span class="profile-stat-label">Programma</span>
-      </button>
-      {% endif %}
-      <button class="profile-stat" id="tab-btn-balsojumi" role="tab" aria-controls="tab-balsojumi" aria-selected="false" tabindex="-1" data-tab="balsojumi">
-        <span class="profile-stat-value">{{ votes|length|lv_number }}</span>
-        <span class="profile-stat-label">Balsojumi</span>
-      </button>
-      {% if tensions %}
-      <button class="profile-stat" id="tab-btn-spriedzes" role="tab" aria-controls="tab-spriedzes" aria-selected="false" tabindex="-1" data-tab="spriedzes">
-        <span class="profile-stat-value">{{ tensions|length|lv_number }}</span>
-        <span class="profile-stat-label">Spriedzes</span>
-      </button>
-      {% endif %}
-      {% if knab_summary %}
-      <button class="profile-stat" id="tab-btn-finanses" role="tab" aria-controls="tab-finanses" aria-selected="false" tabindex="-1" data-tab="finanses">
-        <span class="profile-stat-value">{{ knab_summary.total_donations|lv_number }}&nbsp;€</span>
-        <span class="profile-stat-label">Finanses</span>
-      </button>
-      {% endif %}
-    </div>
+    {% if result and result.arc %}
+    <a class="pty-arc" href="../saeima.html" aria-label="15. Saeimas vēlēšanās: {{ result.seats }} {{ result.seats|lv_plural('ievēlēts', 'ievēlēti') }} no {{ result.seats_total }}. Skatīt visu Saeimu">
+      <svg viewBox="-212 -212 424 222" aria-hidden="true">
+        {% for s in result.arc %}<circle class="pty-seat{% if s.own %} is-own{% endif %}" cx="{{ s.x }}" cy="{{ s.y }}" r="10"/>{% endfor %}
+      </svg>
+      <span class="pty-arc-n" aria-hidden="true">{{ result.seats }}</span>
+      <span class="pty-arc-l" aria-hidden="true">{{ result.seats|lv_plural("ievēlēts", "ievēlēti") }} no {{ result.seats_total }}</span>
+    </a>
+    {% endif %}
+  </header>
+
+  <div class="profile-stats-bar" role="tablist" aria-label="Partijas sadaļas">
+      {#- Skaitļi ir kopskaiti; saraksti zemāk rāda jaunākos un saiti uz pārējiem.
+          Finansēm summa ir pašā cilnē: «3 398 531 €» telefona pogā neietilpst. #}
+      {{ tab("biedri", "Politiķis" if members|length == 1 else "Politiķi", members|length|lv_number, true) }}
+      {{ tab("pozicijas", "Pozīcija" if claims_count == 1 else "Pozīcijas", claims_count|lv_number) }}
+      {% if program_by_topic %}{{ tab("programma", "Programma", program_count|lv_number) }}{% endif %}
+      {% if votes %}{{ tab("balsojumi", "Balsojums" if votes_total == 1 else "Balsojumi", votes_total|lv_number) }}{% endif %}
+      {% if tensions %}{{ tab("spriedzes", "Spriedze" if tensions_total == 1 else "Spriedzes", tensions_total|lv_number) }}{% endif %}
+      {% if knab_summary %}{{ tab("finanses", "Finanses", "€") }}{% endif %}
   </div>
 
-  <!-- Biedri tab -->
+  <!-- Politiķi tab -->
   <div class="party-tab" id="tab-biedri" role="tabpanel" aria-labelledby="tab-btn-biedri">
-    <div class="politicians-grid">
-      {% for m in members %}
-      <div class="politician-card" style="border-left: 3px solid {{ m.party_color or 'var(--border)' }};">
-        <div class="card-header">
-          {% if m.has_photo %}<img src="../assets/photos/{{ m.slug }}.jpg" alt="{{ m.name }}" class="card-avatar">{% else %}<div class="card-avatar-placeholder">{{ m.name[0] }}</div>{% endif %}
-          <div class="card-info">
-            <div class="card-name-row">
-              <a href="../politiki/{{ m.slug }}.html" class="politician-card-name">{{ m.name }}</a>
-              {% if m.x_handle %}<a href="https://x.com/{{ m.x_handle }}" target="_blank" rel="noopener" class="x-icon-link" title="@{{ m.x_handle }}"><svg viewBox="0 0 24 24" class="x-icon"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>{% endif %}
-            </div>
-            <div class="card-role" title="{{ m.role or '' }}">{{ m.role or '' }}</div>
-          </div>
-        </div>
-        <div class="politician-card-stats">
-          <span>{{ m.claims_count }} poz.</span>
-          <span class="stat-dot">·</span>
-          {% if m.contradictions_count > 0 %}<span style="color:var(--red-bright);">{{ m.contradictions_count }} pretr.</span>{% else %}<span>0 pretr.</span>{% endif %}
-          <span class="stat-dot">·</span>
-          <span>{{ m.votes_count|lv_number }} bals.</span>
-        </div>
-        {% if m.last_activity %}
-        <div class="card-last-activity">
-          <span class="activity-date">{{ m.last_activity.display }}</span>
-          <span class="stat-dot">·</span>
-          <a href="../{{ m.last_activity.href }}" class="activity-label">{% if m.last_activity.type == "claim" %}Pozīcija: {% endif %}{{ m.last_activity.label }}</a>
-          {% if m.last_activity.source_url %}
-          <a href="{{ m.last_activity.source_url | safe_url }}" target="_blank" rel="noopener" class="activity-source">↗</a>
-          {% endif %}
-        </div>
-        {% endif %}
+    {% for g in member_groups %}
+    <div class="pnv1-table pty-people" data-sort="pozicijas">
+      <div class="pnv1-head">
+        <h2 class="pnv1-count pty-group">{{ g.label }} <span class="pty-group-n">{{ g.members|length }}</span></h2>
+        <span class="pnv1-n" data-k="pozicijas" aria-hidden="true">Pozīcijas</span>
+        <span class="pnv1-n" data-k="balsojumi" aria-hidden="true">Balsojumi</span>
+        <span class="pnv1-n" data-k="pretrunas" aria-hidden="true">Pretrunas</span>
       </div>
-      {% endfor %}
-    </div>{% if not members %}
-    <p style="color:var(--text-muted);">Nav piesaistītu politiķu.</p>{% endif %}
+      <ul class="pnv1-list" role="list">
+        {% for m in g.members %}
+        <li class="pnv1-row">
+          {% if m.has_photo %}<img class="pnv1-face" src="../assets/photos/{{ m.slug }}.jpg" alt="" loading="lazy" decoding="async" width="40" height="40">{% else %}<span class="pnv1-face pnv1-face--ph" aria-hidden="true">{{ m.name[0]|upper }}</span>{% endif %}
+          <span class="pnv1-who">
+            <a class="pnv1-name" href="../politiki/{{ m.slug }}.html">{{ m.name }}</a>
+            {% if m.role %}<span class="pnv1-role" title="{{ m.role|lv_dates_in_text }}">{{ m.role|lv_dates_in_text }}</span>{% endif %}
+          </span>
+          <span class="pnv1-n{% if not m.claims_count %} is-zero{% endif %}" data-k="pozicijas">{{ m.claims_count|lv_number }}<span class="pnv1-unit"> {{ m.claims_count|lv_plural("pozīcija", "pozīcijas") }}</span></span>
+          <span class="pnv1-n{% if not m.votes_count %} is-zero{% endif %}" data-k="balsojumi">{% if m.votes_count %}{{ m.votes_count|lv_number }}<span class="pnv1-unit"> {{ m.votes_count|lv_plural("balsojums", "balsojumi") }}</span>{% else %}<span aria-hidden="true">–</span><span class="sr-only">nav Saeimas balsojumu</span>{% endif %}</span>
+          <span class="pnv1-n{% if not m.contradictions_count %} is-zero{% endif %}" data-k="pretrunas">{{ m.contradictions_count }}<span class="pnv1-unit"> {{ m.contradictions_count|lv_plural("pretruna", "pretrunas") }}</span></span>
+          <span class="pnv1-go" aria-hidden="true">›</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <p class="muted">Nav piesaistītu politiķu.</p>
+    {% endfor %}
   </div>
 
   <!-- Pozīcijas tab -->
   <div class="party-tab" id="tab-pozicijas" role="tabpanel" aria-labelledby="tab-btn-pozicijas" style="display:none;">
-    {% if claims %}
     {% for c in claims %}
-    <div class="card" style="margin-bottom:0.75rem;">
-      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
-        <a href="../politiki/{{ c.slug }}.html" class="party-claim-name">{{ c.politician_name }}</a>
-        <span class="topic-tag">{{ c.topic }}</span>
-        <span style="color:var(--text-muted); font-size:0.8rem; margin-left:auto;">{{ c.stated_at|lv_date }}</span>
+    <article class="pty-row">
+      <time class="pty-date" datetime="{{ (c.stated_at or '')[:10] }}">{{ c.stated_at|lv_date }}</time>
+      <div class="pty-body">
+        <p class="pty-head"><a href="../politiki/{{ c.slug }}.html" class="party-claim-name">{{ c.politician_name }}</a> <span class="pty-topic">{{ c.topic }}</span></p>
+        <p class="pty-text">{{ c.stance }}</p>
+        {% if c.source_url %}<a href="{{ c.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link is-muted">Avots ↗</a>{% endif %}
       </div>
-      <div style="font-size:0.9rem; line-height:1.5;">{{ c.stance }}</div>
-      {% if c.source_url %}<a href="{{ c.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link is-muted">Avots ↗</a>{% endif %}
-    </div>
-    {% endfor %}
+    </article>
     {% else %}
-    <p style="color:var(--text-muted);">Nav pozīciju.</p>
-    {% endif %}
+    <p class="muted">Nav pozīciju.</p>
+    {% endfor %}
+    {% if claims_count > claims|length %}<a class="pty-more" href="../pozicijas.html?partija={{ party_filter|urlencode }}">Visas pozīcijas ({{ claims_count|lv_number }}) <span aria-hidden="true">›</span></a>{% endif %}
   </div>
 
   <!-- Programma tab -->
   {% if program_by_topic %}
   <div class="party-tab" id="tab-programma" role="tabpanel" aria-labelledby="tab-btn-programma" style="display:none;">
-    <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1rem;">Priekšvēlēšanu programmas solījumi pa tēmām. Katrs solījums saistīts ar avotu.</p>
+    <p class="muted pty-lead">Ko partija solīja 15. Saeimas vēlēšanu programmā.{% if program_source %} <a href="{{ program_source | safe_url }}" target="_blank" rel="noopener" class="party-src-link">Programma CVK ↗</a>{% endif %}</p>
     {% for group in program_by_topic %}
-    <div style="margin-bottom:1.25rem;">
-      <h2 class="topic-tag" style="display:inline-block; margin-bottom:0.5rem; font-size:1.25rem;">{{ group.topic }}</h2>
-      {% for p in group.promises %}
-      <div class="card" style="margin-bottom:0.6rem;">
-        <div style="font-size:0.9rem; line-height:1.5;">{{ p.stance }}</div>
-        {% if p.source_url %}<a href="{{ p.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link is-muted">Avots ↗</a>{% endif %}
+    <section class="pty-row pty-promise">
+      <h2 class="pty-promise-topic">{{ group.topic }}</h2>
+      <div class="pty-body">
+        {% for p in group.promises %}
+        <p class="pty-text">{{ p.stance }}</p>
+        {% if p.source_url and not program_source %}<a href="{{ p.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link is-muted">Avots ↗</a>{% endif %}
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
+    </section>
     {% endfor %}
   </div>
   {% endif %}
 
   <!-- Balsojumi tab -->
+  {% if votes %}
   <div class="party-tab" id="tab-balsojumi" role="tabpanel" aria-labelledby="tab-btn-balsojumi" style="display:none;">
-    {% if votes %}
+    <p class="muted pty-lead">{% if party.coalition_status == 'not_in_saeima' %}Partijai tagad nav frakcijas Saeimā; pēdējais tās balsojums bija {{ votes[0].date|lv_date }}.{% else %}Kā balsoja partijas frakcija. Skaitļi ir deputāti, kas balsojuma brīdī bija frakcijā.{% endif %}</p>
     <div class="table-scroll">
-      <table class="data-table">
+      <table class="data-table pty-votes">
         <thead>
-          <tr><th>Datums</th><th>Balsojums</th><th>Par</th><th>Pret</th><th>Atturas</th></tr>
+          <tr><th scope="col">Datums</th><th scope="col">Balsojums</th><th scope="col" class="pty-n">Par</th><th scope="col" class="pty-n">Pret</th><th scope="col" class="pty-n">Atturas</th><th scope="col" class="pty-n">Nebalso</th></tr>
         </thead>
         <tbody>
           {% for v in votes %}
           <tr>
             <td style="white-space:nowrap;">{{ v.date|lv_date }}</td>
-            <td>{{ v.summary }}</td>
-            <td style="color:var(--green); text-align:center;">{{ v.par }}</td>
-            <td style="color:var(--red); text-align:center;">{{ v.pret }}</td>
-            <td style="color:var(--yellow); text-align:center;">{{ v.atturas }}</td>
+            <td>{% if v.decision %}<span class="pty-decision">{{ v.decision }}</span>{% endif %}<a class="pty-vote" href="../balsojumi.html#vote-{{ v.id }}">{{ v.title }}</a></td>
+            {% for n in v.cells %}<td class="pty-n{% if n and n == v.top %} is-top{% endif %}">{{ n }}</td>{% endfor %}
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    {% else %}
-    <p style="color:var(--text-muted);">Nav balsojumu.</p>
-    {% endif %}
+    {% if votes_total > votes|length %}<a class="pty-more" href="../balsojumi.html">Visi Saeimas balsojumi <span aria-hidden="true">›</span></a>{% endif %}
   </div>
+  {% endif %}
 
   <!-- Spriedzes tab -->
-  <div class="party-tab" id="tab-spriedzes" role="tabpanel"{% if tensions %} aria-labelledby="tab-btn-spriedzes"{% endif %} style="display:none;">
-    {% if tensions %}
+  {% if tensions %}
+  <div class="party-tab" id="tab-spriedzes" role="tabpanel" aria-labelledby="tab-btn-spriedzes" style="display:none;">
+    <p class="muted pty-lead">Kurš kuram uzbrūk, kurš kuru atbalsta un kur nostājas saduras.</p>
     {% for t in tensions %}
-    <div class="card" style="margin-bottom:0.75rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-        <span class="badge {{ t.badge }}">{{ t.type_label }}</span>
-        <span style="color:var(--text-muted); font-size:0.8rem;">{{ t.lv_date|lv_date }}</span>
+    <article class="pty-row">
+      <time class="pty-date" datetime="{{ t.day }}">{{ t.day|lv_date }}</time>
+      <div class="pty-body">
+        <p class="pty-head"><span class="pty-who"><a href="../politiki/{{ t.source_slug }}.html" class="party-claim-name">{{ t.source_name }}</a>{{ chip(t.source_short) }}</span> <span class="pty-who"><span aria-hidden="true">→</span> <a href="../politiki/{{ t.target_slug }}.html" class="party-claim-name">{{ t.target_name }}</a>{{ chip(t.target_short) }}</span> <span class="badge {{ t.badge }}">{{ t.type_label }}</span></p>
+        <p class="pty-text">{{ t.description }}</p>
+        {% if t.source_url %}<a href="{{ t.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link is-muted">Avots ↗</a>{% endif %}
+        {% if t.target_url and t.target_url != t.source_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link is-muted">Otrs avots ↗</a>{% endif %}
       </div>
-      <div><strong>{{ t.source_name }}</strong> → <strong>{{ t.target_name }}</strong></div>
-      <div class="topic-tag">{{ t.topic }}</div>
-      <div style="margin-top:0.5rem; font-size:0.9rem;">{{ t.description }}</div>
-      {% if t.source_url %}<a href="{{ t.source_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link">Avots ↗</a>{% endif %}
-      {% if t.target_url and t.target_url != t.source_url %}<a href="{{ t.target_url | safe_url }}" target="_blank" rel="noopener" class="party-src-link">Otrs avots ↗</a>{% endif %}
-    </div>
+    </article>
     {% endfor %}
-    {% else %}
-    <p style="color:var(--text-muted);">Nav spriedžu.</p>
-    {% endif %}
+    {% if tensions_total > tensions|length %}<a class="pty-more" href="../spriedzes.html?party={{ party_filter|urlencode }}">Visas spriedzes ({{ tensions_total|lv_number }}) <span aria-hidden="true">›</span></a>{% endif %}
   </div>
+  {% endif %}
 
   <!-- Finanses tab -->
   {% if knab_summary %}
   <div class="party-tab" id="tab-finanses" role="tabpanel" aria-labelledby="tab-btn-finanses" style="display:none;">
-    {% if knab_summary.data_date %}<p class="muted">KNAB dati uz {{ knab_summary.data_date|lv_date }}</p>{% endif %}
-    <div class="stats-row" style="margin-bottom:1.5rem;">
-      <div class="stat-card">
-        <div class="stat-value">{{ knab_summary.total_donations|lv_number }}&nbsp;€</div>
-        <div class="stat-label">Kopējie ziedojumi</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{{ knab_summary.donor_count }}</div>
-        <div class="stat-label">Ziedotāji</div>
-      </div>
-    </div>
-    <a href="../finanses.html" class="chip filter-btn">Skatīt pilnu finanses lapu →</a>
+    <h2 class="party-fin-h">Ziedojumi un biedru nauda</h2>
+    <p class="muted">KNAB dati uz {{ knab_summary.data_date|lv_date }}. Atmaksātais ir atņemts.{% if knab_summary.members %} Dalībpartiju nauda te nav pieskaitīta: {{ knab_summary.members|join(", ") }}.{% endif %}</p>
+    <dl class="party-fin">
+      {% if knab_summary.year_net is not none %}<div><dt>{{ knab_summary.year }}. gadā</dt><dd>{{ knab_summary.year_net|lv_number }}&nbsp;€</dd></div>{% endif %}
+      <div><dt>Kopš {{ knab_summary.since }}. gada</dt><dd>{{ knab_summary.total|lv_number }}&nbsp;€</dd></div>
+      <div><dt>Maksātāji kopš {{ knab_summary.since }}. gada</dt><dd>{{ knab_summary.payers|lv_number }}</dd></div>
+    </dl>
+    <a href="../finanses.html" class="party-src-link">Visu partiju finanses</a>
   </div>
   {% endif %}
 </section>

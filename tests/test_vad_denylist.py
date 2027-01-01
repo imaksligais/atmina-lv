@@ -1,6 +1,6 @@
 """VAD deny-list testi — homonīmu aizsardzība (pid=146 LPP/LC Bērziņa klase).
 
-Fons: data/rollback_vad_homonimu_purge_2026-08-12.sql; backlog/vad.md § (2).
+Fons: data/rollback/2026-08/rollback_vad_homonimu_purge_2026-08-12.sql; backlog/vad.md § (2).
 Divas kājas: stabila (kind, year) un uuid-only. Vad_uuid rotē per-session
 (test_vad_declarations.py idempotence tests to jau dokumentē), tāpēc
 uuid-only kāja ir best-effort, stabila kāja ir galvenā aizsardzība.

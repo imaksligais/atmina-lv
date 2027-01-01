@@ -2,80 +2,103 @@
 {% set active_page = "likumi" %}
 {% block title %}Likumprojekti{% endblock %}
 {% block description %}Saeimas likumprojekti, lēmumu projekti un pieprasījumi: stadija, iesniedzēji un balsojumi.{% endblock %}
-{% from "_bill_card.html.j2" import bill_card %}
-{% from "_likumi_tabs.html.j2" import likumi_tabs %}
+{% from "_likumi_tabs.html.j2" import likumi_tabs, bill_square %}
 {% from "_macros.html.j2" import multi_select, ms_option %}
 {% block content %}
-<section class="lpv1">
-{{ likumi_tabs("likumprojekti", laws_count, bills|length) }}
-<div class="page-header">
-  <h1>Likumprojekti</h1>
-  <p class="muted">Likumprojekti, lēmumu projekti un pieprasījumi Saeimā. Katram ir sava lapa ar gaitu un balsojumiem.</p>
-</div>
+<section class="lkv1 lpv1">
+{{ likumi_tabs("likumprojekti") }}
+<p class="lkv1-intro">Cik tālu tikuši likumprojekti, galvenokārt tie, ko Saeima skatījusi kopš {{ bills_since }}. Viens kvadrāts ir viens likumprojekts. Izvēlies grupu, lai sarakstā redzētu tikai to.</p>
 
 {% if lp_total %}
-<div class="lpv1-stages">
-  <h2 id="lpv1-stages-h">Kur likumprojekti ir tagad</h2>
-  <div class="lpv1-stagebar" aria-hidden="true">
-    {% for key, label, n in buckets if n %}<span class="lpv1-seg lpv1-seg-{{ key }}" style="flex-grow: {{ n }}"></span>{% endfor %}
-  </div>
-  <div class="lpv1-stage-btns" role="group" aria-labelledby="lpv1-stages-h">
-    {% for key, label, n in buckets if n %}
-    <button type="button" class="chip link-filter-btn" aria-pressed="false" data-bucket="{{ key }}"><span class="lpv1-dot lpv1-seg-{{ key }}" aria-hidden="true"></span>{{ label }} <b class="chip-n">{{ n }}</b></button>
-    {% endfor %}
-  </div>
-  <p class="muted lpv1-note">{{ lp_total }} {{ lp_total|lv_plural("likumprojekts", "likumprojekti") }}{% if data_since %}, dati kopš {{ data_since|lv_date }}{% endif %}. Steidzamus likumprojektus un starptautiskus līgumus Saeima pieņem divos lasījumos.</p>
+<div class="lpv1-field" role="group" aria-label="Kur likumprojekti ir tagad" style="--cols: {% for key, label, n in buckets %}minmax(5.5rem, {{ n }}fr) {% endfor %}">
+  {% for key, label, n in buckets %}
+  <button type="button" class="lpv1-group" aria-pressed="false" data-bucket="{{ key }}">
+    <span class="lpv1-n">{{ n }}</span> <span class="lpv1-name">{{ label }}</span>
+    <span class="lkv1-sqs" aria-hidden="true">{% for _ in range(n) %}{{ bill_square(key) }}{% endfor %}</span>
+  </button>
+  {% endfor %}
 </div>
+<p class="lkv1-note">Sarakstā ir {{ total }} {{ total|lv_plural("dokuments", "dokumenti") }}: {{ lp_total }} {{ lp_total|lv_plural("likumprojekts", "likumprojekti") }} kvadrātos
+{%- if lp_uncounted %}, vēl {{ lp_uncounted }} {{ lp_uncounted|lv_plural("numurs", "numuri") }} likumprojektiem, kas turpināti ar jaunu numuru vai iekļauti citā{% endif %}
+{%- if lm_total %}, {{ lm_total }} {{ lm_total|lv_plural("lēmuma projekts", "lēmumu projekti") }}{% endif %}
+{%- if p_total %}, {{ p_total }} {{ p_total|lv_plural("pieprasījums", "pieprasījumi") }}{% endif %}. Steidzamus likumprojektus un starptautiskus līgumus Saeima pieņem divos lasījumos.</p>
 {% endif %}
 
-{% if top_laws %}
-<details class="lpv1-laws">
-  <summary id="lpv1-laws-h">Biežāk grozītie likumi</summary>
-  <div class="lpv1-law-btns chip-row" role="group" aria-labelledby="lpv1-laws-h">
-    {% for name, k in top_laws %}
-    <button type="button" class="chip link-filter-btn" aria-pressed="false" data-law="{{ name }}">{{ name }} <b class="chip-n">{{ k }}</b></button>
-    {% endfor %}
-  </div>
-</details>
+{% if open_bills %}
+<button type="button" id="bills-open" class="lpv1-open" aria-pressed="false">
+  <span><b>Vēl var ierosināt izmaiņas: <span id="bills-open-text">{{ open_bills|length }} {{ open_bills|length|lv_plural("likumprojekts", "likumprojekti") }}</span></b>
+  <span class="lpv1-open-next">Tuvākais datums ir <span id="bills-open-next">{{ open_bills[0].due_day }}</span></span></span>
+  <span class="lpv1-link lpv1-open-do" aria-hidden="true">Rādīt</span>
+</button>
+<p id="bills-open-note" class="lkv1-note" hidden>Līdz norādītajai dienai izmaiņas tekstā var ierosināt deputāti, ministri, Saeimas komisijas un citi likumā noteiktie iesniedzēji. Iedzīvotāji un organizācijas savu viedokli var <a href="https://www.saeima.lv/lv/lidzdalibas-telpa/iesniegums-saeimai/">nosūtīt atbildīgajai komisijai</a>, norādot projekta numuru. Saeima termiņu var pagarināt vai saīsināt.</p>
 {% endif %}
 
-<div class="filter-bar">
+<div class="filter-bar likumi-filters lpv1-filters">
   <label for="bill-search" class="sr-only">Meklēt pēc nosaukuma vai dokumenta numura</label>
-  <div class="field"><input type="search" id="bill-search" placeholder="Meklēt nosaukumu vai numuru…" class="bill-search-input field-input" autocomplete="off"></div>
-
+  <label class="field field--compact"><input type="search" id="bill-search" placeholder="Meklēt nosaukumu vai numuru…" class="bill-search-input field-input" autocomplete="off"></label>
   {% call multi_select("bill-topic-select", "Visas tēmas", "Meklēt tēmas", compact=true) %}
       {% for topic in bill_topics %}
       {{ ms_option(topic) }}
       {% endfor %}
   {%- endcall %}
+  {% if bill_committees %}
+  {% call multi_select("bill-committee-select", "Visas komisijas", "Meklēt komisiju", compact=true) %}
+      {% for name in bill_committees %}
+      {{ ms_option(name) }}
+      {% endfor %}
+  {%- endcall %}
+  {% endif %}
+  {% call multi_select("bill-status-select", "Visi statusi", "Meklēt statusu", compact=true) %}
+      {% for value, label in [("procesā", "Procesā"), ("pieņemts", "Pieņemts"), ("noraidīts", "Noraidīts"), ("atsaukts", "Atsaukts")] %}
+      {{ ms_option(value, label) }}
+      {% endfor %}
+  {%- endcall %}
+  {% call multi_select("bill-type-select", "Visi veidi", "Meklēt veidu", compact=true) %}
+      {% for code, label in bill_types %}
+      {{ ms_option(code, label) }}
+      {% endfor %}
+  {%- endcall %}
+  {% if top_laws %}
+  {% call multi_select("bill-law-select", "Biežāk grozītie likumi", "Meklēt likumu", compact=true) %}
+      {% for name, k in top_laws %}
+      {{ ms_option(name, data={"n": k}) }}
+      {% endfor %}
+  {%- endcall %}
+  {% endif %}
+</div>
+<div class="lpv1-result">
+  <p id="bills-count" class="lkv1-count" role="status" aria-live="polite"
+     data-docs="{{ total|lv_plural("dokumenta", "dokumentiem") }}" data-squares="{{ lp_total|lv_plural("likumprojekta", "likumprojektiem") }}">Sarakstā {{ total }} no {{ total }} {{ total|lv_plural("dokumenta", "dokumentiem") }}.{% if lp_total %} Kvadrātos {{ lp_total }} no {{ lp_total }} {{ lp_total|lv_plural("likumprojekta", "likumprojektiem") }}.{% endif %}</p>
+  <button type="button" id="bills-clear" class="lpv1-link" hidden>Notīrīt filtrus</button>
+</div>
 
-  <div class="bill-status-filter chip-row">
-    <button class="chip link-filter-btn active" aria-pressed="true" data-status="">Visi</button>
-    <button class="chip link-filter-btn" aria-pressed="false" data-status="procesā">Procesā</button>
-    <button class="chip link-filter-btn" aria-pressed="false" data-status="pieņemts">Pieņemts</button>
-    <button class="chip link-filter-btn" aria-pressed="false" data-status="noraidīts">Noraidīts</button>
-    <button class="chip link-filter-btn" aria-pressed="false" data-status="atsaukts">Atsaukts</button>
-  </div>
-
-  <div class="bill-type-filter chip-row">
-    {% for code, label in bill_types %}
-    <button class="chip link-filter-btn active" aria-pressed="true" data-bill-type="{{ code }}">{{ label }}</button>
+<div class="lkv1-bill lpv1-bill lkv1-head" aria-hidden="true"><span>Pēdējoreiz Saeimā</span><span>Nosaukums</span><span class="lkv1-topic">Tēma</span><span>Kur tagad</span></div>
+<div id="bills-grid">
+{% for label, rows in months %}
+<details class="lpv1-month"{% if loop.first %} open{% endif %}>
+  <summary><h2>{{ label }}</h2> <span class="lpv1-month-n">{{ rows|length }}</span></summary>
+  <ul class="lkv1-list">
+    {% for b in rows %}
+    <li data-topic="{{ b.topic or '' }}" data-bill-type="{{ b.bill_type }}" data-status="{{ '' if b.old_saeima else b.current_status or '' }}" data-bucket="{{ b.bucket }}" data-state="{{ b.state }}" data-law="{{ b.law or '' }}" data-committee="{{ b.committee or '' }}"{% if b.due %} data-due="{{ b.due }}" data-until="{{ b.until }}" data-day="{{ b.due_day }}"{% endif %} data-search="{{ (b.title ~ ' ' ~ b.document_nr ~ ' ' ~ (b.continues_nr or ''))|lower }}">
+      <a class="lkv1-bill lpv1-bill" href="likumprojekti/{{ b.slug }}.html">
+        {% if b.last_day %}<time datetime="{{ b.last_day }}">{{ b.last_day|lv_date_short }}</time>{% else %}<span></span>{% endif %}
+        <span class="lkv1-state">{% if b.state %}{{ bill_square(b.state) }}{% endif %}<span>{{ b.status_text }}</span></span>
+        <span class="lpv1-text"><span class="lpv1-title">{{ b.title }}</span>{% if b.summary %} <span class="lkv1-bill-text">{{ b.summary }}</span>{% endif %}</span>
+        <span class="lkv1-topic">{{ b.topic or '' }}</span>
+        <small>{{ b.document_nr }}{% if b.continues_nr %}, iepriekš {{ b.continues_nr }}{% endif %}
+          {%- if b.institutional_submitter %}<span class="lpv1-by">Iesniedza {{ b.institutional_submitter }}</span>
+          {%- elif b.submitter_count %}<span class="lpv1-by">{{ b.submitter_count }} {{ b.submitter_count|lv_plural("iesniedzējs", "iesniedzēji") }}</span>{% endif %}
+          {%- if b.due and b.committee %}<span class="lpv1-by lpv1-com">Atbildīgā: {{ b.committee }}</span>{% endif %}
+          {%- if b.due %}<span class="lpv1-by lpv1-due{% if b.due|length > 10 %} has-time{% endif %}" data-due="{{ b.due }}">Priekšlikumi līdz {{ b.due[:10]|lv_date }}{% if b.due|length > 10 %} plkst. {{ b.due[11:] }}{% endif %}</span>{% endif %}</small>
+      </a>
+    </li>
     {% endfor %}
-  </div>
+  </ul>
+</details>
+{% endfor %}
 </div>
-
-<p id="bills-count" class="muted" role="status" aria-live="polite">Rāda {{ bills|length }} no {{ bills|length }}</p>
-
-<div class="bill-card-grid" id="bills-grid">
-  {% for b in bills %}{{ bill_card(b) }}{% endfor %}
-</div>
-<div id="bills-empty-state" class="votes-empty-state" style="display:none;">
-  <span class="empty-icon">&#9638;</span>
-  <p>Nav likumprojektu, kas atbilst filtriem</p>
-</div>
-<p style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border); font-size:0.9rem;">
-  <a href="balsojumi.html" class="muted-link">Saeimas balsojumi →</a>
-</p>
+<p id="bills-empty-state" class="lkv1-empty" hidden>Nav dokumentu, kas atbilst filtriem.</p>
+<p class="lpv1-more-link"><a href="balsojumi.html" class="muted-link">Saeimas balsojumi →</a></p>
 </section>
 {% endblock %}
 

@@ -18,5 +18,5 @@ top_topics:
 
 <!-- SYNC-AUTO -->
 - **Top tēmas:** [[topics/pasvaldibas|Pašvaldības]] (47%), [[topics/aizsardziba-un-drosiba|Aizsardzība un drošība]] (26%), [[topics/sociala-politika|Sociālā politika]] (11%)
-- **30d:** 3 claims
+- **30d:** 2 claims
 <!-- /SYNC-AUTO -->

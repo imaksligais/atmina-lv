@@ -46,8 +46,6 @@ playwright==1.58.0
 # Operator dashboard (atmina ops) — localhost-only Flask app at :8080
 flask>=3.0,<4
 
-# See requirements.lock for full dependency tree with pinned versions
-
 # Embeddings (sentence-transformers). The video stack (yt-dlp, faster-whisper,
 # pyannote.audio, pydub, soundfile, torchaudio) lives in requirements-video.txt.
 # NB: this version is mirrored in .github/workflows/ci.yml, which pre-installs
